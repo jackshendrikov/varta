@@ -1,0 +1,168 @@
+{
+  "date": "2024-12-30T14:38:28.179848+02:00",
+  "dateModified": "2024-12-30T14:38:28.179848+02:00",
+  "dateCreated": "2024-12-30T14:24:59.739344+02:00",
+  "tenderID": "UA-2024-12-30-006389-a",
+  "owner": "netcast.com.ua",
+  "title": "Теплова енергія",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "24058d3bc91c4d7ab0d8afe5b483dfb7"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Комунальне некомерційне  підприємство Київської обласної ради \"Обласне психіатрично-наркологічне медичне об'єднання\"",
+    "name_en": "KOMMUNAL NONCOMERCIAL ENTERPRISE OF KYIV REGIONAL COUNCIL \"REGIONAL PSYCHIATRIC AND NARCOLOGICAL TREATMENT\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01994793",
+      "legalName": "Комунальне некомерційне  підприємство Київської обласної ради \"Обласне психіатрично-наркологічне медичне об'єднання\"",
+      "legalName_en": "KOMMUNAL NONCOMERCIAL ENTERPRISE OF KYIV REGIONAL COUNCIL \"REGIONAL PSYCHIATRIC AND NARCOLOGICAL TREATMENT\""
+    },
+    "address": {
+      "streetAddress": "вулиця Київська,22-Б",
+      "locality": "село Бишів",
+      "region": "Київська область",
+      "postalCode": "08072",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Шевчук Людмила Григорівна",
+      "name_en": "Shevchuk Lyudmyla ",
+      "name_ru": "  ",
+      "email": "tnmz1975@ukr.net",
+      "telephone": "+380457131203",
+      "faxNumber": "+380457131903"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "32bfbb3afec2bc7493ded3bea1dc73a4",
+      "description": "Теплова енергія",
+      "unit": {
+        "name": "гігакалорія",
+        "code": "E11"
+      },
+      "quantity": 100.0,
+      "classification": {
+        "description": "Пара, гаряча вода та пов’язана продукція",
+        "scheme": "ДК021",
+        "id": "09320000-8"
+      },
+      "deliveryDate": {
+        "startDate": "2025-01-01T14:29:58+02:00",
+        "endDate": "2025-12-31T14:29:58+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул Вокзальна 10",
+        "locality": "смт Глеваха",
+        "region": "Київська область",
+        "postalCode": "08631",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 121020.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "title_en": "IMG_0007.pdf",
+      "title_ru": "IMG_0007.pdf",
+      "description": "SHA1: 7fec1badd617e521f7769e54deb34c97dedb1029",
+      "hash": "md5:1791a31bd0b8906ab85b172933d71665",
+      "title": "Обгрунтування",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/26d45ac9f9db434cb830ba38cb855520?Signature=%2BGqqU9YP%2FPc0x1d1%2FtW15sk5geZufOsDsi5Mp5IRbkSaljUvzB3szkcZpcZIo3SGfyopF7cZ4VPibTpHpwvMAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "8cc0714c60a647fd908bd42196bdb572",
+      "datePublished": "2024-12-30T14:25:08.433056+02:00",
+      "dateModified": "2024-12-30T14:25:08.433056+02:00",
+      "author": "tender_owner"
+    },
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 598df80b5859994e931f0565ad9f40b4b94221c5",
+      "hash": "md5:76cdcb54c730a2a23c7522c0889ac56d",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/3efa106f650f4d01a79a25311aa26009?Signature=BFZ%2BEdsLY5gpjzHLbsGgSoUNgYye2Iiyi7Nkr44kixX9wLtPYmYHB2Z25eFdiHcBzypUeTcUZ3KjdqcJHFGJAw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "ca18a4e61c3f4244a994db5a77ddc566",
+      "datePublished": "2024-12-30T14:36:02.723492+02:00",
+      "dateModified": "2024-12-30T14:36:02.723492+02:00",
+      "author": "tender_owner"
+    }
+  ],
+  "awards": [
+    {
+      "id": "910f03ca4cd14280a85a14571469603a",
+      "qualified": true,
+      "status": "active",
+      "date": "2024-12-30T14:29:19.006651+02:00",
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю \"ЛІГРЕТ ЕНЕРГО КИЇВ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44307833"
+          },
+          "address": {
+            "streetAddress": "пр.Голосіївський, буд 118.Б, літера Д, 3 поверх, офіс 5/1",
+            "locality": "м.Київ",
+            "region": "м. Київ",
+            "postalCode": "03127",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Тріфонов Денис Геннадійович",
+            "telephone": "0739847755"
+          }
+        }
+      ],
+      "value": {
+        "amount": 121020.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "55dff21f9c644d4fb695cf92a7c95a07",
+      "status": "active",
+      "awardID": "910f03ca4cd14280a85a14571469603a",
+      "date": "2024-12-30T14:38:28.179848+02:00",
+      "contractID": "UA-2024-12-30-006389-a-b1",
+      "value": {
+        "amount": 121020.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 100850.0
+      }
+    }
+  ],
+  "causeDetails": {
+    "code": "technicalReasons",
+    "description": "Відповідно підпункту 5 пункту 13 Постанови  КМУ 1178 від 12 жовтня 2022 року",
+    "scheme": "DECREE1178",
+    "title": "Абзац 4 підпункту 5 пункту 13",
+    "title_en": "Paragraph 4, subparagraph 5, clause 13",
+    "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#n426"
+  },
+  "id": "e6f542e5dcd14d15a84dc5747f5a9fcb"
+}

@@ -1,0 +1,231 @@
+{
+  "description": "Задля забезпечення безперебійного процесу роботи замовника на період воєнного стану, відповідно Постанови КМУ від 28.02.2022 № 169 «Деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану» (зі змінами) та Відповідно до Переліку територіальних громад, які розташовані в районі проведення воєнних (бойових) дій, оновленого Наказом Міністерства з питань реінтеграції тимчасово окупованих територій від 27.07.2022 року № 169; код ДК 021:2015 22990000-6 Газетний папір, папір ручного виготовлення та інший некрейдований папір або картон для графічних цілей",
+  "procurementMethodRationale": "war_for_freedom",
+  "date": "2022-09-28T11:40:11.531118+03:00",
+  "dateModified": "2022-09-28T11:40:11.531118+03:00",
+  "dateCreated": "2022-09-28T11:22:10.703476+03:00",
+  "tenderID": "UA-2022-09-28-003191-a",
+  "owner": "netcast.com.ua",
+  "title": "папір діаграмний для ЕКГ, 57*25",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Комунальне некомерційне підприємство \"Нікопольський центр первинної медико-санітарної  допомоги\" Нікопольської міської ради",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "37837203",
+      "legalName": "Комунальне некомерційне підприємство \"Нікопольський центр первинної медико-санітарної  допомоги\" Нікопольської міської ради"
+    },
+    "address": {
+      "streetAddress": "вул. Богуна Івана, будинок 3",
+      "locality": "Нікополь",
+      "region": "Дніпропетровська область",
+      "postalCode": "53213",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "ole.ole@i.ua",
+      "telephone": "+380509997452",
+      "faxNumber": "+380566681303",
+      "name": "Карпенко Ольга Миколаївна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "effbb9e91a42013b42afad25aeb92271",
+      "description": "папір діаграмний для ЕКГ, 57*25",
+      "classification": {
+        "description": "Термографічні папір або картон",
+        "scheme": "ДК021",
+        "id": "22993300-0"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 49.0,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": false
+        },
+        "code": "H87"
+      },
+      "quantity": 300.0,
+      "deliveryDate": {
+        "endDate": "2022-10-07T11:27:10+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Богуна Івана, будинок 3",
+        "locality": "м. Нікополь",
+        "region": "Дніпропетровська область",
+        "postalCode": "53213",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 14700.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "milestones": [
+    {
+      "id": "31919bba79854036b16aba16f3b2ebeb",
+      "title": "deliveryOfGoods",
+      "description": "Оплата товару здійснюється по факту постачання товару. Оплата вартості Товару, визначеного в Договорі, здійснюється Платником за пред’явленим рахунком протягом 10 робочих днів на підставі накладної, підписаної Платником та Постачальником. У разі затримання фінансування розрахунок на поставлений Товар здійснюється протягом 3 банківських днів з дати отримання Платником бюджетного призначення на фінансування закупівлі на свій розрахунковий рахунок.",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "awards": [
+    {
+      "id": "89d76018412a4872b7be34ebb759ada2",
+      "status": "active",
+      "date": "2022-09-28T11:25:34.206375+03:00",
+      "value": {
+        "amount": 14700.0,
+        "valueAddedTaxIncluded": false,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "КП «Нікопольська комунальна аптека» НМР",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44606730"
+          },
+          "address": {
+            "streetAddress": "вул. Шевченка, будинок 233, приміщення 101",
+            "locality": "м. Нікополь",
+            "region": "Дніпропетровська область",
+            "postalCode": "53219",
+            "countryName": "Україна"
+          },
+          "scale": "micro",
+          "contactPoint": {
+            "telephone": "+380506041389",
+            "name": "Драгун Дмитро Васильович"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "0cd8dcf8d247460d9fa9946f6278db81",
+      "awardID": "89d76018412a4872b7be34ebb759ada2",
+      "contractID": "UA-2022-09-28-003191-a-c1",
+      "contractNumber": "77",
+      "status": "active",
+      "period": {
+        "startDate": "2022-09-28T00:00:00+03:00",
+        "endDate": "2022-12-31T23:59:59+02:00"
+      },
+      "value": {
+        "amount": 14700.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 14700.0
+      },
+      "items": [
+        {
+          "id": "effbb9e91a42013b42afad25aeb92271",
+          "description": "папір діаграмний для ЕКГ, 57*25",
+          "classification": {
+            "description": "Термографічні папір або картон",
+            "scheme": "ДК021",
+            "id": "22993300-0"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 49.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 300.0,
+          "deliveryDate": {
+            "endDate": "2022-10-07T11:27:10+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Богуна Івана, будинок 3",
+            "locality": "м. Нікополь",
+            "region": "Дніпропетровська область",
+            "postalCode": "53213",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-09-28T11:40:11.531118+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "title_en": "Договір КП НКА НМР папір діаграмний.pdf",
+          "title_ru": "Договір КП НКА НМР папір діаграмний.pdf",
+          "description": "SHA1: e3dedc9340c09565838e56c4f710b266da56f876; SHA2-384: d40250282371f7c207164f692fd6847b83e9d21d114bd24301163fe92cc9364c7af389e8b547b6cc7d52ee37b62b6d84; Antivirus: passed",
+          "id": "d70333de4e654069b7f3b902f18cb133",
+          "datePublished": "2022-09-28T11:36:45.591152+03:00",
+          "hash": "md5:b05cecac8117d5d3f52147533e17321a",
+          "title": "Договір",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/9bd44a4e7ada4270892b4f2ec94d918d/contracts/0cd8dcf8d247460d9fa9946f6278db81/documents/d70333de4e654069b7f3b902f18cb133?download=20867c0ecae14a1183ba1f24b50f846f",
+          "documentOf": "tender",
+          "dateModified": "2022-09-28T11:36:45.591152+03:00"
+        }
+      ],
+      "dateSigned": "2022-09-28T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "КП «Нікопольська комунальна аптека» НМР",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44606730"
+          },
+          "address": {
+            "streetAddress": "вул. Шевченка, будинок 233, приміщення 101",
+            "locality": "м. Нікополь",
+            "region": "Дніпропетровська область",
+            "postalCode": "53219",
+            "countryName": "Україна"
+          },
+          "scale": "micro",
+          "contactPoint": {
+            "telephone": "+380506041389",
+            "name": "Драгун Дмитро Васильович"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 7879eba555b58722145ff118ba97b0c0e4103967; SHA2-384: dd7abb7ddacaea3d3e0d42e671e5b6d01e2c6362dd21ce9050536e5c9180434f2c65ef97b42f7831fd62ac88756d4d82; Antivirus: passed",
+      "hash": "md5:fa88b543b3757387bb9bb9429b4509de",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/8d25349dc4214acbbd3518cea5d9fce8?Signature=qXuNqLgqgU%2BPosuC9cC%2BeSBoUnAEfqqoMDaz3kgQBts1j%2F200lCnOECz2T26nv2bnEQePoy3Aek%2BCpisu73FAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "9ac4d772a4ea4526aece3fe60d0fda4c",
+      "datePublished": "2022-09-28T11:38:07.815408+03:00",
+      "dateModified": "2022-09-28T11:38:07.815408+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "9bd44a4e7ada4270892b4f2ec94d918d"
+}

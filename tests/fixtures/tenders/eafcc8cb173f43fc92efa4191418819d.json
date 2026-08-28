@@ -1,0 +1,141 @@
+{
+  "date": "2025-04-08T16:42:34.276533+03:00",
+  "dateModified": "2025-04-08T16:42:34.276533+03:00",
+  "dateCreated": "2025-04-08T16:35:16.775529+03:00",
+  "tenderID": "UA-2025-04-08-013151-a",
+  "owner": "netcast.com.ua",
+  "title": "Поставка нафтопродуктів по талонам ТМ \"WOG\"",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "57f91c1d3fdb450d924dad035e6548f7"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Комунальний заклад Київської обласної ради „Білоцерківський гуманітарно-педагогічний фаховий коледж”",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "37381693",
+      "legalName": "Комунальний заклад Київської обласної ради „Білоцерківський гуманітарно-педагогічний фаховий коледж”"
+    },
+    "address": {
+      "streetAddress": "вул. Ярослава Мудрого, 37",
+      "locality": "Біла Церква",
+      "region": "Київська область",
+      "postalCode": "09107",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Дем’янчук Юрій Вікторович",
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "gpkoledg@ukr.net",
+      "telephone": "+380509461100",
+      "faxNumber": "+380456390577"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "668c5827782e47468757605d97952ee0",
+      "description": "бензин А-95",
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 50.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "deliveryDate": {
+        "startDate": "2025-04-08T16:40:15+03:00",
+        "endDate": "2025-12-31T16:40:15+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вулиця Ярослава Мудрого, 37",
+        "locality": "місто Біла Церква",
+        "region": "Київська область",
+        "postalCode": "09107",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 2949.6,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "ed8936da722649fa95a7ceeec9f0683c",
+      "qualified": true,
+      "status": "active",
+      "date": "2025-04-08T16:36:15.384846+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"ГЕПАРД ОЙЛ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38615936"
+          },
+          "address": {
+            "streetAddress": "вул. Панаса Мирного, б.7-А, кв.(офіс) 30",
+            "locality": "м. Київ",
+            "region": "Київська область",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Тосенко Наталія Миколаївна",
+            "telephone": "0672199393"
+          }
+        }
+      ],
+      "value": {
+        "amount": 2949.6,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "2cb6d1b26a41400298b14940bfab5456",
+      "status": "active",
+      "awardID": "ed8936da722649fa95a7ceeec9f0683c",
+      "date": "2025-04-08T16:42:34.276533+03:00",
+      "contractID": "UA-2025-04-08-013151-a-a1",
+      "value": {
+        "amount": 2949.6,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 2458.0
+      }
+    }
+  ],
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 8fca7ee52785182d819ffc4969c6044505eb0d1f",
+      "hash": "md5:2bbc6414347cc2068522d581f8f2411c",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/4a2073cd88bc480fbc63c2659d25ebf3?Signature=PlRsh7kh85aZiBK%2FE95U06%2F0P5udhdSmpulGgKiYM63KhLeevtDbM3fAhFszCJ0m3dfVspIQsSp%2BGMG7CNmOAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "84efe219ae2c480caae973c29fdc1f29",
+      "datePublished": "2025-04-08T16:40:23.835128+03:00",
+      "dateModified": "2025-04-08T16:40:23.835128+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "eafcc8cb173f43fc92efa4191418819d"
+}

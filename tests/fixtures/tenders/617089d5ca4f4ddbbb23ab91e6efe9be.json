@@ -1,0 +1,167 @@
+{
+  "description": "",
+  "date": "2024-12-26T14:41:45.397443+02:00",
+  "dateModified": "2024-12-26T14:41:45.397443+02:00",
+  "dateCreated": "2024-12-26T14:38:39.061643+02:00",
+  "tenderID": "UA-2024-12-26-009836-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "technicalSpecifications",
+      "description": "SHA1:4cb57f8abcd4a61c2f59d3985653ccf902eea1e8;SHA2-384:c6b77b34c7a858596b65a767355664b9739d5e8067c973e1d24e08f76b95ef02bf85921d1c88ae33ec1e1078b2d23cb3;Antivirus: ESET Antivirus",
+      "relatedItem": "617089d5ca4f4ddbbb23ab91e6efe9be",
+      "id": "325aef24ac2f4d6890e518e833e1e658",
+      "datePublished": "2024-12-26T14:38:39.996136+02:00",
+      "hash": "md5:8ca6be77c65ca03f91089a69ee51fb94",
+      "title": "Наказ обгрунтування закупівлі дизельне паливо  № 270.pdf",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/cdc7ffafd0014ad0980bff257adf7ca4?Signature=CfZSRgjvoIGwY2RKPXsIDToDASCZ431icvcyvxSvULy6W7jv8WEoruJOnd7wQJ1pXieWwFfHN2ctP9UcdtnZAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-12-26T14:38:39.996136+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "description": "SHA1:e63a4beb3c71b7681f28a6e5b8d1da075d737da7;SHA2-384:c37059048ef4a90d1bf454ae59c7ac9049503400fbf6c8d4ce910651d3c8aee1059e77a37ac91ae0fa9deb959041de6e;Antivirus: ESET Antivirus",
+      "id": "75c8bfadc6c74ec8870e0947b41787f1",
+      "datePublished": "2024-12-26T14:41:36.701201+02:00",
+      "hash": "md5:7c0986abe2f0b9ddf722a7898865b1c7",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/ff294bb74ebf43378b70e1e08d2deded?Signature=%2B2XhTv5mK9L9QPrGAtydVUoI8IRnqBBiR3jzy9w%2BXAdxjn0V4JFhmQF6Bf2fHBPCC4Zyv%2BUAYM4tmu2EpRSxAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-12-26T14:41:36.870207+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "09130000-9 Нафта і дистиляти",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "cccd8dcc9ce748198b28ce3de18109b7"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Комунальне некомерційне підприємство \"Херсонська обласна клінічна лікарня\" Херсонської обласної ради",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "02009867",
+      "legalName": "Комунальне некомерційне підприємство \"Херсонська обласна клінічна лікарня\" Херсонської обласної ради"
+    },
+    "address": {
+      "streetAddress": "просп. Ушакова, 67",
+      "locality": "Суворовський р-н, м. Херсон",
+      "region": "Херсонська область",
+      "postalCode": "73000",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Бабич Альона",
+      "email": "economist_xokl@ukr.net",
+      "telephone": "+0552423670"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "1a499f1429e3425fa970b07e55800724",
+      "description": "Паливо дизельне",
+      "unit": {
+        "name": "літр",
+        "value": {
+          "amount": 53.0,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "LTR"
+      },
+      "quantity": 8200.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Проспект Ушакова,67",
+        "locality": "м. Херсон",
+        "region": "Херсонська область",
+        "postalCode": "73000",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 434600.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "45d126fa9a1742f994669b45f5411b5a",
+      "qualified": true,
+      "status": "active",
+      "date": "2024-12-26T14:41:37.367318+02:00",
+      "suppliers": [
+        {
+          "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \"АНГОР-ТРАНС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "39995316",
+            "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \"АНГОР-ТРАНС\""
+          },
+          "address": {
+            "streetAddress": "вул.Героїв Рятувальників будинок 30",
+            "locality": "місто Херсон",
+            "region": "Херсонська область",
+            "postalCode": "73000",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+308504946495"
+          }
+        }
+      ],
+      "value": {
+        "amount": 434600.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "b96e35c45fbc4735bce9431695229522",
+      "status": "active",
+      "awardID": "45d126fa9a1742f994669b45f5411b5a",
+      "date": "2024-12-26T14:41:45.397443+02:00",
+      "contractID": "UA-2024-12-26-009836-a-c1",
+      "value": {
+        "amount": 434600.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 362166.67
+      }
+    }
+  ],
+  "causeDetails": {
+    "code": "combatArea",
+    "description": "Закупівля дизельного палива для забезпечення генераторів закладу ДК 021:2015 – код 09130000-9 Нафта та дистиляти (дизельне паливо)  здійснюється згідно до підпункту 2 пункту 13 Особливостей: замовник перебуває на території активних бойових дій, які не були завершені на дату укладення договору про закупівлю. Відповідно до наказу Міністерства з питань реінтеграції  тимчасово окупованих територій України 22 грудня 2022 року № 309 «Про затвердження Переліку територій, на яких ведуться (велися) бойові дії або тимчасово окупованих Російською Федерацією» Херсонська міська територіальна громада UA65100150000057191 включена до Переліку територій активних бойових дій, на яких функціонують державні електронні інформаційні ресурси (дата початку бойових дій 01.05.2023 року).",
+    "scheme": "DECREE1178",
+    "title": "Підпункт 2 пункту 13",
+    "title_en": "Subparagraph 2 of paragraph 13",
+    "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#n426"
+  },
+  "id": "617089d5ca4f4ddbbb23ab91e6efe9be"
+}

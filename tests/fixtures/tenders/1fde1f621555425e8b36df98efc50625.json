@@ -1,0 +1,243 @@
+{
+  "title": "послуги зпостачання теплової енергії",
+  "documents": [
+    {
+      "id": "c073107af7354d838f8366617c7bc0d5",
+      "hash": "md5:61481bdb833bb71f3c3feac35e262343",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/8b2995e51d5f44d98011921809d94c14?Signature=No8pXIF0P5BYFS5Toqa5hVBi7mNffaPjgfyAzmqfN7onPnPfmfYYK5PiZQuMXa9qmdYb8GTbjv6RJyJl5FfYCg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-06T11:32:37.287273+02:00",
+      "dateModified": "2022-01-06T11:32:37.287305+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "Відповідно до вимог пункту 2 частини 7 статті 3 Закону України «Про публічні закупівлі» від 25.12.2015 № 922-VIII (зі змінами) придбання замовником товарів, робіт і послуг, вартість яких дорівнює або перевищує 50 тисяч гривень та є меншою за вартість, що встановлена у пунктах 1 та 2 частини першої цієї статті, здійснюється без застосування порядку проведення спрощених закупівель, встановленого цим Законом, у разі:  у разі відсутності конкуренції  з технічних причин, внаслідок чого договір про закупівлю може бути укладено лише з одним постачальником, за відсутності при цьому альтернативи.\nЗгідно зі статтею 5 Закону України «Про природні монополії», до сфери діяльності природних монополій віднесено, зокрема, транспортування теплової енергії.\nВідповідно зведеного переліку суб’єктів природних монополій станом на 31.11.2021 р., розміщеного на офіційному сайті Антимонопольного комітету України, щодо транспортування теплової енергії магістральними та місцевими (розподільчими) тепловими мережами, КОМУНАЛЬНЕ КОМЕРЦІЙНЕ ПІДПРИЄМСТВО МАРІУПОЛЬСКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА» код ЄДРПОУ 33760279, значиться під номером 63.\nВраховуючи викладене, у зв’язку з відсутністю конкуренції з технічних причин на постачання теплової енергії, яка може бути надана тільки певним постачальником, за відсутності при цьому альтернативи прийнято рішення відповідно до вимог пункту 2 частини 7 статті 3 Закону укласти договір з КОМУНАЛЬНИМ КОМЕРЦІЙНИМ ПІДПРИЄМСТВОм МАРІУПОЛЬСКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА»",
+  "date": "2022-01-06T11:46:04.294572+02:00",
+  "dateModified": "2022-01-06T11:46:04.294572+02:00",
+  "tenderID": "UA-2022-01-06-001695-c",
+  "owner": "e-tender.biz",
+  "mainProcurementCategory": "services",
+  "milestones": [
+    {
+      "id": "af99d328135c45dcae080a642bad6f37",
+      "title": "submittingServices",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "working"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "acc080278a2c4f11a356ee60f63e908f"
+    }
+  ],
+  "items": [
+    {
+      "id": "4124324b0afd41438d12799098de8163",
+      "description": "послуги зпостачання теплової енергії",
+      "quantity": 66866.44,
+      "classification": {
+        "description": "Пара, гаряча вода та пов’язана продукція",
+        "scheme": "ДК021",
+        "id": "09320000-8"
+      },
+      "unit": {
+        "name": "Гігакалорія",
+        "code": "E11"
+      },
+      "deliveryDate": {
+        "startDate": "2022-01-01T00:00:00+02:00",
+        "endDate": "2022-01-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "проспект Миру, 85А",
+        "locality": "Маріуполь",
+        "region": "Донецька область",
+        "postalCode": "87555",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 66866.44,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Управління Державної казначейської служби України у м. Маріуполі Донецької області",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "37989721",
+      "legalName": "Управління Державної казначейської служби України у м. Маріуполі Донецької області"
+    },
+    "address": {
+      "streetAddress": "проспект Миру, 85А",
+      "locality": "Маріуполь",
+      "region": "Донецька область",
+      "postalCode": "87555",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Хижняк Олена ",
+      "email": "elenkah567@gmail.com",
+      "telephone": "380676850895"
+    },
+    "kind": "authority"
+  },
+  "awards": [
+    {
+      "id": "929c5d3abdd34dcf942386ae69649999",
+      "status": "active",
+      "date": "2022-01-06T11:38:24.234339+02:00",
+      "value": {
+        "amount": 66866.44,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "КОМУНАЛЬНЕ КОМЕРЦІЙНЕ ПІДПРИЄМСТВО МАРІУПОЛЬСЬКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "33760279",
+            "legalName": "КОМУНАЛЬНЕ КОМЕРЦІЙНЕ ПІДПРИЄМСТВО МАРІУПОЛЬСЬКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА\""
+          },
+          "address": {
+            "streetAddress": "вул.Гризодубової,1",
+            "locality": "Маріуполь",
+            "region": "Донецька область",
+            "postalCode": "87534",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Правиленко Ірина Борисівна",
+            "email": "teploset@mariupolrada.gov.ua",
+            "telephone": "+380629528592",
+            "url": "http://teploset.com.ua"
+          },
+          "scale": "mid"
+        }
+      ],
+      "documents": [
+        {
+          "id": "ad5417d2233f4110b81d4da277c21294",
+          "hash": "md5:45fc858cc2151105ee8e7b4d0f93c87e",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/9968b5436ab64488b6c15bbbfd2162d8?Signature=tu%2FKgV63vP6nO1Da4NRLuOVA3epRn8SLmRdDYio%2Fv628rxkjgE5gfAZ4AFoJy12ZtWkatjFCiKGpd7HMNiU2Bw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-06T11:36:51.057169+02:00",
+          "dateModified": "2022-01-06T11:36:51.057169+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "25eab2fea67a406bafb0e325d1500171",
+      "contractID": "UA-2022-01-06-001695-c-c1",
+      "contractNumber": "508/01-22",
+      "status": "active",
+      "period": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-01-01T12:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "КОМУНАЛЬНЕ КОМЕРЦІЙНЕ ПІДПРИЄМСТВО МАРІУПОЛЬСЬКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "33760279",
+            "legalName": "КОМУНАЛЬНЕ КОМЕРЦІЙНЕ ПІДПРИЄМСТВО МАРІУПОЛЬСЬКОЇ МІСЬКОЇ РАДИ «МАРІУПОЛЬТЕПЛОМЕРЕЖА\""
+          },
+          "address": {
+            "streetAddress": "вул.Гризодубової,1",
+            "locality": "Маріуполь",
+            "region": "Донецька область",
+            "postalCode": "87534",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Правиленко Ірина Борисівна",
+            "email": "teploset@mariupolrada.gov.ua",
+            "telephone": "+380629528592",
+            "url": "http://teploset.com.ua"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-01-06T11:46:04.294572+02:00",
+      "value": {
+        "amount": 66866.44,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 55722.03
+      },
+      "awardID": "929c5d3abdd34dcf942386ae69649999",
+      "documents": [
+        {
+          "id": "5eae9d177a3b44a0accfdae84a07d033",
+          "hash": "md5:41b13f08fba3826bb246ffc70c1a83b6",
+          "documentType": "contractSigned",
+          "title": "Договір №508_01-22.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8f4741da0dd9463b9f9d487a620b8a10?Signature=rzBI4yuH47sx4kKexGQQM%2FMswbH8V2cm3neK5QTB8RrwQJdJkD6ouRZ91LABdNRRIpf%2FObrgkQXly1foBGTVCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-06T11:41:17.832539+02:00",
+          "dateModified": "2022-01-06T11:41:17.832558+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "4747a312910541f4bf7002098b43a6b4",
+          "hash": "md5:238d9c941c95e8a6375edc7fdad57be5",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/138cb2c586e34bdda8c6070b387f71c2?Signature=y3MLgOgSccJNcEjJMXBpcuQ1AQm01ZfXZM3V2RIVfaTjD8y925qHvcxv0Yn319NHQ12bOrVIcWoZc0TrogjqDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-06T11:44:21.629703+02:00",
+          "dateModified": "2022-01-06T11:44:21.629722+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "4124324b0afd41438d12799098de8163",
+          "description": "послуги зпостачання теплової енергії",
+          "quantity": 66866.44,
+          "classification": {
+            "description": "Пара, гаряча вода та пов’язана продукція",
+            "scheme": "ДК021",
+            "id": "09320000-8"
+          },
+          "unit": {
+            "name": "Гігакалорія",
+            "code": "E11"
+          },
+          "deliveryDate": {
+            "startDate": "2022-01-01T00:00:00+02:00",
+            "endDate": "2022-01-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "проспект Миру, 85А",
+            "locality": "Маріуполь",
+            "region": "Донецька область",
+            "postalCode": "87555",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-01-06T11:29:04.030692+02:00",
+  "id": "1fde1f621555425e8b36df98efc50625"
+}

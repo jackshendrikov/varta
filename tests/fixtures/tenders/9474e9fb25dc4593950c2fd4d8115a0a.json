@@ -1,0 +1,4211 @@
+{
+  "title": "Ammonia; Metamizole sodium; Propranolol; Ascorbic acid (vit C); Viride nitens; Verapamil; Dexketoprofen; Diphenhydramine; Etamsylate; Theophylline; Captopril and diuretics; Ketorolac; Aminocaproic acid; Nikethamide; Caffeine and sodium benzoate; Glyceryl trinitrate; Papaverine; Platyphylline; Rosuvastatin; Budesonide; Pitofenone and analgesics; Electrolytes in combination with other drugs; Comb drug; G-strophanthin; Articaine, combinations; Nifedipine; Nifedipine; Chloropyramine",
+  "documents": [
+    {
+      "id": "111d9308bce64a669496aea8a6c8bb1d",
+      "hash": "md5:903e604900ef379d4cb97b3a8a837345",
+      "documentType": "biddingDocuments",
+      "title": "ТД 23.08.23 МНН.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/25d16cff33f7402693bd43ace897dc36?Signature=8DX8ITaEfF7Ww3C%2FFwBzzJAW%2F%2FI8R0SoILs0tOBi7XUE3m5wZ%2Bh0tu%2BXN%2BVFSZQG2Y3VnNG93RGsl51L%2BdRJBg%3D%3D&KeyID=52462340",
+      "datePublished": "2023-08-23T16:38:57.434233+03:00",
+      "dateModified": "2023-08-23T16:38:57.434233+03:00",
+      "language": "uk",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "3f95d5099149483382bd2524f7a1152b",
+      "hash": "md5:2c5c3b202bd7702b70d13d58673ae789",
+      "documentType": "notice",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/292d223de9d149b09338d6fcad15a8cd?Signature=eba0I0BaxNa03bOLkn%2FtJB%2BBRhmmIAz%2B6x4sNKpJiR1ppEhrcRXVBQ0oRSw82LNJOZlM6NcmIGFv9kTm0%2FreBA%3D%3D&KeyID=52462340",
+      "datePublished": "2023-08-23T16:39:11.353354+03:00",
+      "dateModified": "2023-08-23T16:39:11.353354+03:00",
+      "language": "uk",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "79e63918480b40bcb8e4999dc3271a60",
+      "hash": "md5:7eb0022f3c9fe074b2d4eb369a0b3d2a",
+      "title": "audit_9474e9fb25dc4593950c2fd4d8115a0a_660d2eb4e9354aeb802f0577b15d1814.yaml",
+      "format": "application/octet-stream",
+      "url": "https://public-docs.prozorro.gov.ua/get/8f0a68f4f4624033ab3e153d5b772bc7?Signature=9TX0AVAtp3ZilTqICpk5SVLzcScK6J%2BmhGKjHs%2Fx1oIpJ5kdvShaXPvzKrH8xzRMko5tS3M9mp1gPMPbAr3sCg%3D%3D&KeyID=52462340",
+      "datePublished": "2023-09-01T12:53:20.853616+03:00",
+      "dateModified": "2023-09-01T12:53:20.853616+03:00",
+      "language": "uk",
+      "author": "auction",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2023-09-18T11:37:15.080608+03:00",
+  "dateCreated": "2023-08-23T16:38:56.844922+03:00",
+  "dateModified": "2023-09-18T11:37:15.080608+03:00",
+  "tenderID": "UA-2023-08-23-011329-a",
+  "owner": "it.ua",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "aa75fd5254fe43bfa455907a847faaca",
+      "title": "deliveryOfGoods",
+      "description": "Оплата за поставлений товар здійснюється Покупцем у безготівковій формі шляхом перерахування грошових коштів на розрахунковий рахунок Постачальника протягом 30-ти (тридцяти) календарних днів з дати поставки товару на підставі  видаткової накладної",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 30,
+        "type": "calendar"
+      },
+      "sequenceNumber": 0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814"
+    }
+  ],
+  "plans": [
+    {
+      "id": "05771e172cbf4818a4aa02f664a94f19"
+    }
+  ],
+  "procurementMethod": "open",
+  "submissionMethod": "electronicAuction",
+  "criteria": [
+    {
+      "id": "f74d5d2088614c6b8b04dead75c02805",
+      "title": "Вчинення злочинів, учинених з корисливих мотивів",
+      "description": "Фізична особа, яка є учасником процедури закупівлі, не була засуджена за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом та відмиванням коштів), судимість з якої не знято або не погашено в установленому законом порядку або керівник учасника процедури закупівлі не був засуджений за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом, шахрайством та відмиванням коштів), судимість з якого не знято або не погашено в установленому законом порядку",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.CONVICTIONS.PARTICIPATION_IN_CRIMINAL_ORGANISATION"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Text"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.6"
+        },
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.5"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "99bf1e107bc440a99f646c1234f2db46",
+          "description": "Учасник фізична особа підтверджує, що",
+          "requirements": [
+            {
+              "id": "19b5946273494985b549396a587f1bc7",
+              "title": "Фізична особа, яка є учасником процедури закупівлі, не була засуджена за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом та відмиванням коштів), судимість з якої не знято або не погашено в установленому законом порядку",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        },
+        {
+          "id": "9201fb9099f24fce8230ceab999d019d",
+          "description": "Учасник юридична особа підтверджує, що",
+          "requirements": [
+            {
+              "id": "25e5d436cfcd4e069582886f467d818c",
+              "title": "Керівник учасника процедури закупівлі не був засуджений за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом, шахрайством та відмиванням коштів), судимість з якого не знято або не погашено в установленому законом порядку",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "563cee808b764a84884461456d120a0c",
+      "title": "Вчинення економічних правопорушень",
+      "description": "Суб’єкт господарювання (учасник процедури закупівлі) протягом останніх трьох років не притягувався до відповідальності за порушення, передбачене пунктом 4 частини другої статті 6, пунктом 1 статті 50 Закону України \"Про захист економічної конкуренції\", у вигляді вчинення антиконкурентних узгоджених дій, що стосуються спотворення результатів тендерів",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.CONVICTIONS.FRAUD"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.4"
+        },
+        {
+          "version": "2020-02-13",
+          "identifier": {
+            "id": "2210-III",
+            "legalName": "Закон України \"Про захист економічної конкуренції\"",
+            "uri": "https://zakon.rada.gov.ua/laws/show/2210-14"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "50.1"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "546d00108b3642a794d87a59550cba88",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "70c1612a231245be8d92de79af599596",
+              "title": "Суб’єкт господарювання (учасник процедури закупівлі) протягом останніх трьох років не притягувався до відповідальності за порушення, передбачене пунктом 4 частини другої статті 6, пунктом 1 статті 50 Закону України \"Про захист економічної конкуренції\", у вигляді вчинення антиконкурентних узгоджених дій, що стосуються спотворення результатів тендерів",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "37ed3c825a5241f9bdfa737ca5dee37e",
+      "title": "Вчинення корупційних правопорушень",
+      "description": "Відомості про юридичну особу, яка є учасником процедури закупівлі, не внесено до Єдиного державного реєстру осіб, які вчинили корупційні або пов'язані з корупцією правопорушення. Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення корупційного правопорушення або правопорушення, пов’язаного з корупцією",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.2"
+        },
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.3"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "8627f429f79244e98eb7553111d4a2f8",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "ccd8f8a8a8b04104993f224f054c7a57",
+              "title": "Відомості про юридичну особу, яка є учасником процедури закупівлі, не внесено до Єдиного державного реєстру осіб, які вчинили корупційні або пов'язані з корупцією правопорушення",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            },
+            {
+              "id": "cf18931eaa2e4a40a1b029e71a0771b6",
+              "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення корупційного правопорушення або правопорушення, пов’язаного з корупцією",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cd51c663692a4d1b87a89170ef3c625b",
+      "title": "Вчинення правопорушень, пов'язаних з використанням дитячої праці чи будь-якими формами торгівлі людьми",
+      "description": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення правопорушення, пов’язаного з використанням дитячої праці чи будь-якими формами торгівлі людьми",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.CONVICTIONS.CHILD_LABOUR-HUMAN_TRAFFICKING"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.12"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "afa0e9d2b0654003841af10693d33b5c",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "80108c58956d42fdbb192201704e6e77",
+              "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення правопорушення, пов’язаного з використанням дитячої праці чи будь-якими формами торгівлі людьми",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ede2c2528dae49d7a61313c301d7ef09",
+      "title": "Порушення справ про банкрутство",
+      "description": "Учасник процедури закупівлі не визнаний у встановленому законом порядку банкрутом та стосовно нього не відкрита ліквідаційна процедура",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.BUSINESS.BANKRUPTCY"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.8"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "67f6d9aee4a444cebdde3543a0d75389",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "965453f8db694c0184c03e933cc07069",
+              "title": "Учасник процедури закупівлі не визнаний у встановленому законом порядку банкрутом та стосовно нього не відкрита ліквідаційна процедура",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9339d2d73b7b42dca7c27f5788f6c56c",
+      "title": "Виявлення факту зв'язку учасника з іншими учасниками процедури або замовником",
+      "description": "тендерна пропозиція подана учасником процедури закупівлі, який є пов’язаною особою з іншими учасниками процедури закупівлі та/або з уповноваженою особою (особами), та/або з керівником замовника",
+      "source": "procuringEntity",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.MISCONDUCT.MARKET_DISTORTION"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.7"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "eb5a1e7875cc4b5394772b2e20799a7b",
+          "description": "Замовник підтверджує, що",
+          "requirements": [
+            {
+              "id": "60bfdeea77cc4859b56ab043141cd683",
+              "title": "Тендерна пропозиція подана учасником процедури закупівлі, який є пов’язаною особою з іншими учасниками процедури закупівлі та/або з уповноваженою особою (особами), та/або з керівником замовника",
+              "dataType": "boolean",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a289980568df4bff8fb5658057eb96c2",
+      "title": "Виявлення факту наміру впливу на прийняття рішення замовника",
+      "description": "Замовник має незаперечні докази того, що учасник процедури закупівлі пропонує, дає або погоджується дати прямо чи опосередковано будь-якій службовій (посадовій) особі замовника, іншого державного органу винагороду в будь-якій формі (пропозиція щодо наймання на роботу, цінна річ, послуга тощо) з метою вплинути на прийняття рішення щодо визначення переможця процедури закупівлі",
+      "source": "procuringEntity",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.CONFLICT_OF_INTEREST.MISINTERPRETATION"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.1"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "e4517295cecc467381a6277232fe263d",
+          "description": "Замовник підтверджує, що",
+          "requirements": [
+            {
+              "id": "954d1684cdec4750a6470d4461591075",
+              "title": "Замовник має незаперечні докази того, що учасник процедури закупівлі пропонує, дає або погоджується дати прямо чи опосередковано будь-якій службовій (посадовій) особі замовника, іншого державного органу винагороду в будь-якій формі (пропозиція щодо наймання на роботу, цінна річ, послуга тощо) з метою вплинути на прийняття рішення щодо визначення переможця процедури закупівлі",
+              "dataType": "boolean",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "a6b49bbb6dc24ae7b558e0b498279371",
+      "title": "Наявність інших підстав для відмови в участі у процедурі закупівлі",
+      "description": "У Єдиному державному реєстрі юридичних осіб, фізичних осіб - підприємців та громадських формувань присутня інформація, передбачена пунктом 9 частини другої статті 9 Закону України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\" (крім нерезидентів)",
+      "source": "tenderer",
+      "relatesTo": "tenderer",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+      },
+      "legislation": [
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.9"
+        },
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.10"
+        },
+        {
+          "version": "2022-10-12",
+          "identifier": {
+            "id": "1178",
+            "legalName": "Постанова Про затвердження особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України \"Про публічні закупівлі\", на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування",
+            "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#Tex"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "44.11"
+        },
+        {
+          "version": "2020-03-16",
+          "identifier": {
+            "id": "755-IV",
+            "legalName": "Закон України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\"",
+            "uri": "https://zakon.rada.gov.ua/laws/show/755-15"
+          },
+          "type": "NATIONAL_LEGISLATION",
+          "article": "9.2.9"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "8db03079c4ee4ddc8ad6b94da6ad114f",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "215c4fc550c646c582f0250babb5dc99",
+              "title": "У Єдиному державному реєстрі юридичних осіб, фізичних осіб - підприємців та громадських формувань присутня інформація, передбачена пунктом 9 частини другої статті 9 Закону України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\" (крім нерезидентів)",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            },
+            {
+              "id": "de0c142101364fa5a4403dbe001ca910",
+              "title": "Учасник процедури закупівлі або кінцевий бенефіціарний власник, член або учасник (акціонер) юридичної особи — учасника процедури закупівлі не є особою, до якої застосовано санкцію у вигляді заборони на здійснення у неї публічних закупівель товарів, робіт і послуг згідно із Законом України \"Про санкції\"",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f2b21543666e4482ae31af46322cc382",
+      "title": "Мова (мови), якою (якими) повинні готуватися тендерні пропозиції",
+      "source": "tenderer",
+      "relatesTo": "tender",
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.OTHER.BID.LANGUAGE"
+      },
+      "legislation": [
+        {
+          "version": "2020-04-19",
+          "identifier": {
+            "id": "922-VIII",
+            "legalName": "Закон України \"Про публічні закупівлі\"",
+            "uri": "https://zakon.rada.gov.ua/laws/show/922-19"
+          },
+          "type": "NATIONAL_LEGISLATION"
+        }
+      ],
+      "requirementGroups": [
+        {
+          "id": "8f1d9c773323424587556d8f4b7d4034",
+          "description": "Учасник підтверджує, що",
+          "requirements": [
+            {
+              "id": "1bd9b300650c4999b5f512349e15cc29",
+              "title": "Мова тендерної пропозиції українська",
+              "dataType": "boolean",
+              "expectedValue": "true",
+              "status": "active",
+              "datePublished": "2023-08-23T16:38:57.562119+03:00"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "value": {
+    "amount": 43200.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "awardPeriod": {
+    "startDate": "2023-09-01T12:53:21.021842+03:00",
+    "endDate": "2023-09-08T15:31:40.614094+03:00"
+  },
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО ПІВДЕННОЇ МІСЬКОЇ РАДИ \"ЦЕНТР ПЕРВИННОЇ МЕДИЧНОЇ ДОПОМОГИ №1 ХАРКІВСЬКОГО РАЙОНУ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "38743499",
+      "legalName": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО ПІВДЕННОЇ МІСЬКОЇ РАДИ \"ЦЕНТР ПЕРВИННОЇ МЕДИЧНОЇ ДОПОМОГИ №1 ХАРКІВСЬКОГО РАЙОНУ\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ФАЯНСОВЩИК, будинок 5",
+      "locality": "смт Буди",
+      "region": "Харківська область",
+      "postalCode": "62456",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Цвіркун Світлана Василівна",
+      "email": "CPMD1EKONOM@UKR.NET",
+      "telephone": "380577460300"
+    },
+    "kind": "general"
+  },
+  "minimalStep": {
+    "amount": 216.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "awardCriteria": "lowestCost",
+  "enquiryPeriod": {
+    "startDate": "2023-08-23T16:38:56.844922+03:00",
+    "endDate": "2023-08-28T00:00:00+03:00",
+    "clarificationsUntil": "2023-08-31T00:00:00+03:00",
+    "invalidationDate": "2023-08-23T16:39:11.738027+03:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2023-08-23T16:38:56.844922+03:00",
+    "endDate": "2023-08-31T00:01:00+03:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ТОВ \"СТМ-Фарм\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43808856",
+            "legalName": "ТОВ \"СТМ-Фарм\""
+          },
+          "address": {
+            "streetAddress": "вул.Панікахи будинок 2 кімната 405",
+            "locality": "місто Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49040",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Любов Федорівна Леунова",
+            "email": "lleunova@stm-farm.biz",
+            "telephone": "+380673959488"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2023-08-30T09:47:35.449451+03:00",
+      "id": "c6aa76ad489e467c8a4d641911e8c037",
+      "status": "active",
+      "financialDocuments": [
+        {
+          "id": "00c2541c00e443cb972032eb89c82cc2",
+          "hash": "md5:3812fab636c9ac49eb325b8f6ada6334",
+          "title": "sign.p7s",
+          "description": "SHA1:f87148d832233b1b92c74386de22520530bef76b;SHA2-384:7236663992d82a94e78eb4b5d4c4551bab7ab0a33b4faf683ffefb2780e87b53351b2530bcb0d9099e470beeccf827ed;Antivirus: ESET Antivirus,fids:9c9f68bb394f477d95bd380784bcf4e7:fide",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/9184474e122a4ca58db88dfecd6926b5?Signature=fx3OoXNn6fZUXHUp5yJULwieChvE92R5Mk96RuhLMizbaX1i4sj%2FKWDPeq00B0OPBJmrjAN6Nl1aAZVkI9W5AA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:51:25.184049+03:00",
+          "dateModified": "2023-08-30T09:51:25.667002+03:00",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "language": "uk"
+        }
+      ],
+      "requirementResponses": [
+        {
+          "id": "1647588ebb6c47c0ba692c29c2a22664",
+          "requirement": {
+            "id": "25e5d436cfcd4e069582886f467d818c",
+            "title": "Керівник учасника процедури закупівлі не був засуджений за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом, шахрайством та відмиванням коштів), судимість з якого не знято або не погашено в установленому законом порядку"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.PARTICIPATION_IN_CRIMINAL_ORGANISATION"
+          }
+        },
+        {
+          "id": "cfd4200e544f4ac2b3161e284d19343d",
+          "requirement": {
+            "id": "70c1612a231245be8d92de79af599596",
+            "title": "Суб’єкт господарювання (учасник процедури закупівлі) протягом останніх трьох років не притягувався до відповідальності за порушення, передбачене пунктом 4 частини другої статті 6, пунктом 1 статті 50 Закону України \"Про захист економічної конкуренції\", у вигляді вчинення антиконкурентних узгоджених дій, що стосуються спотворення результатів тендерів"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.FRAUD"
+          }
+        },
+        {
+          "id": "acac13adc4b64ddabd513c2fcd21e079",
+          "requirement": {
+            "id": "ccd8f8a8a8b04104993f224f054c7a57",
+            "title": "Відомості про юридичну особу, яка є учасником процедури закупівлі, не внесено до Єдиного державного реєстру осіб, які вчинили корупційні або пов'язані з корупцією правопорушення"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "567d061dfc8748aa9c246cea095fffd1",
+          "requirement": {
+            "id": "cf18931eaa2e4a40a1b029e71a0771b6",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення корупційного правопорушення або правопорушення, пов’язаного з корупцією"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "af098cfbf7a94dabb984dd0ee3c24f17",
+          "requirement": {
+            "id": "80108c58956d42fdbb192201704e6e77",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення правопорушення, пов’язаного з використанням дитячої праці чи будь-якими формами торгівлі людьми"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CHILD_LABOUR-HUMAN_TRAFFICKING"
+          }
+        },
+        {
+          "id": "853854ca57f3431096d9c8199e16ce50",
+          "requirement": {
+            "id": "965453f8db694c0184c03e933cc07069",
+            "title": "Учасник процедури закупівлі не визнаний у встановленому законом порядку банкрутом та стосовно нього не відкрита ліквідаційна процедура"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.BUSINESS.BANKRUPTCY"
+          }
+        },
+        {
+          "id": "18898317a93248ceb201f33b79577c7b",
+          "requirement": {
+            "id": "215c4fc550c646c582f0250babb5dc99",
+            "title": "У Єдиному державному реєстрі юридичних осіб, фізичних осіб - підприємців та громадських формувань присутня інформація, передбачена пунктом 9 частини другої статті 9 Закону України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\" (крім нерезидентів)"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "1676ef8f109048bf86b47f94d458cbc9",
+          "requirement": {
+            "id": "de0c142101364fa5a4403dbe001ca910",
+            "title": "Учасник процедури закупівлі або кінцевий бенефіціарний власник, член або учасник (акціонер) юридичної особи — учасника процедури закупівлі не є особою, до якої застосовано санкцію у вигляді заборони на здійснення у неї публічних закупівель товарів, робіт і послуг згідно із Законом України \"Про санкції\""
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "f461567d33de4a50ba789879e6eef41e",
+          "requirement": {
+            "id": "1bd9b300650c4999b5f512349e15cc29",
+            "title": "Мова тендерної пропозиції українська"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.BID.LANGUAGE"
+          }
+        }
+      ],
+      "lotValues": [
+        {
+          "value": {
+            "amount": 32140.45,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": true
+          },
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "date": "2023-08-30T09:47:35.449451+03:00",
+          "status": "active",
+          "subcontractingDetails": ""
+        }
+      ],
+      "subcontractingDetails": "",
+      "selfQualified": true,
+      "documents": [
+        {
+          "id": "1b3c9e238a624823931177d008d771d9",
+          "hash": "md5:41e2c142bbf4e1d35a76dfe35be14924",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p001-038.pdf",
+          "description": "SHA1:0e2d972b85b5bd99dbec8c2800c593038408fe9c;SHA2-384:ee478f62135f039dbd56540056d318d23dba18d292c182a9b4067becc5ded4164532ce471d8b447d55fd4a1fcbd50fee;Antivirus: ESET Antivirus,fids:703aae40f73e47a2abc1e4e2cec0b677:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8bebf80cf3794887b7e69ee559358ad4?Signature=rnD9koL0jCtszP1UF9KE9us9IZaGIWJivExigNSah5pK55ZCDok8Hy2EF8wPeNztenUp7aaFV2%2Ftn92whXSpAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "024b518fbca84753a9ee5c81678e1500",
+          "hash": "md5:32f6b6bb1ba514796ab99a5420476d62",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p039-076.pdf",
+          "description": "SHA1:18bf0fc8e1eb49b6e58738f42fa2cc1fe131816a;SHA2-384:cf202224fe136d70dcf40e9678a0e24665ba0e25d4907c2b80126dfb1e8a5d04ba213964690ad2530103c03bcfa6eb01;Antivirus: ESET Antivirus,fids:8c476b7a52834c87921cb213f2ac3100:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/434ec21720714f09ba5150a7e884c834?Signature=oowMlZagIweMAxs0rLkr3jiaXUrl8RE8IAmz3KB5i9Nsih1p7ixFCGSc%2F3JwvsTE8HoTdxa6bTNPuM07DktGDA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "237ed16bcc1342eda7eb8141a1588dca",
+          "hash": "md5:ddea1400446d06f2263c2fc55f197bd8",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p077-114.pdf",
+          "description": "SHA1:ab3cae245bf122f48db23914c17b676c691ceae7;SHA2-384:1911bdcc1a150304fdbb2687f073998cb23e2cde21a7ddca56f003de64bcc1350a9b4370d4715d56f2f6d5c2bf6bef1c;Antivirus: ESET Antivirus,fids:f07ae5a3b6a245729c53d1a5d196b8bb:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0f6b1d81870140828fd6c660c1c83517?Signature=FS62dYrt2gN%2Fr0b2OLFAdX45n4lpWHFkftjwWFQ7Tsg3pOkeRXHFsMWRkoiVWTQGpls2MO5%2B4PMjI9gF3rzyBg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "e623247dd5ee42e8b584fb4664653570",
+          "hash": "md5:c53bbab0da03381af7898c5336202af0",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p115-152.pdf",
+          "description": "SHA1:6ae626d6a09e3673c76ecf39e854505f26f1575c;SHA2-384:c3bb1c8f030d52c8a5f28db9480dc013cb805d039c881c1424fe9b8df9acbefb99c78543fac2d1c02fa51e96d6add12a;Antivirus: ESET Antivirus,fids:17049b443bd84209ad83d2f3d47306b8:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/77434ab879264ae7bb8c93f86692ffba?Signature=AESf4PkxQBEBESgXL%2F2%2BxQjuS7l30qiYYN30EKkgrLkpzr6nfCPsMntMHAnDRqcstKVW%2BIjy7yuX%2BIsZc9iQDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "ddd735abb19046b09d757f5667785ae5",
+          "hash": "md5:84e95da83083224fc2da185a0a74b641",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p153-190.pdf",
+          "description": "SHA1:e0c0abd1f90c6cc0740904aafce18b6571721039;SHA2-384:c7b461ee602dff6abf10582618608e68782e127a6f8025f82d3ece9c6b6c4ff7964279153658cdb69c09a780f9cb5ec3;Antivirus: ESET Antivirus,fids:672703dfc3264fa8ab17b50556e34fcb:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b497c6c0e61249b796fb1c428f74e725?Signature=UT4naiWZwQBjzTaBG2n8Tq16g7nl8U2c74s4ekDzO2chn7Rmudlu0%2FefxO%2BjQUMTLIMS2HRd7rJ3daZVMJhYAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "e777c6bab5fc4687b5bc9be185434a23",
+          "hash": "md5:1dad45d5cd434c4ae284096d0822065a",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p191-228.pdf",
+          "description": "SHA1:c4a02f1260fb96a503207cc556f4a4db8f29934e;SHA2-384:9a2f83a5e0d5ff54e0794d8a134e1c152365de6d7776bc3521f035344fc9d9263d25e3b1ec52c23fed0de1fe67ab99f5;Antivirus: ESET Antivirus,fids:ab37cfd4c8484480aa7b2ca3dc639629:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c31541628a2f429cb421696e38b5fff1?Signature=DMIg1S1t460W%2BZInHsT%2Fktd3fyrclCiq%2BejG1zWdmZBX5oEGO5Lbxl5NZoeB0B6FiZwt1XXEEIGhr%2B1Vs%2FahAA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "fc7e63c3ebbc4e80afc6ca3a2a5588e0",
+          "hash": "md5:d8d443d4cac09a750f45c337cdb572a1",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p229-266.pdf",
+          "description": "SHA1:cd330c1d774ff56e7567537d7bef8cb65fe37ed3;SHA2-384:6a1d8c6502d98d983d193e08a50d1cc6eba1aab4bb04fbf6bf0da540b9318c1a6133df8671e336523ad78264f3a3c74f;Antivirus: ESET Antivirus,fids:42aab7b5802c4efebd092ecb4addb05c:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6c04b3bf7a5d4edb91dca32f7f99a65d?Signature=Ego9mctzC0%2FGdsZzLhcGqKZDwAAhCmdyDolWdvqm9CVWe%2FBArw62N3BTTRIqAQEg%2BmxTFnlm1zrvOs9KTM2MAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "34142e75c06b45588dcd32dffe88d323",
+          "hash": "md5:40b3e10ad43bcddc4188d5ada273faf5",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p267-304.pdf",
+          "description": "SHA1:9ee2ec76688750d9e8218fbc6313cbd8577219ac;SHA2-384:75b163ea3dc5fb081aece30de8f594e1a34f29e80bc5efc2317c2acd24d4d775b4518b4060e22e880d5b605e7529fe47;Antivirus: ESET Antivirus,fids:5edc3d1bb3c04a72b26a872e72b127d4:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/28fa3a5d1ba6415b904f98b6d4bf486b?Signature=9gvX9W0VOWYFVY8SXGMGnJZ6o75UsgRccPMGy6Ff6YC%2FIBWjXnMgbD6AJ%2FX%2F5VrwYHuS6ksFBOhX%2Fnd%2BKAsRCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "ef732ecbdddb4f5181c1ae88e9f64031",
+          "hash": "md5:a9893eb6fe684683df16d29f81038af0",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p305-342.pdf",
+          "description": "SHA1:df2054650d54a54fd7c2767e1eebfe280691d11d;SHA2-384:113dc1192ff3f060e4df2c0e8f32bdc3f9ff2b4d5709d1364add285613c4419335bbe8e882bf373fed4001660f593543;Antivirus: ESET Antivirus,fids:4318ff361c7d4def837091fdff63ed1b:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1cea404593fe4ade8faafb5b6c44ba1a?Signature=026IlsAA4R%2Bzhcr23oUWWhvtO2CuBBF1t8WcFhXu%2FpMhtAe99Y0Ro%2Fxi3ol%2FNkmtg50klMYAv8Ha9acY4u5WCg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "e869b84e59be4f7f90110c8ce365ba44",
+          "hash": "md5:a99aed0a5a0d42c37887c6e6fdaad291",
+          "documentType": "qualificationDocuments",
+          "title": "КОМ_p343-379.pdf",
+          "description": "SHA1:c7df8663f017fdbaf693ad40c54b93bc6b16c1b5;SHA2-384:b5116eea48b0c90270b2c15f31805075cbfc6dd4f3fa4700eb98c10f32c3ca0a5b53590b2d3c22a674a2e81530cd653d;Antivirus: ESET Antivirus,fids:7b0260a36bef4b758085ac3b8b87326e:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/718d09df06cb47e8a0dfbb22ae27f3ca?Signature=HYErKVTUFLwmCRrhDc00jN8k0cEO7CvVcLr2JYraOc0wT%2B3%2Bsr3zY%2BXs%2BnDBne0Hc0t25lgyFTHracOwP6rUBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "1aefe6cb00ce4479b719bb0625870d17",
+          "hash": "md5:45d868385017f6cac9cd8ed50a24e475",
+          "documentType": "technicalSpecifications",
+          "title": "ТЕХ_p001-073.pdf",
+          "description": "SHA1:01833016cb6521bed4dffa9ae876ea3b5e51a852;SHA2-384:158188bad12717d9d262fa7fe73baae773b913555527628015ebea8cc54e1ece5e30b208af4563596675a0c4cdfab7d5;Antivirus: ESET Antivirus,fids:37492b5a66f34d5dbf83d50d34fd3cc7:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6b845b48050f4d7891294a360cff57a5?Signature=A4coE80zIjRuQpC8wkRtFp94XKv2x0l1tTpHDDBv8VQ5jI%2F18FElbz%2F8EsmKNqd85lK213GgnJyPXFtHeqG%2FAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "2a17d87b4d5247c9a9415b3a4881f636",
+          "hash": "md5:fd84433b0663942871f128d5038ea865",
+          "documentType": "technicalSpecifications",
+          "title": "ТЕХ_p074-146.pdf",
+          "description": "SHA1:56ca9d95d24a87af38227fc51b8b9358981c6943;SHA2-384:d6dc76225a4960c25ff97a969e93c488340d8a07e93ff0adf01616c2710bfc3d1182afcbe1207cda5591606b34cd078b;Antivirus: ESET Antivirus,fids:a1dc3e62242c41348f5c4b46a54d39b6:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f59f786adc4f4670bced2bbd1a66dc76?Signature=zogMZhNJhCTOi%2Bpwg7Tol8BdJo%2Fi8Ssok%2FSnknhKGL%2Bn5SchHmMQSTA6TTnyNzR%2B%2Fwe%2FZ8YAs9gCRMuUR%2B7iCg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "aac691a14a564e35b058c5ad1d224684",
+          "hash": "md5:8ee45ea4947c0506618b9fa40c9100e1",
+          "documentType": "technicalSpecifications",
+          "title": "ТЕХ_p147-219.pdf",
+          "description": "SHA1:2dfc71d12357e390004ada6d0d4b0c81f519fc39;SHA2-384:1e40f1973d5ba07f31de3cd06a1045a9f6285b62935a83e39daff2a4c4aa67e4ab47c41a18c3c1968a8d2b0ae0199c68;Antivirus: ESET Antivirus,fids:69b0949cc1024658b48d199825536192:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dee5f98a6e624afd8c9748f657d31ad6?Signature=X2rpoFV%2BJovcUql3OoaayK%2B4rr1QtzSJmBDGFyVnorLG4ksOD5PrT%2FWUZVR%2FPYntjGhvmnm4aD5Qx%2BAuYOOECQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "04dbd58068594d2aa9564cf89a059127",
+          "hash": "md5:c9c0d3b8e66e22b7780fbe658ac185c9",
+          "documentType": "technicalSpecifications",
+          "title": "ТЕХ_p220-292.pdf",
+          "description": "SHA1:5de7ef2d9776d4072b3490460231d22ca76b1f60;SHA2-384:c29a7934532c35613df3c4b030d221062b546392da20ccd5f7c7d6e45818521f0a486a43cd28cd765496793703c3fd35;Antivirus: ESET Antivirus,fids:dcaa73239a6e43f9b06de0763183f4fd:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/deb3b7964a524b9da27a0ee404bf9961?Signature=aApHOnTB4lNm%2B4nup5sppABZ3%2B71x7nJhAABP9LahJcmso2cKKs%2BUPaN95kSFdYJ5xr%2Bli4zv1GskgpzWCcjCA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "d701815de3214f9ebab5a8b2fbd77f69",
+          "hash": "md5:6e5667d203b69271313f99961915a0d5",
+          "documentType": "technicalSpecifications",
+          "title": "ТЕХ_p293-361.pdf",
+          "description": "SHA1:1855f0d226a49a6c2f5fa19606df58bd6f0cb5f5;SHA2-384:8d0a87947221d2794f737e6fc52ac4670a42b4062684f22b331db17ba9519846f3f33b1241ce22301615601334bf2da1;Antivirus: ESET Antivirus,fids:7203aeb67c374a00b8c4673c594e28d1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2dbac6f8203c45edbf3eb8c13e5a8a6f?Signature=3PbcKjaPYip2%2FyW7gerVsixf9fz12PGKKyUO3QnIdTsnNc7McKFB34SHSPuQJyVlq241tOa4dVUwY1TE3C3nBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:47:35.449451+03:00",
+          "dateModified": "2023-08-30T09:47:35.449451+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "b62fab268af54056b7b580f72f394472",
+          "hash": "md5:e149c327f400ad480b9afe47421d0dfe",
+          "title": "sign.p7s",
+          "description": "SHA1:312651db285c49f5d172b36c8514eabe30e708b0;SHA2-384:8660b07904d5f55434c703c112c4e96885280460a2478cc7d218d5dd3c5469b98e7a8d19d78095d6ac55591642eac0ed;Antivirus: ESET Antivirus,fids:fe4d20537f99470f974485eab453d6e0:fide",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/761560d2dfed4c9889d535e75553b9f7?Signature=ZHUvgn%2FhcW9j7qCIFuByoA4tJeX5iydp0lckOgjxVlhCIx%2BXh80TmKgPj9Cxn3xSTIuZgU76VDYzoug04YyLBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T09:51:25.990480+03:00",
+          "dateModified": "2023-08-30T09:51:26.112885+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        }
+      ]
+    },
+    {
+      "tenderers": [
+        {
+          "name": "ТОВ \"ДОЙЧ-ФАРМ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40581739",
+            "legalName": "ТОВ \"ДОЙЧ-ФАРМ\""
+          },
+          "address": {
+            "streetAddress": "вулиця Є.Сверстюка, буд. 21, приміщення №506",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "02002",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Володимир Горбачов",
+            "email": "gorbachov.o@deutsch-pharm.com",
+            "telephone": "+380666096287"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2023-08-30T11:26:11.466953+03:00",
+      "id": "005459010b134edba9fb59c0fc64e4f2",
+      "status": "active",
+      "financialDocuments": [
+        {
+          "id": "285acbed055948a2a5163e8c5d242ff9",
+          "hash": "md5:e1ce631c160d8598c772bd55e301b8c5",
+          "title": "sign.p7s",
+          "description": "SHA1:796c394fa633cc823bec5b40f80285a0520bbdd1;SHA2-384:2e704b91044a2bc4924c408fbdb62b52ffccc1a40c6a87ace0b8cf1a926c8210547a12e2ecc8b8c6f2bf802ed166f4ce;Antivirus: ESET Antivirus,fids:5e9349e73f1646f5af696a79c0bded6a:fide",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/38a11e88a3464e8b905cb1a701bf6b69?Signature=yKsVWn3WTMGFr6FduKg2baVf9qzkg4qWUtz517iL5TqsWmm0dRrmrPBjvpAu03x7SeaVyz3NfVIywFlJseCMAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:36:31.557277+03:00",
+          "dateModified": "2023-08-30T11:36:31.675338+03:00",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "language": "uk"
+        }
+      ],
+      "requirementResponses": [
+        {
+          "id": "0f6741108c7b4461ac6737d6bbc475de",
+          "requirement": {
+            "id": "25e5d436cfcd4e069582886f467d818c",
+            "title": "Керівник учасника процедури закупівлі не був засуджений за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом, шахрайством та відмиванням коштів), судимість з якого не знято або не погашено в установленому законом порядку"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.PARTICIPATION_IN_CRIMINAL_ORGANISATION"
+          }
+        },
+        {
+          "id": "c847f8384dec45a3a79283f05798ed87",
+          "requirement": {
+            "id": "70c1612a231245be8d92de79af599596",
+            "title": "Суб’єкт господарювання (учасник процедури закупівлі) протягом останніх трьох років не притягувався до відповідальності за порушення, передбачене пунктом 4 частини другої статті 6, пунктом 1 статті 50 Закону України \"Про захист економічної конкуренції\", у вигляді вчинення антиконкурентних узгоджених дій, що стосуються спотворення результатів тендерів"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.FRAUD"
+          }
+        },
+        {
+          "id": "2d50eeefb8aa49c080b297e4bf5919f9",
+          "requirement": {
+            "id": "ccd8f8a8a8b04104993f224f054c7a57",
+            "title": "Відомості про юридичну особу, яка є учасником процедури закупівлі, не внесено до Єдиного державного реєстру осіб, які вчинили корупційні або пов'язані з корупцією правопорушення"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "bc1e5bcc256843b3a9ba479272727665",
+          "requirement": {
+            "id": "cf18931eaa2e4a40a1b029e71a0771b6",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення корупційного правопорушення або правопорушення, пов’язаного з корупцією"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "54ae106f1956482dafefa0c920a83127",
+          "requirement": {
+            "id": "80108c58956d42fdbb192201704e6e77",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення правопорушення, пов’язаного з використанням дитячої праці чи будь-якими формами торгівлі людьми"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CHILD_LABOUR-HUMAN_TRAFFICKING"
+          }
+        },
+        {
+          "id": "929cd762e4854c9e994cd84e7e116252",
+          "requirement": {
+            "id": "965453f8db694c0184c03e933cc07069",
+            "title": "Учасник процедури закупівлі не визнаний у встановленому законом порядку банкрутом та стосовно нього не відкрита ліквідаційна процедура"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.BUSINESS.BANKRUPTCY"
+          }
+        },
+        {
+          "id": "7ef7c20c7dd446c5b4ace801c7140117",
+          "requirement": {
+            "id": "215c4fc550c646c582f0250babb5dc99",
+            "title": "У Єдиному державному реєстрі юридичних осіб, фізичних осіб - підприємців та громадських формувань присутня інформація, передбачена пунктом 9 частини другої статті 9 Закону України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\" (крім нерезидентів)"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "765d6e99d8cd45f0b811a36c61b71e3b",
+          "requirement": {
+            "id": "de0c142101364fa5a4403dbe001ca910",
+            "title": "Учасник процедури закупівлі або кінцевий бенефіціарний власник, член або учасник (акціонер) юридичної особи — учасника процедури закупівлі не є особою, до якої застосовано санкцію у вигляді заборони на здійснення у неї публічних закупівель товарів, робіт і послуг згідно із Законом України \"Про санкції\""
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "2657bd7d33ca4b218c73b8eb533b132f",
+          "requirement": {
+            "id": "1bd9b300650c4999b5f512349e15cc29",
+            "title": "Мова тендерної пропозиції українська"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.BID.LANGUAGE"
+          }
+        }
+      ],
+      "lotValues": [
+        {
+          "value": {
+            "amount": 41637.67,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": true
+          },
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "date": "2023-08-30T11:26:11.466953+03:00",
+          "status": "active",
+          "subcontractingDetails": ""
+        }
+      ],
+      "subcontractingDetails": "",
+      "selfQualified": true,
+      "documents": [
+        {
+          "id": "4b05a190c37d42919fea43a7d6e67bde",
+          "hash": "md5:beac7204342628107e79b09362897b62",
+          "documentType": "qualificationDocuments",
+          "title": "1 ТЕНДЕРНА ПРОПОЗИЦІЯ.pdf",
+          "description": "SHA1:3435b7002bbb04d42d96a390b9cc5246d754a078;SHA2-384:d4e1ef804973cc32e8ac7b0fc3b76f212fee0e4fc39d369aeaf8942b9f38ffc15eb0f0b8e85684f554cf1dfaa12df75d;Antivirus: ESET Antivirus,fids:0241c31ed59a49369483f0eb0da4bf98:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5ba96dd396fe4c5786284f9feee91cfc?Signature=ay%2B1YTsZ5YlB5iw7ba%2Be9k3fKrzTDJjQpYL%2BOsTHJlLbQguUsyU7FHn%2F%2FoPKZ0u%2Fpd%2Bdd1J8x8Mkhnfwcf0iDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "83c57f2ca62544818ce157c872f732fa",
+          "hash": "md5:bcc369e8e2cecf9241bedc5320f361cd",
+          "documentType": "qualificationDocuments",
+          "title": "2 Довідка щодо відсутн підстав абз 14 п 47.pdf",
+          "description": "SHA1:8a2d4f7e8d4018c1f365ab85b98c7fe61d353ba4;SHA2-384:5275b8698fb8bbcaf7bbd817cb66bb7db0b4e09e2a39a308c6c555ea2b3bb65cad79bd1a3eb1ed32ded237eb496a819f;Antivirus: ESET Antivirus,fids:1c95a493096a4c09a35c7a748e26f1f1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bc9837ca0acd4c1f8bc43c726c53648b?Signature=Vtts2dws7FgFfkKJFN8rPnnealAUo9gq1fI0uIY%2F9sP1BIoY7jzDxop3cbhiwHa8H7h%2FowmqbKfBre9N9qW%2BDw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "cfa29c6da53e4c27a57ffa8175042f94",
+          "hash": "md5:f4fadf536cec2344e9398acbebb52359",
+          "documentType": "qualificationDocuments",
+          "title": "3 Гарант лист щодо відсутн підстав п. 47 Постанови 1178.pdf",
+          "description": "SHA1:2219d4c9ecdc5ea9a527c152a4337910e4d93f8d;SHA2-384:a25a02cf3a833a3d0ae740a8cf52604ce5e3a3b901430de4bb92570fa4773684ef249026671c36b9911ec812435c7dd1;Antivirus: ESET Antivirus,fids:b8f4a801120d432db67b193fb206f399:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fa671142f744498bb815d1c14708fe6a?Signature=Pjqy8wzPPTWKes0fiWVdLN9TF%2FHFYddr8zwXnITesjFZEHEPVmXjmgIKO2XVpUUM%2F77LMIk88VuTIjbnf%2F5DAA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "b094127d959e425a804e8b1a44cd6dbe",
+          "hash": "md5:6857d6fe0a3400839bf0925dfec527df",
+          "documentType": "qualificationDocuments",
+          "title": "4 Довідка про засновника та кінцевого бенефіціарного власника.pdf",
+          "description": "SHA1:ff30bee127cd233364a39a60540c9789afc457ff;SHA2-384:eb69c799d88c12355bc6f87eff543e4b7ebec998d7e11971075b70de8acbd97a72f4d9ce1edfc77cfd9a26253038959d;Antivirus: ESET Antivirus,fids:46d5b55caf584766aa7fe54016623dc5:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/15ac2e1bf8174e5c90cccbda32f45da8?Signature=4D3iGPTEdJzQi5DKnn769YAWUBDCh9CieeblLIv72TWPZpWS%2BOhOxysWFMePdtHrDYlo27LwExrQc5h%2FAe7LAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "be7dbaa7bba04a4a90ddc5037afb2945",
+          "hash": "md5:5382b3b553ab92dcb4c57663b3cc0fb6",
+          "documentType": "qualificationDocuments",
+          "title": "5 Лист-згода з персональних даних.pdf",
+          "description": "SHA1:d5b7c89c3c4622adc471fe9f9230bcf63e28968f;SHA2-384:e62f17dd5de0c68d0d573931a8c39c435523d75574de141f327e24a821758c6d506655a9c2a14d2b241b23627717de8c;Antivirus: ESET Antivirus,fids:b9ac6f606b38411f81717cfe2d79d3ff:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f99f544ae9344d39b2cad70234ce0864?Signature=XvEKTlS%2FGpr7xMY41Lpej4QNcAQCL7G8VVr%2FFIR%2BJmRl5VAUuQHpZaIu7zeyHvaPK58Oef2H5crQFlbtaJWUBw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "b69e2e8dfb6c4694b12a907853ea4fd7",
+          "hash": "md5:08449dbec4dda5c2b8659036642386a5",
+          "documentType": "qualificationDocuments",
+          "title": "6 Інформаційна довідка про виконання аналогічних договорів.pdf",
+          "description": "SHA1:1c51fa58d85c01d34deea2b02d5cc325d74125aa;SHA2-384:cf7f50ea8a59632b4ed2b9dc3665aec9a9beb937ca368930393d9f1daf9a07dea35ce94cb7c6f7f1a7d94b6b67bd362d;Antivirus: ESET Antivirus,fids:b7881d153adf4bab97c2df00719a4ea1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1daf2a8156a44d94a7cc2f68acf8145c?Signature=Gs2WaalAtq2Qlj05NQ7ybMJgUB2EEfgwE3eTOyd5VWPvPV%2Fle%2Bw3SPvrFrmnm0ZCBbmRFQbRg%2FoUXe35M%2BGlDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "9b5918ddcb7346d9b0c4f46d0195c32e",
+          "hash": "md5:c5598fe78a1a2da2c53f0b9f5d3b3d90",
+          "documentType": "qualificationDocuments",
+          "title": "7 Аналогічний договір(копія).pdf",
+          "description": "SHA1:b4ce48c423dedb8898ae3aabc2dfefd0a928300d;SHA2-384:9061e821bb95bcd058982070942b48e0cf03b3c418a275c0cccb567bdd3204cb240e84b55874af9a8a6b5e6d2c605098;Antivirus: ESET Antivirus,fids:a9a9ac1e5a564be0912b736fd43a0d9a:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/55df74f0d4be4cc98ec48558291ee7a4?Signature=kjzK9BORQ0c%2FVu424ltu0kAafKICXw8EUgnNXz7ljI3xSKTToTKlLiNQ%2Bt3r40SMpgV56muYbIBIcJykgSDcAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "ed61a5178a1a480c9de75420015b91a5",
+          "hash": "md5:2f8d088282c787f0e5910fa5be5f50e1",
+          "documentType": "qualificationDocuments",
+          "title": "8 Згода з проектом Договору про закупівлю.pdf",
+          "description": "SHA1:c40efe6fbdb749f2afa6e1677d8e8b090df1ce52;SHA2-384:5a21528d0236a18582713681be8acc52315bdd9ede88e06da3c15f6338a2576bea282bf5f550ff9dcbca36cda304472e;Antivirus: ESET Antivirus,fids:7ccfb10b33d946a1977e9b79e8064521:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/71c97e73d8254e7c9d73a5b59a7bb65f?Signature=csD%2F5YCtzRbK7zM1w4NsntEXQMn%2FdIecG2an%2BwE87kHCT2TKbpk61pb%2FGlW5ald4CTl1K89epXRN5Y6bakl8Ag%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "bc1bb6835e294068acbf928edec7a6be",
+          "hash": "md5:aba4efca46938756795c99213cd0ac77",
+          "documentType": "qualificationDocuments",
+          "title": "9 Погодженння з медико-технічними вимогами.pdf",
+          "description": "SHA1:1a8469e522c62ea90d3580fbe6ebee406bfc7ab2;SHA2-384:0115b81bdc8fd4af6e705d73e182ddd99dc6e68c3616da5c7374a15abe8ae13826e5fbb011ba0ef4ac538aa0d60c4c4c;Antivirus: ESET Antivirus,fids:1b0f053436854a8f99ca8eab17407e0a:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ebf8c61c83534f758ea78cafa0347422?Signature=2SvqLpD6bDqVmqglxHc7X2%2B3RiwGlx2edWHETMnRuV8fLDHab1Fa4CP0uXgrl3seJ5LnBTKU3vEUghUFhRJAAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "91033197556b4bf389855935de6a3f5c",
+          "hash": "md5:cb2f1342abdfcf8bc5855320b95557ac",
+          "documentType": "qualificationDocuments",
+          "title": "10 Гарантійний лист щодо терміну придатності.pdf",
+          "description": "SHA1:149fb21a260901f96639ebac730798f30d9cadca;SHA2-384:f9a71e4cd228d9d4562f1933100eff7d32db2ed496cfbc6cbc7aa4218f9431b77717fbf6d78c7f32c36a9684c5ed80b4;Antivirus: ESET Antivirus,fids:1782d796d67e4de3940bd4431785916c:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4530b3f564ef44e1b762289ecf24a04f?Signature=nuCFIC1M6e5N1oamdVZio5RvGtZEUf6L%2F2NkjyOwx8Q23NcxfFKiKqWMjjxKFndJYh5hL4QOsOcLzp7UibD0DA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "e7a2a0c396334edfa9c1b144f8b12bbb",
+          "hash": "md5:712513db59b88f0c3736266be4589b6b",
+          "documentType": "qualificationDocuments",
+          "title": "11 Гарантійний лист щодо упаковки.pdf",
+          "description": "SHA1:f272534aa0b34a72af271928cd6e886e323193e5;SHA2-384:e4632eab945455741f01f3c68e5cdb54013ebd42878ceb01aeb6b4ef279d9ac0623c88a0f69cdc641ee79c1b243d1b8a;Antivirus: ESET Antivirus,fids:76167d361d524fa5892fd9ba084ba7c6:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/766a2190db334942936a3f3bf6cfbafc?Signature=LKQbyTROqsSZ8HVXsGdSesNjglS4RnuUb%2FD%2Foq2rf9wWcmJPbeUlg8LhPebWzV5OqCxrxe897xX0U%2F8HYxzmCA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "9fa17ad80f3448b4bf39b10f7259bae7",
+          "hash": "md5:93246b0b6decae401be28e91243b3789",
+          "documentType": "qualificationDocuments",
+          "title": "12 Довідка МТБ.pdf",
+          "description": "SHA1:f66b896dfc9d6932a6a9cc41c1d92827f0ed61e9;SHA2-384:d716fe0af2b9717ffd0051e59796e9dac07e60b01145db6c2036ff40f2942e7ad25a2bbdd980d1e8cfbc8f31e2115389;Antivirus: ESET Antivirus,fids:ba670bfddf3d4d29b4af5078b9d5790e:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a2b53d637c88432c994f7bd89bc90c05?Signature=p0%2BRDU%2Fke3duRHnxyiH33lXHefNFrtJGQ%2BvKeKawa5%2Fb0dHhLS9mMIJNFIK6q%2FfkDcE9PoRwPEv%2BfWnALOPfDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "b5031d9671094ec2bef2c0c07e943b7f",
+          "hash": "md5:0ed9071024002a0f21bf9e2b32cb8d78",
+          "documentType": "qualificationDocuments",
+          "title": "13 Гарнтійний лист щодо холод ланц.pdf",
+          "description": "SHA1:793ee8bd7b22add672e2746d30e951e777046f1f;SHA2-384:679dce9b2fc8b6179601223b044cfc53bc7c82afe2a8081ee478c86cff36bb9d8edb4dc25a441f5f3d65ce7494f63464;Antivirus: ESET Antivirus,fids:91abd52ecfb4465b8772187147a17a3c:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9f60f4fba8c7444fb150d8bf277871b5?Signature=mfGl27DOWJqHkqt6zBLgyK378I1kO2GQWmR5qvlVxb7PF767Ik%2FP2kYFp%2BsNqS9r1coIEYMe8%2F3G40%2BTwILqCg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "193c1f79dbb24cffab5d8bc16f6b3e42",
+          "hash": "md5:ca2ab5fe61bd056615c7a2817f5ec230",
+          "documentType": "qualificationDocuments",
+          "title": "14 Гарантійний лист щодо поставки товару.pdf",
+          "description": "SHA1:5fff06baa863362c45b5a42e487cee0ae6bfc9e5;SHA2-384:127f79b163507cb58426edc91c6aadfcf558619bf313c15d5ab95aafa82009f5cd815d147fbf3ee196a156dcb337efc7;Antivirus: ESET Antivirus,fids:b2b5b61bc38e4802bbb29ca39869be62:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/91df560eab6c47029383fda1d210db47?Signature=QYlpPHuXLUwqSUPlQC1E8w8ByXYnEaITNJD%2BUm0pO5%2Bi%2Bt9K5mXgINL0thoIuPPrYiD56v6fSzgK4RLli55RCA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "d2cff2716a854d55b7fd2e968352f9fb",
+          "hash": "md5:bc2ac38bc05f38726f525d8948ae93fb",
+          "documentType": "qualificationDocuments",
+          "title": "15 Гарантійний лист про надання належним чином завір копій док-в.pdf",
+          "description": "SHA1:dec3c5db062d0cde478e0f4866a5b5f60ff62dbb;SHA2-384:e1dc843a17d07997c50bbc1c16a7219d7a0fde0efeb0c56a4f9a2359881d081ec3b10e36a8eea094b25f42e3f1a9d045;Antivirus: ESET Antivirus,fids:2b2f92d5b98e4a7d9d8149710f7b4814:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/99bcd0c2c4f548edbc00b0eda7ad0f8d?Signature=Ly%2Bno3sG%2ByS%2BeVHBwMjGn%2F8sar1mBTgXg1NOQhCBJKrwnG%2FexGHQJsFpkB87WwpPYLPqvJwM0qif%2BeCqmWFbCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "e3a25b6146dd4d868cd316c831c8a5d4",
+          "hash": "md5:999581d39b1361223c5048b1a2855db8",
+          "documentType": "qualificationDocuments",
+          "title": "16 ГЛ щодо дотримання вимог із захисту довкілля.pdf",
+          "description": "SHA1:42b8f3aef8a00d81f786340e07875adb5efbc69f;SHA2-384:675c2abafcfd0104fe0b2d0b885fd31e3d9f40ad9b02b2a132f777bb0af5760eaf5ac7fb93b32ced94089fa79ccfa704;Antivirus: ESET Antivirus,fids:836041b2bee64bf8b802915213573cac:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f28354d9e933491f8840d6d79b04cc5e?Signature=FZ49PLvc9y2P1TcSBEFaADOv74CFk9g%2BdSt7lSEr9aCbOwiY4FMtOxEL%2FD01mYOHyRpu86er1sDJYdJQzr7bBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "a4e40f5b33874805b7385ff961bf7357",
+          "hash": "md5:c66a9479236c9d2498ab429a3db691af",
+          "documentType": "qualificationDocuments",
+          "title": "17 ГЛ щодо строків поставки.pdf",
+          "description": "SHA1:ef7b291710df30c54387d32f77b694c109a91018;SHA2-384:ab392a8131b550a0352c8b9f9c72ba9fe3f2bc473c41bd7127f4491712b176b9d22049dd9606665062e0b0f6a495ad1f;Antivirus: ESET Antivirus,fids:3b34fac5177445d89991bcea2cde8b1b:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2306a357768f4dc597193eb521e111b4?Signature=gnd%2BJpHcK5nyC7fy1p6FUQKNfSJ2apLb%2BRrjK3p2qNb5jmz%2BGRoK7EqX2fKSLeGWqtqWvs%2FsAfe%2FSRyzJc0MAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "8c986dc00053453d8b49eae8124c3bba",
+          "hash": "md5:96afe130405d529644c25b6ebbb0425a",
+          "documentType": "qualificationDocuments",
+          "title": "18 ГЛ щодо заміни товару.pdf",
+          "description": "SHA1:6fb2913afde60c9c4c38d4bb9a5841f68627aab9;SHA2-384:aea6d2028162010695d48c7e258305020da581bc27bb25c5eccaf64e295abe1f9e6f91adfe419bf2890b8d11ab48492e;Antivirus: ESET Antivirus,fids:28b55c8d5f39404cb16475e00c6f12b0:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/16fccdd4db304b48adbfcdf283ebc332?Signature=THVNMPbqz7eoEWy%2Flt1E8lkEzkVD0QhL2LLxO1ODMPAyMO3sB4fvXVdFMJTKF5pjmjcsXSF9jcYoPFa8QPkcDA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "9acc7dff7c8841c2a02db3308dc7482c",
+          "hash": "md5:c02e5db4819687ea041f16a9187d6ae7",
+          "documentType": "qualificationDocuments",
+          "title": "19 Довідка щодо врахування нормативно-правових актів.pdf",
+          "description": "SHA1:ffea9c0e5e0bf748c3506f08a4558beb37ddaf27;SHA2-384:7e124b70ac61c561f415cf26111e0e6872920132c66cf8eef83b807c0cf2a4ad0bb6d59446f9a49f667d4c4213277b59;Antivirus: ESET Antivirus,fids:c59775ed706d47a5ba00ab4db37b6cbe:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/922e012bb433415ea3c818cf9f6109a9?Signature=cBa%2FEJ9Yg6BauLN95beHMM910h0YE6xhTFzSkjCjpObFtsD4A6z5O5cnpVUzcbdJ5jHVwAtMas7UTBD2adbpAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "561da11001634d17a09547388062f3f7",
+          "hash": "md5:a8fe9efc57c048cee757861d8ca2b346",
+          "documentType": "qualificationDocuments",
+          "title": "20 Порівняльна характеристика.pdf",
+          "description": "SHA1:bca8fc0f94c60f6635b077124f9832e893cf91ca;SHA2-384:68e860a9320bff99281fa60a3700576f501ba08ab04a2cd0d2bbb03abe2524fb5be32e14c27461404b9f62aed36c6cac;Antivirus: ESET Antivirus,fids:10b7dec8a866446cba8d7c64a90e5605:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/73a72fddb79f4b73b9e05e1a3518df6d?Signature=R2cbFhlO303SFGYy80aYBs5bkn9YjZz2%2Fyl2f4FpSu5rdJYhviW8WP7MfYFXZythRzB%2F65P%2Fn%2BrxnOwiA%2Bb9CA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "5e9ee64f774946bb8f7da5a7a7c0e315",
+          "hash": "md5:9ae2cd912aac7363fda350094a6a92b6",
+          "documentType": "qualificationDocuments",
+          "title": "Договір оренди склада з додатками.pdf",
+          "description": "SHA1:17354c8d99e20271636e3fef59a507be4ea02892;SHA2-384:5e0b8fc751d6dedd8676b6ca8c8695572f72d210929bd83b21d40ab8f27db08e19f0601ce7707a373a5d51f926f3e344;Antivirus: ESET Antivirus,fids:fe2776f018dc420d9506d43b9c9f331c:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b91605df70b942e4b2230e449fcfc3f8?Signature=AldspaFMlGSgZwYDmtJRkUw2zubnKu4APMexC4Q%2BDO0OTvZn1w98byr2gjzHm%2BMH1W4WYTx%2BWfqbUldpZgijBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "413df306df0d4ab7944fbe86e2f77cbb",
+          "hash": "md5:b3907d8dc588ac4171d54c65b7c313e5",
+          "documentType": "qualificationDocuments",
+          "title": "Договір оренди транспорта ДГЕБУАДЗЕ+техпаспорт до14.12.2023.pdf",
+          "description": "SHA1:9d2274cf5a9f22be0dcdba5448a2318fda006ef3;SHA2-384:63b8ae0416c5908df27687aa1e7efb8e2bddffa9c0199a3c1584d3eb3d5fa4d033b3740219a42a0e4241ae0b5b9977f4;Antivirus: ESET Antivirus,fids:3c45c78587d24dd88d8f6e06c02088c8:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/04c5c0684a9c44299ae30de8d5fdadd4?Signature=IMCSGNGmwygoc4rjlfysn%2BJm3yVfv7oF%2FDfJS0C55BwrmOqXVZeR%2BPMh3JALH9JL8YWdVr49NZcVcSAk9HZDAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "343db54c25ce41b999028a4c5f84930f",
+          "hash": "md5:3707e52d66a817d6c79f261b8f500ed1",
+          "documentType": "qualificationDocuments",
+          "title": "Інструкції ч1.pdf",
+          "description": "SHA1:750a3e4da5b8f39212129d1c7e79364cccb70ace;SHA2-384:ad99ee621aa391ebeeccf1bf0a8bec7dbff6b03306623120c0c6c2a71ae1731ec8726fd72fb465ee59d438ff36c62d83;Antivirus: ESET Antivirus,fids:582aa1a2858c487db30c13a47635c8aa:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/50adecee20044df2baf1cb47794fcd31?Signature=hjCeYeIDRopRu6UGkJY3C2dk7mK7IDbvHoS4o0Aq1oidl0NKhE%2FEMB7gPlXoQcUyRE5EVFuWhyH4Ud9s97CfDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "a0085fd874db4cd78d4a4c9571413a0c",
+          "hash": "md5:d2b997a641307f85b5e4d94bf6286b22",
+          "documentType": "qualificationDocuments",
+          "title": "Інструкції ч2.pdf",
+          "description": "SHA1:d82147bb1815903c2d163dd9442caf284ca3ff18;SHA2-384:3763c3b0c58e4eb1676f96026e5bb884aa92847cf15c3dff4ac7fb68d0910f5d6d2125358d555d14dcd3899085d72d28;Antivirus: ESET Antivirus,fids:5b029a9241304f89a55a79bb25ab7333:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d3617e76a09848889936cd9e0f4673fd?Signature=3HoAY0FAElvqq5yycI6F47NjuyE7KO21XYQpHR%2F87rktGnvcDJKEo3dYgl2JUiciVqwMtJw9eZAlXjjQoHe%2FCw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "39b4da1511e14a5e98607be3bfaf0655",
+          "hash": "md5:6ae335dd1607fa76b2d972820af78deb",
+          "documentType": "qualificationDocuments",
+          "title": "Інструкції ч3.pdf",
+          "description": "SHA1:b0eaafa1969c7f841f0c21bd617f0de1e7539e15;SHA2-384:fe7d89733a7da903c5e03dfb5f61e77e10def846668218d3b126659ab446638882d0eded04e37ba471c674aa92d3d0b0;Antivirus: ESET Antivirus,fids:0880348e6f2044f89d3fb910cfecde67:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/17516d2ec40d46d88f92e4262b035086?Signature=jzxuDk7OjsJdyAd68nitGYAAgmIqOfWpJvb52sNLcT%2Fp%2FHNTt%2FpR44HMJ%2FF%2BJU8VsuOS5YxHGEwIhRSPjUzWCg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "5e2c23324c214cc3b47f5f729f9936f7",
+          "hash": "md5:68533bc095cb909b619e2057fc365d35",
+          "documentType": "qualificationDocuments",
+          "title": "РП ч1.pdf",
+          "description": "SHA1:778d47fd1c717cf7fecaa7eb4a9e1ac37d8109ec;SHA2-384:b763cff7da17429621c6a071b304579579c3b37ceb9b22b78bcb6799a6ae50953016b98dace9d2284b767b51eab39879;Antivirus: ESET Antivirus,fids:985b0bf7aefe49b4af63cf97e33ba542:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/776e6fee5d624309bfcdfacfdc0d79b6?Signature=qXWtgq2kyZlLTBqanMXw7%2BfGexBJT7eJWbvXU%2F1%2FTzzJTcvJ4gDozhl7fPN4wpAACFAP7E0vx2GmtPzhZTncDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "cc22313fed2b4bebb8614fd7401d4b93",
+          "hash": "md5:e29d39dbaba4330cd884eeb6a20024df",
+          "documentType": "qualificationDocuments",
+          "title": "РП ч2.pdf",
+          "description": "SHA1:798287c71fe82b969da30f4ce7bc934ba6602171;SHA2-384:2ff598973429e0b0b8b09b14d663988297a781fe31b2d3ff92c809f6202a0f885e68b6b574d9f1565310de8b955e1fd7;Antivirus: ESET Antivirus,fids:c3411dbb2b6f495da326066c60dc3ee6:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a1b2e297ba8e44f6b599dde8905659e5?Signature=EgB0C%2BprLDZ6znwojNImN4VWutTjDj%2F2yCk8%2BT8qe6dwBta5wso13X9m3dNjGDs3bpSbk7HHPLx0MOW7LUZ9CA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "6459d4b53643472b84464af998cc9df9",
+          "hash": "md5:8739148569bcb6ac62c564a6c3c59955",
+          "documentType": "qualificationDocuments",
+          "title": "РП ч3.pdf",
+          "description": "SHA1:9fedc1ffeb4f467fa33f0fd0447c6462783dcb41;SHA2-384:41e165ed338db89bd38bb8e7d6f354f14bf53e12862fe09e40a7f7159d936628ba4af300984f1785b92e3f2ba12f4e1e;Antivirus: ESET Antivirus,fids:f48daaf5a80c47d09453f7ebcffd18be:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f8f5f8887c6646158d848685793c0fec?Signature=%2BUk3NzvpxdN5ATgVP9SSVd%2Fx77OKKgw1DzwzmW4IeYdJXp5VFOQUt5rR36I%2BOokQPslJNrP4Ra26iJir0He7Ag%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "5b3ea4308d674608b0fe78e4a1d52ddd",
+          "hash": "md5:9769f6cf922bdcb994a1eae9f3af22eb",
+          "documentType": "qualificationDocuments",
+          "title": "РП ч4.pdf",
+          "description": "SHA1:3789c14c061ebb13a5e3d0624f2c19726e734e80;SHA2-384:ffe3a9ad2eeeb076101d0c3b07165aa3503f70f96d7923e0230b8538d7adb2a00fecdf2e319f83e8ec0163c08499a1b7;Antivirus: ESET Antivirus,fids:478429cacbc748a88fa715a05ce0a9a8:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/97e2b1039d9840a985edfc034b8fc87a?Signature=ZGFHf1yMt3OQxpZKZIr4TIhqC%2B6gFZZZZDW8lbnG%2BdbQOvQTf%2F23gzriAFs80kQMt5mSUJL%2BkNeTMsJNHJRLCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "7d82c404815f48f088d47ceceb20f54c",
+          "hash": "md5:08cb06dc361ac8218de5c634c5cdbabd",
+          "documentType": "qualificationDocuments",
+          "title": "Сертиф ч1.pdf",
+          "description": "SHA1:46a637702915459f790d53e8f21ac4179f17f219;SHA2-384:691a83bc192191c2e405a611ebc32ea2def44f811b31d9e440439094a6cf3fc82a42d420efc18f662de1e2f66938d01c;Antivirus: ESET Antivirus,fids:d16fbac20f9744e59e2083c1eae6878e:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/35e48cf51c85433495d3e25806dfa171?Signature=2MbKISHbcraZw4Ab7wY%2FsybFLtAA1ysDDrN0upe9tnuWSvcAzX1G9lKARjKTyOw1KxzMgX1CtCyQW0L3zn95AA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "4201396a93e14cfab179b2b03e7752cb",
+          "hash": "md5:a25c2a17c8df32cc45978335692d419e",
+          "documentType": "qualificationDocuments",
+          "title": "Сертиф ч2.pdf",
+          "description": "SHA1:bcf8b55775c6f99395422a9690a43ad0103b1190;SHA2-384:215889c01e1789477cbc288fee8e393ef37dc6b1c78c0e0d1d10ff21afabfc81100c181a62a8da8d2f07c6b6f711dcad;Antivirus: ESET Antivirus,fids:099622a7ef98466599ad3b9a419622b7:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b5677ae87bc848a1b8abfa82622727a0?Signature=1velS9z12j593a4dLzcfqGEqXD1ovWpCw2ZKxk%2F2eV%2B%2BJKouEEoNZf%2FiJyPXQgi7UheIYCy1OLCcaNiYzribBg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "ba02244fbaaa40e1b84b3928e810a2e9",
+          "hash": "md5:6ea1915f5bc10d2ae6d4c5155d2aa668",
+          "documentType": "qualificationDocuments",
+          "title": "Статутні та інші документи.pdf",
+          "description": "SHA1:cb506f6b5e576565e42bb6adb37971a6ccd6175f;SHA2-384:c2c1eca2abf1b705e57195da3c7c003664d487254bf14eb7cba88ac7cb97fdd948b041d68201b8e9c504a4bb54616d62;Antivirus: ESET Antivirus,fids:43fa995e8faa4c1dbd7ae8d2f2c6b162:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1c8002fb21b44f5094994b4dc0226b28?Signature=aDgh0B6nv3ABsbl92SbV%2F8KSdmh3LF9DaRgA57NZlynXVcdhtgRnKMdJ9c2S%2B6vdTJy7UKYViY3w9vQjfb8xAA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "a359d7c0eff14fee85419f5c61157bf0",
+          "hash": "md5:c8197073799fdcd42653a381a3a27bf9",
+          "documentType": "qualificationDocuments",
+          "title": "Технічний паспорт Дойч-Фарм.pdf",
+          "description": "SHA1:a03a5f066bb038ae8046c8c5edec4b1c1cd696d3;SHA2-384:6e67bc302c43f20f80f034944547424b792b2f86d34cafa517de7f2c0235122546ef2fcaf462e29c155473b5aa5dca15;Antivirus: ESET Antivirus,fids:067511f906404409844db789800e3943:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7eb45b39f4ee41979ef35d54be353899?Signature=%2FAc%2BcXrLUuCWotIgwMYlk0RYG%2FhGx1%2FYwilMcAOKCeXaT4d%2FUxEEtBEOHDOZp%2FbqKpb7FOIIyv3PdbugrKhJBg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:26:11.466953+03:00",
+          "dateModified": "2023-08-30T11:26:11.466953+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "id": "36ceb6bec3674efe905328549b0ceae1",
+          "hash": "md5:fd8e29ccd1ceaa5796a8aa117eca3f3e",
+          "title": "sign.p7s",
+          "description": "SHA1:e46770f3a84a79ec6a8401d3744517a81c6dc802;SHA2-384:6c3c8d4b5071b064083ca630e7a1dd32c0563d76ef6cad81e158b3d2bbd9b57ae2626356e2b48bb7faff03553192ce5e;Antivirus: ESET Antivirus,fids:87f3c173e13a4b2aa16fe0157353d19d:fide",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0a15d4683a0c44aabfbf875263f02c9e?Signature=TvzVp4uwLz9Z63Zv0UwpAqz80Z0wfGJ6bAZhB2NYUuDs3FRuge%2FSbl94MUpQlNFWEK%2BedY8onUXDhTOSw3SsBA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T11:36:32.020257+03:00",
+          "dateModified": "2023-08-30T11:36:32.141849+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        }
+      ]
+    },
+    {
+      "tenderers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+          "name_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38218086",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+            "legalName_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ГАЙДАРА, будинок 27, квартира 26",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "01033",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "ТОВ Аметрін ФК",
+            "name_en": "Ametrin FK",
+            "email": "ametrinfk22@gmail.com",
+            "telephone": "380676905796"
+          },
+          "scale": "large"
+        }
+      ],
+      "date": "2023-08-30T14:15:32.355557+03:00",
+      "id": "335ef12f97f140de8c9e6b793ee5beef",
+      "status": "active",
+      "requirementResponses": [
+        {
+          "id": "be602277ef0a4320ac3e824dd79340d9",
+          "requirement": {
+            "id": "25e5d436cfcd4e069582886f467d818c",
+            "title": "Керівник учасника процедури закупівлі не був засуджений за кримінальне правопорушення, вчинене з корисливих мотивів (зокрема, пов’язане з хабарництвом, шахрайством та відмиванням коштів), судимість з якого не знято або не погашено в установленому законом порядку"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.PARTICIPATION_IN_CRIMINAL_ORGANISATION"
+          }
+        },
+        {
+          "id": "70cc89e40e444744858e3f63cc1bbd6b",
+          "requirement": {
+            "id": "70c1612a231245be8d92de79af599596",
+            "title": "Суб’єкт господарювання (учасник процедури закупівлі) протягом останніх трьох років не притягувався до відповідальності за порушення, передбачене пунктом 4 частини другої статті 6, пунктом 1 статті 50 Закону України \"Про захист економічної конкуренції\", у вигляді вчинення антиконкурентних узгоджених дій, що стосуються спотворення результатів тендерів"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.FRAUD"
+          }
+        },
+        {
+          "id": "8947279ff95f4f00a4fd09db60ef3a96",
+          "requirement": {
+            "id": "ccd8f8a8a8b04104993f224f054c7a57",
+            "title": "Відомості про юридичну особу, яка є учасником процедури закупівлі, не внесено до Єдиного державного реєстру осіб, які вчинили корупційні або пов'язані з корупцією правопорушення"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "6d520c5b918942e783ba55a95f632a3f",
+          "requirement": {
+            "id": "cf18931eaa2e4a40a1b029e71a0771b6",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення корупційного правопорушення або правопорушення, пов’язаного з корупцією"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CORRUPTION"
+          }
+        },
+        {
+          "id": "958b16b463414d318f684e514a9baae3",
+          "requirement": {
+            "id": "80108c58956d42fdbb192201704e6e77",
+            "title": "Керівника учасника процедури закупівлі, фізичну особу, яка є учасником процедури закупівлі, не було притягнуто згідно із законом до відповідальності за вчинення правопорушення, пов’язаного з використанням дитячої праці чи будь-якими формами торгівлі людьми"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.CONVICTIONS.CHILD_LABOUR-HUMAN_TRAFFICKING"
+          }
+        },
+        {
+          "id": "27bce090e09948d4bbc8c3152447f374",
+          "requirement": {
+            "id": "965453f8db694c0184c03e933cc07069",
+            "title": "Учасник процедури закупівлі не визнаний у встановленому законом порядку банкрутом та стосовно нього не відкрита ліквідаційна процедура"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.BUSINESS.BANKRUPTCY"
+          }
+        },
+        {
+          "id": "71df65a815484691831cd89350e8e8da",
+          "requirement": {
+            "id": "215c4fc550c646c582f0250babb5dc99",
+            "title": "У Єдиному державному реєстрі юридичних осіб, фізичних осіб - підприємців та громадських формувань присутня інформація, передбачена пунктом 9 частини другої статті 9 Закону України \"Про державну реєстрацію юридичних осіб, фізичних осіб - підприємців та громадських формувань\" (крім нерезидентів)"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "7fccc08251e94f9fb0854b59f9c3b4f3",
+          "requirement": {
+            "id": "de0c142101364fa5a4403dbe001ca910",
+            "title": "Учасник процедури закупівлі або кінцевий бенефіціарний власник, член або учасник (акціонер) юридичної особи — учасника процедури закупівлі не є особою, до якої застосовано санкцію у вигляді заборони на здійснення у неї публічних закупівель товарів, робіт і послуг згідно із Законом України \"Про санкції\""
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.EXCLUSION.NATIONAL.OTHER"
+          }
+        },
+        {
+          "id": "4556048e685044dca3591c243ff869d2",
+          "requirement": {
+            "id": "1bd9b300650c4999b5f512349e15cc29",
+            "title": "Мова тендерної пропозиції українська"
+          },
+          "value": "true",
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.BID.LANGUAGE"
+          }
+        }
+      ],
+      "lotValues": [
+        {
+          "value": {
+            "amount": 33183.6,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": true
+          },
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "date": "2023-08-30T14:15:32.355557+03:00",
+          "status": "active"
+        }
+      ],
+      "selfQualified": true,
+      "documents": [
+        {
+          "id": "aca0258615af42249016c611bc31ed12",
+          "hash": "md5:989628c8b3735c53122503915c6738d9",
+          "documentType": "eligibilityDocuments",
+          "title": "Правоустановчі документи.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b8e625ae746241309bcd3641b1c946d3?Signature=71H%2BrRl%2FLPd5wR%2B9RYQzd9B6ZyCc70HTfC3nAz68OHp90C9JgK1VXlTpc%2F1JtlkOaWuxf9g20pnpRf6o2vHEBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "b30dbc35e9044e98b7f06fc14d2e84ca",
+          "hash": "md5:763282d3fa222f225bb58a7d02ee4cbf",
+          "documentType": "eligibilityDocuments",
+          "title": "Реєстраційні посвідчення.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/61f3f11e30fe43afb41bc669c9720bfa?Signature=p05kruhgvSY3%2BRER8dvPO9V3boVJ%2FG6Qie93HNnb8agwf3LEIKi5NSdgT8fuptdbQjDhhMBVPdP2uIlEpI9KDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "0ad9fb62e5694f25b25aca79e13298cc",
+          "hash": "md5:4efd0b04dcd85595120a0b2a161ddeac",
+          "documentType": "eligibilityDocuments",
+          "title": "Інструкції.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/61973f3a85214c6989be55a4dc4b275c?Signature=jdFwcmEqZWKv2%2F87MRJogVimLlRzJnXowEiFbpArbJXRWFjaUNCcGc5ROLHhABeZmvIKhE2s1LV8E%2BsxkNg%2FDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "be895dca0760469193b8fd736aad8e6a",
+          "hash": "md5:944bca16d1f84f272312df82d0a0c049",
+          "documentType": "eligibilityDocuments",
+          "title": "Технічні вимоги.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b7215c0f092a40b8be46c687edad53c0?Signature=gDhFhq4%2F1Zv1KpW5Oulz%2FSHcSEecJxEL5xLGdkY7oqxESjJhdvRoSjyUIc1OPNsMtdcwUXig7wNIEPLuRA%2FRBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "49e7281e5c5e49dfa036c54f5f17c983",
+          "hash": "md5:59a5fd31b4e0fef916286c611836e565",
+          "documentType": "eligibilityDocuments",
+          "title": "Сертифікати якості.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f1b55e5cbcb949fe9872753a7e2d772d?Signature=ibSw2gcvVXV43AnLBcL2oCH4dyrXEEC8b1fsFdBRzQmh6QmISfFqKoRJ2eP3%2BxyxqkJQpVQQT2tFIMjmQVOYCw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "67566ac288644c5cbdb039f86c75d151",
+          "hash": "md5:53997b3bc277249540eceb525a3a8fd4",
+          "documentType": "eligibilityDocuments",
+          "title": "Інші документи.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/39d3eaa22b60419aae91bc1df710783b?Signature=6YambHIy7atVn1nrPcxt02u%2F7P1i0kfy6vmXalR6VCCmiwaOesgNWpPlaBidrdGamjTo5dPB0zLgR9SeBgr3AQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "4697481c71b2405a96d368e2f346bfed",
+          "hash": "md5:9a4034d05810496840a1bec60efda9fd",
+          "documentType": "eligibilityDocuments",
+          "title": "Кваліфікаційні вимоги.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/81efbcc878c34f8c93d129abf1124ce2?Signature=Hq3pK9PDdjFpirGj7FVvdzMsKc2fFubFkxIzaFXCvZByENHclN2IwsnyPV9wh1GcxqX06ArzmiDVebtFizqbDw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "4c4ffcda94ec4769876418b01eba6624",
+          "hash": "md5:2d11952319175f0e23276d0179e93291",
+          "documentType": "eligibilityDocuments",
+          "title": "Пункт 47 Загальний.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e38f1a8742944681b1c4fcf911315999?Signature=h9LoCNG1%2BcYwSCrFQmiES%2BiUG32tHmwyq9jXpJUUM5Y35w%2FvAWJHJdC5Ksll9yYnys7VJceTlEzyWe7BkDpKAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "2193b07081f241329990e6da74459474",
+          "hash": "md5:e2dec7143648ad5ff6932e3161788cc1",
+          "documentType": "eligibilityDocuments",
+          "title": "Цінова пропозиція.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d5117046d949401c999f6e82cc0c7a6a?Signature=t3iSBzPrAuwT2bxhKyfU6VLDZARjSnQi%2FovuqcTClV14UERODXVQNRHPSfMnNuDDQ6PZko3faa8KZ4oWsMPyBA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:16:14.189274+03:00",
+          "dateModified": "2023-08-30T14:16:14.189274+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "3b7c32aa803d4b9b82cb815073998c52",
+          "hash": "md5:26bca8f4ff5e84bc63aa57d494ce06d2",
+          "documentType": "commercialProposal",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5b2164f19de3491eb818cb38ba61736d?Signature=bP6ijupe1gx9J1X2LmGyxsPYn7Hz5Lgfo0n01NIzJfxhAFJLcF9TkESARKhX5OHXOBHCZ98twqaCDoYUjrwNAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:32:04.820096+03:00",
+          "dateModified": "2023-08-30T14:32:04.820096+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "aec90b1842c3427184b8a8fb648634a0",
+          "hash": "md5:0ea6b4f4013496b7aed0520283752e4c",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/9dd7b8e2807e456faaad757e868a4bbc?Signature=SSQJ5lf1hfs7rAWgnLfqGTP0uOpL9CL1mfUcvVfCNX%2FxVGIbuBCkhSpR5IISnRGsUEozUiD9eaQeAygGezYDAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-08-30T14:33:05.852328+03:00",
+          "dateModified": "2023-08-30T14:33:05.852328+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "91702a3337b74321b61e059180e27d23",
+          "hash": "md5:314ec25c8799f994a70fc957c98d75c6",
+          "documentType": "qualificationDocuments",
+          "title": "Договір.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/60ed0d700226497c83a28d13adcc4ed0?Signature=GtZLXVKWWaw7hLpHQMYs%2Bz%2FLxoilClxzUyXfuQUeCEgPPXQQtJMX0U9%2B9K7vW1crV5ter2gnZo7GSgF02d2HCw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-07T13:38:45.094528+03:00",
+          "dateModified": "2023-09-07T13:38:45.094528+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "aec90b1842c3427184b8a8fb648634a0",
+          "hash": "md5:a02dd622974095af06c71938daed9944",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c79e493d7f30457693632288351aa14c?Signature=TA0bv6%2FkdbdY33vJX6HiwGlDz5fk35up%2F34tFGMoGNKRuMY%2BUaP4vvhP7qgXOyNduH%2BiW35bOjeTi9FFZ8yOCg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-07T13:42:28.596001+03:00",
+          "dateModified": "2023-09-07T13:42:28.596001+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "0700c2c5e9ca4b918203a14a3a876cb5",
+          "hash": "md5:112ad0ee415547f89abeb9fd945406f3",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка пп.2 п. 47 від 04.09.rar",
+          "format": "application/octet-stream",
+          "url": "https://public-docs.prozorro.gov.ua/get/920fc3f2427949d78f03aae5e19089d0?Signature=OeU7%2Bwpyg1BCyzKEejSZnbzjG7Iv06LhAxBTthIb79wkC0Ha4CnLrUSN4NSglqTryJHy6ScFsUu%2BLF056l32DA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:06.660038+03:00",
+          "dateModified": "2023-09-08T16:45:06.660038+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "dfb0c2bbeb9749e6a7139f263878507c",
+          "hash": "md5:f019b2b1d4e3cc4672ff320ba2ed924f",
+          "documentType": "eligibilityDocuments",
+          "title": "абз. 14 п. 47.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3444ac1637fd4be08819214ff49fd58c?Signature=l%2FHjOQYz8mIxbdnbuEoe3gu3nF0X3pj8b2Pb6zSVCqX3awQuoHCCyI1J0Hus4zK%2F5oEB0HmFiUWSNhsHIRvHAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:06.660038+03:00",
+          "dateModified": "2023-09-08T16:45:06.660038+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "ff5393362ccc4163b22c9901e39a5144",
+          "hash": "md5:3efe3bc40b6b65f5ca0cddbf31ccbdad",
+          "documentType": "eligibilityDocuments",
+          "title": "Витяг МВС.rar",
+          "format": "application/octet-stream",
+          "url": "https://public-docs.prozorro.gov.ua/get/0fa9347a6e7c4bdf81b8d19f246ba460?Signature=n0UPcL29Q2nADp8QKk16JErcPnITgR4lFoxBjpzBcNcEUlQ8FuV6kPT6LnHBtu1gdp5KQ9QVRMZ0Excn7Tb1BQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:07.140251+03:00",
+          "dateModified": "2023-09-08T16:45:07.140251+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "43dfc5d84e624d2e8cb0c7693eb615f6",
+          "hash": "md5:2dae6c7dd42360d3e7733826bf08fb15",
+          "documentType": "eligibilityDocuments",
+          "title": "лицензия.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/44603591ed2c444191e74115c3a1de63?Signature=9PGsPn4e5rEOx%2F0dTs2LdFArXacFLAxnEcOr%2BqqaJYj3n2Ix9JRgecWGNGoZBqR7B831uL03%2BBontXeycdyOAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:07.140251+03:00",
+          "dateModified": "2023-09-08T16:45:07.140251+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "2733003b9ce942f4b5487cc6670ffdc6",
+          "hash": "md5:e65d48b8f84446dbdd6f30585c8eb93d",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка пп.3 п. 47 від 04.09.rar",
+          "format": "application/octet-stream",
+          "url": "https://public-docs.prozorro.gov.ua/get/9e5340c5cfc0473bb06c05cbb0ea2b65?Signature=rNZNF1NUW%2BosbjgQjpkHMChdmiRRtIYmKfAy3o70nuLUxhKlSPqL9hZ5b1EJhneeCD0oRJ%2BH3NWdMgc09jRUBA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:07.140251+03:00",
+          "dateModified": "2023-09-08T16:45:07.140251+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "c64268e944a640b6bf22e95194504b50",
+          "hash": "md5:623ca0f4b94dbdea479aa87d1753b39d",
+          "documentType": "eligibilityDocuments",
+          "title": "Протокол.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/eaaa101bdf1e46aa959a9c4c93b0a620?Signature=BS%2F%2FMx6CwXiYUFDuSshD8rtzY%2FcVsngzaS0fBY%2FUnhifEBaxcVpE3dpghHRwBOxvShgQphRrybxJgTDvtzRIAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:07.793458+03:00",
+          "dateModified": "2023-09-08T16:45:07.793458+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "e462a02b92e5454e947a443f9ccfbd08",
+          "hash": "md5:ec3259e7fc06104a647820a5527d0f86",
+          "documentType": "eligibilityDocuments",
+          "title": "Уповноважена особа.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5284beb4ac2c49ad9530f7861918848d?Signature=utTgNPlkwNUyLXN8qcKNV6dS%2F36xzICzAdmQYuuz3U1MavvlEpBzZRUMJas5ZJnr5Q8nxRhYIf4tWSdaloJzDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:45:08.273581+03:00",
+          "dateModified": "2023-09-08T16:45:08.273581+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        },
+        {
+          "id": "aec90b1842c3427184b8a8fb648634a0",
+          "hash": "md5:83837f45c8ab3b366dd23db664b2f20d",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/251549f2431d4c3488fb51e161fcb0c3?Signature=m8Y8L4Zplzo8vbs0eebbkKz2Ni22RMBfJW3MIxGNyh0ViHOAaUeQ34JyLchT6xkX79GWo2aP%2Bk252xSor6cSAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T16:49:01.855157+03:00",
+          "dateModified": "2023-09-08T16:49:01.855157+03:00",
+          "language": "uk",
+          "documentOf": "tender",
+          "confidentiality": "public"
+        }
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "id": "5684c75daa7742c38efd3d9493be1f31",
+      "title": "Не відповідає умовам технічної специфікації та іншим вимогам щодо предмета закупівлі тендерної документації, крім невідповідності в інформації та/або документах, що може бути усунена учасником процедури закупівлі відповідно до пункту 43 Особливостей",
+      "description": "протокол",
+      "status": "unsuccessful",
+      "date": "2023-09-05T10:23:08.394464+03:00",
+      "value": {
+        "amount": 32140.45,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВ \"СТМ-Фарм\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43808856",
+            "legalName": "ТОВ \"СТМ-Фарм\""
+          },
+          "address": {
+            "streetAddress": "вул.Панікахи будинок 2 кімната 405",
+            "locality": "місто Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49040",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Любов Федорівна Леунова",
+            "email": "lleunova@stm-farm.biz",
+            "telephone": "+380673959488"
+          },
+          "scale": "mid"
+        }
+      ],
+      "documents": [
+        {
+          "id": "78402ed7187242c385e9fd751f7132e3",
+          "hash": "md5:ed252fee5f831c12e9e5b096e2819013",
+          "documentType": "registerExtract",
+          "title": "edr_identification.yaml",
+          "format": "application/yaml",
+          "url": "https://public-docs.prozorro.gov.ua/get/919c581c871f4a34a03ed75e6d809804?Signature=8mpaZU5ZDy4qpR8r%2BrKUYUTTGOvbVJ4pOQSV2aACXHblM2yTQBD%2FWoo1JGAzULbbR4zDGt0HUFCm%2BK7IGqpVDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-01T12:53:27.638018+03:00",
+          "dateModified": "2023-09-01T12:53:27.638018+03:00",
+          "language": "uk",
+          "author": "bots",
+          "documentOf": "tender"
+        },
+        {
+          "id": "b888fbe2a83f41689f29e7b13bf273a0",
+          "hash": "md5:f8f0059c06e9879e8bb16354cb37d97e",
+          "title": "Прокол відхилення фарма.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9ca09fa6d0354029a652c7163bdf10ee?Signature=s8MJibgeUYkBf134DPWODoaQhLwQIgSaU8IQ8Jhe1jHP48fZv320wPUODtn5IAj1snLZ8Qj%2BxABZjzWZByq2Cw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-05T10:22:53.327718+03:00",
+          "dateModified": "2023-09-05T10:22:53.327718+03:00",
+          "language": "uk",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "282fed35058843ae98f733e078f4dfd0",
+          "hash": "md5:b31c857090ce21c52140db1ebf79620c",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/8748a2a77f0e4b9fa448204ff42bd3b9?Signature=nLHxBBmMWyywwaeqnpSLmbaBFFYcmSFYzDOSC8iJkVBf1Dv%2F3EgxYr07DCR6ymtoIsoBXC5rJy01x2RlEImMCA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-05T10:23:07.701277+03:00",
+          "dateModified": "2023-09-05T10:23:07.701277+03:00",
+          "language": "uk",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "c6aa76ad489e467c8a4d641911e8c037",
+      "lotID": "660d2eb4e9354aeb802f0577b15d1814",
+      "complaintPeriod": {
+        "startDate": "2023-09-05T10:23:08.394464+03:00",
+        "endDate": "2023-09-11T00:00:00+03:00"
+      },
+      "qualified": false,
+      "eligible": false
+    },
+    {
+      "id": "713cbdbd0d54473fbbf7cb6aa1072fdf",
+      "title": "Визнаний переможцем",
+      "description": "протокол",
+      "status": "active",
+      "date": "2023-09-08T15:31:40.614094+03:00",
+      "value": {
+        "amount": 33183.6,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+          "name_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38218086",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+            "legalName_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ГАЙДАРА, будинок 27, квартира 26",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "01033",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "ТОВ Аметрін ФК",
+            "name_en": "Ametrin FK",
+            "email": "ametrinfk22@gmail.com",
+            "telephone": "380676905796"
+          },
+          "scale": "large"
+        }
+      ],
+      "documents": [
+        {
+          "id": "07920c0e44264f5585095fb096c22467",
+          "hash": "md5:ecb04f545062333faaf8e1d486a2534a",
+          "documentType": "registerExtract",
+          "title": "edr_identification.yaml",
+          "format": "application/yaml",
+          "url": "https://public-docs.prozorro.gov.ua/get/4ccf8bccfad344b688c50f723be6c326?Signature=N8iKrtYMZc4w3e7uVh5kiLnw2mrzewzdyPbWkKSIPAKun65a7TUay%2BVwBEi%2FsSWb2S1TBLH%2FYUGNSfZHLQl%2BDg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-05T10:23:31.404598+03:00",
+          "dateModified": "2023-09-05T10:23:31.404598+03:00",
+          "language": "uk",
+          "author": "bots",
+          "documentOf": "tender"
+        },
+        {
+          "id": "11483651bedb4267aae9d8464bbc0ad1",
+          "hash": "md5:7af409630d800abfbe5b9201fdc7f87a",
+          "title": "Протокол намір фарма.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/59e1fdbb0ead4ce1b69d5b1fdbb06b18?Signature=BHE5dzSp42gXLsVvsMdcqxAz%2B8oyMznORWcE2SZHwrj3RAqrYmtSgzEgWJdeF06ZNK%2B0mVZ7wv9qq751TfOuAg%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T15:31:18.072474+03:00",
+          "dateModified": "2023-09-08T15:31:18.072474+03:00",
+          "language": "uk",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3256df13a91f45d79a0963ea26ca8f4d",
+          "hash": "md5:8571d1131ebe317bfb172ad7f9e27eab",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/dfcb58dd1e844b15ac80522bbb7273b9?Signature=o6UAIzcz1AB7Mlx07hwaly4pLs98P4oR74c8TZgtaWNKkPp5GUfyPTlCxwXWOUOB51Av4ZSIXnnsD2b8Ms22AA%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T15:31:40.017388+03:00",
+          "dateModified": "2023-09-08T15:31:40.017388+03:00",
+          "language": "uk",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d7786a296e9c4c59b729197b65f7cdaa",
+          "hash": "md5:381fa9749fcd1e54f267fc1f06d340a5",
+          "documentType": "register",
+          "title": "napc",
+          "format": "text/plain",
+          "url": "https://public-docs.prozorro.gov.ua/get/b5cafa3bfdfc4adb943ea1a3f6d4d8fb?Signature=Bjc0lyOVZogmNkooEzl4eAhCRgE3PVVarRrFRM43k7YW%2FUpSHS0%2Bo00DavobjfkS9pGb7Z1no6a%2FTHRxfuozAw%3D%3D&KeyID=52462340",
+          "datePublished": "2023-09-08T15:31:51.269092+03:00",
+          "dateModified": "2023-09-08T15:31:51.269092+03:00",
+          "language": "uk",
+          "author": "bots",
+          "documentOf": "tender"
+        }
+      ],
+      "milestones": [
+        {
+          "id": "bb4e49b51d0b4bc7a29e4381f51a4f78",
+          "code": "24h",
+          "dueDate": "2023-09-08T13:21:56.274712+03:00",
+          "description": "На виконання норм статті 29 та статті 26 Закону, а також, пункту 43 Особливостей здійснення публічних закупівель товарів, робіт і послуг для замовників, передбачених Законом України “Про публічні закупівлі”, на період дії правового режиму воєнного стану в Україні та протягом 90 днів з дня його припинення або скасування (далі - Особливості), є необхідність у затвердженні вимоги про усунення невідповідностей в Учасника ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\" поданих у складі тендерної пропозиції наступного змісту:  1.Відповідно до пункту 5 Додатку 2 до тендерної документації зазначено, що Наявність обладнання та матеріально-технічної бази підтверджується довідкою у довільній формі за підписом керівника учасника або уповноваженої ним особи, що містить інформацію про наявність в учасника власних або на умовах договору складських приміщень, та копіями документів на право користування ними. Учасник зазначає про дотримання температурного режиму «холодовий ланцюг» у довідці і повинен підтвердити можливість забезпечення даних умов та надати копію документа/документів на обладнання для забезпечення відповідного температурного режиму (холодильна камера, холодильник, термоконтейнер тощо), або копії паспорта аптечного закладу (структурного підрозділу) Учасник ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"  в складі своєї тендерної пропозиції надав договір оренди б/н від 01.09.2017 року файл під назвою «Кваліфікаційні вимоги.pdf» сторінка 25-33, який надано не в повному обсязі . Учасник ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\" для усунення виявлених порушень повинен надати:  1.Копію документу на право користування обладнанням, а саме  Договір  оренди б/н від 01.09.2017  в повному обсязі. Керуючись п. 43 Особливостей вимагаємо виправити виявлені невідповідності шляхом завантаження виправлених документів на веб-портал Уповноваженого органу за оголошенням № UA-2023-08-23-011329-a на закупівлю код ДК 021:2015:33600000-6 Фармацевтична продукція (Туберкулін (Ammonia; Metamizole sodium; Propranolol; Ascorbic acid (vit C); Viride nitens; Verapamil; Dexketoprofen; Diphenhydramine; Etamsylate; Theophylline; Captopril and diuretics; Ketorolac; Aminocaproic acid; Nikethamide; Caffeine and sodium benzoate; Glyceryl trinitrate; Papaverine; Platyphylline; Rosuvastatin; Budesonide; Pitofenone and analgesics; Electrolytes in combination with other drugs; Comb drug; G-strophanthin; Articaine, combinations; Nifedipine; Nifedipine; Chloropyramine). В разі не виправлення виявленої невідповідності протягом 24 годин, тендерна пропозиція буде відхилена у відповідності до абзацу 5 пункту 1 частини 44 Особливостей.",
+          "date": "2023-09-07T13:21:56.274712+03:00"
+        }
+      ],
+      "bid_id": "335ef12f97f140de8c9e6b793ee5beef",
+      "lotID": "660d2eb4e9354aeb802f0577b15d1814",
+      "complaintPeriod": {
+        "startDate": "2023-09-08T15:31:40.614094+03:00",
+        "endDate": "2023-09-14T00:00:00+03:00"
+      },
+      "complaints": [
+        {
+          "id": "4a98667e29a14015ad261091ae07e002",
+          "complaintID": "UA-2023-08-23-011329-a.c1",
+          "date": "2023-09-14T08:41:40.291222+03:00",
+          "documents": [
+            {
+              "id": "8b68deef934f4ece93b87ab1708e111c",
+              "hash": "md5:c0b83610563273f62f3af5199cd8750b",
+              "title": "Вимога  UA-2023-08-23-011329-a  Усунення ТОВ Аметрін ФК.docx",
+              "format": "text/plain",
+              "url": "https://public-docs.prozorro.gov.ua/get/c4db12ba353242cda8ba9c2d1a738a5b?Signature=T6I8lizh8S3EQ7twv1XZ0OV9TM768sj4kvFd3bT1WPtQlH6i7Xe1bKkJxq1PmtnIUX8obXoTYjslsKBOqYtaBg%3D%3D&KeyID=52462340",
+              "datePublished": "2023-09-12T12:08:12.613235+03:00",
+              "dateModified": "2023-09-12T12:08:12.613255+03:00",
+              "author": "complaint_owner",
+              "documentOf": "tender"
+            }
+          ],
+          "type": "claim",
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "author": {
+            "name": "ТОВ \"СТМ-Фарм\"",
+            "identifier": {
+              "scheme": "UA-EDR",
+              "id": "43808856",
+              "legalName": "ТОВ \"СТМ-Фарм\""
+            },
+            "address": {
+              "streetAddress": "вул.Панікахи будинок 2 кімната 405",
+              "locality": "місто Дніпро",
+              "region": "Дніпропетровська область",
+              "postalCode": "49040",
+              "countryName": "Україна"
+            },
+            "contactPoint": {
+              "name": "Аліна Левченко",
+              "email": "alilevchenko@stm-farm.biz",
+              "telephone": "+380962330282"
+            }
+          },
+          "title": "Вимога на відхилення пропозиції переможця",
+          "description": "Вимога на дискваліфікацію тендерної пропозиції переможця через невідповідність  медико-технічних умов  ",
+          "dateSubmitted": "2023-09-12T12:08:13.084462+03:00",
+          "resolution": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО ПІВДЕННОЇ МІСЬКОЇ РАДИ \"ЦЕНТР ПЕРВИННОЇ МЕДИЧНОЇ ДОПОМОГИ №1 ХАРКІВСЬКОГО РАЙОНУ\" ознайомилось з Вашою вимогою щодо дискваліфікації тендерної пропозиції переможця ТОВ «АМЕТРІН ФК» через невідповідність медико-технічних умов. У відповідь зазначаємо наступне:\nПо першому питанню:\n\tЗамовник, в тендерній документації не зазначено про надання додаткових документів, щодо  підтвердження  біоеквівалентність та біодоступність. Додаток №2 «Інформація про необхідні технічні, якісні та кількісні характеристики предмета закупівлі — технічні вимоги до предмета закупівлі» містить інформацію,  у примітці виключно щодо поняття «еквіваленту» у розумінні даної документації та яким критеріям повинні відповідати лікарські засоби. Тому зауважуємо, що Учасник не повинен був надавати наведені Вами документи та водночас мав законодавче право запропонувати Замовнику еквіваленти. Тому відповідно до перерахованих медико-технічних вимог у тендерній документації, пропозиція учасника ТОВ «АМЕТРІН ФК» (код ЄДРПОУ 38218086)  відповідає умовах технічної специфікації до предмета закупівлі. З боку  Учасника згідно наданих документів «Технічні вимоги» надано таблицю відповідності, в якій, відсутні помилки, які суттєво впливають на предмет закупівлі, а саме у зазначених Вами позиціях  7, 11, 12, 19, 20, 27. \nЩодо другого питання:\nЩодо наданого Учасником ТОВ «АМЕТРІН ФК» лікарського засобу, то він відповідає вимогам щодо еквівалентів, встановленим Замовником:\nНІФЕДИПІН таблетки, вкриті оболонкою, по 10 мг; по 10 таблеток у блістері; по 5 блістерів у пачці з картону  э еквівалентом  Nifedipine Фенігідин 10 мг табл №50 \nЗ приводу суттєвої різниці при всмоктуванні за фармакологічними властивостями препарату, то дана інформація Вами жодним чином не підтверджена. Водночас, Замовник самостійно проаналізував інструкції до вищенаведених препаратів, зокрема, і в частині розділу «Фармакокінетика». Внаслідок аналізу було встановлено, щодо фармакокінетики Фенігідину, що даний лікарський засіб після перорального застосування ніфедипін швидко та майже повністю всмоктується. Біодоступність унаслідок пресистемного метаболізму в печінці становить 50 %. Максимальна концентрація (Tmax) у плазмі крові досягається через 1–3 години після прийому. Ніфедипін метаболізується у стінці кишечнику та в печінці через систему цитохрому Р450 3А4. Метаболіти не проявляють фармакологічної активності. Виділяється з організму у вигляді метаболітів переважно нирками та близько 5–15 % – через кишечник із жовчю. Слідові кількості незміненої речовини (менше 0,1 %) виявлялися у сечі. Період напіввиведення (Т1/2) ніфедипіну з плазми крові становить 2–5 годин.\t\n \tУ свою чергу фармакокінетика Ніфедипіну (який запропонував Учасник) свідчить про те, що при прийомі внутрішньо ніфедипін швидко і майже повністю (більше 90%) абсорбується зі шлунково-кишкового тракту. Біодоступність — майже 50%. Максимальна концентрація у плазмі крові досягається через 1–3 години після прийому. Період напіввиведення — 2–5 годин. Виводиться в основному із сечею у вигляді неактивних метаболітів. Час настання клінічного ефекту: 20 хв — при пероральному прийомі, 5 хв — при сублінгвальному. Тривалість клінічного ефекту — 4–6 годин.\t\n \tТобто після співвідношення та порівняння характеристик обох лікарських засобів на основі інструкції, можна дійти висновку, що оболонка таблетки у лікарському засобі, що запропонував Учасник, жодним чином не впливає на всмоктування за фармакологічними властивостями препарату.\t\n \tОтже, підсумовуючи все вищенаведене, Замовник доходить висновку про відсутність підстав для відхилення тендерної пропозиції ТОВ «АМЕТРІН ФК». З урахуванням проаналізованої інформації, зазначаємо, що пропозиція ТОВ «АМЕТРІН ФК» (код ЄДРПОУ 38218086)  відповідає встановленим вимогам законодавства та  умовам технічної специфікації.",
+          "resolutionType": "declined",
+          "dateAnswered": "2023-09-14T08:41:40.268269+03:00",
+          "status": "answered",
+          "bid_id": "c6aa76ad489e467c8a4d641911e8c037"
+        }
+      ],
+      "qualified": true,
+      "eligible": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "4c449d9b4bee4dd291c4c2784baa637b",
+      "awardID": "713cbdbd0d54473fbbf7cb6aa1072fdf",
+      "contractID": "UA-2023-08-23-011329-a-c1",
+      "contractNumber": "2309/78",
+      "status": "active",
+      "period": {
+        "startDate": "2023-09-18T00:00:00+03:00",
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 33183.6,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 31012.71
+      },
+      "suppliers": [
+        {
+          "name_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\"",
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38218086",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АМЕТРІН ФК\"",
+            "legalName_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"AMETRIN FK\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ГАЙДАРА, будинок 27, квартира 26",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "01033",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "Ametrin FK",
+            "email": "ametrinfk22@gmail.com",
+            "telephone": "380676905796",
+            "name": "ТОВ Аметрін ФК"
+          },
+          "scale": "large"
+        }
+      ],
+      "date": "2023-09-18T11:37:15.080608+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "edaefba189664f09b294f750d3698f5f",
+          "datePublished": "2023-09-18T11:31:42.287978+03:00",
+          "hash": "md5:a729391f971dd4aa1ebecee073b6b2f3",
+          "title": "Дог. фарма 2309-78.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/9474e9fb25dc4593950c2fd4d8115a0a/contracts/4c449d9b4bee4dd291c4c2784baa637b/documents/edaefba189664f09b294f750d3698f5f?download=19ed8de5e5c5469a9177d308bb7fc4ed",
+          "documentOf": "tender",
+          "dateModified": "2023-09-18T11:31:42.287978+03:00",
+          "language": "uk"
+        },
+        {
+          "id": "41290a8c788743d396d4e4ff81510c6f",
+          "datePublished": "2023-09-18T11:37:14.742398+03:00",
+          "hash": "md5:708258241d64c8ec40c3a2fe77e278b5",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/9474e9fb25dc4593950c2fd4d8115a0a/contracts/4c449d9b4bee4dd291c4c2784baa637b/documents/41290a8c788743d396d4e4ff81510c6f?download=f5b8ecd171d2418a84b2ed50f7f6c942",
+          "documentOf": "tender",
+          "dateModified": "2023-09-18T11:37:14.742398+03:00",
+          "language": "uk"
+        }
+      ],
+      "dateSigned": "2023-09-18T00:00:00+03:00",
+      "items": [
+        {
+          "id": "5345d18a85504739a21a876be242b490",
+          "description": "Ammonia",
+          "classification": {
+            "description": "Лікарські засоби для лікування хвороб нервової системи та захворювань органів чуття",
+            "scheme": "ДК021",
+            "id": "33660000-4"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "ammonia",
+              "description": "Ammonia"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "aa068f1b6ae6484ebce2200c9760a8cf",
+          "description": "Metamizole sodium",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "metamizole sodium",
+              "description": "Metamizole sodium"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 20.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "60fe2ea7cf8d4afa84676cdf74226455",
+          "description": "Propranolol",
+          "classification": {
+            "description": "Протигіпертонічні засоби",
+            "scheme": "ДК021",
+            "id": "33622200-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "propranolol",
+              "description": "Propranolol"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 2.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "a00eb3c147304320ab04c3c4885756bf",
+          "description": "Ascorbic acid (vit C)",
+          "classification": {
+            "description": "Вітаміни",
+            "scheme": "ДК021",
+            "id": "33616000-1"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "ascorbic acid (vit c)",
+              "description": "Ascorbic acid (vit C)"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "debbabf560e843c0884a0db37fa7dadb",
+          "description": "Viride nitens",
+          "classification": {
+            "description": "Антисептичні та дезінфекційні засоби",
+            "scheme": "ДК021",
+            "id": "33631600-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "viride nitens",
+              "description": "Viride nitens"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 20.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ac9844042e834fe6878dcbbecb44e87e",
+          "description": "Verapamil",
+          "classification": {
+            "description": "Кардіологічні лікарські засоби",
+            "scheme": "ДК021",
+            "id": "33622100-7"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "verapamil",
+              "description": "Verapamil"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 1.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "34e3d57405dd44bca4f1a274da2b2787",
+          "description": "Dexketoprofen",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "dexketoprofen",
+              "description": "Dexketoprofen"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 25.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "9534f63c5e1a40059641b3a57ed260ff",
+          "description": "Diphenhydramine",
+          "classification": {
+            "description": "Антигістамінні засоби для системного застосування",
+            "scheme": "ДК021",
+            "id": "33675000-2"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "diphenhydramine",
+              "description": "Diphenhydramine"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "0d6165da2cd6456abe5f1f06b56a4d9b",
+          "description": "Etamsylate",
+          "classification": {
+            "description": "Кровоспинні засоби",
+            "scheme": "ДК021",
+            "id": "33621200-1"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "etamsylate",
+              "description": "Etamsylate"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "e0e6e0cfd1f2454f8d4c8fe68f49381e",
+          "description": "Theophylline",
+          "classification": {
+            "description": "Лікарські засоби для лікування захворювань серцево-судинної системи",
+            "scheme": "ДК021",
+            "id": "33622000-6"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "theophylline",
+              "description": "Theophylline"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 20.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "f3477bc361ba4103b3a7ad769817697c",
+          "description": "Captopril and diuretics",
+          "classification": {
+            "description": "Протигіпертонічні засоби",
+            "scheme": "ДК021",
+            "id": "33622200-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "captopril and diuretics",
+              "description": "Captopril and diuretics"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 20.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "6fd97dff24234eccba6bc551606f299f",
+          "description": "Ketorolac",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "ketorolac",
+              "description": "Ketorolac"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "2e0a7dc0eeb24d69b61d17687a2d252e",
+          "description": "Aminocaproic acid",
+          "classification": {
+            "description": "Кровоспинні засоби",
+            "scheme": "ДК021",
+            "id": "33621200-1"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "aminocaproic acid",
+              "description": "Aminocaproic acid"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "bf5bbfaa79574d5fbfda134ff0d59129",
+          "description": "Nikethamide",
+          "classification": {
+            "description": "Кардіологічні лікарські засоби",
+            "scheme": "ДК021",
+            "id": "33622100-7"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "nikethamide",
+              "description": "Nikethamide"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "5510d0675994414c99e395e5b4bd1ba6",
+          "description": "Caffeine and sodium benzoate",
+          "classification": {
+            "description": "Інші лікарські засоби для лікування хвороб нервової системи",
+            "scheme": "ДК021",
+            "id": "33661700-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "caffeine and sodium benzoate",
+              "description": "Caffeine and sodium benzoate"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "8ab3105923934631a7f479b4aa4e0323",
+          "description": "Glyceryl trinitrate",
+          "classification": {
+            "description": "Кардіологічні лікарські засоби",
+            "scheme": "ДК021",
+            "id": "33622100-7"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "glyceryl trinitrate",
+              "description": "Glyceryl trinitrate"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 5.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "17ea9ecb1892440985699761faf3d288",
+          "description": "Papaverine",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "papaverine",
+              "description": "Papaverine"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 30.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "199996b640bb40d78cd832ee3b5d7e10",
+          "description": "Platyphylline",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "platyphylline",
+              "description": "Platyphylline"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 15.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "d309d5aa5f7d46e5ae4eb7b522ec12db",
+          "description": "Rosuvastatin",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "rosuvastatin",
+              "description": "Rosuvastatin"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "d7ac6e670fe3479f93e1cea29b186b93",
+          "description": "Budesonide",
+          "classification": {
+            "description": "Лікарські засоби для лікування обструктивних захворювань дихальних шляхів",
+            "scheme": "ДК021",
+            "id": "33673000-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "budesonide",
+              "description": "Budesonide"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 5.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "a46e9a6129ce49e0be30296bbeeff632",
+          "description": "Pitofenone and analgesics",
+          "classification": {
+            "description": "Анальгетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661200-3"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "pitofenone and analgesics",
+              "description": "Pitofenone and analgesics"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 15.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "87fdf4824be243feb5ca72da7f98fc12",
+          "description": "Electrolytes in combination with other drugs",
+          "classification": {
+            "description": "Інфузійні розчини",
+            "scheme": "ДК021",
+            "id": "33692100-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "electrolytes in combination with other drugs",
+              "description": "Electrolytes in combination with other drugs"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 144.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "08201c71626c47519f73503a79bff256",
+          "description": "Comb drug",
+          "classification": {
+            "description": "Інфузійні розчини",
+            "scheme": "ДК021",
+            "id": "33692100-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "comb drug",
+              "description": "Comb drug"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 5.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "537cead7790b4f7e8d8df6c867bcd93a",
+          "description": "G-strophanthin",
+          "classification": {
+            "description": "Лікарські засоби для лікування захворювань серцево-судинної системи",
+            "scheme": "ДК021",
+            "id": "33622000-6"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "g-strophanthin",
+              "description": "G-strophanthin"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "bc260e28fbce49cfb836f3c9b02acb05",
+          "description": "Articaine, combinations",
+          "classification": {
+            "description": "Анестетичні засоби",
+            "scheme": "ДК021",
+            "id": "33661100-2"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "articaine, combinations",
+              "description": "Articaine, combinations"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 1.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "44b44f3a84ed4512a4377d35d586b0fb",
+          "description": "Nifedipine",
+          "classification": {
+            "description": "Протигіпертонічні засоби",
+            "scheme": "ДК021",
+            "id": "33622200-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "nifedipine",
+              "description": "Nifedipine"
+            }
+          ],
+          "unit": {
+            "name": "Флакон",
+            "code": "VI"
+          },
+          "quantity": 20.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "b6087214e7124ff4bdb7a30cacce9da3",
+          "description": "Nifedipine",
+          "classification": {
+            "description": "Протигіпертонічні засоби",
+            "scheme": "ДК021",
+            "id": "33622200-8"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "nifedipine",
+              "description": "Nifedipine"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 5.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "9619b388bc5d4dc08ca2addf39108067",
+          "description": "Chloropyramine",
+          "classification": {
+            "description": "Антигістамінні засоби для системного застосування",
+            "scheme": "ДК021",
+            "id": "33675000-2"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "chloropyramine",
+              "description": "Chloropyramine"
+            }
+          ],
+          "unit": {
+            "name": "паковання",
+            "code": "PK"
+          },
+          "quantity": 10.0,
+          "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Фаянсовщик, 5",
+            "locality": "смт Буди",
+            "region": "Харківська область",
+            "postalCode": "62456",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "procurementMethodType": "aboveThreshold",
+  "items": [
+    {
+      "id": "5345d18a85504739a21a876be242b490",
+      "description": "Ammonia",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "ammonia",
+          "description": "Ammonia"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Лікарські засоби для лікування хвороб нервової системи та захворювань органів чуття",
+        "scheme": "ДК021",
+        "id": "33660000-4"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "aa068f1b6ae6484ebce2200c9760a8cf",
+      "description": "Metamizole sodium",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "metamizole sodium",
+          "description": "Metamizole sodium"
+        }
+      ],
+      "quantity": 20.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "60fe2ea7cf8d4afa84676cdf74226455",
+      "description": "Propranolol",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "propranolol",
+          "description": "Propranolol"
+        }
+      ],
+      "quantity": 2.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Протигіпертонічні засоби",
+        "scheme": "ДК021",
+        "id": "33622200-8"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "a00eb3c147304320ab04c3c4885756bf",
+      "description": "Ascorbic acid (vit C)",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "ascorbic acid (vit c)",
+          "description": "Ascorbic acid (vit C)"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Вітаміни",
+        "scheme": "ДК021",
+        "id": "33616000-1"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "debbabf560e843c0884a0db37fa7dadb",
+      "description": "Viride nitens",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "viride nitens",
+          "description": "Viride nitens"
+        }
+      ],
+      "quantity": 20.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Антисептичні та дезінфекційні засоби",
+        "scheme": "ДК021",
+        "id": "33631600-8"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ac9844042e834fe6878dcbbecb44e87e",
+      "description": "Verapamil",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "verapamil",
+          "description": "Verapamil"
+        }
+      ],
+      "quantity": 1.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Кардіологічні лікарські засоби",
+        "scheme": "ДК021",
+        "id": "33622100-7"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "34e3d57405dd44bca4f1a274da2b2787",
+      "description": "Dexketoprofen",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "dexketoprofen",
+          "description": "Dexketoprofen"
+        }
+      ],
+      "quantity": 25.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "9534f63c5e1a40059641b3a57ed260ff",
+      "description": "Diphenhydramine",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "diphenhydramine",
+          "description": "Diphenhydramine"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Антигістамінні засоби для системного застосування",
+        "scheme": "ДК021",
+        "id": "33675000-2"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "0d6165da2cd6456abe5f1f06b56a4d9b",
+      "description": "Etamsylate",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "etamsylate",
+          "description": "Etamsylate"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Кровоспинні засоби",
+        "scheme": "ДК021",
+        "id": "33621200-1"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "e0e6e0cfd1f2454f8d4c8fe68f49381e",
+      "description": "Theophylline",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "theophylline",
+          "description": "Theophylline"
+        }
+      ],
+      "quantity": 20.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Лікарські засоби для лікування захворювань серцево-судинної системи",
+        "scheme": "ДК021",
+        "id": "33622000-6"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "f3477bc361ba4103b3a7ad769817697c",
+      "description": "Captopril and diuretics",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "captopril and diuretics",
+          "description": "Captopril and diuretics"
+        }
+      ],
+      "quantity": 20.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Протигіпертонічні засоби",
+        "scheme": "ДК021",
+        "id": "33622200-8"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "6fd97dff24234eccba6bc551606f299f",
+      "description": "Ketorolac",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "ketorolac",
+          "description": "Ketorolac"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "2e0a7dc0eeb24d69b61d17687a2d252e",
+      "description": "Aminocaproic acid",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "aminocaproic acid",
+          "description": "Aminocaproic acid"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Кровоспинні засоби",
+        "scheme": "ДК021",
+        "id": "33621200-1"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "bf5bbfaa79574d5fbfda134ff0d59129",
+      "description": "Nikethamide",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "nikethamide",
+          "description": "Nikethamide"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Кардіологічні лікарські засоби",
+        "scheme": "ДК021",
+        "id": "33622100-7"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "5510d0675994414c99e395e5b4bd1ba6",
+      "description": "Caffeine and sodium benzoate",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "caffeine and sodium benzoate",
+          "description": "Caffeine and sodium benzoate"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Інші лікарські засоби для лікування хвороб нервової системи",
+        "scheme": "ДК021",
+        "id": "33661700-8"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "8ab3105923934631a7f479b4aa4e0323",
+      "description": "Glyceryl trinitrate",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "glyceryl trinitrate",
+          "description": "Glyceryl trinitrate"
+        }
+      ],
+      "quantity": 5.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Кардіологічні лікарські засоби",
+        "scheme": "ДК021",
+        "id": "33622100-7"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "17ea9ecb1892440985699761faf3d288",
+      "description": "Papaverine",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "papaverine",
+          "description": "Papaverine"
+        }
+      ],
+      "quantity": 30.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "199996b640bb40d78cd832ee3b5d7e10",
+      "description": "Platyphylline",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "platyphylline",
+          "description": "Platyphylline"
+        }
+      ],
+      "quantity": 15.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "d309d5aa5f7d46e5ae4eb7b522ec12db",
+      "description": "Rosuvastatin",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "rosuvastatin",
+          "description": "Rosuvastatin"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "d7ac6e670fe3479f93e1cea29b186b93",
+      "description": "Budesonide",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "budesonide",
+          "description": "Budesonide"
+        }
+      ],
+      "quantity": 5.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Лікарські засоби для лікування обструктивних захворювань дихальних шляхів",
+        "scheme": "ДК021",
+        "id": "33673000-8"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "a46e9a6129ce49e0be30296bbeeff632",
+      "description": "Pitofenone and analgesics",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "pitofenone and analgesics",
+          "description": "Pitofenone and analgesics"
+        }
+      ],
+      "quantity": 15.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анальгетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661200-3"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "87fdf4824be243feb5ca72da7f98fc12",
+      "description": "Electrolytes in combination with other drugs",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "electrolytes in combination with other drugs",
+          "description": "Electrolytes in combination with other drugs"
+        }
+      ],
+      "quantity": 144.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Інфузійні розчини",
+        "scheme": "ДК021",
+        "id": "33692100-8"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "08201c71626c47519f73503a79bff256",
+      "description": "Comb drug",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "comb drug",
+          "description": "Comb drug"
+        }
+      ],
+      "quantity": 5.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Інфузійні розчини",
+        "scheme": "ДК021",
+        "id": "33692100-8"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "537cead7790b4f7e8d8df6c867bcd93a",
+      "description": "G-strophanthin",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "g-strophanthin",
+          "description": "G-strophanthin"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Лікарські засоби для лікування захворювань серцево-судинної системи",
+        "scheme": "ДК021",
+        "id": "33622000-6"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "bc260e28fbce49cfb836f3c9b02acb05",
+      "description": "Articaine, combinations",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "articaine, combinations",
+          "description": "Articaine, combinations"
+        }
+      ],
+      "quantity": 1.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Анестетичні засоби",
+        "scheme": "ДК021",
+        "id": "33661100-2"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "44b44f3a84ed4512a4377d35d586b0fb",
+      "description": "Nifedipine",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "nifedipine",
+          "description": "Nifedipine"
+        }
+      ],
+      "quantity": 20.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Протигіпертонічні засоби",
+        "scheme": "ДК021",
+        "id": "33622200-8"
+      },
+      "unit": {
+        "name": "Флакон",
+        "code": "VI"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "b6087214e7124ff4bdb7a30cacce9da3",
+      "description": "Nifedipine",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "nifedipine",
+          "description": "Nifedipine"
+        }
+      ],
+      "quantity": 5.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Протигіпертонічні засоби",
+        "scheme": "ДК021",
+        "id": "33622200-8"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "9619b388bc5d4dc08ca2addf39108067",
+      "description": "Chloropyramine",
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "chloropyramine",
+          "description": "Chloropyramine"
+        }
+      ],
+      "quantity": 10.0,
+      "relatedLot": "660d2eb4e9354aeb802f0577b15d1814",
+      "classification": {
+        "description": "Антигістамінні засоби для системного застосування",
+        "scheme": "ДК021",
+        "id": "33675000-2"
+      },
+      "unit": {
+        "name": "паковання",
+        "code": "PK"
+      },
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Фаянсовщик, 5",
+        "locality": "смт Буди",
+        "region": "Харківська область",
+        "postalCode": "62456",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "lots": [
+    {
+      "id": "660d2eb4e9354aeb802f0577b15d1814",
+      "title": "Ammonia; Metamizole sodium; Propranolol; Ascorbic acid (vit C); Viride nitens; Verapamil; Dexketoprofen; Diphenhydramine; Etamsylate; Theophylline; Captopril and diuretics; Ketorolac; Aminocaproic acid; Nikethamide; Caffeine and sodium benzoate; Glyceryl trinitrate; Papaverine; Platyphylline; Rosuvastatin; Budesonide; Pitofenone and analgesics; Electrolytes in combination with other drugs; Comb drug; G-strophanthin; Articaine, combinations; Nifedipine; Nifedipine; Chloropyramine",
+      "date": "2023-09-18T11:37:15.080608+03:00",
+      "status": "complete",
+      "value": {
+        "amount": 43200.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "minimalStep": {
+        "amount": 216.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "auctionPeriod": {
+        "startDate": "2023-09-01T12:24:20+03:00",
+        "endDate": "2023-09-01T12:53:21.021842+03:00"
+      },
+      "auctionUrl": "https://auctions.prozorro.gov.ua/tenders/9474e9fb25dc4593950c2fd4d8115a0a_660d2eb4e9354aeb802f0577b15d1814"
+    }
+  ],
+  "status": "complete",
+  "complaintPeriod": {
+    "startDate": "2023-08-23T16:38:56.844922+03:00",
+    "endDate": "2023-08-28T00:00:00+03:00"
+  },
+  "id": "9474e9fb25dc4593950c2fd4d8115a0a"
+}

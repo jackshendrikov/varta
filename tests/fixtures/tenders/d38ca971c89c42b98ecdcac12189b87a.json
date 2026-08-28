@@ -1,0 +1,234 @@
+{
+  "title": "Електрична енергія (код 09310000-5 Електрична енергія за ДК-021-2015 «ЄЗС»)",
+  "documents": [
+    {
+      "id": "8963f431288f411ab956215e6ec12b9c",
+      "hash": "md5:34ae0f24760210a0e7a84f7a4a6c0ada",
+      "title": "sign.p7s",
+      "description": "SHA1:2d9c3b0d28b73c5516afe2c42e2244c4dcd6ded6;SHA2-384:be85672d597a1759639246313e16b8b6ec8dd7fbd20bae8bf36babeebf3b143fe430ab8d40293fe0da88a9456a699ceb;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/d8f4255e54884bdeab8886a6db456926?Signature=CFyQU1SKT3XuAz25m4siNDZpg9HC8%2Bw8%2BnY09Hqkh0QVkpNxCQtrYFZPLHJzKTun85E%2BQR0jwil2%2BE8KBsEmDw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-03T15:17:57.059737+02:00",
+      "dateModified": "2022-02-03T15:17:57.059763+02:00",
+      "relatedItem": "d38ca971c89c42b98ecdcac12189b87a",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "Підстава:Відсутність конкуренції з технічних причин. Обґрунтування: постановою НКРЕКП № 429 від 14.06.2018 р. ТОВ «РОЕК» надано ліцензію з постачання електричної енергії споживачу та на якого покладається виконання функції постачальника універсальної послуги на території Рівненської області (відповідно до Постанови НКРЕКП від 26.10.2018 №1268 «Про затвердження Методичних рекомендацій щодо передачі даних побутових та малих непобутових споживачів постачальнику електричної енергії, на якого відповідно до Закону України «Про ринок електричної енергії» покладається виконання функції універсальної послуги на закріпленій території»). Територією ліцензованої діяльності ТОВ «РОЕК», як постачальника універсальних послуг, являється територія Рівненської області, протягом трьох років, починаючи з 01.01.2019 р. Частиною 1 статті 63 Закону України «Про ринок електричної енергії» передбачено, що універсальні послуги надаються постачальником таких послуг виключно побутовим та малим непобутовим споживачам. Відповідно до частини 1 статті 1 Закону України «Про ринок електричної енергії» малий непобутовий споживач - споживач, який не є побутовим споживачем і купує електричну енергію для власного споживання, електроустановки якого приєднані до електричних мереж з договірною потужністю до 50 кВт. А в абз.4 ч.2 ст.63 Законом України «Про ринок електричної енергії» зазначено, що: «…У межах території здійснення діяльності одного постачальника універсальних послуг не допускається здійснення діяльності іншими постачальниками універсальних послуг. Побутові та малі непобутові споживачі мають право на отримання універсальних послуг на недискримінаційних засадах». \nВ наслідок чого договір про постачання електричної енергії постачальником універсальних послуг може бути укладено лише з одним постачальником через відсутність альтернативи, а також те, що ціна на електричну енергію ТОВ «РОЕК», як постачальника універсальної послуги є нижчою, у порівняні з цінами інших постачальників електричної енергії, тобто є економічно вигідною для Замовника і вказує на дотримання принципу «максимальної економії та ефективності» при закупівлі",
+  "date": "2022-02-03T15:21:13.722448+02:00",
+  "dateModified": "2022-02-03T15:21:13.722448+02:00",
+  "tenderID": "UA-2022-02-03-010380-b",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "70154632db314412842e7249cf8dcb6d",
+      "title": "dateOfInvoicing",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "banking"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "6ec8ba71a24144ea828b8ce0d19889ef"
+    }
+  ],
+  "items": [
+    {
+      "id": "028e105b755f49fbad944d87ef286e5a",
+      "description": "Електрична енергія",
+      "quantity": 11300.0,
+      "classification": {
+        "description": "Електрична енергія",
+        "scheme": "ДК021",
+        "id": "09310000-5"
+      },
+      "unit": {
+        "name": "Кіловат-година",
+        "code": "KWH"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Олексія Кірися , 24",
+        "locality": "смт. Млинів",
+        "region": "Рівненська область",
+        "postalCode": "35100",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 75800.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНА УСТАНОВА \"ЦЕНТР З НАДАННЯ СОЦІАЛЬНИХ ПОСЛУГ\" МЛИНІВСЬКОЇ СЕЛИЩНОЇ РАДИ РІВНЕНСЬКОЇ ОБЛАСТІ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "42039538",
+      "legalName": "КОМУНАЛЬНА УСТАНОВА \"ЦЕНТР З НАДАННЯ СОЦІАЛЬНИХ ПОСЛУГ\" МЛИНІВСЬКОЇ СЕЛИЩНОЇ РАДИ РІВНЕНСЬКОЇ ОБЛАСТІ"
+    },
+    "address": {
+      "streetAddress": "вул.Кірися Олексія, будинок 24",
+      "locality": "Млинівський р-н, селище міського типу Млинів",
+      "region": "Рівненська область",
+      "postalCode": "35100",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Микола Василіщук",
+      "email": "rada.mluniv.soc@gmail.com",
+      "telephone": "+380660391774"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "22e63cf34d2342ee855adfa4845e84db",
+      "status": "active",
+      "date": "2022-02-03T15:17:58.132041+02:00",
+      "value": {
+        "amount": 75800.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РІВНЕНСЬКА ОБЛАСНА ЕНЕРГОПОСТАЧАЛЬНА КОМПАНІЯ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "42101003",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РІВНЕНСЬКА ОБЛАСНА ЕНЕРГОПОСТАЧАЛЬНА КОМПАНІЯ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КНЯЗЯ ВОЛОДИМИРА будинок 71-Б",
+            "locality": "місто Рівне",
+            "region": "Рівненська область",
+            "postalCode": "33013",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380362694469"
+          },
+          "scale": "mid"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "7d9260f1c6ce406080b876adcb3ed85b",
+      "contractID": "UA-2022-02-03-010380-b-b1",
+      "contractNumber": "480030902",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-02-01T15:18:00+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РІВНЕНСЬКА ОБЛАСНА ЕНЕРГОПОСТАЧАЛЬНА КОМПАНІЯ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "42101003",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РІВНЕНСЬКА ОБЛАСНА ЕНЕРГОПОСТАЧАЛЬНА КОМПАНІЯ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КНЯЗЯ ВОЛОДИМИРА будинок 71-Б",
+            "locality": "місто Рівне",
+            "region": "Рівненська область",
+            "postalCode": "33013",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380362694469"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-02-03T15:21:13.722448+02:00",
+      "value": {
+        "amount": 75800.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 63167.0
+      },
+      "awardID": "22e63cf34d2342ee855adfa4845e84db",
+      "documents": [
+        {
+          "id": "954cdd686c5946f38016e81a84bf43fb",
+          "hash": "md5:61ce672a1dc926eefb08bbb6d4990226",
+          "documentType": "contractSigned",
+          "title": "Договір 480030902.pdf",
+          "description": "SHA1:e5d4e5402aa267d6809795ff063c56af7ee6a98e;SHA2-384:121014c2d1a7ee1832023faee347a98194cf5385748d002c06b77b4de5c96bf95890a8f5f8f853f4aa21bcdf377ace4e;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8f59bb0a383d496f84928e7bf392ae43?Signature=1QWvqe3eOkjN743EQzdkfmPDDhCWWS3MWJoBOJ%2FmT5pnvXvi067tlMgnk2T7%2FDMaK3cF3Qw%2B6EbFOFZun7z%2FBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:19:50.493700+02:00",
+          "dateModified": "2022-02-03T15:19:50.493727+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "569a298f48bf410d81c2cebf5d5c04ff",
+          "hash": "md5:ace3c55c2e7c97c0b28e10779a817b6d",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/dec2682249ab46eeaab8b491dcfc523e?Signature=Pp%2BlNFkycf3L9ZHPi5vkylDdtvh7s2MgqcdlhwJUYqBpopZZK19YAplbIP0ufJLpip0xhrMJPDEY0S993gu%2FCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:20:49.706148+02:00",
+          "dateModified": "2022-02-03T15:20:49.706166+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "028e105b755f49fbad944d87ef286e5a",
+          "description": "Електрична енергія",
+          "quantity": 11300.0,
+          "classification": {
+            "description": "Електрична енергія",
+            "scheme": "ДК021",
+            "id": "09310000-5"
+          },
+          "unit": {
+            "name": "Кіловат-година",
+            "code": "KWH",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Олексія Кірися , 24",
+            "locality": "смт. Млинів",
+            "region": "Рівненська область",
+            "postalCode": "35100",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-02-03T15:16:52.964037+02:00",
+  "id": "d38ca971c89c42b98ecdcac12189b87a"
+}

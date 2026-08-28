@@ -1,0 +1,6217 @@
+{
+  "description": "Покупець оплачує Постачальнику Товар за фактом поставки протягом 10 (десяти) календарних днів з дня підписання Сторонами видаткової накладної щодо кожної відповідної партії Товару, на підставі виставленого Постачальником рахунку.\nПостачальник зобов’язується забезпечувати заправку автомобілів Покупця через свою мережу АЗС, але не менше однієї заправної станції в кожному адміністративному районі міста Києва.\nПоставка (передача) Товару здійснюється партіями, згідно заявки Замовника протягом 2024 року до 31 грудня 2024 р",
+  "plans": [
+    {
+      "id": "d5bc204a224f484bbad67cb229d73daa"
+    }
+  ],
+  "date": "2024-04-01T22:21:52.329184+03:00",
+  "dateModified": "2024-04-01T22:21:52.329184+03:00",
+  "dateCreated": "2024-03-19T18:17:29.651252+02:00",
+  "tenderID": "UA-2024-03-19-013249-a",
+  "documents": [
+    {
+      "documentType": "contractProforma",
+      "id": "854b30a661894b6a8fe6e1fabf2e247d",
+      "datePublished": "2024-03-19T18:18:11.170286+02:00",
+      "hash": "md5:9870d584ed617c9d55eb6cb745b41aef",
+      "title": "Проект договору 2024.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/a30f9eee002049adb11fb1426b1bc632?Signature=1VTP5M9W0cmeYHckbq8c5ICWYs%2FU35LwnppD9NxB0hgEJKzzqNavTPLJV9hahCpgDeySnKNq1Hsfgl%2FQgURRDQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-03-19T18:18:11.170286+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "documentType": "notice",
+      "id": "b971c74133aa446889d547e90c24820d",
+      "datePublished": "2024-03-19T18:47:58.072572+02:00",
+      "hash": "md5:3f5581a439f970fea23115afba3f48b6",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/53f9d9c270fd4872b135339c08086241?Signature=wQtqCDJANBmgsSCOyLuhD%2FEPf0lUuWMz1ke1UBCYB6qWpaogZe9WqV%2B6vsFKbOMqB5qsUYUiEt0ZJToKgS3GAw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-03-19T18:47:58.072572+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "documentType": "notice",
+      "id": "b971c74133aa446889d547e90c24820d",
+      "datePublished": "2024-03-19T19:09:05.801142+02:00",
+      "hash": "md5:517ad79e3cae5c7f2a4813f4cdc2a91d",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/19225ea6895840738744794c439bdeb9?Signature=2ZeYch%2FhDxYpUArDyv0yrv0jprTNIs3PDiP9UadFEO4J4QH6E%2BCEURpV1I1euYUawlZqhJumIdi%2BjwXHzquuAw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-03-19T19:09:05.801142+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "e-tender.biz",
+  "title": "Дизельне паливо, бензин",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "selective",
+  "procurementMethodType": "priceQuotation",
+  "awardCriteria": "lowestCost",
+  "status": "complete",
+  "agreement": {
+    "id": "67298ddab2a5414e9f288fe53ada7ba7"
+  },
+  "shortlistedFirms": [
+    {
+      "name": "ПМ ВВП \"ПРОТЕХ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "13540086",
+        "legalName": "ПМ ВВП \"ПРОТЕХ\""
+      },
+      "address": {
+        "streetAddress": "б-р Машинобудівників, буд.20",
+        "locality": "м. Краматорськ",
+        "region": "Донецька область",
+        "postalCode": "84313",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Владимир Кравченко",
+        "email": "protech@ukr.net",
+        "telephone": "+380503470960,+380951158070,+380626442212,+380626441717"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "СОЛВІНГ СІСТЕМС",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42524688",
+        "legalName": "ООО \"СОЛВІНГ СІСТЕМС\""
+      },
+      "address": {
+        "streetAddress": "ПРОСПЕКТ СТЕПАНА БАНДЕРИ, будинок 16 А",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "04073",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Николай Хараберюш",
+        "email": "ssystems.tenders@gmail.com",
+        "telephone": "+380955450554"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Сигмус",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23050874",
+        "legalName": "ООО \"Сигмус\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ УСПЕНСЬКО-ТРОЇЦЬКА, будинок 41",
+        "locality": "м. Конотоп",
+        "region": "Сумська область",
+        "postalCode": "41600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергей Степанович Щербань",
+        "email": "tovsigmus@gmail.com",
+        "telephone": "+380544761037"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \"НАФТАТРАНССЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30442560",
+        "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \"НАФТАТРАНССЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "50069, Дніпропетровська обл., місто Кривий Ріг, Саксаганський район, ВУЛИЦЯ МЕДОВА, будинок 48А",
+        "locality": "Кривий Ріг",
+        "region": "Дніпропетровська область",
+        "postalCode": "50069",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Недериця Володимир Миколайович",
+        "email": "GRAD2005@UKR.NET",
+        "telephone": "380679309139"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КВОРУМ-НАФТА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "32938047",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КВОРУМ-НАФТА\""
+      },
+      "address": {
+        "streetAddress": "54003, Миколаївська обл., місто Миколаїв, Центральний район, ВУЛИЦЯ ГРЕЧИШНИКОВА, будинок 52 В",
+        "locality": "Миколаїв",
+        "region": "Миколаївська область",
+        "postalCode": "54003",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Рящина Людмила Миколаївна",
+        "email": "RJ070774@UKR.NET",
+        "telephone": "380668668616",
+        "url": "http://www.kvorum.mk.ua/"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ЗОГ- РІТЕЙЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41224168",
+        "legalName": "ООО \"ЗОГ- РІТЕЙЛ\""
+      },
+      "address": {
+        "streetAddress": "БУЛЬВАР ШЕВЧЕНКА, будинок 28",
+        "locality": "місто Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Володимир Юрійович Черашев",
+        "email": "zogretail@gmail.com",
+        "telephone": "+380505608051"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДНІПРОНЕФТЬ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42516923",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДНІПРОНЕФТЬ\""
+      },
+      "address": {
+        "streetAddress": "51200, Дніпропетровська обл., м.Новомосковськ, вул. Мануїльського,41",
+        "locality": "Новомосковськ",
+        "region": "Дніпропетровська область",
+        "postalCode": "       ",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ємець Андрій Вікторович",
+        "email": "DNIPRONEFT@GMAIL.COM",
+        "telephone": "380965137350"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"С КАРД СЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38605252",
+        "legalName": "ТОВ \"С КАРД СЕРВІС\""
+      },
+      "address": {
+        "streetAddress": " БУЛЬВАР ДРУЖБИ НАРОДІВ, будинок 35",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "01014",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Павло Дробович",
+        "email": "P.DROBOVICH@SOCAR.UA",
+        "telephone": "(067) 690-58-11",
+        "url": "http://scard.ua/"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ГЛОБАЛ СЕЙЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41915030",
+        "legalName": "ООО \"ГЛОБАЛ СЕЙЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЧОРНОВОЛА, будинок 54, офіс 3",
+        "locality": "Києво-Святошинський район, м. Вишневе",
+        "region": "Київська область",
+        "postalCode": "08132",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "АУРЕЛІЯ МАЛІКОВА",
+        "email": "global.sale.global@gmail.com",
+        "telephone": "+380444943111"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "РЕСУРС ЕНЕРГО",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41166955",
+        "legalName": "ООО \"РЕСУРС ЕНЕРГО\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГЛІБА УСПЕНСЬКОГО, будинок 91Б",
+        "locality": "м. Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Габриел Варданян",
+        "email": "tender.resursenergo@gmail.com",
+        "telephone": "+380674321656"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОРГОВИЙ ДІМ \"САН ОЙЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39197130",
+        "legalName": "ООО \"ТОРГОВИЙ ДІМ \"САН ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ РОМЕНА РОЛЛАНА, будинок 12",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61058",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ткаченко Антон",
+        "email": "e.fomenko@sunoil.org",
+        "telephone": "+380958779033",
+        "url": "http://sunoil.org/"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"Вест Кард\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43603592",
+        "legalName": "Товариство з обмеженою відповідальністю \"Вест Кард\"",
+        "legalName_en": "Tovaristvo z obmezhenoyu vidpovidalnistyu \"Vest Kard\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КРЕМЕНЕЦЬКА, будинок 38",
+        "locality": "Луцьк",
+        "region": "Волинська область",
+        "postalCode": "43010",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Грисюк Ольга ",
+        "email": "1Olga.Grisyuk@wog.ua",
+        "telephone": "380673326606"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "Хозсфера",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39712901",
+        "legalName": "ООО \"Хозсфера\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ОТАКАРА ЯРОША, будинок 18, офіс 303",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61045",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Роман Бабенко",
+        "email": "hozsfepa@ukr.net",
+        "telephone": "+380503022078"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Приватне підприємство \"Тінік-Оіл\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37836304",
+        "legalName": "Приватне підприємство \"Тінік-Оіл\"",
+        "legalName_en": "Privatne pidpriyemstvo \"Tinik-Oil\""
+      },
+      "address": {
+        "streetAddress": "Хлібна, 21, кв. 13",
+        "locality": "Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21050",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гуленко Іван Васильович",
+        "name_en": "",
+        "email": "tinikoil@gmail.com",
+        "telephone": "380674330262",
+        "faxNumber": "043267-01-75"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"МАНГО-ГРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39039648",
+        "legalName": "ТОВ \"МАНГО-ГРУП\""
+      },
+      "address": {
+        "streetAddress": "ХРЕСТОВИЙ ПРОВУЛОК, будинок 2, офіс 405",
+        "locality": "м.Київ",
+        "region": "Київська область",
+        "postalCode": "01010",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Таисия Загребельная",
+        "email": "tvzagrebelnaya@unimex.com.ua",
+        "telephone": "+380664798096"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АГРО-СПЕЦ-ТЕХНІКА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40823541",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АГРО-СПЕЦ-ТЕХНІКА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГОГОЛЯ, будинок 3",
+        "locality": "Врадіївський р-н, селище міського типу Врадіївка",
+        "region": "Миколаївська область",
+        "postalCode": "56301",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сігляк Наталя Василівна",
+        "email": "gorizontv@ukr.net",
+        "telephone": "+38 096 402-19-37"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПІДПРИЄМСТВО З ІНОЗЕМНИМИ ІНВЕСТИЦІЯМИ \"АМІК УКРАЇНА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30603572",
+        "legalName": "ПІДПРИЄМСТВО З ІНОЗЕМНИМИ ІНВЕСТИЦІЯМИ \"АМІК УКРАЇНА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ВЕРХНІЙ ВАЛ, будинок 68",
+        "locality": "  м.Київ",
+        "region": "м. Київ",
+        "postalCode": "04071",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "СВЕТЛАНА САВИНА",
+        "email": "ssavina@amicenergy.com.ua",
+        "telephone": "+380504121955",
+        "url": "https://amicenergy.com.ua"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Приватне підприємство Автодізайн",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "24452250",
+        "legalName": "Приватне підприємство Автодізайн",
+        "legalName_en": "Autodesign"
+      },
+      "address": {
+        "streetAddress": "провулок Донбаський,будинок 14",
+        "locality": "Мангушський р-н смт Ялта",
+        "region": "Донецька область",
+        "postalCode": "87450",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Прохоров Геннадій Володимирович",
+        "email": "azk-avia@ukr.net",
+        "telephone": "380503475161"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ОККО КОНТРАКТ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36248687",
+        "legalName": "ЧП \"ОККО КОНТРАКТ\""
+      },
+      "address": {
+        "streetAddress": "вул. Набережно-Хрещатицька 15-17/18",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "04070",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ростислав Бугель",
+        "email": "rbuhel@gng.com.ua",
+        "telephone": "+380932926720"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БІКО - ГРУПА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37857261",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БІКО - ГРУПА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ДНІПРОВСЬКА НАБЕРЕЖНА, будинок 1, квартира 24",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "02152",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Котович Ірина Євгеніївна",
+        "email": "biko_grup@ukr.net",
+        "telephone": "380939377083"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ВЕТУШНЯК НАДІЯ АНАТОЛІЇВНА",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2064524204",
+        "legalName": "ФЛП \"ВЕТУШНЯК НАДІЯ АНАТОЛІЇВНА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КОРАБЕЛЬНА, будинок 25, квартира 64",
+        "locality": "місто Первомайськ",
+        "region": "Миколаївська область",
+        "postalCode": "55200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Чорний",
+        "email": "fop_vetushnyak@ukr.net",
+        "telephone": "+380672036161"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ШАХОВА ЛЮДМИЛА ВОЛОДИМИРІВНА",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2252421304",
+        "legalName": "ФЛП \"ШАХОВА ЛЮДМИЛА ВОЛОДИМИРІВНА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СУВОРОВА, будинок 42",
+        "locality": "Кремінський район, місто Кремінн",
+        "region": "Луганська область",
+        "postalCode": "92900",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Людмила Шахова",
+        "email": "shahov1004@ukr.net",
+        "telephone": "+380958087384"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Люксонн",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "35474377",
+        "legalName": "ООО \"Люксонн\""
+      },
+      "address": {
+        "streetAddress": "пр. Московский, 16",
+        "locality": "м. Харьков",
+        "region": "Харківська область",
+        "postalCode": "61003",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Юрійович Корольов",
+        "email": "lena.luxonn@gmail.com",
+        "telephone": "+380577623405"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Татнєфть - АЗС - Україна",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38194448",
+        "legalName": "ООО \"Татнєфть - АЗС - Україна\""
+      },
+      "address": {
+        "streetAddress": "місто Полтава, вулиця Половки, 62",
+        "locality": "Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36010",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександра Василівна Гришко",
+        "email": "tender@aopnp.com",
+        "telephone": "+380532610128",
+        "url": "http://www.azs.tatneft.ru/azsukr/"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ Діском Юкрейн",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37464769",
+        "legalName": "ТОВ Діском Юкрейн"
+      },
+      "address": {
+        "streetAddress": "Перекопська, 20 оф. 411",
+        "locality": "Херсон",
+        "region": "Херсонська область",
+        "postalCode": "73000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Комісаров Дмитро Миколайович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "diskomukraine@gmail.com",
+        "telephone": "+380552321242",
+        "faxNumber": "+380552321242"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТД МТК",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43621716",
+        "legalName": "ООО \"ТД МТК\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГЛОБИНСЬКА, будинок 2, офіс 207/2",
+        "locality": "місто Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49005",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Менеджер Третій",
+        "email": "mtcmanagerthree@gmail.com",
+        "telephone": "+380678171010"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП Фінвал-Ст",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37238515",
+        "legalName": "ПП Фінвал-Ст"
+      },
+      "address": {
+        "streetAddress": "вул. Театральна. буд 32",
+        "locality": "Херсон",
+        "region": "Херсонська область",
+        "postalCode": "75101",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ратнікова Оксана Сергіївна",
+        "email": "Finvalst@gmail.com",
+        "telephone": "+380505108194"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "СВІТ-ОІЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39798329",
+        "legalName": "ООО \"СВІТ-ОІЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЛЕОНІДА ФЕДОРОВА, будинок 1-А",
+        "locality": "місто Первомайськ",
+        "region": "Миколаївська область",
+        "postalCode": "55200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Александр Чорный",
+        "email": "chornuu.al@ukr.net",
+        "telephone": "+380672036161"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП Ланес",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30146910",
+        "legalName": "ПП Ланес"
+      },
+      "address": {
+        "streetAddress": "вул. Смілянська б.118, оф.406",
+        "locality": "місто Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18008",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Чмих Сергій Михайлович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "lanes@uch.net",
+        "telephone": "+380472638430",
+        "faxNumber": "+380472540483"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІВАЙН ТОРГ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41449359",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІВАЙН ТОРГ\""
+      },
+      "address": {
+        "streetAddress": "49000, Дніпропетровська обл., місто Дніпро, ВУЛИЦЯ МАНДРИКІВСЬКА, будинок 47, офіс 503",
+        "locality": "Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49000  ",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ТОВ \"ЛІВАЙН ТОРГ\"",
+        "email": "LT32@AVIAS.UA",
+        "telephone": "380507596044",
+        "url": "http://www.avias.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "НЄФТЕК СІТІ ОІЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43127829",
+        "legalName": "ООО \"НЄФТЕК СІТІ ОІЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЯКОВА САМАРСЬКОГО, будинок 12А, КАБІНЕТ 2",
+        "locality": " місто Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "NEFTEK CITY",
+        "email": "zukua@i.ua",
+        "telephone": "+380567700152"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТОРГОВИЙ ДІМ АВТОТРАНС-ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36324681",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТОРГОВИЙ ДІМ АВТОТРАНС-ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "36008, Полтавська обл., місто Полтава, Октябрський район, ВУЛ.КАГАМЛИКА, будинок 35",
+        "locality": "Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36008  ",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Савченко Аліна",
+        "email": "ALINANSAVCHENKO@GMAIL.COM",
+        "telephone": "380661421875",
+        "url": "https://avtotransoil.com/"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТОВА КОМПАНІЯ \"АВЕТРА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39274438",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТОВА КОМПАНІЯ \"АВЕТРА\""
+      },
+      "address": {
+        "streetAddress": "43020, Волинська обл., місто Луцьк, ВУЛИЦЯ ЗВ'ЯЗКІВЦІВ, будинок 1",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Чижевська Тетяна",
+        "email": "sebek1000@ukr.net",
+        "telephone": "380663911244",
+        "url": "http://avetra.com.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТАТ ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42759541",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТАТ ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "68001, Одеська обл., місто Чорноморськ, ВУЛИЦЯ ПЕРЕМОГИ, будинок 17",
+        "locality": "Чорноморськ",
+        "region": "Одеська область",
+        "postalCode": "68001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Драч",
+        "email": "tatoil.od@gmail.com",
+        "telephone": "380674888995"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "Закрите акціонерне товариство \"РУР ГРУП С.А.\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "24714833",
+        "legalName": "Закрите акціонерне товариство \"РУР ГРУП С.А.\"",
+        "legalName_en": "Zakrite akcionerne tovaristvo \"RUR GRUP S.A.\""
+      },
+      "address": {
+        "streetAddress": "вул. Червоноармійська, будинок 92",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03105",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Іванова Олена Сергіївна",
+        "email": "osivanova@rurgroup.com",
+        "telephone": "380675213938"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "ІНВЕСТ ЕНЕРГО ТРЕЙДІНГ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40956872",
+        "legalName": "ООО \"ІНВЕСТ ЕНЕРГО ТРЕЙДІНГ\""
+      },
+      "address": {
+        "streetAddress": " ВУЛИЦЯ УГОРНИЦЬКА, будинок 12, корпус 1, квартира 70",
+        "locality": "місто Івано-Франківськ",
+        "region": "Івано-Франківська область",
+        "postalCode": "76002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Петро Кузик",
+        "email": "investenergo.office@gmail.com",
+        "telephone": "+380635460567"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТИТАН-КІРОВОГРАД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37168071",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТИТАН-КІРОВОГРАД\""
+      },
+      "address": {
+        "streetAddress": "Кіровоградська область, місто Кіровоград, вулиця Покровська, будинок 48",
+        "locality": "Кіровоград",
+        "region": "Кіровоградська область",
+        "postalCode": "25006",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Радіонова Тетяна Степанівна",
+        "email": "za_pravovy_dopomogy@ukr.net",
+        "telephone": "+38 067 423-52-58"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ОІЛ ПІВДЕНЬ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43177272",
+        "legalName": "ООО \"ОІЛ ПІВДЕНЬ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СТЕПОВА, будинок 23/25",
+        "locality": "місто Одеса",
+        "region": "Одеська область",
+        "postalCode": "65005",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Александр Иванович",
+        "email": "katral@te.net.ua",
+        "telephone": "+380487318383"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ІДЖІ ГРУП",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40257915",
+        "legalName": "ООО \"ІДЖІ ГРУП\""
+      },
+      "address": {
+        "streetAddress": "вул. ТРАНСПОРТНА, буд. 5А",
+        "locality": "м. Одеса",
+        "region": "Одеська область",
+        "postalCode": "65039",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Жанна Бородіна",
+        "email": "tender@iggroup.com.ua",
+        "telephone": "+380996390423"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ «ГАРАНТ ЕКСПРЕС»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "33574471",
+        "legalName": "ТОВ «ГАРАНТ ЕКСПРЕС»"
+      },
+      "address": {
+        "streetAddress": "вул. Харківська, буд.82, кв.38",
+        "locality": "Чугуїв",
+        "region": "Харківська область",
+        "postalCode": "63503",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Максим Максим Максим",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "marketoil2012@ukr.net",
+        "telephone": "+380685802311",
+        "faxNumber": "+380574642391",
+        "url": "http://www.marshal.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДІОНА АКТИВ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43204976",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДІОНА АКТИВ\"",
+        "legalName_en": "DION ASSETS LIMITED LIABILITY COMPANY"
+      },
+      "address": {
+        "streetAddress": " ВУЛИЦЯ ЧУБАНОВА,  будинок 1",
+        "locality": "Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69118",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Купа Ілля Олегович",
+        "name_en": "KUPA ILLYA",
+        "email": "dionaaktiv@gmail.com",
+        "telephone": "380935458103"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ГРАНДАС",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43619157",
+        "legalName": "ЧП \"ГРАНДАС\""
+      },
+      "address": {
+        "streetAddress": "ПРОСПЕКТ МОСКОВСЬКИЙ будинок 142",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61082",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Лябах",
+        "email": "tender_grandas2020@ukr.net",
+        "telephone": "+380952855572"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"АУРА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30003629",
+        "legalName": "Товариство з обмеженою відповідальністю \"АУРА\""
+      },
+      "address": {
+        "streetAddress": "вул.Урочище Трикутник 1",
+        "locality": "с.Великі Млинівці",
+        "region": "Тернопільська область",
+        "postalCode": "47017",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Федорович Ярослав Любомирович",
+        "email": "f.yaroslav.krem@gmail.com",
+        "telephone": "380673505400",
+        "faxNumber": "",
+        "url": "http://www.e-tender.biz"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "РІАКАР",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42392439",
+        "legalName": "ООО \"РІАКАР\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПАРКОВА, будинок 75-В, квартира 91",
+        "locality": "місто Одеса",
+        "region": "Одеська область",
+        "postalCode": "65031",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Руслан Еганян",
+        "email": "office.riacar@gmail.com",
+        "telephone": "+380509300033"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП \"БІОТУРБО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42292809",
+        "legalName": "ПП \"БІОТУРБО\""
+      },
+      "address": {
+        "streetAddress": "провулок Героїв Бресту будинок 86А офіс 201",
+        "locality": "місто Кременчук",
+        "region": "Полтавська область",
+        "postalCode": "39631",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Веснянко Олександр Миколайович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "bioturbo@ukr.net",
+        "telephone": "+380675305807",
+        "faxNumber": "+380675305807"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ЗАХІДЕНЕРГОПОСТАЧ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "34781258",
+        "legalName": "ООО \"ЗАХІДЕНЕРГОПОСТАЧ\""
+      },
+      "address": {
+        "streetAddress": "вул.Макарова, 44а",
+        "locality": "м. Рівне",
+        "region": "Рівненська область",
+        "postalCode": "33024",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Юлія Березняк",
+        "email": "yulia1983@ukr.net",
+        "telephone": "+380673633980"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЄВРО СМАРТ ПАУЕР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42547705",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЄВРО СМАРТ ПАУЕР\""
+      },
+      "address": {
+        "streetAddress": "02160, м.Київ, Дніпровський район, ПРОСПЕКТ СОБОРНОСТІ, будинок 15,  КАБІНЕТ 219",
+        "locality": " ",
+        "region": "Київська область",
+        "postalCode": "02160",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Овчаренко Олексій Іванович",
+        "email": "OIL.TENDER@BRSM-NAFTA.COM.UA",
+        "telephone": "380678178533"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ФОП Сухіна Денис Олегович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "3233414071",
+        "legalName": "ФОП Сухіна Денис Олегович"
+      },
+      "address": {
+        "streetAddress": "Осипенка 22",
+        "locality": "Подільськ",
+        "region": "Одеська область",
+        "postalCode": "66300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сухіна Денис Олегович",
+        "email": "denissuhina@ukr.net",
+        "telephone": "+380966209134"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПАРУС",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31337633",
+        "legalName": "ООО \"ПАРУС\""
+      },
+      "address": {
+        "streetAddress": "вул. Богдана Ліщини 12б",
+        "locality": "м. Сєвєродонецьк",
+        "region": "Луганська область",
+        "postalCode": "93400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Антоніна Антоніна",
+        "email": "resursparus@gmail.com",
+        "telephone": "+380999774210"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ГЛУСКО-КАРТ УКРАЇНА",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "32489155",
+        "legalName": "ООО \"ГЛУСКО-КАРТ УКРАЇНА\""
+      },
+      "address": {
+        "streetAddress": "Солом'янський район ВУЛИЦЯ СОЛОМ'ЯНСЬКА будинок 11",
+        "locality": "Киев",
+        "region": "м. Київ",
+        "postalCode": "03110",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергей Михайлович",
+        "email": "sergej.guschuk@glusco.swiss",
+        "telephone": "+380503823586",
+        "url": "https://corporate.glusco.swiss"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Вейт-ЛТД",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23118980",
+        "legalName": "ООО \"Вейт-ЛТД\""
+      },
+      "address": {
+        "streetAddress": "вул. Мірошніченка, 13",
+        "locality": "Костянтинівка",
+        "region": "Донецька область",
+        "postalCode": "85107",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ганночка Ігор",
+        "email": "pokablond@ukr.net",
+        "telephone": "+380954110232",
+        "url": "http://route20.ua"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП ТТ-Нафта",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37021932",
+        "legalName": "ПП ТТ-Нафта"
+      },
+      "address": {
+        "streetAddress": "вул. Робоча,6",
+        "locality": "Чернігів",
+        "region": "Чернігівська область",
+        "postalCode": "14001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ріпко Олександр Анатолійович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "bom-bush@ukr.net",
+        "telephone": "+380462723534",
+        "faxNumber": "+380462728598"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ Техно-Нафта Плюс",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40963408",
+        "legalName": "ТОВ Техно-Нафта Плюс"
+      },
+      "address": {
+        "streetAddress": "вул.Миколаївська 51 А",
+        "locality": "Чернівці",
+        "region": "Чернівецька область",
+        "postalCode": "58032",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Коваль Жанна Валеріївна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "zhanna-tehno@ukr.net",
+        "telephone": "+380975139994",
+        "faxNumber": "+380372585611"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"-Автотехсервіс-\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23588912",
+        "legalName": "Товариство з обмеженою відповідальністю \"-Автотехсервіс-\"",
+        "legalName_en": "Tovaristvo z obmezhenoyu vidpovidalnistyu \"-Avtotehservis-\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЗА РУДКОЮ, будинок, 33 офіс 40",
+        "locality": "Тернопіль",
+        "region": "Тернопільська область",
+        "postalCode": "46003",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Зайчук Дмитро Олександрович",
+        "email": "dima@ats.te.ua",
+        "telephone": "380674712707",
+        "faxNumber": ""
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НОРДГАЗ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41174573",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НОРДГАЗ\""
+      },
+      "address": {
+        "streetAddress": "пров. Тбіліський, буд. 4/10 офіс 308Б",
+        "locality": "Київ",
+        "region": "м. Київ",
+        "postalCode": "03055",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анастасія",
+        "email": "vostokgaz.dnepr@gmail.com",
+        "telephone": "+38 066 601-62-00"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ФОП Бондарчук Сергій Антонович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2345100077",
+        "legalName": "ФОП Бондарчук Сергій Антонович"
+      },
+      "address": {
+        "streetAddress": "Залізнична,3",
+        "locality": "Смига",
+        "region": "Рівненська область",
+        "postalCode": "35680",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дідик Наталія Степанівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "Antonovuch@ukr.net",
+        "telephone": "+380981282852",
+        "faxNumber": "+380354624735"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПОДІЛЛЯ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31424406",
+        "legalName": "ЧП \"ПОДІЛЛЯ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГАГАРІНА, будинок 3",
+        "locality": "Городоцький район, селище міського типу Сатанів",
+        "region": "Хмельницька область",
+        "postalCode": "32034",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Володимир Маланчій",
+        "email": "azssatanov@ukr.net",
+        "telephone": "+380980712026"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Маланчій Володимир Йосипович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "1963513232",
+        "legalName": "ФЛП \"Маланчій Володимир Йосипович\""
+      },
+      "address": {
+        "streetAddress": "вул. Шкільна, 8",
+        "locality": "Чемеровецький район, с. Юрківці",
+        "region": "Хмельницька область",
+        "postalCode": "31609",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Володимир Маланчій",
+        "email": "vmalanchsy@ukr.net",
+        "telephone": "+380977563713"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "КОМАНДИТНЕ ТОВАРИСТВО \"БЕРЕЗНІВСЬКИЙ РАЙОННИЙ АГРОТОРГОВИЙ ДІМ І КОМПАНІЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "00906640",
+        "legalName": "КОМАНДИТНЕ ТОВАРИСТВО \"БЕРЕЗНІВСЬКИЙ РАЙОННИЙ АГРОТОРГОВИЙ ДІМ І КОМПАНІЯ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ АНДРІЇВСЬКА, будинок 66 А",
+        "locality": "Березне",
+        "region": "Рівненська область",
+        "postalCode": "34600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Пашковська Мирослава ",
+        "email": "1243berezne@ukr.net",
+        "telephone": "380964774444"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФЕСТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23474189",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФЕСТ\""
+      },
+      "address": {
+        "streetAddress": "КВАРТАЛ СХІДНИЙ, будинок 10, квартира 5",
+        "locality": "Лисичанськ",
+        "region": "Луганська область",
+        "postalCode": "93118",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Образков Валентин Євгенович",
+        "email": "first.ltd@i.ua",
+        "telephone": "380504252592"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПАЛИВНА КОМПАНІЯ \"ПІТ-ЛЕЙН",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39930793",
+        "legalName": "ООО \"ПАЛИВНА КОМПАНІЯ \"ПІТ-ЛЕЙН\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ НАБЕРЕЖНО-ХРЕЩАТИЦЬКА, будинок 7-А",
+        "locality": "м.Київ",
+        "region": "Київська область",
+        "postalCode": "04070",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Юрій Іванов",
+        "email": "tender.pitlane@gmail.com",
+        "telephone": "+380674146312"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "НАДЕЖДА 1988",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43895048",
+        "legalName": "ООО \"НАДЕЖДА 1988\""
+      },
+      "address": {
+        "streetAddress": "вул.Зіньківська, будинок 19Б",
+        "locality": "місто Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36009",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Яна Пилипенко",
+        "email": "yanapilipenko90@gmail.com",
+        "telephone": "+380504012671"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "МП \"Сяйво\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "14052360",
+        "legalName": "МП \"Сяйво\""
+      },
+      "address": {
+        "streetAddress": "вул. Грушевського, буд. 15",
+        "locality": "Теребовлянський р-н, м. Теребовля",
+        "region": "Тернопільська область",
+        "postalCode": "48100",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Галина Петрівна",
+        "email": "sjayvo2016@gmail.com",
+        "telephone": "+380977986589"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ТРАСТОІЛ»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43970774",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ТРАСТОІЛ»"
+      },
+      "address": {
+        "streetAddress": "61033, Харківська обл., місто Харків, вул.Шевченка, будинок 315",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61033",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "123 Алексей",
+        "email": "trustoil-ua@ukr.net",
+        "telephone": "380675761990"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Форсойл",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44144887",
+        "legalName": "ТОВ Форсойл"
+      },
+      "address": {
+        "streetAddress": "вулиця Стуса Василя, будинок 9А, офіс 212",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61054",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Васильцов Максим Володимирович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "forceoil@ukr.net",
+        "telephone": "+380665215610"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"Нафтаторг\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30815686",
+        "legalName": "ТОВ \"Нафтаторг\""
+      },
+      "address": {
+        "streetAddress": "вул.Шутя, 3в",
+        "locality": "Павлоград",
+        "region": "Дніпропетровська область",
+        "postalCode": "51400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дворниченко Андрій Віталійович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "naftatorg2000@gmail.com",
+        "telephone": "+380563200650",
+        "faxNumber": "+380563200650"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ІДЕАЛ ОЙЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43820805",
+        "legalName": "ООО \"ІДЕАЛ ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "вул.13 Десантників, будинок 30",
+        "locality": "місто Вугледар",
+        "region": "Донецька область",
+        "postalCode": "85670",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анастасія Нєчаєвська",
+        "email": "idealoilugledar@gmail.com",
+        "telephone": "+380664314321"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"Параллель-М ЛТД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "24316073",
+        "legalName": "Товариство з обмеженою відповідальністю \"Параллель-М ЛТД\"",
+        "legalName_en": "Tovaristvo z obmezhenoyu vidpovidalnistyu \"Parallel-M LTD\""
+      },
+      "address": {
+        "streetAddress": "бул. Шевченка, 71 а, каб. 901",
+        "locality": "Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69091",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Аллахвердиева Зарине Илгаровна",
+        "email": "a.zarina@parallel.ua",
+        "telephone": "380937268638"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ГАЗТЕКСОЛЮШНЗ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40813910",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ГАЗТЕКСОЛЮШНЗ\""
+      },
+      "address": {
+        "streetAddress": "провулок Серпневий, буд 2",
+        "locality": "Кагарлик",
+        "region": "Київська область",
+        "postalCode": "09200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Вадим Іванович",
+        "email": "bv@evrogaz.com.ua",
+        "telephone": "+380974707970"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43699122",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\""
+      },
+      "address": {
+        "streetAddress": "02166, місто Київ, ВУЛИЦЯ КУРЧАТОВА, будинок 23, квартира 90",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "02166",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олег",
+        "email": "ukrpetrolcentr.tender@gmail.com",
+        "telephone": "380944401884"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "Приватне підприємство \"ЮГ-2000\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31078522",
+        "legalName": "Приватне підприємство \"ЮГ-2000\"",
+        "legalName_en": "Privatne pidpriyemstvo \"YuG-2000\""
+      },
+      "address": {
+        "streetAddress": "вулиця Чехова, буд.106",
+        "locality": "Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18020",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Корецький Юрій Павлович",
+        "email": "ug2000@ukr.net",
+        "telephone": "380676596887"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТА ЮКРЕЙН\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43506209",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТА ЮКРЕЙН\""
+      },
+      "address": {
+        "streetAddress": "вул. Балківська, будинок  52",
+        "locality": "Одеса",
+        "region": "Одеська область",
+        "postalCode": "65006",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Бібік Ольга Антонівна",
+        "email": "OABibik@sarmontgroup.com",
+        "telephone": "380675558869"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "М-7 ТРЕЙД",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44353937",
+        "legalName": "ООО \"М-7 ТРЕЙД\""
+      },
+      "address": {
+        "streetAddress": "Південне шосе, будинок 57, офіс 36",
+        "locality": "місто Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69032",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій  Фінченко 3",
+        "email": "a7mtradeee@gmail.com",
+        "telephone": "+380676107337"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП Демченко О.М.",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "1966016154",
+        "legalName": "ФОП Демченко О.М."
+      },
+      "address": {
+        "streetAddress": "61010, Харківська обл., місто Харків, ВУЛИЦЯ ВЕРНАДСЬКОГО, будинок 1, квартира 21",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61010",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Демченко Олександр М",
+        "email": "UBA197512@GMAIL.COM",
+        "telephone": "380675764227"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИВАТ ОИЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41471850",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРИВАТ ОИЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГОРЬКОГО, будинок 9",
+        "locality": "Рубіжне",
+        "region": "Луганська область",
+        "postalCode": "93001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Попов Анатолій",
+        "email": "PRIVAT.OIL5@GMAIL.COM",
+        "telephone": "380509439288"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ЗАК-ОІЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43875084",
+        "legalName": "ООО \"ЗАК-ОІЛ\""
+      },
+      "address": {
+        "streetAddress": "вул.Верховинська, будинок 1",
+        "locality": "Тячівський р-н, селище міського типу Усть-Чорна",
+        "region": "Закарпатська область",
+        "postalCode": "90520",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Михайло Балабан",
+        "email": "absolut_tc@ukr.net",
+        "telephone": "+380967029616"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Фізична особа-підприємець Мацялко Володимир Васильович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2040200217",
+        "legalName": "Фізична особа-підприємець Мацялко Володимир Васильович"
+      },
+      "address": {
+        "streetAddress": "вулиця Миру буд. 10 кв. 5",
+        "locality": "Кам'янка-Бузька",
+        "region": "Львівська область",
+        "postalCode": "80400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Бусько Ігор Олексійович",
+        "email": "igor.busko@gmail.com",
+        "telephone": "380973834693"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІ-ОС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42416151",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІ-ОС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ Нова, буд.15А",
+        "locality": "Бурштин",
+        "region": "Івано-Франківська область",
+        "postalCode": "77111",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Осташ Віктор",
+        "email": "LIOSCOMPANY@GMAIL.COM",
+        "telephone": "380989648563"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \"АДОРА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31349261",
+        "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \"АДОРА\"",
+        "legalName_en": "PRIVATNE PIDPRIYEMSTVO \"ADORA\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КОРОЛЬОВА, будинок 12, квартира 5",
+        "locality": "Слов'янськ",
+        "region": "Донецька область",
+        "postalCode": "84122",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Павличенко Андрій Вікторович",
+        "name_en": "Pavlychenko Andriy",
+        "email": "adoraslav@gmail.com",
+        "telephone": "380626667187",
+        "url": "http://adora.net.ua/"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ТОРГОВИЙ ДІМ \"ЕВЕРЕДЖ ТРЕЙД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42726537",
+        "legalName": "ТОВ \"ТОРГОВИЙ ДІМ \"ЕВЕРЕДЖ ТРЕЙД\""
+      },
+      "address": {
+        "streetAddress": "вул.Героїв 93-ї бригади, будинок 10, корпус А, ПРИМІЩЕННЯ 1",
+        "locality": "місто Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69114",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр  Прокуда 29",
+        "email": "prokudagostender@gmail.com",
+        "telephone": "+380672486858"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"Нафтогруппа- 2005\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "34094924",
+        "legalName": "ТОВ \"Нафтогруппа- 2005\"",
+        "legalName_en": "TOV \"Naftogruppa- 2005\""
+      },
+      "address": {
+        "streetAddress": "вул.Ватутіна 139 а",
+        "locality": "Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21011",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кітіцин Юрій ",
+        "email": "Bv2005@Ukr.Net",
+        "telephone": "380674309475"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"КМ ЕНЕРДЖІ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43252113",
+        "legalName": "ТОВ \"КМ ЕНЕРДЖІ\""
+      },
+      "address": {
+        "streetAddress": "вул.Рівненська, будинок 107Б",
+        "locality": "Костопільський р-н, місто Костопіль",
+        "region": "Рівненська область",
+        "postalCode": "35001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "КМ ЕНЕРДЖІ ТОВ",
+        "email": "43252113@mail.gov.ua",
+        "telephone": "+380978826442"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "22224160",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛІТ\""
+      },
+      "address": {
+        "streetAddress": "Кіровоградська обл., місто Знам'янка, ВУЛИЦЯ ГЕРОЇВ ЧОРНОБИЛЯ, будинок 4",
+        "locality": "Знам'янка",
+        "region": "Кіровоградська область",
+        "postalCode": "27403",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Метляков Андрій Миколайович",
+        "email": "LIT2214@UKR.NET",
+        "telephone": "380679472507"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ОККО-ПОСТАЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39263391",
+        "legalName": "ТОВ \"ОККО-ПОСТАЧ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ НАБЕРЕЖНО-ХРЕЩАТИЦЬКА, будинок 15-17/18",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "04070",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ростислав Бугель",
+        "email": "rbuhel@gng.com.ua",
+        "telephone": "+380932926720"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛЮКСВЕН РІТЕЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40527818",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛЮКСВЕН РІТЕЙЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГАГАРІНА, будинок 3",
+        "locality": "Васильків",
+        "region": "Київська область",
+        "postalCode": "08600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Однорог Роман",
+        "email": "R.ODNOROG@GMAIL.COM",
+        "telephone": "380674092013",
+        "url": "http://luxwen.com.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ Назарет Транс",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "33625929",
+        "legalName": "ТОВ Назарет Транс"
+      },
+      "address": {
+        "streetAddress": "вул. І.Богуна, 4",
+        "locality": "Хмільник",
+        "region": "Вінницька область",
+        "postalCode": "22000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Вінідіктов Сергій Григорович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "nazaretoil2000@gmail.com",
+        "telephone": "+380433822757",
+        "faxNumber": "+380433822029"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МОТТО КОНТРАКТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42534649",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МОТТО КОНТРАКТ\""
+      },
+      "address": {
+        "streetAddress": "07301, Київська обл., Вишгородський р-н, місто Вишгород, \"Карат\" промисловий майданчик(пн), будинок 5-а, офіс 904-1",
+        "locality": "Вишгород",
+        "region": "Київська область",
+        "postalCode": "07301",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Бураков Максим",
+        "email": "burakovmotto@ukr.net",
+        "telephone": "380505976742"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ ЕЛЕРОН",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "22100995",
+        "legalName": "ТОВ ЕЛЕРОН"
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПРОЕКТНА, будинок 11",
+        "locality": "Ужгород",
+        "region": "Закарпатська область",
+        "postalCode": "88000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дарманюк Андрій Григорович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "kolyabedevlya@gmail.com",
+        "telephone": "+380312613574",
+        "faxNumber": "+380312613574"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ПЕТРОЛЕУМ ПЛЮС»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43907660",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ПЕТРОЛЕУМ ПЛЮС»"
+      },
+      "address": {
+        "streetAddress": "36010, Полтавська обл., місто Полтава, вул.Половки, будинок 64в, кімната 2",
+        "locality": "Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36010",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Головань ",
+        "email": "petroleumplus.ua@gmail.com",
+        "telephone": "380675425409"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЄВРО-КОМЕРС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37059699",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЄВРО-КОМЕРС\""
+      },
+      "address": {
+        "streetAddress": " ВУЛИЦЯ ЛЬВІВСЬКА,  будинок 19",
+        "locality": "Червоноград",
+        "region": "Львівська область",
+        "postalCode": "80100",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Лінинський Тарас Володимирович",
+        "name_en": "Taras Linynskyi",
+        "email": "tendersinfo.eurocommerceltd@gmail.com",
+        "telephone": "380675528401",
+        "url": "http://eurocommerce.com.ua/"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "Товариство з додатковою відповідальністю \"Шумське автотранспортне підприємство 2065\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "14037610",
+        "legalName": "Товариство з додатковою відповідальністю \"Шумське автотранспортне підприємство 2065\""
+      },
+      "address": {
+        "streetAddress": "вулиця І.Франка, будинок 1 А",
+        "locality": "Шумськ",
+        "region": "Тернопільська область",
+        "postalCode": "47100",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ніколайчук Наталія Василівна",
+        "email": "shumsktrans@ukr.net",
+        "telephone": "380989267817"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АРТІКС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43207830",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АРТІКС\""
+      },
+      "address": {
+        "streetAddress": "БУЛЬВАР ШЕВЧЕНКА, будинок 58, квартира 27",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "01032",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гуль Вікторія ",
+        "email": "artiks2023@gmail.com",
+        "telephone": "380959300696"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВИДАЛЬНИСТЮ \"ІНТЕКС ІНВЕСТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39821153",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВИДАЛЬНИСТЮ \"ІНТЕКС ІНВЕСТ\""
+      },
+      "address": {
+        "streetAddress": "вул. Мандриківська, буд. 47, офіс 206/2",
+        "locality": "Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49600  ",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Суворов",
+        "email": "ii7@avias.ua",
+        "telephone": "380800501788"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ГАРАНТ ОЙЛ ГРУПП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "25392923",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ГАРАНТ ОЙЛ ГРУПП\""
+      },
+      "address": {
+        "streetAddress": "37043, Полтавська обл., Пирятинський район, ШЛЯХ КИЇВ-ХАРКІВ, корпус 134КМ",
+        "locality": "Пирятин",
+        "region": "Полтавська область",
+        "postalCode": "37043",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Голубок Світлана",
+        "email": "TENDER-GOG@UKR.NET",
+        "telephone": "380442778557"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"БВС РИТЕЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44098532",
+        "legalName": "ТОВ \"БВС РИТЕЙЛ\""
+      },
+      "address": {
+        "streetAddress": " вул.Зіньківська, будинок 19Б",
+        "locality": "місто Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36009",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Поліна Карачковська",
+        "email": "polinakarachkovskaya43@gmail.com",
+        "telephone": "+380504229182"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП \"Решотка Сергій Павлович\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2401706373",
+        "legalName": "ФОП \"Решотка Сергій Павлович\""
+      },
+      "address": {
+        "streetAddress": "ПРОВУЛОК ШВЕРНИКА, будинок 21",
+        "locality": "місто Кривий Ріг",
+        "region": "Дніпропетровська область",
+        "postalCode": "50083",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Віталій Старкін",
+        "email": "v.starkin@rls.ua",
+        "telephone": "+380981871497"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «БЕНДЖЕН ОПТ»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44457776",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «БЕНДЖЕН ОПТ»"
+      },
+      "address": {
+        "streetAddress": "вул.Конюшинна, будинок 6",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Нецкар Юрій ",
+        "email": "bendgen.opt@gmail.com",
+        "telephone": "380962775317",
+        "url": "https://www.bendgenopt.com/"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ШИПЛЕНД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43979337",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ШИПЛЕНД\""
+      },
+      "address": {
+        "streetAddress": "30447, Хмельницька обл., Шепетівський р-н, село Ленківці, вул.1 Травня, будинок 32",
+        "locality": "Ленківці",
+        "region": "Хмельницька область",
+        "postalCode": "30447",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Петро Коваль",
+        "email": "sheepland@ukr.net",
+        "telephone": "380686216312"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"Інтергаз-5000\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "35899598",
+        "legalName": "ТОВ \"Інтергаз-5000\""
+      },
+      "address": {
+        "streetAddress": "вулиця Незалежності 2 Д",
+        "locality": "місто Бобровиця",
+        "region": "Чернігівська область",
+        "postalCode": "17400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гусак Анатолій Миколайович",
+        "email": "intergaz_5000@ukr.net",
+        "telephone": "+380976306797"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"НЄФТЕК ТРЕЙД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40156582",
+        "legalName": "ТОВ \"НЄФТЕК ТРЕЙД\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ НАБЕРЕЖНА ПЕРЕМОГИ, будинок 10 - К",
+        "locality": "місто Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Ганжа",
+        "email": "neftek@i.ua",
+        "telephone": "+380562318570"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВИРОБНИЧО-ТОРГОВА ФІРМА \"ДАЙНА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "14225518",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВИРОБНИЧО-ТОРГОВА ФІРМА \"ДАЙНА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ОДИНЦОВА, будинок 17-А, кімн.409",
+        "locality": "Чернігів",
+        "region": "Чернігівська область",
+        "postalCode": "14030",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ільєнко Ростислава ",
+        "email": "avushka@ukr.net",
+        "telephone": "380503131330"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП ГРЕЧА",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37151906",
+        "legalName": "ПП ГРЕЧА"
+      },
+      "address": {
+        "streetAddress": "вул. Дзержинського,12",
+        "locality": "місто Ананьїв",
+        "region": "Одеська область",
+        "postalCode": "66400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Загіченко Тетяна Ігорівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "bilhyk@gmail.com",
+        "telephone": "+380965251908",
+        "faxNumber": "+380486321930"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АВТО ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40221297",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АВТО ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "вулиця Шота Руставелі, буд.39/41",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "01033",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Барчедіпонфут Лариса Володимирівна",
+        "email": "trader77@ukr.net",
+        "telephone": "380989898874"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МАКЛАУТ РЕГІОН\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37400380",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МАКЛАУТ РЕГІОН\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ БАЙДИ ВИШНЕВЕЦЬКОГО, будинок 37",
+        "locality": "Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Лисенко Інна ",
+        "email": "a.boyko@mclaut.com",
+        "telephone": "380734746400"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТОРГІВЕЛЬНИЙ ДІМ \"МАГНУМ ТРЕЙД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43254765",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТОРГІВЕЛЬНИЙ ДІМ \"МАГНУМ ТРЕЙД\""
+      },
+      "address": {
+        "streetAddress": "29015, Хмельницька обл., місто Хмельницький, СТАРОКОСТЯНТИНІВСЬКЕ ШОСЕ, будинок 3\"А\", квартира 111",
+        "locality": "Хмельницький",
+        "region": "Хмельницька область",
+        "postalCode": "29015",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Білик",
+        "email": "b_andrey_77@ukr.net",
+        "telephone": "380969308576"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВСТ-ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44882553",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВСТ-ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "село Усатове, вул.Вернидуба, буд. 9-В",
+        "locality": "Одеський р-н",
+        "region": "Одеська область",
+        "postalCode": "67663",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кучма Лілія Олександрівна",
+        "name_en": "LAKuchma",
+        "email": "lakuchma@vesta-oil.com",
+        "telephone": "380503390168",
+        "url": "http://www.vst-oil.com"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"КАРТ МАРКЕТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36908681",
+        "legalName": "ТОВ \"КАРТ МАРКЕТ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ БЕРЕГІВСЬКА-ОБ'ЇЗНА, будинок 11",
+        "locality": "місто Мукачеве",
+        "region": "Закарпатська область",
+        "postalCode": "89600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Альга Алишкевич",
+        "email": "algaalewkevich@gmail.com",
+        "telephone": "+380503220712"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"Альянс Енерго Трейд\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38489035",
+        "legalName": "Товариство з обмеженою відповідальністю \"Альянс Енерго Трейд\""
+      },
+      "address": {
+        "streetAddress": "Старонаводницька, буд. 13, корп. Б, приміщення-офіс 33",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "01015",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Фількін Олег Сергійович",
+        "email": "o.filkin@aet.in.ua",
+        "telephone": "380683030233"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН ОЙЛ ТРЕЙДІНГ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40511614",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН ОЙЛ ТРЕЙДІНГ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ МИРОНОСИЦЬКА, будинок 16",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Костирко Олег Григорович",
+        "email": "skyseer10@gmail.com",
+        "telephone": "380958779033"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КАЯНО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42867334",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КАЯНО\""
+      },
+      "address": {
+        "streetAddress": "03134, м.Київ, ВУЛИЦЯ СІМ'Ї СОСНІНИХ, будинок 3, приміщення 1",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "      0",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "КАЯНО Товариство з обмеженою відповідальністю",
+        "email": "KAYANO@UKR.NET",
+        "telephone": "380972792396"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"Е-ВЕНДОР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43696781",
+        "legalName": "ТОВ \"Е-ВЕНДОР\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГЛІБА УСПЕНСЬКОГО будинок 91Б",
+        "locality": "місто Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21003",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Габриел Варданян",
+        "email": "buh.evendor@gmail.com",
+        "telephone": "+380674321656"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОМПАНІЯ \"МАСТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "34239453",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОМПАНІЯ \"МАСТ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПРЕДСЛАВИНСЬКА, будинок 39",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03150",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олексій Стеценко ",
+        "email": "zaircom@ukr.net",
+        "telephone": "380673482008"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ ВО Дук",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23270736",
+        "legalName": "ТОВ ВО Дук"
+      },
+      "address": {
+        "streetAddress": "м.Львів, вул.Проф.Буйка, 6.",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79034",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гливка Тетяна Петрівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "dyk_lv@i.ua",
+        "telephone": "+380322704588",
+        "faxNumber": "+380322704588"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Алмакс-Авто",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "25156973",
+        "legalName": "ТОВ Алмакс-Авто"
+      },
+      "address": {
+        "streetAddress": "вул. Монастирська, 8",
+        "locality": "Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36020",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Козак Володимир Володимирович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "almaksauto@gmail.com",
+        "telephone": "+380532509078",
+        "faxNumber": "+380532509078"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Верест",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23846567",
+        "legalName": "ТОВ Верест"
+      },
+      "address": {
+        "streetAddress": "вул.Центральна, 16",
+        "locality": "Гірчична",
+        "region": "Хмельницька область",
+        "postalCode": "32460",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Врублевський Едуард Анатолійович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "verest.juryst@gmail.com",
+        "telephone": "+380987361363",
+        "faxNumber": "+380385831645",
+        "url": "http://verest.com.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"УКРНАФТА-ПОСТАЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43012009",
+        "legalName": "ТОВ \"УКРНАФТА-ПОСТАЧ\""
+      },
+      "address": {
+        "streetAddress": "ПРОВУЛОК НЕСТОРІВСЬКИЙ, будинок 3-5",
+        "locality": "м.Київ",
+        "region": "м. Київ",
+        "postalCode": "04053",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Роман Косько",
+        "email": "roman.kosko@postach.ukrnafta.com",
+        "telephone": "+380986930126"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \"КОМПАНІЯ \"ВІКС ОІЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42365563",
+        "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \"КОМПАНІЯ \"ВІКС ОІЛ\""
+      },
+      "address": {
+        "streetAddress": "вул.Павлова Академіка, будинок 120 ОФІС 716",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61054",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "МИЩЕНКО Олена ",
+        "email": "lenami082008@ukr.net",
+        "telephone": "380675713520"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44583284",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\""
+      },
+      "address": {
+        "streetAddress": "вул.Роллана Ромен, будинок 12",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61058",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Лободіна Юлія ",
+        "email": "sanstrimsistems@gmail.com",
+        "telephone": "380676114420"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СЕНТАЙМ ГРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44021585",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СЕНТАЙМ ГРУП\""
+      },
+      "address": {
+        "streetAddress": "вул. Бойко-Павлова, 104",
+        "locality": "Циблі",
+        "region": "Київська область",
+        "postalCode": "08454",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ілля Купа ",
+        "email": "senttimegroup@gmail.com",
+        "telephone": "380935458103"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ПРОНАФТОСЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44426046",
+        "legalName": "ТОВ \"ПРОНАФТОСЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "вул.Амосова Миколи, будинок 26А, 401(3)",
+        "locality": "Вінницький р-н, місто Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21036",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Людмила Смашнюк",
+        "email": "pns.lsmashnyuk@gmail.com",
+        "telephone": "+380674310915"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ВБК-НАФТА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39108119",
+        "legalName": "ТОВ \"ВБК-НАФТА\""
+      },
+      "address": {
+        "streetAddress": "вул.Шевченка, будинок 21",
+        "locality": "Бердичівський р-н, село Вчорайше",
+        "region": "Житомирська область",
+        "postalCode": "13610",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Калінчук Юрій",
+        "email": "vbc.nafta@ukr.net",
+        "telephone": "+380677833593"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"СТ-ГУТА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41316253",
+        "legalName": "ТОВ \"СТ-ГУТА\""
+      },
+      "address": {
+        "streetAddress": "вул. Степанченка Василя, будинок 5",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "03142",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Євгеній Гнатюк",
+        "email": "st-guta@ukr.net",
+        "telephone": "+380977196144"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛЮКС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "14037751",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛЮКС\""
+      },
+      "address": {
+        "streetAddress": "вул. Д. Галицького, буд. 85",
+        "locality": "Підволочиський р-н, селище міського типу Підволочиськ",
+        "region": "Тернопільська область",
+        "postalCode": "47800",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Белошицький Анатолій Аркадійович",
+        "email": "office_lux@online.ua",
+        "telephone": "380979077706"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП Мобілтранс.",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40808771",
+        "legalName": "ПП Мобілтранс."
+      },
+      "address": {
+        "streetAddress": "вул.Лісна, 3",
+        "locality": "село Тетерівка",
+        "region": "Житомирська область",
+        "postalCode": "12420",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Копаниця Володимир Григорович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "mobiltrans-zt@ukr.net",
+        "telephone": "+380932807452",
+        "faxNumber": "+380412341579"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Магістр - Д",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "21141124",
+        "legalName": "ТОВ Магістр - Д"
+      },
+      "address": {
+        "streetAddress": "Вул.Кн.Острозького 47а",
+        "locality": "Тернопіль",
+        "region": "Тернопільська область",
+        "postalCode": "46006",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Джумага Олег Михайлович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "mpmagistr@ukr.net",
+        "telephone": "+380505369223",
+        "faxNumber": "+380505369223"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"Ентерпрайз - ІФ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44865318",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"Ентерпрайз - ІФ\""
+      },
+      "address": {
+        "streetAddress": "вул.Хоткевича Гната, будинок 75, квартира 32,",
+        "locality": "Івано-Франківськ",
+        "region": "Івано-Франківська область",
+        "postalCode": "76002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Палько Андрій Васильович",
+        "email": "enterprise.if.ua@gmail.com",
+        "telephone": "380506748081"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БЕТРІАТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44779292",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БЕТРІАТ\""
+      },
+      "address": {
+        "streetAddress": "вул.Парково-Сирецька, будинок 12-А, офіс 2",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "04112",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ребренюк олена Сергіївна",
+        "email": "helen.rebreniuk@gmail.com",
+        "telephone": "380673525202"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ ПРАЙД",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31535320",
+        "legalName": "ТОВ ПРАЙД"
+      },
+      "address": {
+        "streetAddress": "Солом'янська, 11",
+        "locality": "Київ",
+        "region": "м. Київ",
+        "postalCode": "03110",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ковпан Сергій Анатолійович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "Sergiy.Kovpan@oiltrading.com.ua",
+        "telephone": "+380443540267",
+        "url": "http://cards.oiltrading.com.ua"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВОГ РЕСУРС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43258487",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВОГ РЕСУРС\""
+      },
+      "address": {
+        "streetAddress": "вул. Єршова, будинок 1",
+        "locality": "Луцьк",
+        "region": "Волинська область",
+        "postalCode": "43023",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Щавій Людмила Володимирівна",
+        "email": "1lyuda.schaviy@wog.ua",
+        "telephone": "380673342942"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПАВЕР-ЕКО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44855802",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПАВЕР-ЕКО\"",
+        "legalName_en": "POWER-ECO LIMITED LIABILITY COMPANY (POWER-ECO LLC)"
+      },
+      "address": {
+        "streetAddress": "вул.Леваневського, будинок 83А",
+        "locality": "Біла Церква",
+        "region": "Київська область",
+        "postalCode": "09100",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дорош Юрій Володимирович",
+        "email": "powereco.bc@gmail.com",
+        "telephone": "380992020001"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП \"Д-ГОЛД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42820830",
+        "legalName": "ПП \"Д-ГОЛД\""
+      },
+      "address": {
+        "streetAddress": "вул.Вороніна 1/2",
+        "locality": "Братське",
+        "region": "Миколаївська область",
+        "postalCode": "55401",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Бондаренко Тетяна Вікторівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "42820830@ukr.net",
+        "telephone": "+380985103697"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІД ОІЛ СЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44339446",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІД ОІЛ СЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "вул.Кобринських, будинок 2 Б",
+        "locality": "Снятин",
+        "region": "Івано-Франківська область",
+        "postalCode": "78301",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Герещук Микола Богданович",
+        "email": "zahid.oil.service@gmail.com",
+        "telephone": "380502217788"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОДІЛЛЯ ТРАНС НАФТА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43544417",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОДІЛЛЯ ТРАНС НАФТА\""
+      },
+      "address": {
+        "streetAddress": "селище міського типу Віньківці, вул.Володимирська, буд. 1а",
+        "locality": "Хмельницький р-н",
+        "region": "Хмельницька область",
+        "postalCode": "32500",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кухарський Влад ",
+        "name_en": "Kukharskyi Vlad",
+        "email": "p.trans_nafta@ukr.net",
+        "telephone": "380683266223"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПП \"ВАЛВІК 5000\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44725582",
+        "legalName": "ПП \"ВАЛВІК 5000\""
+      },
+      "address": {
+        "streetAddress": "вул.Головна, будинок 61",
+        "locality": "Чернівецький р-н, місто Чернівці",
+        "region": "Чернівецька область",
+        "postalCode": "58002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Юлія Годнюк",
+        "email": "valvik5000@ukr.net",
+        "telephone": "+380660568506"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАУКОВО-КОНСАЛТИНГОВА ФІРМА \"АГРОНАФТАСЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "34280302",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАУКОВО-КОНСАЛТИНГОВА ФІРМА \"АГРОНАФТАСЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "вулиця Івана Франка, будинок 31",
+        "locality": "Луцький район, місто Луцьк",
+        "region": "Волинська область",
+        "postalCode": "43016",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сефер Олена ",
+        "email": "nkfans@ukr.net",
+        "telephone": "380505818975"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"ІНТЕГРАЛ ТЕХНОЛОДЖІЗ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44130722",
+        "legalName": "ТОВ \"ІНТЕГРАЛ ТЕХНОЛОДЖІЗ\""
+      },
+      "address": {
+        "streetAddress": "вул. Костянтинівська, будинок 32, офіс 8",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "04071",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Морозов Сергій Олегович",
+        "email": "integral-2021@ukr.net",
+        "telephone": "+380631803125"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТА - ЕКСПРЕС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41138032",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТА - ЕКСПРЕС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ВОЛОДИМИРСЬКА, будинок 1А",
+        "locality": "Віньковецький р-н, селище міського типу Віньківці",
+        "region": "Хмельницька область",
+        "postalCode": "32500",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Огниста Алла Василівна",
+        "email": "nafta_expres@ukr.net",
+        "telephone": "380970826704"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"РУТА НОВА - К\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "33757245",
+        "legalName": "ТОВ \"РУТА НОВА - К\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КУБИШКІНА, будинок 20",
+        "locality": "Кілійський р-н, місто Кілія",
+        "region": "Одеська область",
+        "postalCode": "68300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Наталя Ігнатенко",
+        "email": "rutakiliya@gmail.com",
+        "telephone": "+380963683507"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП Янчук Іван Васильович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2817606550",
+        "legalName": "ФОП Янчук Іван Васильович"
+      },
+      "address": {
+        "streetAddress": "вул.Театральна буд 13",
+        "locality": "Погребище",
+        "region": "Вінницька область",
+        "postalCode": "22200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Янчук Іван Васильович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "2817606550@ukr.net",
+        "telephone": "+380674302181"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЕНЕРДЖІ ГАЗ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40883679",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЕНЕРДЖІ ГАЗ\""
+      },
+      "address": {
+        "streetAddress": "04201, м.Київ, ВУЛИЦЯ КАЛНИШЕВСЬКОГО ПЕТРА, будинок 1",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "04201",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дмитро Волкотруб",
+        "email": "enerdzhigaz@gmail.com",
+        "telephone": "380673419086"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ АГРОПЕТРОТРЕЙД",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38517444",
+        "legalName": "ТОВ АГРОПЕТРОТРЕЙД"
+      },
+      "address": {
+        "streetAddress": "вул. Титова, 5",
+        "locality": "Верхньодніпровськ",
+        "region": "Дніпропетровська область",
+        "postalCode": "51600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Пащенко Сергій Олександрович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "agroptr@gmail.com",
+        "telephone": "+380565831888",
+        "faxNumber": "+380565860041"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП \"ТУРБО-ПАЛИВО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44482853",
+        "legalName": "ПП \"ТУРБО-ПАЛИВО\""
+      },
+      "address": {
+        "streetAddress": "вул.Першотравнева, будинок 20-А, офіс 306",
+        "locality": "місто Кременчук",
+        "region": "Полтавська область",
+        "postalCode": "39600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр ЛУК'ЯНЕЦЬ",
+        "email": "turbo-palivo@ukr.net",
+        "telephone": "+380977409083"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІДНА СИРОВИННА КОМПАНІЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43469885",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІДНА СИРОВИННА КОМПАНІЯ\""
+      },
+      "address": {
+        "streetAddress": "02091, місто Київ, ВУЛИЦЯ ХАРКІВСЬКЕ ШОСЕ, будинок 164, офіс 2",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "02091",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Реваз Маглакелідзе",
+        "email": "zahidsc2020@ukr.net",
+        "telephone": "380685499701"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СПЕШЛ ТАЙМ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41783437",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СПЕШЛ ТАЙМ\""
+      },
+      "address": {
+        "streetAddress": "Вознесенський узвіз 14 офіс  16/67",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "     04",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Коломієць Сергій",
+        "email": "TOVSPESL@GMAIL.COM",
+        "telephone": "380990212700"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПП \"Інком-М\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36432186",
+        "legalName": "ПП \"Інком-М\""
+      },
+      "address": {
+        "streetAddress": "вул. Олімпійська, 7а",
+        "locality": "Бровари",
+        "region": "Київська область",
+        "postalCode": "07400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Зінченко Валентина Борисівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "income-m@ukr.net",
+        "telephone": "+380459464162",
+        "faxNumber": "+380459464162"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ФОП \"КОКОВІН АНАТОЛІЙ ВАСИЛЬОВИЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2631301770",
+        "legalName": "ФОП \"КОКОВІН АНАТОЛІЙ ВАСИЛЬОВИЧ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СУМГАЇТСЬКА, будинок 28, квартира 87",
+        "locality": "місто Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18024",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анатолій Коковін",
+        "email": "kokovinck@gmail.com",
+        "telephone": "+380676834592"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ОРІОН\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "24834968",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ОРІОН\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЛІСОВА, будинок 7",
+        "locality": "Коропський р-н, селище міського типу Короп",
+        "region": "Чернігівська область",
+        "postalCode": "16200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ростислава Ільєнко ",
+        "email": "slavaprorok286@gmail.com",
+        "telephone": "380973472013"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОМПАНІЯ ЮНЕКС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42471605",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОМПАНІЯ ЮНЕКС\""
+      },
+      "address": {
+        "streetAddress": "місто Київ,  вул. Шолуденка, буд. 3",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "04116",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Рудник Антон",
+        "email": "info@yunex.com.ua",
+        "telephone": "380950993943",
+        "url": "https://yunex.com.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВІНСТРОЙСЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44226634",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВІНСТРОЙСЕРВІС\"",
+        "legalName_en": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВІНСТРОЙСЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "вул. Артинова Архітектора, будинок 46, офіс 14",
+        "locality": "Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21050",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Мойсеєв Петро Васильович",
+        "email": "dimapov@i.ua",
+        "telephone": "380509776361"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ФОП Теслюк Василь Петрович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2627303454",
+        "legalName": "ФОП Теслюк Василь Петрович"
+      },
+      "address": {
+        "streetAddress": "м.Чортків, вул.Незалежності 68Б",
+        "locality": "Чортків",
+        "region": "Тернопільська область",
+        "postalCode": "48501",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Теслюк Василь Петрович",
+        "email": "tesluyk@ukr.net",
+        "telephone": "+380355751264",
+        "faxNumber": "+380355751264"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «Петроліз»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44665639",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «Петроліз»"
+      },
+      "address": {
+        "streetAddress": "будинок 37, вул.Шевченка (Шевченківський, Соборний райони)",
+        "locality": "Дніпро",
+        "region": "Дніпропетровська область",
+        "postalCode": "49044",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Красовський Олександр ",
+        "email": "petrolizpetroliz@gmail.com",
+        "telephone": "380990456751"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"СОТА1\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43593553",
+        "legalName": "ТОВ \"СОТА1\""
+      },
+      "address": {
+        "streetAddress": "вул Шевченка 88 А",
+        "locality": "Корсунь-Шевченківський",
+        "region": "Черкаська область",
+        "postalCode": "19402",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Генераленко Олександр Миколайович",
+        "email": "cota1@ukr.net",
+        "telephone": "+380986615100"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ОІЛ КАРТ СЕРВІС»",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44355507",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «ОІЛ КАРТ СЕРВІС»"
+      },
+      "address": {
+        "streetAddress": "61070, Харківська обл., місто Харків, вул.Чкалова, будинок 2-Б",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61070",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ОІЛ КАРТ СЕРВИС ТОВ",
+        "email": "oilcartservice@gmail.com",
+        "telephone": "380674345107, 380956283532"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП АРС СЕРВІС 22",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44658312",
+        "legalName": "ПП АРС СЕРВІС 22"
+      },
+      "address": {
+        "streetAddress": "вул. Громадська, 60",
+        "locality": "Чернігів",
+        "region": "Чернігівська область",
+        "postalCode": "14037",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Латинін Сергій Аркадієвич",
+        "email": "bom-bush@ukr.net",
+        "telephone": "+380969812971",
+        "faxNumber": "+380462662366"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗОЛОТИЙ СТАНДАРТ К\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39524274",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗОЛОТИЙ СТАНДАРТ К\""
+      },
+      "address": {
+        "streetAddress": "61089, Харківська обл., місто Харків, Орджонікідзевський район, ВУЛИЦЯ ДВАНАДЦЯТОГО КВІТНЯ, будинок 1 А",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61089",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Власов Денис",
+        "email": "Z.STANDARTMAX@UKR.NET",
+        "telephone": "380993288830"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ОЙЛ-ІКС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39981303",
+        "legalName": "ТОВ \"ОЙЛ-ІКС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ІВАНА СЛЬОТИ, будинок 49",
+        "locality": "місто Житомир",
+        "region": "Житомирська область",
+        "postalCode": "10001",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Шлангоф Олександр",
+        "email": "zhitomirpromspecstroy.oil@gmail.com",
+        "telephone": "+380673615182, +380674107014",
+        "url": "https://oil-x.com.ua"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП \"Валентина-2000\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30293276",
+        "legalName": "ПП \"Валентина-2000\""
+      },
+      "address": {
+        "streetAddress": "вулиця Володимирська, 186Б",
+        "locality": "село Білогородка",
+        "region": "Київська область",
+        "postalCode": "08140",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Берестова Наталія Степанівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "valentina2k@i.ua",
+        "telephone": "+380960172202"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "Приватне підприємство \"Ескон\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "13322107",
+        "legalName": "Приватне підприємство \"Ескон\"",
+        "legalName_en": "Private enterprise \"Eskon\""
+      },
+      "address": {
+        "streetAddress": "Миколи Леонтовича 200",
+        "locality": "Тульчин",
+        "region": "Вінницька область",
+        "postalCode": "23600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кондратюк Юрій Григорович",
+        "name_en": "Kondratjuk Jurij Ghryghorovjch",
+        "email": "azseskon@ukr.net",
+        "telephone": "380672554918"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ОСОІЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40242647",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ОСОІЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ БОРИСПІЛЬСЬКА, будинок 1",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "02099",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Михайло Кардіян",
+        "email": "M.KARDIYAN.TTZ@GMAIL.COM",
+        "telephone": "380505743744"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ АВАНТАЖ-7",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42435174",
+        "legalName": "ТОВ АВАНТАЖ-7"
+      },
+      "address": {
+        "streetAddress": "м.Київ, проспект Відрадний,буд.95-А2",
+        "locality": "київ",
+        "region": "м. Київ",
+        "postalCode": "03061",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Варшані Дмитро Степанович",
+        "email": "trade@avantage7.com",
+        "telephone": "+380444590600"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"БЕЛНАФТОТРЕЙД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40846066",
+        "legalName": "ТОВ \"БЕЛНАФТОТРЕЙД\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СОБОРНА, будинок 370",
+        "locality": "місто Рівне",
+        "region": "Рівненська область",
+        "postalCode": "33024",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергій Гичун",
+        "email": "sgbelntreid@gmail.com",
+        "telephone": "+380982113239"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"СИНЕРГІЯ СИСТЕМ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44876120",
+        "legalName": "ТОВ \"СИНЕРГІЯ СИСТЕМ\""
+      },
+      "address": {
+        "streetAddress": "вул. Рекордна 20А",
+        "locality": "Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69019",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Шевченко",
+        "email": "sinergiyasistem@gmail.com",
+        "telephone": "+380671298652"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДЗД-ТРАНС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40066816",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ДЗД-ТРАНС\""
+      },
+      "address": {
+        "streetAddress": "вул.Гагаріна, будинок 12А",
+        "locality": "Дніпровський р-н, селище міського типу Солоне",
+        "region": "Дніпропетровська область",
+        "postalCode": "52400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Руденко Анна Олександрівна",
+        "email": "a.rudenko@ltr.com.ua",
+        "telephone": "380968079495"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Інвестгаз 2018",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42198019",
+        "legalName": "ТОВ Інвестгаз 2018"
+      },
+      "address": {
+        "streetAddress": "Сумська 2б",
+        "locality": "Пирятин",
+        "region": "Полтавська область",
+        "postalCode": "37002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Васерук Максим Олександрович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "nvestgazvaseruk2018@gmail.com",
+        "telephone": "+380973718845"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ТОРГОВИЙ ДІМ \"ІНТЕРГАЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "33672442",
+        "legalName": "ТОВ \"ТОРГОВИЙ ДІМ \"ІНТЕРГАЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГВАРДІЙСЬКА, будинок 4",
+        "locality": "місто Кременчук",
+        "region": "Полтавська область",
+        "postalCode": "39623",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Артур Саргсян",
+        "email": "td.intergal@gmail.com",
+        "telephone": "+380503570344"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ТОРГОВО-ПРОМИСЛОВА ГРУПА „АЛЬФА“\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41714500",
+        "legalName": "ТОВ \"ТОРГОВО-ПРОМИСЛОВА ГРУПА „АЛЬФА“\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПУШКІНСЬКА, будинок 68",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61024",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Вадим Петізін",
+        "email": "tpgalfa17@gmail.com",
+        "telephone": "+380994512919"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ДОЧІРНЄ ПІДПРИЄМСТВО \"АВІКОМ РІВНЕ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30559953",
+        "legalName": "ДОЧІРНЄ ПІДПРИЄМСТВО \"АВІКОМ РІВНЕ\""
+      },
+      "address": {
+        "streetAddress": "ПРОВУЛОК РОБІТНИЧИЙ, будинок 5",
+        "locality": "Рівне",
+        "region": "Рівненська область",
+        "postalCode": "33009",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Баліцька Ірина ",
+        "email": "irarovno@ukr.net",
+        "telephone": "380672352064"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРАЇНСЬКИЙ ПАЛИВНИЙ СТАНДАРТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45066779",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРАЇНСЬКИЙ ПАЛИВНИЙ СТАНДАРТ\""
+      },
+      "address": {
+        "streetAddress": "вул.Богуна Івана, будинок 1-А, квартира 2",
+        "locality": "Луцький р-н, село Липини",
+        "region": "Волинська область",
+        "postalCode": "45601",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Моружко Олена Павлівна",
+        "email": "ukroilstandard@gmail.com",
+        "telephone": "380955005577"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"ПК УКРПРОМПОСТАЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40884096",
+        "legalName": "Товариство з обмеженою відповідальністю \"ПК УКРПРОМПОСТАЧ\"",
+        "legalName_en": "LIMITED LIABILITY COMPANY \"PK UKRPROMPOSTACH\""
+      },
+      "address": {
+        "streetAddress": "Янтарна, 5-В",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03170",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Токарчук Олена Володимирівна",
+        "email": "njrfh@ukr.net",
+        "telephone": "380972792396"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТОТЕХ - 11\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37699292",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАФТОТЕХ - 11\"",
+        "legalName_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"NAFTOTEH - 11\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ Б.ХМЕЛЬНИЦЬКОГО, будинок 21",
+        "locality": "Звенигородка",
+        "region": "Черкаська область",
+        "postalCode": "20200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ольховський Ігор Віталійович",
+        "email": "naftoteh11@ukr.net",
+        "telephone": "380674702141"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЕСЕНТАЙ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44634092",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЕСЕНТАЙ\""
+      },
+      "address": {
+        "streetAddress": "вул. Жовтнева, будинок 2 А",
+        "locality": "Бучанський р-н село Білогородка",
+        "region": "Київська область",
+        "postalCode": "08140",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Чудновська Марина Олександрівна",
+        "email": "brooksmarina13@gmail.com",
+        "telephone": "380966563522"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ПАЛИВНИЙ ПАРТНЕР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41505360",
+        "legalName": "ТОВ \"ПАЛИВНИЙ ПАРТНЕР\""
+      },
+      "address": {
+        "streetAddress": "ПЛОЩА МІЦКЕВИЧА, будинок 8",
+        "locality": "місто Львів",
+        "region": "Львівська область",
+        "postalCode": "79000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Василь Плантус",
+        "email": "oillpartner@gmail.com",
+        "telephone": "+380672307283"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ҐРІН ОІЛ ҐРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44013422",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ҐРІН ОІЛ ҐРУП\""
+      },
+      "address": {
+        "streetAddress": "вул.Франка Івана, будинок 224",
+        "locality": "Коломия",
+        "region": "Івано-Франківська область",
+        "postalCode": "78200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Лубів Галина Іванівна",
+        "email": "sg0963589123@gmail.com",
+        "telephone": "380963589123"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОНТИНЕНТ ХХІ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44868552",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"КОНТИНЕНТ ХХІ\""
+      },
+      "address": {
+        "streetAddress": "вул. Східна, буд.12",
+        "locality": "ЗАПОРІЖЖЯ",
+        "region": "Запорізька область",
+        "postalCode": "69083",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Павло Северін",
+        "email": "kontinent.21@ukr.net",
+        "telephone": "380997602326"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "Фізична особа-підприємець Банас Генадій Володимирович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2374263995",
+        "legalName": "Фізична особа-підприємець Банас Генадій Володимирович"
+      },
+      "address": {
+        "streetAddress": "вул. Терешкової, буд. 9, кв. 38",
+        "locality": "Городок",
+        "region": "Хмельницька область",
+        "postalCode": "32000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Банас Геннадій Володимирович",
+        "email": "banas-2@mail.ru",
+        "telephone": "380984036330"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВВА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30066927",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВВА\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ Б.ХМЕЛЬНИЦЬКОГО, будинок 23",
+        "locality": "Тернопіль",
+        "region": "Тернопільська область",
+        "postalCode": "46000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Варварчук Володимир Андрійович",
+        "email": "azs.tov.vva27@gmail.com",
+        "telephone": "380675587544"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАНО ОІЛ ГРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41330367",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАНО ОІЛ ГРУП\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КОЗАЦЬКА, будинок 114, офіс 1-8",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03118",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ігор Григор`єв",
+        "email": "office@planetaoil.com.ua",
+        "telephone": "380503733502"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \"ФУДЛАЙН\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36564885",
+        "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \"ФУДЛАЙН\""
+      },
+      "address": {
+        "streetAddress": "вул.Полтавський Шлях, будинок 67, квартира 10",
+        "locality": "Полтавський р-н, селище міського типу Чутове",
+        "region": "Полтавська область",
+        "postalCode": "38800",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Омельяненко Ігор ",
+        "email": "fdl.oil@ukr.net",
+        "telephone": "380506212927"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕТРОЛЬ ПРО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42065479",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕТРОЛЬ ПРО\""
+      },
+      "address": {
+        "streetAddress": "вулиця Сорочинська, будинок 134/84",
+        "locality": "Миргород",
+        "region": "Полтавська область",
+        "postalCode": "37600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "«ПЕТРОЛЬ ПРО» Товариство з обмеженою відповідальністю ",
+        "email": "petrolpro@ukr.net",
+        "telephone": "380506783859"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МК КОМПАНІ ГРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42790073",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МК КОМПАНІ ГРУП\""
+      },
+      "address": {
+        "streetAddress": "село Микитинці, ВУЛИЦЯ ЮНОСТІ, будинок 62А",
+        "locality": "Івано-Франківськ",
+        "region": "Івано-Франківська область",
+        "postalCode": "76494",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Микитин Роман ",
+        "email": "chernovairuna@gmail.com",
+        "telephone": "380502470402"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ІНТЕР ДЖАК ОЙЛ\n\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41724759",
+        "legalName": "ТОВ \"ІНТЕР ДЖАК ОЙЛ\n\""
+      },
+      "address": {
+        "streetAddress": "вул.Воїнів-інтернаціоналістів, будинок 7А",
+        "locality": "місто Кременчук",
+        "region": "Полтавська область",
+        "postalCode": "39600",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ІРИНА РЯСНА",
+        "email": "djakoil2017@gmail.com",
+        "telephone": "+380663013600"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СТАРОКОСТЯНТИНІВНАФТОПРОДУКТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38618476",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СТАРОКОСТЯНТИНІВНАФТОПРОДУКТ\""
+      },
+      "address": {
+        "streetAddress": "вул.Пилипчука, будинок 6",
+        "locality": "Хмельницький",
+        "region": "Хмельницька область",
+        "postalCode": "29000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Рудь Марія Геннадіївна",
+        "email": "nakbud@ukr.net",
+        "telephone": "380978590420"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТИТАН-ЄЛИСАВЕТГРАД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43015172",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТИТАН-ЄЛИСАВЕТГРАД\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ АРСЕНІЯ ТАРКОВСЬКОГО, будинок 23А, квартира 3",
+        "locality": "Кропивницький",
+        "region": "Кіровоградська область",
+        "postalCode": "25006",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Тетяна Радіонова",
+        "email": "radionovats@ukr.net",
+        "telephone": "380506565463"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ПАРТНЕР-2 000\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "21070140",
+        "legalName": "ТОВ \"ПАРТНЕР-2 000\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ МАГІСТРАЛЬНА, будинок 2 А",
+        "locality": "місто Олександрія, селище міського типу Пантаївка",
+        "region": "Кіровоградська область",
+        "postalCode": "28023",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Денис Озеров",
+        "email": "partner2000@ukr.net",
+        "telephone": "+380503080600"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПРИВАТНЕ ПІДПРИЄМСТВО \" НАФТО - ГАЗ СЕРВІС \"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41098440",
+        "legalName": "ПРИВАТНЕ ПІДПРИЄМСТВО \" НАФТО - ГАЗ СЕРВІС \""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ДАНЬКІВСЬКИЙ ШЛЯХ, будинок 62-В",
+        "locality": "Бахмач",
+        "region": "Чернігівська область",
+        "postalCode": "16500",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Самозвон Анна ",
+        "email": "naftogaz.s@ukr.net",
+        "telephone": "380502154202"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ НОВІС ТРЕЙД",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43645208",
+        "legalName": "ТОВ НОВІС ТРЕЙД"
+      },
+      "address": {
+        "streetAddress": "вул. Академіка Лебедєва, буд №1, корпус 6, офіс 33/1",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03144",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Радочина Наталія Євгеніївна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "natalya.radochina@novistrade.com.ua",
+        "telephone": "+380977354114"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ПРИВАТ-БІЗНЕС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "33288667",
+        "legalName": "ТОВ \"ПРИВАТ-БІЗНЕС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПОЛОВКИ, будинок 70",
+        "locality": "місто Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36034",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Мелінхович",
+        "email": "privat_biznes@ukr.net",
+        "telephone": "+380952426416"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП \"ІЛЬЧЕНКО АНАТОЛІЙ ЛЕОНІДОВИЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2254609058",
+        "legalName": "ФОП \"ІЛЬЧЕНКО АНАТОЛІЙ ЛЕОНІДОВИЧ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛ. КІРОВА , будинок 16, квартира 22",
+        "locality": "місто Тульчин, ",
+        "region": "Вінницька область",
+        "postalCode": "23660",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анатолий Дерун",
+        "email": "ilchenko-al@meta.ua",
+        "telephone": "+380674960492"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ ПРОЛЮКС РІТЕЙЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43844573",
+        "legalName": "ТОВ ПРОЛЮКС РІТЕЙЛ"
+      },
+      "address": {
+        "streetAddress": "вул. Залізнична, 51",
+        "locality": "Калинівка",
+        "region": "Київська область",
+        "postalCode": "08623",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Нестеренко Наталія Володимирівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "proluxazs@ukr.net",
+        "telephone": "+380676939698"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ПРОФІАРТТРАНС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43740201",
+        "legalName": "ТОВ \"ПРОФІАРТТРАНС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КУДРЯВСЬКИЙ УЗВІЗ, будинок 5-Б, офіс 118",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "04053",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Василь Кокоша",
+        "email": "artartp@i.ua",
+        "telephone": "+380675083569"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ВЕЛЬМИ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43563843",
+        "legalName": "ТОВ \"ВЕЛЬМИ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЗВІРИНЕЦЬКА, будинок 63",
+        "locality": "м.Київ",
+        "region": "м. Київ",
+        "postalCode": "01014",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Яна Грилюк",
+        "email": "vlm-tender@ukr.net",
+        "telephone": "+380931597860"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ ДОГ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41410845",
+        "legalName": "ТОВ ДОГ"
+      },
+      "address": {
+        "streetAddress": "просп. Аношкіна 181/141",
+        "locality": "Кам'янське",
+        "region": "Дніпропетровська область",
+        "postalCode": "51917",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Позик Олександр Вікторович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "dneproilgroup@gmail.com",
+        "telephone": "+380501810022"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРГАЗТРЕЙДИНГ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44544025",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРГАЗТРЕЙДИНГ\""
+      },
+      "address": {
+        "streetAddress": "вул.Сагайдачного Петра, будинок 25-Б, приміщення 5",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "04070",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Слюсаренко Сергій",
+        "email": "energygateua@gmail.com",
+        "telephone": "380684729436"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"ВЄНТУС РЕСУРС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38927250",
+        "legalName": "ТОВ \"ВЄНТУС РЕСУРС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПОКРОВСЬКА, будинок 162",
+        "locality": "Києво-Святошинський р-н, селище міського типу Чабани",
+        "region": "Київська область",
+        "postalCode": "08162",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Зленко Олександр",
+        "email": "ventus.resurs@gmail.com",
+        "telephone": "+380444943111"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ Петрол Енерджі Груп",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43689643",
+        "legalName": "ТОВ Петрол Енерджі Груп"
+      },
+      "address": {
+        "streetAddress": "Равлюка 21",
+        "locality": "Орелець",
+        "region": "Івано-Франківська область",
+        "postalCode": "78345",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кейван Віталій Ігорович",
+        "email": "tzovpetrol@gmail.com",
+        "telephone": "+380975300207"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"Маршал-Кард\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44793228",
+        "legalName": "ТОВ \"Маршал-Кард\""
+      },
+      "address": {
+        "streetAddress": "Харківська 151",
+        "locality": "Чугуїв",
+        "region": "Харківська область",
+        "postalCode": "63503",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Васильцов Максим Володимирович",
+        "email": "marshalcard@ukr.net",
+        "telephone": "+380985891411",
+        "url": "http://marshal.ua"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"КИЇВ ІНВЕСТ ГРУП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38744775",
+        "legalName": "ТОВ \"КИЇВ ІНВЕСТ ГРУП\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ВЕЛИКА ВАСИЛЬКІВСЬКА, будинок 72, офіс 147",
+        "locality": "місто Київ,",
+        "region": "м. Київ",
+        "postalCode": "03150",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Роман Кучура",
+        "email": "rkuchera@ukr.net",
+        "telephone": "+380673844928"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ “ФУЛ ФЬЮЖН”",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45153578",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ “ФУЛ ФЬЮЖН”"
+      },
+      "address": {
+        "streetAddress": "Україна, 61072, Харківська обл., місто Харків, вул.Тобольська, будинок 42-А, кімната 204",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61072",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анастасія Кравчук",
+        "email": "fuelfusion01@gmail.com",
+        "telephone": "380679879100"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ПП \"ОККО-СЕРВІС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44838860",
+        "legalName": "ПП \"ОККО-СЕРВІС\""
+      },
+      "address": {
+        "streetAddress": "вулиця Франка Івана, будинок 14 А",
+        "locality": "Стрийський район, селище міського типу Славське",
+        "region": "Львівська область",
+        "postalCode": "82660",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ростислав Бугель",
+        "email": "rbuhel@gng.com.ua",
+        "telephone": "+380932926720"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ТРЕЙДНАФТА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45095459",
+        "legalName": "ТОВ \"ТРЕЙДНАФТА\""
+      },
+      "address": {
+        "streetAddress": "вул. Окружна, дом № 1А",
+        "locality": "с. Пшенічне",
+        "region": "Київська область",
+        "postalCode": "08644",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ТОВ \"ТРЕЙДНАФТА\"",
+        "email": "traidenafta@gmail.com",
+        "telephone": "0974889150"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ ХЕРСОНТРАНСОІЛ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "37049586",
+        "legalName": "ТОВ ХЕРСОНТРАНСОІЛ"
+      },
+      "address": {
+        "streetAddress": "вул. Нафтовиків, 131-Б",
+        "locality": "Херсон",
+        "region": "Херсонська область",
+        "postalCode": "73009",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Бессмертна Оксана Віталіївна",
+        "email": "prometej.kh@gmail.com",
+        "telephone": "+380505356340"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ІНКАМ ФІНАНС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40308189",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ІНКАМ ФІНАНС\""
+      },
+      "address": {
+        "streetAddress": "Україна, 69096, Запорізька обл., місто Запоріжжя, ВУЛИЦЯ КАХОВСЬКА, будинок 11А, КАБІНЕТ № 8",
+        "locality": "ЗАПОРІЖЖЯ",
+        "region": "Запорізька область",
+        "postalCode": "69096",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Суворов",
+        "email": "if@avias.ua",
+        "telephone": "380563769940"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"МАЗОТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42987294",
+        "legalName": "ТОВ \"МАЗОТ\""
+      },
+      "address": {
+        "streetAddress": "вулиця Декабристів, будинок 2",
+        "locality": "місто Хмельницький",
+        "region": "Хмельницька область",
+        "postalCode": "29000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ясін Куш",
+        "email": "lawforce.ua@gmail.com",
+        "telephone": "+380675381970"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ДРАЙВ ПЕТРОЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44520690",
+        "legalName": "ТОВ \"ДРАЙВ ПЕТРОЛ\""
+      },
+      "address": {
+        "streetAddress": "вул.Братиславська, будинок 48Б",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "02161",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Алла Розборська",
+        "email": "aerozborskaya@unimex.com.ua",
+        "telephone": "+380634064607"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП Камінський Олександр Антонович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2951900570",
+        "legalName": "ФОП Камінський Олександр Антонович"
+      },
+      "address": {
+        "streetAddress": "Вулиця Івана Мазепи 20",
+        "locality": "Завалля",
+        "region": "Кіровоградська область",
+        "postalCode": "26334",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Камінський Олександр Антонович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "sanja77710@meta.ua",
+        "telephone": "+380679270039"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФОРВАРД ПІВДЕНЬ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44874343",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФОРВАРД ПІВДЕНЬ\""
+      },
+      "address": {
+        "streetAddress": "Україна, 66101, Одеська обл., Подільський р-н, місто Балта, вул.Ломоносова, будинок 24 А",
+        "locality": "Балта",
+        "region": "Одеська область",
+        "postalCode": "66101",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Інна Колодка",
+        "email": "forvardpivden@ukr.net",
+        "telephone": "380993145833"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТЕНЕГІЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44604267",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ТЕНЕГІЯ\""
+      },
+      "address": {
+        "streetAddress": "вулиця Казимира Малевича, 86",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "03150",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Тенегія ТОВ",
+        "email": "tenegiya@gmail.com",
+        "telephone": "380442376910"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ фірма \"Аметист ЛТД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "23561422",
+        "legalName": "ТОВ фірма \"Аметист ЛТД\""
+      },
+      "address": {
+        "streetAddress": "Достоєвського, буд 3, кв 4",
+        "locality": "Лубни",
+        "region": "Полтавська область",
+        "postalCode": "37500",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Шкарбань Микола Петрович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "ametistltd_zakupivli@ukr.net",
+        "telephone": "+380536170728",
+        "faxNumber": "+380536170728"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРГАЗЕНЕРГО-ІНВЕСТ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40471975",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРГАЗЕНЕРГО-ІНВЕСТ\""
+      },
+      "address": {
+        "streetAddress": "Припортова, 22А, офіс 307",
+        "locality": "Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Поліщук Надія",
+        "email": "UKRGAZENERGO.INVEST@GMAIL.COM",
+        "telephone": "380936531293"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АПСТАРТ ПЛЮС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44512564",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АПСТАРТ ПЛЮС\""
+      },
+      "address": {
+        "streetAddress": "01103, місто Київ, вул. Михайла Бойчука, будинок 29, кв.1",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "01103",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Світлана Бугера",
+        "email": "tenderupstart@gmail.com",
+        "telephone": "380938740105"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"ЕКО-МЕТАН\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41575464",
+        "legalName": "ТОВ \"ЕКО-МЕТАН\"",
+        "legalName_en": "TOV \"EKO-METAN\""
+      },
+      "address": {
+        "streetAddress": "вул. Київська, будинок 333",
+        "locality": "Бровари",
+        "region": "Київська область",
+        "postalCode": "07400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сивко Юрій ",
+        "email": "ecometangas@gmail.com",
+        "telephone": "380673419086"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"МеджикДен\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45095820",
+        "legalName": "ТОВ \"МеджикДен\""
+      },
+      "address": {
+        "streetAddress": "вулиця Верхня, будинок 3Г",
+        "locality": "місто Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69032",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Денис Чермошенцев",
+        "email": "llsmagicden@gmail.com",
+        "telephone": "+380668531516"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ Люкспромгаз",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39755730",
+        "legalName": "ТОВ Люкспромгаз"
+      },
+      "address": {
+        "streetAddress": "вулиця Покровська, будинок 48",
+        "locality": "місто Житомир",
+        "region": "Житомирська область",
+        "postalCode": "10003",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Фещенко Роман Дмитрович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "luksgaz@ukr.net",
+        "telephone": "+380976212818"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВОЛИНЬ НП\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44858321",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ВОЛИНЬ НП\""
+      },
+      "address": {
+        "streetAddress": "Україна, 89421, Закарпатська обл., Ужгородський р-н, село Сторожниця, вул.Молодіжна, будинок 9",
+        "locality": "Сторожниця",
+        "region": "Закарпатська область",
+        "postalCode": "89421",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Людмила Перебзяк",
+        "email": "volyn-np@ukr.net",
+        "telephone": "380503721102"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АРМЕРІЯ ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44618933",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АРМЕРІЯ ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "Україна, 10020, Житомирська обл., місто Житомир, вул.Бялика, будинок 10",
+        "locality": "Житомир",
+        "region": "Житомирська область",
+        "postalCode": "10020",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Кирилюк Світлана",
+        "email": "44618933@ukr.net",
+        "telephone": "380970154650"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕРШИЙ УКРАЇНСЬКИЙ СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "41230391",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕРШИЙ УКРАЇНСЬКИЙ СІЛЬСЬКОГОСПОДАРСЬКИЙ КООПЕРАТИВ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ГОНТИ, будинок 3",
+        "locality": "Умань",
+        "region": "Черкаська область",
+        "postalCode": "20300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Буюклі Олександр Петрович",
+        "email": "m.voronova@uacooperative.com",
+        "telephone": "380985325229",
+        "url": "http://uacooperative.com"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "ПРИВАТНЕ ВИРОБНИЧО-КОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"ПРОМТЕХСНАБ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30093109",
+        "legalName": "ПРИВАТНЕ ВИРОБНИЧО-КОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"ПРОМТЕХСНАБ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПАРТИЗАНСЬКА, будинок 1/7",
+        "locality": "місто Покров",
+        "region": "Дніпропетровська область",
+        "postalCode": "53300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Оксана Степаненко",
+        "email": "pts_300@meta.ua",
+        "telephone": "+380677863365"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЮМАС ОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45145640",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЮМАС ОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "вул.Ярослава Мудрого, будинок 35",
+        "locality": "Дністровський район смт. Кельменці.",
+        "region": "Чернівецька область",
+        "postalCode": "60100",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сандуляк Ірина Аенатоліївна",
+        "email": "umas.oil777@gmail.com",
+        "telephone": "380974607041"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛОККАРД\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44574166",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛОККАРД\""
+      },
+      "address": {
+        "streetAddress": "вул.Ельворті, будинок 7, офіс 202",
+        "locality": "Кропивницький",
+        "region": "Кіровоградська область",
+        "postalCode": "25002",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Суворов",
+        "email": "L6@avias.ua",
+        "telephone": "380507696044"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"БРЕНТ ОЙЛ-98\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43622380",
+        "legalName": "ТОВ \"БРЕНТ ОЙЛ-98\""
+      },
+      "address": {
+        "streetAddress": "вулиця Академіка Павлова, будинок 271",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61054",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Світлана Вікторівна Лукавенко",
+        "email": "tender.brentoil-98@ukr.net",
+        "telephone": "+380972020403"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ ДОБРОБУТ",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "32115423",
+        "legalName": "ТОВ ДОБРОБУТ"
+      },
+      "address": {
+        "streetAddress": "вул.Соборна, 121",
+        "locality": "Тальне",
+        "region": "Черкаська область",
+        "postalCode": "20400",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сідько Василь Петрович",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "siddob@ukr.net",
+        "telephone": "+380473133850",
+        "faxNumber": "+380473130911"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АВАНТАЖ ВІННИЦЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45113300",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"АВАНТАЖ ВІННИЦЯ\""
+      },
+      "address": {
+        "streetAddress": "селище міського типу Стрижавка, вул.Київська, будинок 1ж",
+        "locality": "Вінницький р-н",
+        "region": "Вінницька область",
+        "postalCode": "21050",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Володимир Солопов ",
+        "email": "avantage_vin@ukr.net",
+        "telephone": "380676094134"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ПП Модуль-Інвест",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "32342450",
+        "legalName": "ПП Модуль-Інвест"
+      },
+      "address": {
+        "streetAddress": "вул.Шевченка 70",
+        "locality": "Хмельницький",
+        "region": "Хмельницька область",
+        "postalCode": "29000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Рудий Олександр Олександрович",
+        "email": "moduleinvest@ukr.net",
+        "telephone": "+380970406931"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"БІЗНЕС ФАКТОР КОМПАНІ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42478443",
+        "legalName": "ТОВ \"БІЗНЕС ФАКТОР КОМПАНІ\""
+      },
+      "address": {
+        "streetAddress": "вул.Рельєфна, будинок 1-А, кімната 1",
+        "locality": "місто Запоріжжя",
+        "region": "Запорізька область",
+        "postalCode": "69065",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергій Григорович Ганчев",
+        "email": "42478443@ukr.net",
+        "telephone": "+380503903579"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МАКЛАУТ ОІЛ ГРУП-СУРІКОВА\"\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44732851",
+        "legalName": "ТОВ \"ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"МАКЛАУТ ОІЛ ГРУП-СУРІКОВА\"\""
+      },
+      "address": {
+        "streetAddress": "Жужоми сержанта  ,  будинок 7, квартира 70",
+        "locality": "Черкаси",
+        "region": "Черкаська область",
+        "postalCode": "18021",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Віталій Олександрович Лаут",
+        "email": "sales.oil@mclaut.com",
+        "telephone": "+380932203131"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"КОМФОРТ ОІЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40699423",
+        "legalName": "Товариство з обмеженою відповідальністю \"КОМФОРТ ОІЛ\""
+      },
+      "address": {
+        "streetAddress": "проспект Соборності, 17, кв. 2-741",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "02160",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дмитро Зінченко",
+        "email": "katerynashev07@gmail.com",
+        "telephone": "+380975807649"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \" \"БІЗНЕС ТРАДИЦІЇ\"\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43710898",
+        "legalName": "ТОВ \" \"БІЗНЕС ТРАДИЦІЇ\"\""
+      },
+      "address": {
+        "streetAddress": "пр.Ювілейний, будинок 28-А",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61038",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Констянтин Півницький",
+        "email": "azsbt602@gmail.com",
+        "telephone": "+380661872295"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"УКРІНТРЕЙД ПОЛІССЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "40306360",
+        "legalName": "ТОВ \"УКРІНТРЕЙД ПОЛІССЯ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ МИХАЙЛА ГРУШЕВСЬКОГО, будинок 14/20, квартира 118",
+        "locality": "місто Житомир",
+        "region": "Житомирська область",
+        "postalCode": "10014",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Олександр Павлов",
+        "email": "ukrintreidpolissya@gmail.com",
+        "telephone": "+380674107999"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕТРОЛ ПАРТНЕР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44763104",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПЕТРОЛ ПАРТНЕР\""
+      },
+      "address": {
+        "streetAddress": "вул.Єршова, будинок 1",
+        "locality": "Луцьк",
+        "region": "Волинська область",
+        "postalCode": "43023",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Довгоп'ят Вадим Григорович",
+        "email": "vitalii.oleksiuk.zakupivli@wog.ua",
+        "telephone": "380673325066"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФЕНІКС ОЙЛ ЕНЕРДЖІ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43610018",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ФЕНІКС ОЙЛ ЕНЕРДЖІ\"",
+        "legalName_en": "TOVARISTVO Z OBMEZhENOYu VIDPOVIDALNISTYu \"FENIKS OIL ENERDZhI\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СТУСА ВАСИЛЯ, БУДИНОК 4А",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61054",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Тарасюк Ірина Володимирівна",
+        "email": "fenixenergy2020@gmail.com",
+        "telephone": "380675175553"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ДМ Захід Оіл Груп\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44869024",
+        "legalName": "Товариство з обмеженою відповідальністю \"ДМ Захід Оіл Груп\"",
+        "uri": "http://comfort-oil.pp.ua"
+      },
+      "address": {
+        "streetAddress": "вул. Мазунова Руслана, 25/1, корпус КомфортОіл, офіс 1",
+        "locality": "м. Шепетівка",
+        "region": "Хмельницька область",
+        "postalCode": "30401",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Дмитро Зінченко",
+        "email": "rahunkikomfort@ukr.net",
+        "telephone": "0975807649"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОДІЛЬСЬКЕ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "22776899",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОДІЛЬСЬКЕ\""
+      },
+      "address": {
+        "streetAddress": "30602, Хмельницька обл., Теофіпольський район, селище міського типу Теофіполь, ВУЛИЦЯ НЕБЕСНОЇ СОТНІ, будинок 75",
+        "locality": "смт Теофіполь",
+        "region": "Хмельницька область",
+        "postalCode": "30602",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гуменюк Тетяна",
+        "email": "PODILTEOF@GMAIL.COM",
+        "telephone": "380673112696"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"АСТРА\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "21394227",
+        "legalName": "ТОВ \"АСТРА\""
+      },
+      "address": {
+        "streetAddress": "ЛЕНІНА, будинок 3",
+        "locality": "місто Сновськ",
+        "region": "Чернігівська область",
+        "postalCode": "15200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ТОВ АСТРА",
+        "email": "vika-astra@meta.ua",
+        "telephone": "+380465423191"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ФУЕЛПОСТАЧ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45120956",
+        "legalName": "ТОВ \"ФУЕЛПОСТАЧ\""
+      },
+      "address": {
+        "streetAddress": "вул.Окружна, будинок 1-А",
+        "locality": "село Пшеничне",
+        "region": "Київська область",
+        "postalCode": "08644",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ТОВ \"ФУЕЛПОСТАЧ\"",
+        "email": "fuelpostach@gmail.com",
+        "telephone": "0992225920"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"АЗК ФОРСАЖ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43827575",
+        "legalName": "ТОВ \"АЗК ФОРСАЖ\""
+      },
+      "address": {
+        "streetAddress": "вул.Короленка, будинок 27а",
+        "locality": "місто Бердичів",
+        "region": "Житомирська область",
+        "postalCode": "13300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Анатолій Барановский",
+        "email": "a_baranovskiy@ukr.net",
+        "telephone": "+380977733483"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРІМАОЙЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42976272",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПРІМАОЙЛ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ЗЕЛЕНА, будинок 115Б",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79035",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Михайло Білань",
+        "email": "mikebilan88@gmail.com",
+        "telephone": "380976609202"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"НАФТОВА КОМПАНІЯ \"ЕСКО\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "44043284",
+        "legalName": "ТОВ \"НАФТОВА КОМПАНІЯ \"ЕСКО\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ СОЛОМ'ЯНСЬКА, БУД. 3",
+        "locality": "МІСТО КИЇВ",
+        "region": "м. Київ",
+        "postalCode": "03110",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "ГАНЄЄВА СВІТЛАНА ОЛЕКСАНДРІВНА",
+        "email": "gavrulenko.lc.barrister@gmail.com",
+        "telephone": "+380733056776",
+        "faxNumber": "+380733056776",
+        "url": "http://ESKO.UA"
+      },
+      "scale": "large"
+    },
+    {
+      "name": "Товариство з обмеженою відповідальністю \"ВАЛ-ОІЛ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "38381921",
+        "legalName": "Товариство з обмеженою відповідальністю \"ВАЛ-ОІЛ\"",
+        "legalName_en": "TOV \"VAL-OIL\""
+      },
+      "address": {
+        "streetAddress": "вул. 23 Серпня 55-А, кв. 19",
+        "locality": "Харків",
+        "region": "Харківська область",
+        "postalCode": "61103",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Логунов Володимир Олександрович",
+        "name_en": "Lohunov Volodimir Oleksandrovich",
+        "email": "tovvaloil@gmail.com",
+        "telephone": "380504001340"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ Ємільчино-льон",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "31981059",
+        "legalName": "ТОВ Ємільчино-льон"
+      },
+      "address": {
+        "streetAddress": "вул Миру,59",
+        "locality": "смт Ємільчине",
+        "region": "Житомирська область",
+        "postalCode": "11201",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Постіженко Валентина Василівна",
+        "email": "postvalya@ukr.net",
+        "telephone": "+380969463228"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ФОП Яцкова Інна Петрівна",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2429415348",
+        "legalName": "ФОП Яцкова Інна Петрівна"
+      },
+      "address": {
+        "streetAddress": "вулиця Низова 18",
+        "locality": "Ізяслав",
+        "region": "Хмельницька область",
+        "postalCode": "30300",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Яцкова Інна Петрівна",
+        "name_en": "  ",
+        "name_ru": "  ",
+        "email": "fop.yackova@ukr.net",
+        "telephone": "+380385243070",
+        "faxNumber": "+380385243070"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ТД \"ІФС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45067285",
+        "legalName": "ТОВ \"ТД \"ІФС\""
+      },
+      "address": {
+        "streetAddress": "вул. Василенка Миколи, буд. 14Г",
+        "locality": "м.Київ",
+        "region": "м. Київ",
+        "postalCode": "03124",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій",
+        "email": "interferencsistem@gmail.com",
+        "telephone": "0979679211"
+      },
+      "scale": "micro"
+    },
+    {
+      "name": "ТОВ \"ЕНЕРГОРЕСУРС ТРАНС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42344852",
+        "legalName": "ТОВ \"ЕНЕРГОРЕСУРС ТРАНС\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ РІЧНА, будинок 13",
+        "locality": "Тячівський район, село Бедевля",
+        "region": "Закарпатська область",
+        "postalCode": "90561",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Петро Костевич",
+        "email": "energyresource.trans@gmail.com",
+        "telephone": "+380993307875"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"ЗАХІДАВТОГАЗ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "39751689",
+        "legalName": "ТОВ \"ЗАХІДАВТОГАЗ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ БОГДАНА ХМЕЛЬНИЦЬКОГО будинок 212 корпус 3 офіс 417",
+        "locality": "місто Львів",
+        "region": "Львівська область",
+        "postalCode": "79037",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Дуган",
+        "email": "westautogas@ukr.net",
+        "telephone": "+380675594870"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП Приставка Валентин Миколайович",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "2509302314",
+        "legalName": "ФОП Приставка Валентин Миколайович"
+      },
+      "address": {
+        "streetAddress": "ВУЛ.КОСМОНАВТІВ, будинок 44, квартира 13",
+        "locality": "місто Житомир",
+        "region": "Житомирська область",
+        "postalCode": "10009",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Haдія  Миколаївна Ковальчук",
+        "email": "2509302314@mail.gov.ua",
+        "telephone": "+380972374595"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ФОП ПАНАСЮК СВІТЛАНА ОЛЕКСАНДРІВНА",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "3023602906",
+        "legalName": "ФОП ПАНАСЮК СВІТЛАНА ОЛЕКСАНДРІВНА"
+      },
+      "address": {
+        "streetAddress": "Україна, 32000, Хмельницька обл., Городоцький р-н, місто Городок, ВУЛИЦЯ ЧКАЛОВА, будинок 32, квартира 55",
+        "locality": "Городок",
+        "region": "Хмельницька область",
+        "postalCode": "32000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Світлана Панасюк",
+        "email": "azszvit@ukr.net",
+        "telephone": "380963774009"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СОФІЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "30061303",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СОФІЯ\""
+      },
+      "address": {
+        "streetAddress": "Україна Львівська обл.м Перемишляни  вул. Міжгірська 4а",
+        "locality": "Перемишляни",
+        "region": "Львівська область",
+        "postalCode": "81200",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Ігор Турчиняк",
+        "email": "t.igor.sofia@gmail.com",
+        "telephone": "380501532523"
+      },
+      "scale": "mid"
+    },
+    {
+      "name": "ТОВ \"КАЛАМ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43612078",
+        "legalName": "ТОВ \"КАЛАМ\""
+      },
+      "address": {
+        "streetAddress": "вул.Стуса Василя, будинок 4а",
+        "locality": "місто Харків",
+        "region": "Харківська область",
+        "postalCode": "61054",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергій Ярьоменко",
+        "email": "optnafta_kh@ukr.net",
+        "telephone": "+380950501371"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ПП \"АЗС-БУДЦЕНТР\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "36654088",
+        "legalName": "ПП \"АЗС-БУДЦЕНТР\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ОСТРІВСЬКА, будинок 2, корпус 2",
+        "locality": "місто Кіровоград(п)",
+        "region": "Кіровоградська область",
+        "postalCode": "25006",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Максим Шульга",
+        "email": "longocompany@gmail.com",
+        "telephone": "+380993062198"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВ \"Гермес-2018\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "42484352",
+        "legalName": "Товариство з обмеженою відповідальністю \"Гермес-2018\""
+      },
+      "address": {
+        "streetAddress": "бульвар Шевченко, буд. 4/0",
+        "locality": "м. Южноукраїнськ",
+        "region": "Миколаївська область",
+        "postalCode": "55000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сігляк Євген Михайлович",
+        "email": "germes-2018@ukr.net",
+        "telephone": "+380968162807",
+        "faxNumber": ""
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"В.І.П.ПЛЮС\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "43307916",
+        "legalName": "ТОВ \"В.І.П.ПЛЮС\""
+      },
+      "address": {
+        "streetAddress": "місто Старий Самбір",
+        "locality": "місто Старий Самбір",
+        "region": "Львівська область",
+        "postalCode": "82000",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Гаргой Павло Ярославович",
+        "email": "buciksofia824@gmail.com",
+        "telephone": "+380664069423"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВ \"ЗНК\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "32729772",
+        "legalName": "ТОВ \"ЗНК\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ ПРЕДСЛАВИНСЬКА, будинок 34-Б",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "postalCode": "03150",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Сергій Назаренко",
+        "email": "tender@vnt-group.com.ua",
+        "telephone": "+380952711530"
+      },
+      "scale": "not specified"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІДНА УКРАЇНСЬКА ТОРГОВА КОМПАНІЯ\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "35683998",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЗАХІДНА УКРАЇНСЬКА ТОРГОВА КОМПАНІЯ\""
+      },
+      "address": {
+        "streetAddress": "ВУЛИЦЯ КОПЕРНИКА, будинок 13В",
+        "locality": "Луцьк",
+        "region": "Волинська область",
+        "postalCode": "43025",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Разумовський",
+        "email": "zutk.lutsk@gmail.com",
+        "telephone": "380938320985"
+      },
+      "scale": "sme"
+    },
+    {
+      "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОЛОНІЯ-2022\"",
+      "identifier": {
+        "scheme": "UA-EDR",
+        "id": "45139087",
+        "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ПОЛОНІЯ-2022\""
+      },
+      "address": {
+        "streetAddress": "Україна, 69063, Запорізька обл., місто Запоріжжя, вул.Крива Бухта, будинок 1",
+        "locality": "ЗАПОРІЖЖЯ",
+        "region": "Запорізька область",
+        "postalCode": "69063",
+        "countryName": "Україна"
+      },
+      "contactPoint": {
+        "name": "Андрій Іванов",
+        "email": "polonia2022@ukr.net",
+        "telephone": "380676145858"
+      },
+      "scale": "micro"
+    }
+  ],
+  "value": {
+    "amount": 265928.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2024-03-19T19:09:16.226240+02:00",
+    "endDate": "2024-03-22T11:00:00+02:00"
+  },
+  "procuringEntity": {
+    "name": "Комунальне підприємство \"Київський іподром\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "00846346",
+      "legalName": "Комунальне підприємство \"Київський іподром\""
+    },
+    "address": {
+      "streetAddress": "пр-т Академіка Глушкова, будинок 10",
+      "locality": "Київ",
+      "region": "Київська область",
+      "postalCode": "03022",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Гутарова Анастасія ",
+      "email": "gutarovaan@gmail.com",
+      "telephone": "380965222667"
+    },
+    "kind": "general"
+  },
+  "noticePublicationDate": "2024-03-19T19:09:16.226240+02:00",
+  "items": [
+    {
+      "id": "4c96c6c551974620ae9f735a32655c47",
+      "description": "Дизельне паливо",
+      "quantity": 4500.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "пр-т Академіка Глушкова, будинок 10",
+        "locality": "",
+        "region": "м. Київ",
+        "postalCode": "03022",
+        "countryName": "Україна"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "profile": "000002-09130000-741375-40996564"
+    },
+    {
+      "id": "66ee247e462341e5ad12285794388ebc",
+      "description": "Бензин А-92",
+      "quantity": 700.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "пр-т Академіка Глушкова, будинок 10,",
+        "locality": "",
+        "region": "м. Київ",
+        "postalCode": "03022",
+        "countryName": "Україна"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "profile": "000002-09130000-667116-40996564"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "e3dff468c6fa4f8abc4086c2bc976fda",
+      "title": "Технічні, якісні та кількісні характеристики предмету закупівлі",
+      "description": "Учасники процедури закупівлі повинні надати у складі тендерних пропозицій інформацію та документи, які підтверджують відповідність тендерної пропозиції учасника технічним, якісним, кількісним та іншим вимогам до предмета закупівлі, установленим замовником",
+      "relatesTo": "item",
+      "relatedItem": "4c96c6c551974620ae9f735a32655c47",
+      "requirementGroups": [
+        {
+          "id": "ad271b5a9f054d32b77dadbff193deaa",
+          "description": "Підтверджується, що",
+          "requirements": [
+            {
+              "id": "3b159ebcb5674c10a0b72b9ed0d25cf0",
+              "title": "Спосіб реалізації",
+              "dataType": "string",
+              "expectedValues": [
+                "талон"
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            },
+            {
+              "id": "4be828d5b19a4789ae8759195d6cc1a3",
+              "title": "Цетанове число",
+              "dataType": "integer",
+              "unit": {
+                "code": "E50",
+                "name": "одиниць"
+              },
+              "expectedValues": [
+                51
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            },
+            {
+              "id": "54513c06d3a14a278d5432bf374702a5",
+              "title": "Відповідність ДСТУ 7688:2015:1",
+              "dataType": "boolean",
+              "expectedValues": [
+                true
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            }
+          ]
+        }
+      ],
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+      },
+      "legislation": [
+        {
+          "version": "2024-04-19",
+          "type": "NATIONAL_LEGISLATION",
+          "identifier": {
+            "uri": "https://zakon.rada.gov.ua/laws/show/922-19#Text",
+            "id": "922-VIII",
+            "legalName": "Закон України \"Про публічні закупівлі\""
+          },
+          "article": "22.2.3"
+        },
+        {
+          "version": "2023-10-31",
+          "type": "NATIONAL_LEGISLATION",
+          "identifier": {
+            "uri": "https://zakon.rada.gov.ua/laws/show/1135-2023-%D0%BF#n24",
+            "id": "1135-2023-п",
+            "legalName": "Про внесення змін до постанов Кабінету Міністрів України від 14 вересня 2020 р. № 822 і від 12 жовтня 2022 р. № 1178"
+          },
+          "article": "2.1"
+        }
+      ],
+      "source": "tenderer"
+    },
+    {
+      "id": "f9e2c51feeb744d3ad7ec3ca2dc9676e",
+      "title": "Технічні, якісні та кількісні характеристики предмету закупівлі",
+      "description": "Учасники процедури закупівлі повинні надати у складі тендерних пропозицій інформацію та документи, які підтверджують відповідність тендерної пропозиції учасника технічним, якісним, кількісним та іншим вимогам до предмета закупівлі, установленим замовником",
+      "relatesTo": "item",
+      "relatedItem": "66ee247e462341e5ad12285794388ebc",
+      "requirementGroups": [
+        {
+          "id": "e587c32be1fd469f8441d1b520b88c91",
+          "description": "Підтверджується, що",
+          "requirements": [
+            {
+              "id": "011262dc09444f63b402c33c52c46c0a",
+              "title": "Спосіб реалізації",
+              "dataType": "string",
+              "expectedValues": [
+                "талон"
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            },
+            {
+              "id": "109a8ab4b95f4e15804345d93b123776",
+              "title": "Відповідність ДСТУ 7687:2015:1",
+              "dataType": "boolean",
+              "expectedValues": [
+                true
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            },
+            {
+              "id": "28d7a2edefda4dae97c886cf8166eb45",
+              "title": "Октанове число (за дослідним методом)",
+              "dataType": "integer",
+              "unit": {
+                "code": "E50",
+                "name": "одиниць"
+              },
+              "expectedValues": [
+                92
+              ],
+              "expectedMinItems": 1,
+              "expectedMaxItems": 1
+            }
+          ]
+        }
+      ],
+      "classification": {
+        "scheme": "ESPD211",
+        "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+      },
+      "legislation": [
+        {
+          "version": "2024-04-19",
+          "type": "NATIONAL_LEGISLATION",
+          "identifier": {
+            "uri": "https://zakon.rada.gov.ua/laws/show/922-19#Text",
+            "id": "922-VIII",
+            "legalName": "Закон України \"Про публічні закупівлі\""
+          },
+          "article": "22.2.3"
+        },
+        {
+          "version": "2023-10-31",
+          "type": "NATIONAL_LEGISLATION",
+          "identifier": {
+            "uri": "https://zakon.rada.gov.ua/laws/show/1135-2023-%D0%BF#n24",
+            "id": "1135-2023-п",
+            "legalName": "Про внесення змін до постанов Кабінету Міністрів України від 14 вересня 2020 р. № 822 і від 12 жовтня 2022 р. № 1178"
+          },
+          "article": "2.1"
+        }
+      ],
+      "source": "tenderer"
+    }
+  ],
+  "bids": [
+    {
+      "id": "1764556b02324f78ac6b46aed69db83e",
+      "date": "2024-03-21T16:34:33.496164+02:00",
+      "documents": [
+        {
+          "documentType": "technicalSpecifications",
+          "id": "86273a87fb6747968893f5cab2dd4281",
+          "datePublished": "2024-03-21T16:34:36.327288+02:00",
+          "hash": "md5:69681d83747c36d77fc7fa25e246c646",
+          "title": "Технічна специфікація.pdf",
+          "format": "application/octet-stream",
+          "url": "https://public-docs.prozorro.gov.ua/get/a78c33dad8944470b25ec9b659128c48?Signature=7yi9M7SMp%2BbfmpTWYyRfod1CYlGCGUxjRnsKoLhOH8%2Bh9EC89WtsJDhNikgCC8YVC2b0SzQdHQwrj8g40YxjAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-21T16:34:36.327288+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "id": "eadf7447626f4d3ba44ef7bf2da8b78c",
+          "datePublished": "2024-03-21T16:44:47.711161+02:00",
+          "hash": "md5:f4c501b3150b9e74d3e25110208cbe68",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d303724fc18441e68402d0f78e762e21?Signature=FPrwQCTcJGZcNiRFQCm0QH6%2FJgi3lTClDMpVllDbxND4u%2FNSFTS%2BRWqpxUkv4mzE09IdXdH9JATafF%2FSbESrAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-21T16:44:47.711161+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "tenderers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44583284",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\""
+          },
+          "address": {
+            "streetAddress": "вулиця Роллана Ромен, будинок 12",
+            "locality": "Харків",
+            "region": "Харківська область",
+            "postalCode": "61058",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Лободіна Юлія",
+            "email": "sanstrimsistems@gmail.com",
+            "telephone": "380676114420"
+          },
+          "scale": "mid"
+        }
+      ],
+      "value": {
+        "amount": 264390.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "requirementResponses": [
+        {
+          "id": "4a635174e0884669ba01b9f39c592c50",
+          "requirement": {
+            "id": "3b159ebcb5674c10a0b72b9ed0d25cf0",
+            "title": "Спосіб реалізації"
+          },
+          "values": [
+            "талон"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "1fff3db2286d4fbfbacfab1ccd91687f",
+          "requirement": {
+            "id": "54513c06d3a14a278d5432bf374702a5",
+            "title": "Відповідність ДСТУ 7688:2015:1"
+          },
+          "values": [
+            "true"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "2ec2745d3cc84e4b98711a506c090717",
+          "requirement": {
+            "id": "4be828d5b19a4789ae8759195d6cc1a3",
+            "title": "Цетанове число"
+          },
+          "values": [
+            "51"
+          ],
+          "unit": {
+            "code": "E50",
+            "name": "одиниць"
+          },
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "6a504e70912d4e9287a45e6c43342945",
+          "requirement": {
+            "id": "011262dc09444f63b402c33c52c46c0a",
+            "title": "Спосіб реалізації"
+          },
+          "values": [
+            "талон"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "23581f5ee94e4b70905e4f39ada09535",
+          "requirement": {
+            "id": "28d7a2edefda4dae97c886cf8166eb45",
+            "title": "Октанове число (за дослідним методом)"
+          },
+          "values": [
+            "92"
+          ],
+          "unit": {
+            "code": "E50",
+            "name": "одиниць"
+          },
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "fd7f2752819743e9917e39124947f2b0",
+          "requirement": {
+            "id": "109a8ab4b95f4e15804345d93b123776",
+            "title": "Відповідність ДСТУ 7687:2015:1"
+          },
+          "values": [
+            "true"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        }
+      ],
+      "status": "active",
+      "items": [
+        {
+          "id": "4c96c6c551974620ae9f735a32655c47",
+          "description": "Дизельне паливо (Євро 5), АЗС U.GO, талон",
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 4500.0
+        },
+        {
+          "id": "66ee247e462341e5ad12285794388ebc",
+          "description": "Бензин А-92 (Євро 5), АЗС U.GO, талон",
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 700.0
+        }
+      ]
+    },
+    {
+      "id": "fc197e0a413f4658926738f3a4b9639c",
+      "date": "2024-03-21T19:30:15.409618+02:00",
+      "documents": [
+        {
+          "documentType": "technicalSpecifications",
+          "description": "SHA1:7a6532dcb6f00b12f0ae3b0e406b115e881b0b56;SHA2-384:47bd9f4918dbd8f3f025114c1f0be161fadb36781822b13e362fcddc618de9a00e3c5f268fa842ed61199f4ce810b6f6;Antivirus: ESET Antivirus,fids:06c3eb9864ac4f2d91480b91bc6ff47c:fide",
+          "id": "ed1d17eb23884d17a6e165f13ad81151",
+          "datePublished": "2024-03-21T19:30:15.409618+02:00",
+          "hash": "md5:232d5a3bc748ba42264b11bcd676e2a7",
+          "title": "Технічна специфікація.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fe8583746eda46b0a2524cc328d33749?Signature=OwqzoponzeuN30FFruc%2B0Uo98sTpUvXiW6zbIJnAvRzXIvnkGg4w9WXf0aX5%2BTb313dy4gRF4yHK8RI%2Bt2B6Aw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-21T19:30:15.409618+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "description": "SHA1:a9c1b1d3843dc2988843f946019b07a4a9ce6138;SHA2-384:57f268139369b51ff3a1aefeee6baf66d43639ac90fe5e6da8a49ccf0bb52212b61c28140efd29351171b07348da306d;Antivirus: ESET Antivirus,fids:f8cabe5a74f846169df57ecdc25cbfb8:fide",
+          "id": "a63f688e6c2645cd9ebd553f3c87dca7",
+          "datePublished": "2024-03-21T19:31:42.920723+02:00",
+          "hash": "md5:58d7c8817873020b9cd50f51276553ae",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/a6e14de9dc454de7881f15e6894095a7?Signature=MK7QkYlSuzbVCWRsB8T5lDo5ZZty62%2FrczviNAjJUuIYRXjnM2Su26vvQdinp9np%2BO928pZkJ8DmCMmag4p6BQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-21T19:31:43.141445+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "financialDocuments": [
+        {
+          "description": "SHA1:91547a4fc67357322d5ed523a400b5593be22cb0;SHA2-384:0d75a88a47cb6923a014e76a400343c13794dba0b2adae5872f0579243deedcb4277b6caa630813604c0b425eede81e1;Antivirus: ESET Antivirus,fids:06c7480074454c2c87206e50697ba3c8:fide",
+          "id": "69f5ef09d50d4563a714074e9eddf745",
+          "datePublished": "2024-03-21T19:31:42.163714+02:00",
+          "hash": "md5:d964bd2c69feaf811415113ca3d2ddd1",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d742f1124aa245bcbaa0187d82d24348?Signature=cEznAOx5K8WfF30ekfrVCYy2zncfY728DcktszPOly7L9r1Bk%2FFINNxS8tqLS7v6PAKsKOTO%2BwVVHROlLP6PDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-21T19:31:42.410137+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "tenderers": [
+        {
+          "name": "ТОВ \"ВЄНТУС РЕСУРС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38927250",
+            "legalName": "ТОВ \"ВЄНТУС РЕСУРС\""
+          },
+          "scale": "mid",
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПОКРОВСЬКА, будинок 162",
+            "locality": "Фастівський р-н, селище міського типу Чабани",
+            "region": "Київська область",
+            "postalCode": "08162",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Зленко Олександр",
+            "email": "ventus.resurs@gmail.com",
+            "telephone": "+380444943111"
+          }
+        }
+      ],
+      "value": {
+        "amount": 264480.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "requirementResponses": [
+        {
+          "id": "da97705dc2ca4064bd7c9b35614167ed",
+          "requirement": {
+            "id": "54513c06d3a14a278d5432bf374702a5",
+            "title": "Відповідність ДСТУ 7688:2015:1"
+          },
+          "values": [
+            true
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "1da5392abbbc489dad998be4dbc41b2d",
+          "requirement": {
+            "id": "3b159ebcb5674c10a0b72b9ed0d25cf0",
+            "title": "Спосіб реалізації"
+          },
+          "values": [
+            "талон"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "84da370e538247f28db9b294862118fd",
+          "requirement": {
+            "id": "4be828d5b19a4789ae8759195d6cc1a3",
+            "title": "Цетанове число"
+          },
+          "values": [
+            51
+          ],
+          "unit": {
+            "code": "E50",
+            "name": "одиниць"
+          },
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "e0fc595731bf4ec9b44debb98bb743d9",
+          "requirement": {
+            "id": "109a8ab4b95f4e15804345d93b123776",
+            "title": "Відповідність ДСТУ 7687:2015:1"
+          },
+          "values": [
+            true
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "6032a402dbf240d381fcc0960a61b480",
+          "requirement": {
+            "id": "011262dc09444f63b402c33c52c46c0a",
+            "title": "Спосіб реалізації"
+          },
+          "values": [
+            "талон"
+          ],
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        },
+        {
+          "id": "fd6886c85d284d9d9a4e2417afd41c25",
+          "requirement": {
+            "id": "28d7a2edefda4dae97c886cf8166eb45",
+            "title": "Октанове число (за дослідним методом)"
+          },
+          "values": [
+            92
+          ],
+          "unit": {
+            "code": "E50",
+            "name": "одиниць"
+          },
+          "classification": {
+            "scheme": "ESPD211",
+            "id": "CRITERION.OTHER.SUBJECT_OF_PROCUREMENT.TECHNICAL_FEATURES"
+          }
+        }
+      ],
+      "status": "active",
+      "items": [
+        {
+          "id": "4c96c6c551974620ae9f735a32655c47",
+          "description": "Дизельне паливо (Євро 5), АЗС KLO, талон",
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 4500.0
+        },
+        {
+          "id": "66ee247e462341e5ad12285794388ebc",
+          "description": "Бензин А-92 (Євро 5), АЗС KLO, талон",
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 700.0
+        }
+      ]
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2024-03-22T11:03:23.104435+02:00",
+    "endDate": "2024-03-23T22:17:59.172536+02:00"
+  },
+  "awards": [
+    {
+      "id": "d2870d4504b248d79e9b675d01f99fbb",
+      "status": "active",
+      "date": "2024-03-23T22:17:59.172536+02:00",
+      "value": {
+        "amount": 264390.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44583284",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"САН СТРІМ СИСТЕМС\""
+          },
+          "scale": "mid",
+          "address": {
+            "streetAddress": "вулиця Роллана Ромен, будинок 12",
+            "locality": "Харків",
+            "region": "Харківська область",
+            "postalCode": "61058",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Лободіна Юлія",
+            "email": "sanstrimsistems@gmail.com",
+            "telephone": "380676114420"
+          }
+        }
+      ],
+      "bid_id": "1764556b02324f78ac6b46aed69db83e",
+      "documents": [
+        {
+          "id": "2fc7bde968444b6581f35b7a13433e12",
+          "datePublished": "2024-03-23T21:42:04.916936+02:00",
+          "hash": "md5:299327675368bf158880802f83676db1",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/300fec63ea8b4a04a85c761363d7f3ab?Signature=8Ff5qYDzVNhMQDg7wc13p0fLiEc9aFx64vXECSgUwMVF4rsf1oRrskAWjwy6%2BQNDBvsebnPltGL3KM%2FcjrSHDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-23T21:42:04.916936+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        },
+        {
+          "id": "2fc7bde968444b6581f35b7a13433e12",
+          "datePublished": "2024-03-23T21:52:35.365973+02:00",
+          "hash": "md5:699cd6224a027cecff3cd731196223d2",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/4359377b1e4648589cfe53b90b8c8fb8?Signature=l%2FzmYMsICaIxpPs7OXQeRG3mrHfU1aRJwOEq%2F3jICycySV90dbeeHWfplT%2FMhc3y2XXcHSV9wZfMBo4JLVwGBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-23T21:52:35.365973+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        },
+        {
+          "id": "2fc7bde968444b6581f35b7a13433e12",
+          "datePublished": "2024-03-23T21:52:35.964440+02:00",
+          "hash": "md5:9e0b0620e21106ab8c926f201fbf0107",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/b891f6fa0ff14b318845db17e8442561?Signature=SPXCObqir8vK%2FUfRIPcYG%2F7lz029hh%2BQ0HAOwjgATCKCQqW8u2RL8ERsU5v9seJs13pO4ODrmtnPKXTLKC%2BoDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-03-23T21:52:35.964440+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c9380d0d08434f2a96dd6b9de664c155",
+      "status": "active",
+      "awardID": "d2870d4504b248d79e9b675d01f99fbb",
+      "date": "2024-04-01T22:21:52.329184+03:00",
+      "value": {
+        "amount": 264390.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 220325.0
+      },
+      "contractID": "UA-2024-03-19-013249-a-a1"
+    }
+  ],
+  "id": "2d3d324aa9f949bc853807c26be4e0e0"
+}

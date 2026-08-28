@@ -1,0 +1,226 @@
+{
+  "title": "Трансілюмінатор для венозної пункції безконтактний V800P (НК 024:2019: 48040 – Локатор вен інфрачервоний)",
+  "documents": [
+    {
+      "id": "4cd011a179ef4d138d4d51e7a2aae189",
+      "hash": "md5:72a5abfba799551a1f5418707effee89",
+      "title": "Звіт дог № 43 від 17.05.2022.pdf",
+      "description": "SHA1:639a53730ae5ff8e426f61df6cf0463e8bff3a07;SHA2-384:9911a0955c2f76ccbd573b528dadca43bf4f10c109d47156f379f7d87d6c7b1f138b4b6926dae5c9b2c0837f34544dd0;Antivirus: ESET Antivirus",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/1cfaf03e6807459da227c442564e4c3a?Signature=umvdkJQS4FuD2OGP%2BFkr%2F64w0dkuZi2%2FFuHa9Z8QJA40C0A6zJw%2B623UAc%2FoW7RNlOKbYvOAX%2BKEw%2FdluZsCBw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-05-17T11:16:01.116541+03:00",
+      "dateModified": "2022-05-17T11:16:01.277831+03:00",
+      "relatedItem": "64f6951b769b47f997a75cd835fc59f4",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "1dd5254a1aa84a82bff118eb81858ddb",
+      "hash": "md5:0d255dd7358187f9798ae226b3c33828",
+      "title": "Протокол 148_звіт дог.pdf",
+      "description": "SHA1:af377a1f4b0c0400ec0ed8b447d1f20e493dbc8f;SHA2-384:eb2af039e4014ac51cd42e4c3d9638e54f4d47f6f10c727aa1e4457bd1bb6e344559df59683052e5cc3de63818259592;Antivirus: ESET Antivirus",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/d7331c3bb18646d0a10d534f104dbb05?Signature=hIZLWfYggQX30OAn4OALFJP9Ne5l%2B511%2F9aMI%2B43Ihw8F6zVG39z%2F8UjzCjiwjt%2Fzv%2BwtG6ORWRgR9rqwJLRBA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-05-17T11:16:01.914598+03:00",
+      "dateModified": "2022-05-17T11:16:02.032386+03:00",
+      "relatedItem": "64f6951b769b47f997a75cd835fc59f4",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "b30c216eb22f4f3bb556d2d23767aefa",
+      "hash": "md5:498560e30fa451a486321715cc3da3be",
+      "title": "sign.p7s",
+      "description": "SHA1:b581f29e15a9e8b28778f2713b171200c901d311;SHA2-384:f6a571a053f91841cfe4f91d52bdc8ec5cca484079a67426527d614d896b1c16f13af93e6b8d1e61201d123c056f6d13;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/b3b8122b78814eee9e3fdcb6da8c5bc8?Signature=XfUEJ9aTwDLCQSFBzawVIqyGAB9ZjlAtA8hRABP3g94atIDExesKBlfT6wssqSfa0RAB9dHREfTxhwe%2Fon7xAw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-05-17T11:22:25.059294+03:00",
+      "dateModified": "2022-05-17T11:22:25.157417+03:00",
+      "relatedItem": "64f6951b769b47f997a75cd835fc59f4",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-05-17T11:22:29.466773+03:00",
+  "dateCreated": "2022-05-17T11:15:59.758093+03:00",
+  "dateModified": "2022-05-17T11:22:29.466773+03:00",
+  "tenderID": "UA-2022-05-17-001747-a",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "goods",
+  "items": [
+    {
+      "id": "b3020b6afeca4c07adf1d24058351004",
+      "description": "Трансілюмінатор для венозної пункції безконтактний V800P (НК 024:2019: 48040 – Локатор вен інфрачервоний)",
+      "quantity": 1.0,
+      "classification": {
+        "description": "Візуалізаційне обладнання для потреб медицини, стоматології та ветеринарної медицини",
+        "scheme": "ДК021",
+        "id": "33110000-4"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "проспект Суворова, будинок 62",
+        "locality": "Ізмаїл, Ізмаїльський район",
+        "region": "Одеська область",
+        "postalCode": "68601",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 98000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Виконавчий комітет Ізмаїльської міської ради Ізмаїльського району Одеської області",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "04056983",
+      "legalName": "Виконавчий комітет Ізмаїльської міської ради Ізмаїльського району Одеської області",
+      "uri": "http://izmail-rada.gov.ua"
+    },
+    "address": {
+      "streetAddress": "проспект Суворова,62",
+      "locality": "місто Ізмаїл",
+      "region": "Одеська область",
+      "postalCode": "68600",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Аліна Гончарова",
+      "email": "izmailbuhg@gmail.com",
+      "telephone": "+380980391718, +380484122140",
+      "url": "http://izmail-rada.gov.ua"
+    },
+    "kind": "authority"
+  },
+  "awards": [
+    {
+      "id": "94b9e36d0d1445309e4f9075e3fb5d9c",
+      "status": "active",
+      "date": "2022-05-17T11:22:25.522509+03:00",
+      "value": {
+        "amount": 98000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "suppliers": [
+        {
+          "name": "Фізична особа-підприємець Яковенко Олексій Іванович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2755918758",
+            "legalName": "Фізична особа-підприємець Яковенко Олексій Іванович"
+          },
+          "address": {
+            "streetAddress": "вулиця Героїв Дніпра, будинок 38-в, квартира 94",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "postalCode": "04214",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "0980156573"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "15e739bd81df4733aa40e4c78eba98d9",
+      "contractID": "UA-2022-05-17-001747-a-a1",
+      "contractNumber": "43",
+      "status": "active",
+      "period": {
+        "startDate": "2022-05-17T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-05-17T10:00:00+03:00",
+      "date": "2022-05-17T11:22:29.466773+03:00",
+      "value": {
+        "amount": 98000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 98000.0
+      },
+      "awardID": "94b9e36d0d1445309e4f9075e3fb5d9c",
+      "documents": [
+        {
+          "id": "f482d16154a74c4a93669da27b303eb9",
+          "hash": "md5:2fd268eb7e5ceb1d242f85ad9a32059b",
+          "title": "ДОГОВІР № 43 від 17.05.2022.pdf",
+          "description": "SHA1:516b71d1b796b5b2b529490e481dde90b8f9f507;SHA2-384:92d3c146a2a1b52fac871f7e64265d6fb2d66289536e471d8f51fa4d66b09d4d2cdb9660b4f573a457f45fdf0a230e2d;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4c1c1a4fe06f41ce805688e73322b727?Signature=IKC%2BJiXSpAeJjggvbdizE9jXweCB%2F3G%2BcAa1Bhq1mHkaijgJbbeoB4eLwzuprhjzJipTJohmFG2qi6nkW06oCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-05-17T11:22:29.039576+03:00",
+          "dateModified": "2022-05-17T11:22:29.039589+03:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "b3020b6afeca4c07adf1d24058351004",
+          "description": "Трансілюмінатор для венозної пункції безконтактний V800P (НК 024:2019: 48040 – Локатор вен інфрачервоний)",
+          "quantity": 1.0,
+          "classification": {
+            "description": "Візуалізаційне обладнання для потреб медицини, стоматології та ветеринарної медицини",
+            "scheme": "ДК021",
+            "id": "33110000-4"
+          },
+          "unit": {
+            "name": "штуки",
+            "code": "H87"
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "проспект Суворова, будинок 62",
+            "locality": "Ізмаїл, Ізмаїльський район",
+            "region": "Одеська область",
+            "postalCode": "68601",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "Фізична особа-підприємець Яковенко Олексій Іванович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2755918758",
+            "legalName": "Фізична особа-підприємець Яковенко Олексій Іванович"
+          },
+          "address": {
+            "streetAddress": "вулиця Героїв Дніпра, будинок 38-в, квартира 94",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "postalCode": "04214",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "0980156573"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "id": "64f6951b769b47f997a75cd835fc59f4"
+}

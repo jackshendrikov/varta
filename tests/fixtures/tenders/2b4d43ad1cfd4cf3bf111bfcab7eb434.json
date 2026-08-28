@@ -1,0 +1,154 @@
+{
+  "description": "",
+  "date": "2025-12-04T22:35:26.288528+02:00",
+  "dateModified": "2025-12-04T22:35:26.288528+02:00",
+  "dateCreated": "2025-12-04T22:31:47.213829+02:00",
+  "tenderID": "UA-2025-12-04-022412-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "contractProforma",
+      "description": "SHA1:7299b374d58c7495007e3fdd7f5c64de2b8b68ae;SHA2-384:3f8c4978fece03a8652fd1cc00e4de1756a1b9245b41d2f19dae070a5f682826184671b815761a9e995f3de5350e4776;Antivirus: ESET Antivirus",
+      "relatedItem": "2b4d43ad1cfd4cf3bf111bfcab7eb434",
+      "id": "c413eff3a7a0409b9ef9b57922be8fd6",
+      "datePublished": "2025-12-04T22:31:48.130121+02:00",
+      "hash": "md5:07c04e57e4aafec03b330aa8e12d4f14",
+      "title": "солн. панели (1).pdf",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/a00f066e28ff4938aadac7467be792d4?Signature=fjdNwXyCZf2FlZmzaGULdwQiYzrFzsa5y9dL2lw4v3EeFGMsKlb8SDKDC3nCMLPRf4ObrIsOIPlr3OblOG9qBQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-12-04T22:31:48.130121+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "description": "SHA1:6f2ddc559df4f0859ddfdae93e4e1bdfb90c1c5c;SHA2-384:5afb52d34ea158ac8cb2c0973ba9831cd5f4178e685c5140ad120e40c1edb3df114fe427bfcfa314dbbeb258da0fb5ea;Antivirus: ESET Antivirus",
+      "id": "f1c22d77432a4011bbdb9ab15e39028b",
+      "datePublished": "2025-12-04T22:35:23.419461+02:00",
+      "hash": "md5:eae5a523b84c2a199e5765a5dbb438f3",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/da28b5710f6548368a77933570bb21d5?Signature=gpwF%2FC6FUd7qlLUV0O9a61u7JQ6NTEq4fV1M6YcP%2BHrV%2B98pEhURYYGGk3B8RSfQ7bJp%2F1a7ntiwAaOmmLZYBQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-12-04T22:35:23.596875+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Виконання проектно-кошторисної документації на об’єкті  «Капітальний\nремонт системи електропостачання (встановлення сонячних панелей) на\nтериторії Соколівської гімназії ім. С. Вострікова Михайлівської сільської\nради Запорізького району Запорізької області за адресою: вул.\nПершотравнева, буд. 49, с. Соколівка, Запорізький р-н, Запорізька\nобласть» Код ДК 71320000-7 Послуги з інженерного проектування.",
+  "mainProcurementCategory": "works",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "83dd27c5c70c455580cf291bf0b9ca44"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "СОКОЛІВСЬКА ГІМНАЗІЯ ІМ. С. ВОСТРІКОВА МИХАЙЛІВСЬКОЇ СІЛЬСЬКОЇ РАДИ ЗАПОРІЗЬКОГО РАЙОНУ ЗАПОРІЗЬКОЇ ОБЛАСТІ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "26337820",
+      "legalName": "СОКОЛІВСЬКА ГІМНАЗІЯ ІМ. С. ВОСТРІКОВА МИХАЙЛІВСЬКОЇ СІЛЬСЬКОЇ РАДИ ЗАПОРІЗЬКОГО РАЙОНУ ЗАПОРІЗЬКОЇ ОБЛАСТІ"
+    },
+    "address": {
+      "streetAddress": "село Соколівка вул. Першотравнева, будинок 49",
+      "locality": "Запорізький район",
+      "region": "Запорізька область",
+      "postalCode": "70031",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Олена Верлата",
+      "email": "sokzosh@gmail.com",
+      "telephone": "+380973797572"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "b3d8cd2652fe418298240cb14877cf7c",
+      "description": "Виконання проектно-кошторисної документації на об’єкті  «Капітальний\nремонт системи електропостачання (встановлення сонячних панелей) на\nтериторії Соколівської гімназії ім. С. Вострікова Михайлівської сільської\nради Запорізького району Запорізької області за адресою: вул.\nПершотравнева, буд. 49, с. Соколівка, Запорізький р-н, Запорізька\nобласть» Код ДК 71320000-7 Послуги з інженерного проектування.",
+      "unit": {
+        "name": "робота",
+        "code": "E51"
+      },
+      "quantity": 1.0,
+      "classification": {
+        "description": "Послуги з інженерного проектування",
+        "scheme": "ДК021",
+        "id": "71320000-7"
+      },
+      "deliveryDate": {
+        "endDate": "2025-12-25T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул Першотравнева, 49",
+        "locality": "Запорізький район, с Соколівка,",
+        "region": "Запорізька область",
+        "postalCode": "70031",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 270000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "8111d611d1f34ff1888e174bd0fd03d8",
+      "qualified": true,
+      "status": "active",
+      "date": "2025-12-04T22:35:24.110351+02:00",
+      "suppliers": [
+        {
+          "name": "Андрейченкова Вікторія Олексіївна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": " 3288103682",
+            "legalName": "Андрейченкова Вікторія Олексіївна"
+          },
+          "address": {
+            "streetAddress": "вулиця Петра Панча будинок 12 квартира 14",
+            "locality": "місто Львів",
+            "region": "Львівська область",
+            "postalCode": "79020",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380978972644"
+          }
+        }
+      ],
+      "value": {
+        "amount": 270000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "07ef6a355beb460ab8430c6e0839cae8",
+      "status": "active",
+      "awardID": "8111d611d1f34ff1888e174bd0fd03d8",
+      "date": "2025-12-04T22:35:26.288528+02:00",
+      "contractID": "UA-2025-12-04-022412-a-b1",
+      "value": {
+        "amount": 270000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 270000.0
+      }
+    }
+  ],
+  "id": "2b4d43ad1cfd4cf3bf111bfcab7eb434"
+}

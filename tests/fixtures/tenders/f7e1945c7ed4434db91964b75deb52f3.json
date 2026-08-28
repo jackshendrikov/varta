@@ -1,0 +1,260 @@
+{
+  "title": "ДК 021:2015   09130000-9 Нафта і дистиляти. (Бензин А-95, дизельне паливо).",
+  "documents": [
+    {
+      "id": "807fc636ab3040b8888c0c6782cd7479",
+      "hash": "md5:66207f999727e779970f0bd83f224c6f",
+      "title": "sign.p7s",
+      "description": "SHA1:a5586d796db4a78ce0fc672f9e16e57ad8bcc715;SHA2-384:ddc9cacdd50495001beceb5e706afc06fda80359d2629c5442392c79c29f5065e7821bed699919614bb640effca1fe7f;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/bc371b1ff2cc48e28869abba20f9ec8b?Signature=QICyGvPlTttuJZKRbjNomfdUn3xwB1S%2FdltBIOomk8W4g9M0ywlsAIK5V96%2FJy4HUNR0L%2B%2FynAAr2cqJM3HuCQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-06-22T14:08:59.682593+03:00",
+      "dateModified": "2022-06-22T14:08:59.806262+03:00",
+      "relatedItem": "f7e1945c7ed4434db91964b75deb52f3",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-06-22T14:09:10.556353+03:00",
+  "dateCreated": "2022-06-22T14:07:55.464581+03:00",
+  "dateModified": "2022-06-22T14:09:10.556353+03:00",
+  "tenderID": "UA-2022-06-22-004502-a",
+  "owner": "prom.ua",
+  "procurementMethodRationale": "war_for_freedom",
+  "mainProcurementCategory": "goods",
+  "items": [
+    {
+      "id": "39ad50f7794140f38e12e3494b10656f",
+      "description": "Бензин А-95",
+      "quantity": 5090.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "endDate": "2022-05-05T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "19-го Серпня, 2",
+        "locality": "Лебедин",
+        "region": "Сумська область",
+        "postalCode": "42200",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "851e9d6c95164636aaff5b1916433ad3",
+      "description": "Дизельне паливо",
+      "quantity": 7100.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "endDate": "2022-05-05T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "19-го Серпня, 2",
+        "locality": "Лебедин",
+        "region": "Сумська область",
+        "postalCode": "42200",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 564753.28,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ДП \"Лебединський лісгосп\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "00992941",
+      "legalName": "ДП \"Лебединський лісгосп\"",
+      "uri": "http://lebedynles.com.ua"
+    },
+    "address": {
+      "streetAddress": "вул.19-го Серпня, 2",
+      "locality": "м. Лебедин",
+      "region": "Сумська область",
+      "postalCode": "42200",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Наталія Тонкова",
+      "email": "nataliatonkova81@gmail.com",
+      "telephone": "+380503077644",
+      "url": "http://lebedynles.com.ua"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "616d7bc5cf8b403abf7a7125f860f7e0",
+      "status": "active",
+      "date": "2022-06-22T14:09:02.245231+03:00",
+      "value": {
+        "amount": 564753.28,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РЕАЛКОМ СИСТЕМ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "42729255",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РЕАЛКОМ СИСТЕМ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ЛЕВАНДОВСЬКА будинок 3А",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "01010",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380676167800"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c088327ee2c942ecb33ce70b377b437f",
+      "contractID": "UA-2022-06-22-004502-a-b1",
+      "contractNumber": "0155",
+      "status": "active",
+      "period": {
+        "startDate": "2022-05-01T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-05-01T13:00:00+03:00",
+      "date": "2022-06-22T14:09:10.556353+03:00",
+      "value": {
+        "amount": 564753.28,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 527806.8
+      },
+      "awardID": "616d7bc5cf8b403abf7a7125f860f7e0",
+      "documents": [
+        {
+          "id": "fd0307d510c54f9ab9bcea6a607b6868",
+          "hash": "md5:0aef1f8b44850a5e558b36e556f90de8",
+          "documentType": "contractSigned",
+          "title": "Договір ТОВ РЕАЛКОМ СИСТЕМ 01.05.2022.pdf",
+          "description": "SHA1:0885846bca83ecaf4c86ca5e2d0c9354a5c8123d;SHA2-384:dbe4e6c1a124379d3e7c1e3de26041d332ecfdf4546723bbf0694fb302db7a77cebee521cce98cad9c289fee651c262a;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b95f4e33642342f6937f18c63c8a13ae?Signature=oSPLBce4X7VWSfqJKhbuXrkVjoM7kgBH6NmMvX42hTt45XiX4DRzqZGuDVZMIqCUANR9b%2B6vxIlC6Z%2FbjKrqCg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-06-22T14:09:10.146731+03:00",
+          "dateModified": "2022-06-22T14:09:10.146753+03:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "39ad50f7794140f38e12e3494b10656f",
+          "description": "Бензин А-95",
+          "quantity": 5090.0,
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR",
+            "value": {
+              "amount": 36.67,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-05-05T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "19-го Серпня, 2",
+            "locality": "Лебедин",
+            "region": "Сумська область",
+            "postalCode": "42200",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "851e9d6c95164636aaff5b1916433ad3",
+          "description": "Дизельне паливо",
+          "quantity": 7100.0,
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR",
+            "value": {
+              "amount": 40.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-05-05T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "19-го Серпня, 2",
+            "locality": "Лебедин",
+            "region": "Сумська область",
+            "postalCode": "42200",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РЕАЛКОМ СИСТЕМ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "42729255",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"РЕАЛКОМ СИСТЕМ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ЛЕВАНДОВСЬКА будинок 3А",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "01010",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380676167800"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "id": "f7e1945c7ed4434db91964b75deb52f3"
+}

@@ -1,0 +1,366 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "e991b2bbd142417c950d7f0868824309"
+    }
+  ],
+  "date": "2024-03-25T14:57:06.458765+02:00",
+  "dateModified": "2024-03-25T14:57:06.458765+02:00",
+  "dateCreated": "2024-03-25T14:46:09.600642+02:00",
+  "tenderID": "UA-2024-03-25-007874-a",
+  "documents": [
+    {
+      "documentType": "notice",
+      "description": "SHA1:5ce929af841351959013537855d2cdfe86fc0fca;SHA2-384:c181ee1c7a0d67d13347fd70fdf58d1368e59fc54fdfc3e673e32852570f51759c1ff019cee851cd6dc1f10164751c82;Antivirus: ESET Antivirus",
+      "relatedItem": "f1f8614a70884c43a9083f2abd1dfd33",
+      "id": "ddbe5c854f6245e4a41d3e7843256ece",
+      "datePublished": "2024-03-25T14:57:04.152404+02:00",
+      "hash": "md5:6c3a94ce8cd96299f5bded3532c209d9",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/ed153e003bbb42bcbc2d00e13971a376?Signature=2j5TlWAk%2FlhitdTQB%2F2lm37q6F2Mf1bd2rHdJYSaqy537MA0mnKpN3oOfjmtd1ENEWVr8Ky166s8kvG%2FymOYAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-03-25T14:57:04.329270+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "39830000-9 Продукція для чищення (Засіб для сантехніки САНТРІ \"САНА\" (універсал гель/1л); Засіб для миття підлоги \"САНА\" в асортименті (1л); Миючий засіб для підлоги \"Profi Team\" в асортименті (1 л.); Засіб для миття скла \"Profi Team\" в асортименті (розпилювач/500 мл.); Засіб для миття посуду \"ДОБРОГО РАНКУ\" лимон (500 мл.)",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"ГОСПКОМОБСЛУГОВУВАННЯ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "21465789",
+      "legalName": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"ГОСПКОМОБСЛУГОВУВАННЯ\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ БОГДАНА ХМЕЛЬНИЦЬКОГО, будинок 6-А",
+      "locality": "м. Київ",
+      "region": "м. Київ",
+      "postalCode": "01044",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Олена Бучацька",
+      "email": "tender_kpgko@ukr.net",
+      "telephone": "+380672850245"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "9b494051ee5b4a88ac496e3e8b50bbe2",
+      "description": "Засіб для сантехніки САНТРІ \"САНА\" (універсал гель/1л); ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 720.0,
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Хрещатик,36",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ae46bd2cee584366a73b167ee8acf024",
+      "description": "Засіб для миття підлоги \"САНА\" в асортименті (1л); ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 360.0,
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Хрещатик,36",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "7cffee3181dd4f538f9cee973a698fa0",
+      "description": "Миючий засіб для підлоги \"Profi Team\" в асортименті (1 л.); ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 360.0,
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Хрещатик,36",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "fb3468457b4a4834ba07ceb3819f065d",
+      "description": "Засіб для миття скла \"Profi Team\" в асортименті (розпилювач/500 мл.); ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 180.0,
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Хрещатик,36",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "26d3d8c8bc0e4d8d8e535503a96488e2",
+      "description": "Засіб для миття посуду \"ДОБРОГО РАНКУ\" лимон (500 мл.)",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 70.0,
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Хрещатик,36",
+        "locality": "місто Київ",
+        "region": "м. Київ",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 76861.2,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "1ed406d2030f4d1e900720ce9d00df61",
+      "status": "active",
+      "date": "2024-03-25T14:57:04.963003+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛАВЕРНА\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "19407661",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛАВЕРНА\""
+          },
+          "scale": "sme",
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КАШТАНОВА будинок 3 Б",
+            "locality": "місто Обухів(пн)",
+            "region": "Київська область",
+            "postalCode": "08703",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "value": {
+        "amount": 76861.2,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "3f3c0f8b788945a6bf80f8c8c132a8b4",
+      "awardID": "1ed406d2030f4d1e900720ce9d00df61",
+      "contractID": "UA-2024-03-25-007874-a-b1",
+      "contractNumber": "95-2024/п",
+      "status": "active",
+      "period": {
+        "startDate": "2024-03-25T00:00:00+02:00",
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 76861.2,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 64051.0
+      },
+      "items": [
+        {
+          "id": "9b494051ee5b4a88ac496e3e8b50bbe2",
+          "description": "Засіб для сантехніки САНТРІ \"САНА\" (універсал гель/1л); ",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 720.0,
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Хрещатик,36",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ae46bd2cee584366a73b167ee8acf024",
+          "description": "Засіб для миття підлоги \"САНА\" в асортименті (1л); ",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 360.0,
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Хрещатик,36",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "7cffee3181dd4f538f9cee973a698fa0",
+          "description": "Миючий засіб для підлоги \"Profi Team\" в асортименті (1 л.); ",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 360.0,
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Хрещатик,36",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "fb3468457b4a4834ba07ceb3819f065d",
+          "description": "Засіб для миття скла \"Profi Team\" в асортименті (розпилювач/500 мл.); ",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 180.0,
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Хрещатик,36",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "26d3d8c8bc0e4d8d8e535503a96488e2",
+          "description": "Засіб для миття посуду \"ДОБРОГО РАНКУ\" лимон (500 мл.)",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 70.0,
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Хрещатик,36",
+            "locality": "місто Київ",
+            "region": "м. Київ",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2024-03-25T14:57:06.458765+02:00",
+      "dateSigned": "2024-03-25T12:38:00+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛАВЕРНА\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "19407661",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ЛАВЕРНА\""
+          },
+          "scale": "sme",
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КАШТАНОВА будинок 3 Б",
+            "locality": "місто Обухів(пн)",
+            "region": "Київська область",
+            "postalCode": "08703",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "id": "f1f8614a70884c43a9083f2abd1dfd33"
+}

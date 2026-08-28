@@ -1,0 +1,132 @@
+{
+  "description": "",
+  "date": "2024-10-11T17:03:25.107238+03:00",
+  "dateModified": "2024-10-11T17:03:25.107238+03:00",
+  "dateCreated": "2024-10-11T17:02:14.882347+03:00",
+  "tenderID": "UA-2024-10-11-013113-a",
+  "documents": [
+    {
+      "documentType": "notice",
+      "description": "SHA1:68af335406fae5445b2b27c297914c9575cb048c;SHA2-384:ab58946d10acae82644a4744c2f93cb6578822c52ca9110608eea50e2bcdeda5723e17127295ab0c11564fad5b6f2fa9;Antivirus: ESET Antivirus",
+      "id": "1ba149f76ada4105bd5376e00b62d384",
+      "datePublished": "2024-10-11T17:03:23.085655+03:00",
+      "hash": "md5:6bba0f4895863d35aa64f1bcda16b758",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/d31125896f2347039ca0f30836152790?Signature=FV13hUSOK1FQ2226HXuCBzcamwAdMl1l4cHGoBE0%2Fta5k9bFnUGdNKCClRFB0zgGUDc%2BTAxzD0AtuP69u1BRAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-10-11T17:03:23.241275+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Ремонт системного блоку  для КЗЗСО «Сокільська гімназія»",
+  "mainProcurementCategory": "services",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "53f503b1e2c647b39c0cb570b560b113"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Гуманітарний відділ Рожищенської міської ради",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "44050616",
+      "legalName": "Гуманітарний відділ Рожищенської міської ради"
+    },
+    "address": {
+      "streetAddress": "вул. Грушевського, буд. 27",
+      "locality": "місто Рожище",
+      "region": "Волинська область",
+      "postalCode": "45101",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Ірина Покидько",
+      "email": "rogosvita@ukr.net",
+      "telephone": "+380336823008"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "fac6fb1230d542ff814040609ea711a7",
+      "description": "Ремонт системного блоку  ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 2.0,
+      "classification": {
+        "description": "Технічне обслуговування і ремонт комп’ютерного обладнання",
+        "scheme": "ДК021",
+        "id": "50312000-5"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Незалежності,40",
+        "locality": "Сокіл",
+        "region": "Волинська область",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 2450.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "163e27aedd394480b8e0af8b220da760",
+      "status": "active",
+      "date": "2024-10-11T17:03:23.710103+03:00",
+      "suppliers": [
+        {
+          "name": "ЯНІШЕВСЬКИЙ АНДРІЙ СЕРГІЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3041711850",
+            "legalName": "ЯНІШЕВСЬКИЙ АНДРІЙ СЕРГІЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "Луцький р-н місто Луцьк вул.Федорова будинок 1 квартира 60",
+            "locality": "",
+            "region": "Волинська область",
+            "postalCode": "43026",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "value": {
+        "amount": 2450.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "f1ec9d1ed5d24731b0dbb09035ec586c",
+      "status": "active",
+      "awardID": "163e27aedd394480b8e0af8b220da760",
+      "date": "2024-10-11T17:03:25.107238+03:00",
+      "contractID": "UA-2024-10-11-013113-a-c1",
+      "value": {
+        "amount": 2450.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 2450.0
+      }
+    }
+  ],
+  "id": "43eb1d9f4adb475f88ccebe950ec584a"
+}

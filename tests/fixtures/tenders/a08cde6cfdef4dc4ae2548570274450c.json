@@ -1,0 +1,233 @@
+{
+  "description": "Білизна",
+  "procurementMethodRationale": "",
+  "plans": [
+    {
+      "id": "2fd68a57526b48d8a7fdcb315ea504ec"
+    }
+  ],
+  "date": "2022-08-26T09:56:25.702499+03:00",
+  "dateModified": "2022-08-26T09:56:25.702499+03:00",
+  "dateCreated": "2022-08-26T09:56:09.642434+03:00",
+  "tenderID": "UA-2022-08-26-001240-a",
+  "owner": "uub.com.ua",
+  "title": "Продукція для чищення",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ВИКОНАВЧИЙ КОМІТЕТ ПОДІЛЬСЬКОЇ РАЙОННОЇ У М.ПОЛТАВІ РАДИ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "05384710",
+      "legalName": "ВИКОНАВЧИЙ КОМІТЕТ ПОДІЛЬСЬКОЇ РАЙОННОЇ У М.ПОЛТАВІ РАДИ"
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ АНАТОЛІЯ КУКОБИ, будинок 39",
+      "locality": "місто Полтава",
+      "region": "Полтавська область",
+      "postalCode": "36022",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "rvk05384710@ukr.net",
+      "telephone": "+380990415261",
+      "faxNumber": "",
+      "name": "Порціян Тетяна Сергіївна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "e6d94880910e1e91d1f0a76a23a76a50",
+      "description": "Продукція для чищення",
+      "classification": {
+        "description": "Продукція для чищення",
+        "scheme": "ДК021",
+        "id": "39830000-9"
+      },
+      "additionalClassifications": [
+        {
+          "scheme": "NONE",
+          "id": "",
+          "description": ""
+        }
+      ],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 18.0,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": false
+        },
+        "code": "H87"
+      },
+      "quantity": 12.0,
+      "deliveryDate": {
+        "startDate": "2022-08-26T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "ВУЛИЦЯ АНАТОЛІЯ КУКОБИ, будинок 39",
+        "locality": "місто Полтава",
+        "region": "Полтавська область",
+        "postalCode": "36022",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 216.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "18d41af7d37b4958b4e374e7a090e06d",
+      "status": "active",
+      "date": "2022-08-26T09:56:10.004682+03:00",
+      "value": {
+        "amount": 216.0,
+        "valueAddedTaxIncluded": false,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "Фізична особа - підприємець Хрипко Яна Всеволодівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3287320861",
+            "legalName": "Фізична особа - підприємець Хрипко Яна Всеволодівна"
+          },
+          "address": {
+            "streetAddress": "пров. Рибальський, буд. 22, кв. 90",
+            "locality": "м. Полтава",
+            "region": "Полтавська область",
+            "postalCode": "36022",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "gtanya_poltava@ukr.net",
+            "telephone": "+38(067) 717-25-54",
+            "faxNumber": "",
+            "name": "Хрипко Я.В."
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e0323f3534784311b23a5d6070c7bfea",
+      "awardID": "18d41af7d37b4958b4e374e7a090e06d",
+      "contractID": "UA-2022-08-26-001240-a-c1",
+      "contractNumber": "45",
+      "status": "active",
+      "period": {
+        "startDate": "2022-08-25T03:00:00+03:00",
+        "endDate": "2022-12-31T03:00:00+02:00"
+      },
+      "value": {
+        "amount": 216.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 216.0
+      },
+      "items": [
+        {
+          "id": "e6d94880910e1e91d1f0a76a23a76a50",
+          "description": "Продукція для чищення",
+          "classification": {
+            "description": "Продукція для чищення",
+            "scheme": "ДК021",
+            "id": "39830000-9"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "NONE",
+              "id": "",
+              "description": ""
+            }
+          ],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 18.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 12.0,
+          "deliveryDate": {
+            "startDate": "2022-08-26T00:00:00+03:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "ВУЛИЦЯ АНАТОЛІЯ КУКОБИ, будинок 39",
+            "locality": "місто Полтава",
+            "region": "Полтавська область",
+            "postalCode": "36022",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-08-26T09:56:25.702499+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "388d6339a0834fb6b01e1be715c436ad",
+          "datePublished": "2022-08-26T09:56:10.094549+03:00",
+          "hash": "md5:d111cd1b5147ae273193fb2aa3163f96",
+          "title": "Договір №45.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/a08cde6cfdef4dc4ae2548570274450c/contracts/e0323f3534784311b23a5d6070c7bfea/documents/388d6339a0834fb6b01e1be715c436ad?download=a94aad6e3402416496fb81abd064e3ff",
+          "documentOf": "tender",
+          "dateModified": "2022-08-26T09:56:10.094549+03:00"
+        }
+      ],
+      "dateSigned": "2022-08-25T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "Фізична особа - підприємець Хрипко Яна Всеволодівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3287320861",
+            "legalName": "Фізична особа - підприємець Хрипко Яна Всеволодівна"
+          },
+          "address": {
+            "streetAddress": "пров. Рибальський, буд. 22, кв. 90",
+            "locality": "м. Полтава",
+            "region": "Полтавська область",
+            "postalCode": "36022",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "gtanya_poltava@ukr.net",
+            "telephone": "+38(067) 717-25-54",
+            "faxNumber": "",
+            "name": "Хрипко Я.В."
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "hash": "md5:a9cff335923e0660dfba2eaa9c6d34df",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/fd5ed8c1abf7464c984f1acd22c1c153?Signature=WQlrz8DTsTZ2GRBouOVgYAvHXXdibspJbXM5U7A%2FkXuly7v5KAQor%2Bj3OW3wDnolIdF%2FvAauhDDnzjCL65cECQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "64d6fac9aa6a48499977327ece252b84",
+      "datePublished": "2022-08-26T09:56:25.530151+03:00",
+      "dateModified": "2022-08-26T09:56:25.530151+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "a08cde6cfdef4dc4ae2548570274450c"
+}

@@ -1,0 +1,232 @@
+{
+  "title": "Щебінь фракція 0-70 мм",
+  "documents": [
+    {
+      "id": "6a83d56134fe4530b2ce823614b82878",
+      "hash": "md5:19876671de853706e513d5de579b499a",
+      "title": "sign.p7s",
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: f813b53d3ae338917ca4b0cd2f0960e693217add; SHA2-384: c47a0c5a1fab4eacb495e1ff4b7950d7618df21c45b41a64445d2d8920a49b75db2bdb212b38c0306c23f4226a4a241e; Antivirus: passed",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/7206c2e0eda7490293e1e4976ef9ba81?Signature=f5fwKap9bVE9b%2B0cgvd6VqcJ%2F0AQPxaijWzfz%2Bcvy6PLsRrlIJulEqOM0gybkwH%2BRk52A3MeIOOyjORn3XVgAw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-06-02T16:27:32.243758+03:00",
+      "dateModified": "2022-06-02T16:27:32.243758+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-06-02T16:32:31.952245+03:00",
+  "dateCreated": "2022-06-02T16:25:04.227957+03:00",
+  "dateModified": "2022-06-02T16:32:31.952245+03:00",
+  "tenderID": "UA-2022-06-02-006257-a",
+  "owner": "netcast.com.ua",
+  "mainProcurementCategory": "goods",
+  "items": [
+    {
+      "id": "2c0e02267286351d3628cdbf7134f7bc",
+      "description": "Щебінь фракція 0-70 мм",
+      "quantity": 6034.48,
+      "classification": {
+        "description": "Гравій, пісок, щебінь і наповнювачі",
+        "scheme": "ДК021",
+        "id": "14210000-6"
+      },
+      "unit": {
+        "name": "т",
+        "code": "TNE"
+      },
+      "deliveryDate": {
+        "endDate": "2022-08-23T16:30:03+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вулиця Центральна 2",
+        "locality": "село Влашанівка",
+        "region": "Хмельницька область",
+        "postalCode": "30327",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 1050000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Сахновецька сільська рада Хмельницької області",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "04406785",
+      "legalName": "Сахновецька сільська рада Хмельницької області"
+    },
+    "address": {
+      "streetAddress": "вулиця Центральна, будинок 2",
+      "locality": "село Влашанівка",
+      "region": "Хмельницька область",
+      "postalCode": "30327",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "В'юн Лариса Володимирівна",
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "sahn_sr@ukr.net",
+      "telephone": "+380680962992",
+      "faxNumber": "+380680962992",
+      "url": "http://sahnovecka.gromada.org.ua/"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "9e16d36a68af4a91bbdbf78dbb94db25",
+      "status": "active",
+      "date": "2022-06-02T16:30:25.733317+03:00",
+      "value": {
+        "amount": 1050000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "56beb756f8a948b6a34b789e298a9d86",
+          "hash": "md5:b8b8bc29b7d86e9a0f485c290f68c46f",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 8a3e5ef0a54778bc43e3e7fafd62ca8a5c922756; SHA2-384: 7d47c1412cb66fdfb6d7259ad93b14169c48cb438782891512ff347af06bc01282fa17789567ee6ad575863032f4bd6a; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/320a5b1ef81f4db4b86752761f7a1d85?Signature=SlAgiJSLxJ%2FPhfCckSWXIkWv7lXI6VmPYu7Ohlzjr0aU3C%2FIfXGSFlMOmCRlvCCKM43l4sC9BaHr8yeg5PAyCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-06-02T16:30:23.404692+03:00",
+          "dateModified": "2022-06-02T16:30:23.404692+03:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"Торговий Дім \"ГРАНІТІНВЕСТ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43013793"
+          },
+          "address": {
+            "streetAddress": "Шепетівський район",
+            "locality": "село Рудня-Новенька",
+            "region": "Хмельницька область",
+            "postalCode": "30400",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "name": "Слюсар Олеся Костянтинівна",
+            "telephone": "0967075195"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "38d88e074f834f2297abe424eb4829ea",
+      "contractID": "UA-2022-06-02-006257-a-c1",
+      "contractNumber": "65",
+      "status": "active",
+      "period": {
+        "startDate": "2022-06-01T00:00:00+03:00",
+        "endDate": "2022-08-23T23:59:59+03:00"
+      },
+      "dateSigned": "2022-06-01T00:00:00+03:00",
+      "date": "2022-06-02T16:32:31.952245+03:00",
+      "value": {
+        "amount": 1050000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 875000.0
+      },
+      "awardID": "9e16d36a68af4a91bbdbf78dbb94db25",
+      "documents": [
+        {
+          "id": "66fd26f0142b43eda31b572e4c0c02fe",
+          "hash": "md5:cf8bce8ed3c9353db7e42c2c8c756fff",
+          "documentType": "contractSigned",
+          "title": "65.pdf",
+          "title_en": "65.pdf",
+          "title_ru": "65.pdf",
+          "description": "SHA1: 5282c349513c72fbdde23832e2efbc56bf5c77c4; SHA2-384: da86b0a61e0abc02cddd77208cd61896427c8e3d713443aadb4da8f713a66d8227eb20b3d1b3ef653ecfa733d042cd73; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0a77d8d2ae68446cb851a359deee92e0?Signature=Rr2FXQcIqI%2FWuquPDbhjzwoaYTY5DZoW2nbFCgfQ0t1U3JliD8miRPSI1gVDoxrk3mCwu%2FrJHVc70DnGPOhtAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-06-02T16:31:37.115388+03:00",
+          "dateModified": "2022-06-02T16:31:37.115409+03:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "739a6e0db752411a82260526d45c643c",
+          "hash": "md5:58b3beeb4d5939b91c5cb58702147e83",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: fe022b75a7f339343f1fac46fa37555aa8601236; SHA2-384: e5953313330273cc9be4659f358d0a4e006fe52e4f6c04581dd0d99674d299d879e7d882f6c4c4506703f377d4d836c6; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/3af776aa4ded4617be1f5d5912f08342?Signature=8f40inJN1afFhr8uqH6eJ0xZz9iGk0ZrCUXWvsa2a3Qhy5Gak1LsZV3aWLgkliJi6WHGdRpmss9RMeArTFrDCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-06-02T16:32:30.933009+03:00",
+          "dateModified": "2022-06-02T16:32:30.933021+03:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "2c0e02267286351d3628cdbf7134f7bc",
+          "description": "Щебінь фракція 0-70 мм",
+          "quantity": 6034.48,
+          "classification": {
+            "description": "Гравій, пісок, щебінь і наповнювачі",
+            "scheme": "ДК021",
+            "id": "14210000-6"
+          },
+          "unit": {
+            "name": "т",
+            "code": "TNE"
+          },
+          "deliveryDate": {
+            "endDate": "2022-08-23T16:30:03+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вулиця Центральна 2",
+            "locality": "село Влашанівка",
+            "region": "Хмельницька область",
+            "postalCode": "30327",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"Торговий Дім \"ГРАНІТІНВЕСТ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43013793"
+          },
+          "address": {
+            "streetAddress": "Шепетівський район",
+            "locality": "село Рудня-Новенька",
+            "region": "Хмельницька область",
+            "postalCode": "30400",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "name": "Слюсар Олеся Костянтинівна",
+            "telephone": "0967075195"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "id": "f1ab0638d66b43189d84c234c088d7ee"
+}

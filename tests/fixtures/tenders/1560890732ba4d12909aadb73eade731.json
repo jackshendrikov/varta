@@ -1,0 +1,385 @@
+{
+  "description": "Закупівля здійснюється у відповідності до норм Постанови Кабінету Міністрів України про деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану від 28.02.2022 № 169 в порядку проведення спрощених закупівель, встановленого Законом України «Про публічні закупівлі» (далі - Закон). Оголошення розроблено відповідно до вимог Закону. Терміни, які використовуються в цьому оголошенні, вживаються у значенні, наведеному в Законі.",
+  "date": "2022-08-15T15:04:57.689532+03:00",
+  "dateModified": "2022-08-15T15:04:57.689532+03:00",
+  "dateCreated": "2022-07-29T11:50:57.670420+03:00",
+  "tenderID": "UA-2022-07-29-003330-a",
+  "documents": [
+    {
+      "description": "SHA1:59d766f99943ae713261572d10f95318bb23ccf9;SHA2-384:d106c3415deb62dcb7680c23d0cc68c29752d0e78d00a84ee7b8a2e71eb4421c7ac7907b4f00a38a073b603c94cb5bd8;Antivirus: ESET Antivirus",
+      "relatedItem": "1560890732ba4d12909aadb73eade731",
+      "id": "45bfd40fbe11403f90752f4e1112232f",
+      "datePublished": "2022-07-29T11:51:00.454242+03:00",
+      "hash": "md5:2ec9565cb49de2fa353eba51bf36054a",
+      "title": "Оголошення з додатками ЧОПЛ.docx",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/1f8b921bc9534004a2bb6925d8f3ad46?Signature=s%2Fxb%2Fs5oiXrEB4nk10ii2ARk%2FwPWvKKrLLQ4tTVSXDlgrqu7BbtNC28OCnyvQIehrjKsoidcAOBMHPtQHQQIAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-07-29T11:51:00.454242+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "description": "SHA1:85af9c1b3ea659195d6a73ab91d9f1f30d2849bb;SHA2-384:c85e82049c993dab9431a9642c5c3cecedced04f616457830915ed9d1b9b19fd5a16bd508a37ae6cd1dec88811f5af93;Antivirus: ESET Antivirus",
+      "relatedItem": "1560890732ba4d12909aadb73eade731",
+      "id": "855fbdfe886743baac054ef9fbd029cc",
+      "datePublished": "2022-07-29T11:53:27.545038+03:00",
+      "hash": "md5:e829c51ab858fa376364650cb2e01637",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/3ea7c69e2bb54aaaa30e3fe15fec952c?Signature=AdHb3xbwH3pTg6f74bNNEEV6NELI7fiRTkHBcMWdFlFjIA76ynROMYywY9ndcMExG6AeZRMSbnSMBJLDB%2FY0Dg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-07-29T11:53:27.633618+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "status": "complete",
+  "owner": "prom.ua",
+  "title": "Лікарський засіб: Сибазон (diazepam) (ДК 021:2015 – 33600000-6 Фармацевтична продукція)",
+  "mainProcurementCategory": "goods",
+  "submissionMethod": "electronicAuction",
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 29500.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "minimalStep": {
+    "amount": 295.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2022-08-04T11:00:00+03:00",
+    "endDate": "2022-08-09T15:00:00+03:00"
+  },
+  "items": [
+    {
+      "id": "c8de39089bef4297ac1780dcb7553e5d",
+      "description": "Сибазон - розчин для ін’єкцій 50 мг/мл. 2 мл ",
+      "classification": {
+        "description": "Фармацевтична продукція",
+        "scheme": "ДК021",
+        "id": "33600000-6"
+      },
+      "additionalClassifications": [
+        {
+          "scheme": "INN",
+          "id": "diazepam",
+          "description": "Diazepam"
+        },
+        {
+          "scheme": "ATC",
+          "id": "N05BA01",
+          "description": "N05BA01"
+        }
+      ],
+      "unit": {
+        "name": "ампула",
+        "code": "AM"
+      },
+      "quantity": 350.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Модеста Мусоргського 2",
+        "locality": "Чернівці",
+        "region": "Чернівецька область",
+        "postalCode": "58005",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "9a2608906d61414d891d5903635bae64",
+      "title": "deliveryOfGoods",
+      "description": "Поставка згідно заявок",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "banking"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "Обласне комунальне некомерційне підприємство \"Чернівецька обласна психіатрична лікарня\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "43288841",
+      "legalName": "Обласне комунальне некомерційне підприємство \"Чернівецька обласна психіатрична лікарня\"",
+      "uri": "http://bukmental.com.ua/"
+    },
+    "address": {
+      "streetAddress": "вул. Мусоргського Модеста, буд. 2",
+      "locality": "м. Чернівці",
+      "region": "Чернівецька область",
+      "postalCode": "58005",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "bukszpital1901@ukr.net",
+      "telephone": "+380961913187",
+      "url": "http://bukmental.com.ua/",
+      "name": "Юлія Радевич"
+    },
+    "kind": "general"
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-07-29T11:50:57.670420+03:00",
+    "endDate": "2022-08-04T10:00:00+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 21000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВ \"ДІАЛІЗ МЕДИК\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40477029",
+            "legalName": "ТОВ \"ДІАЛІЗ МЕДИК\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ЛАВРСЬКА, будинок 16",
+            "locality": "м.Київ",
+            "region": "м. Київ",
+            "postalCode": "01015",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "dializmedic@gmail.com",
+            "telephone": "+380970263934",
+            "name": "ДІАЛІЗ МЕДИК"
+          },
+          "scale": "mid"
+        }
+      ],
+      "status": "active",
+      "id": "6a3552ee617c49668b105ac3438ceea8",
+      "date": "2022-08-05T15:06:47.138336+03:00",
+      "documents": [
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:e5c21e1d8f24d5ab05414e96ddac21c0424225ed;SHA2-384:cf194c19d1a2d31e1e3187b35bec96b604c00c876bb059ce22c62039def01215639aa22488b7f158c05ef90f92ae24fa;Antivirus: ESET Antivirus,fids:2059d00de6cf4d6390a0aa8fab696ae6:fide",
+          "id": "32661c2365f34776807e769f071824f9",
+          "datePublished": "2022-08-05T15:06:47.138336+03:00",
+          "hash": "md5:36b982d9210d983c29a34cadc95fe03b",
+          "title": "Пропозиція.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b415c732820d44ba99a644110ee6f593?Signature=mQb9VZquR3EE18y9i%2B4dNxM2xAmnpWnrGiaY9pbgcIT9ova4cL5RDbOOHKItzWrAz5sIHTksktoKxQrcC%2FXNDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-05T15:06:47.138336+03:00"
+        },
+        {
+          "description": "SHA1:a4ca8536dfb714ffbd08055bc8b722ba9f06ba96;SHA2-384:f911fa2c6e16a811584ffdc08f3287a045b9c5648bcf44cb3241676e008f9b332378bdb512f594b289bdf99aa92735b5;Antivirus: ESET Antivirus,fids:fcb5f81073d5404aa82511a916435798:fide",
+          "id": "0d43591f497d462f81c94bd501fbc132",
+          "datePublished": "2022-08-05T15:07:20.881739+03:00",
+          "hash": "md5:59b5423e2e8f6dfd9dcbc85ec387d80c",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5cea9af07c994dd799c2aca489427571?Signature=POAH60N%2FLFjLlnl4tt5o2%2FEthSB80gf6mvNuwpbwfZ%2FqIrzs%2BKr2PdsMAPcyRFbRfhCkKXhq3zK2blnn3fc4Ag%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-05T15:07:20.970399+03:00"
+        }
+      ]
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2022-08-09T15:03:18.039995+03:00",
+    "endDate": "2022-08-09T15:53:21.929303+03:00"
+  },
+  "awards": [
+    {
+      "id": "c00f81d313544c1b87514aed3165fd18",
+      "status": "active",
+      "date": "2022-08-09T15:53:21.929303+03:00",
+      "value": {
+        "amount": 21000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВ \"ДІАЛІЗ МЕДИК\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40477029",
+            "legalName": "ТОВ \"ДІАЛІЗ МЕДИК\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ЛАВРСЬКА, будинок 16",
+            "locality": "м.Київ",
+            "region": "м. Київ",
+            "postalCode": "01015",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "dializmedic@gmail.com",
+            "telephone": "+380970263934",
+            "name": "ДІАЛІЗ МЕДИК"
+          },
+          "scale": "mid"
+        }
+      ],
+      "bid_id": "6a3552ee617c49668b105ac3438ceea8",
+      "documents": [
+        {
+          "documentType": "evaluationReports",
+          "description": "SHA1:f28beab95bd27c7ee619530d3bae86dd17b14d7d;SHA2-384:cd852f222b9bdb22bab7ecd6e268231bb090cdf829faefe97c2530fb2c2c1522dc6a2b561e5b0c4ebb8bef919a644ace;Antivirus: ESET Antivirus",
+          "id": "d77e1432414143f3a47ca184668eba6d",
+          "datePublished": "2022-08-09T15:51:44.928559+03:00",
+          "hash": "md5:382e93f40b5659ccacd025b679c3896b",
+          "title": "протокол н69 5.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/357216ea75594ef89d9f31989f0ca52f?Signature=IlLCjvBuqIRIFF9Mx6rL4q3Zv8CBa96ktGAlVOilIOsrCOP85evjP2oQklUpIA8jPnqUU2zJA01qBAFkSrzyCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-09T15:51:45.056168+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "6d39688616ec41099ea350e881c32b30",
+          "datePublished": "2022-08-09T15:53:21.761369+03:00",
+          "hash": "md5:c42969421c5be4060af5ab4a20a4372f",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/60e63fc097ad4172b19a428c98ae4797?Signature=bHFS2pOiFwAIsrUo7OdAulT7pnQnkYcRp22NpywdUM%2Fy%2B9Lp4NGCXic70RDJa5ZnYW6O0HCQi6YRyvvhIlfYBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-09T15:53:21.761369+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-08-09T15:53:21.929303+03:00",
+        "endDate": "2022-08-12T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e18e5f2678bf48d3952aa24accb3b78d",
+      "awardID": "c00f81d313544c1b87514aed3165fd18",
+      "contractID": "UA-2022-07-29-003330-a-b1",
+      "contractNumber": "142",
+      "status": "active",
+      "period": {
+        "startDate": "2022-08-15T00:00:00+03:00",
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "value": {
+        "amount": 21000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 21000.0
+      },
+      "items": [
+        {
+          "id": "c8de39089bef4297ac1780dcb7553e5d",
+          "description": "Сибазон - розчин для ін’єкцій 50 мг/мл. 2 мл ",
+          "classification": {
+            "description": "Фармацевтична продукція",
+            "scheme": "ДК021",
+            "id": "33600000-6"
+          },
+          "additionalClassifications": [
+            {
+              "scheme": "INN",
+              "id": "diazepam",
+              "description": "Diazepam"
+            },
+            {
+              "scheme": "ATC",
+              "id": "N05BA01",
+              "description": "N05BA01"
+            }
+          ],
+          "unit": {
+            "name": "ампула",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "AM"
+          },
+          "quantity": 350.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Модеста Мусоргського 2",
+            "locality": "Чернівці",
+            "region": "Чернівецька область",
+            "postalCode": "58005",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"ДІАЛІЗ МЕДИК\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40477029",
+            "legalName": "ТОВ \"ДІАЛІЗ МЕДИК\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ЛАВРСЬКА, будинок 16",
+            "locality": "м.Київ",
+            "region": "м. Київ",
+            "postalCode": "01015",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "dializmedic@gmail.com",
+            "telephone": "+380970263934",
+            "name": "ДІАЛІЗ МЕДИК"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-08-15T15:04:57.689532+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "description": "SHA1:974c838abdfc0696bc7fa0ed119a2c551eb11814;SHA2-384:ffc05f0aaddd2c2cb657ece7992dc4d95f52794d2fc6d0083d1873a8ea116cc8331b797a673827f849448ae628f42edc;Antivirus: ESET Antivirus",
+          "id": "1a4c70ee40a0411faf15e19b3becd638",
+          "datePublished": "2022-08-15T15:04:23.854378+03:00",
+          "hash": "md5:86cb02ae7dd8fc251ac648d7cf299b1a",
+          "title": "договір 142.PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/1560890732ba4d12909aadb73eade731/contracts/e18e5f2678bf48d3952aa24accb3b78d/documents/1a4c70ee40a0411faf15e19b3becd638?download=74d1c0793fef42d181550ba6fd0cff0b",
+          "documentOf": "tender",
+          "dateModified": "2022-08-15T15:04:24.031832+03:00"
+        },
+        {
+          "description": "SHA1:b09a19cb37bc00f3f655e4ac5b91af633c8d3a97;SHA2-384:4e8baf6269d80c72c2aa6ba777e69c077cc5f91e0939ebc9d920367f2a8baa998c3a25beb5711e142aceeb44fcdd5920;Antivirus: ESET Antivirus",
+          "id": "c996cf9c7dde4f7b90f50f9d515d0432",
+          "datePublished": "2022-08-15T15:04:57.220193+03:00",
+          "hash": "md5:bbc7e6b43d4621ce36cc16dfb0060ec8",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/1560890732ba4d12909aadb73eade731/contracts/e18e5f2678bf48d3952aa24accb3b78d/documents/c996cf9c7dde4f7b90f50f9d515d0432?download=c80eb0fa18cb4c81b57289e497c6bd33",
+          "documentOf": "tender",
+          "dateModified": "2022-08-15T15:04:57.496039+03:00"
+        }
+      ],
+      "dateSigned": "2022-08-15T15:03:00+03:00"
+    }
+  ],
+  "id": "1560890732ba4d12909aadb73eade731"
+}

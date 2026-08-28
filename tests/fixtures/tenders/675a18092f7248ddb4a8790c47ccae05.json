@@ -1,0 +1,209 @@
+{
+  "title": "підписка \"Газета Баланс-Бюджет\"",
+  "documents": [
+    {
+      "id": "4441a9ca81364361997c438b91060f95",
+      "hash": "md5:783f2fc1ebb1f8039a37695e455ccfe8",
+      "title": "sign.p7s",
+      "description": "SHA1:24cf9f4afd5740778fb5ef0c70137255bba77512;SHA2-384:f4058f4dc8366b487c264bca7edf8a293d477ce876a2c48a61d8e415037dd5496f270078fa6ad9c93c65beb04c2d0e07;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/0aa8fc5de7c54b5aa0e4c8f1410b8909?Signature=Tp%2FCbNniMVJvXBjMF50yp2LKU0r6skFc05QscHu55GWN2BhrdllI2T8Tw1h1kQiway%2FODFeH%2FR7GVro2PUWpBQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-03T17:00:39.352987+02:00",
+      "dateModified": "2022-02-03T17:00:39.353006+02:00",
+      "relatedItem": "675a18092f7248ddb4a8790c47ccae05",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-02-03T17:03:28.864852+02:00",
+  "dateModified": "2022-02-03T17:03:28.864852+02:00",
+  "tenderID": "UA-2022-02-03-013145-b",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "goods",
+  "plans": [
+    {
+      "id": "fc83374032b44704a81890d94501ac33"
+    }
+  ],
+  "items": [
+    {
+      "id": "d9492d12d8ad47809d703ba830e96f64",
+      "description": "підписка \"Газета Баланс-Бюджет\"",
+      "quantity": 1.0,
+      "classification": {
+        "description": "Газети",
+        "scheme": "ДК021",
+        "id": "22210000-5"
+      },
+      "unit": {
+        "name": "комплект",
+        "code": "KT"
+      },
+      "deliveryDate": {
+        "startDate": "2022-04-01T00:00:00+03:00",
+        "endDate": "2022-06-30T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Соборна, 9",
+        "locality": "м.Херсон",
+        "region": "Херсонська область",
+        "postalCode": "73000",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 828.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Херсонський обласний краєзнавчий музей",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "02224040",
+      "legalName": "Херсонський обласний краєзнавчий музей"
+    },
+    "address": {
+      "streetAddress": "вул. Соборна, 9",
+      "locality": "м. Херсон",
+      "region": "Херсонська область",
+      "postalCode": "73000",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Світлана Дунаєвська",
+      "email": "museum_kherson-kr@ukr.net",
+      "telephone": "+30552491083"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "bab10a24e93441468c79f8ff02541be3",
+      "status": "active",
+      "date": "2022-02-03T17:00:40.612476+02:00",
+      "value": {
+        "amount": 828.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "suppliers": [
+        {
+          "name": "ТОВ \"БАЛАНС-КЛУБ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "21856290",
+            "legalName": "ТОВ \"БАЛАНС-КЛУБ\""
+          },
+          "address": {
+            "streetAddress": "пров. ВЕРСТАТОБУДІВЕЛЬНИЙ, буд. 4",
+            "locality": "м.Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49047",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380563704425"
+          },
+          "scale": "mid"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "fb8bed52c18d4c8db4704b9b91f561ca",
+      "contractID": "UA-2022-02-03-013145-b-b1",
+      "contractNumber": "ББ/НОО-2023/П",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-02-01T16:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"БАЛАНС-КЛУБ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "21856290",
+            "legalName": "ТОВ \"БАЛАНС-КЛУБ\""
+          },
+          "address": {
+            "streetAddress": "пров. ВЕРСТАТОБУДІВЕЛЬНИЙ, буд. 4",
+            "locality": "м.Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49047",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380563704425"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-02-03T17:03:28.864852+02:00",
+      "value": {
+        "amount": 828.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 828.0
+      },
+      "awardID": "bab10a24e93441468c79f8ff02541be3",
+      "documents": [
+        {
+          "id": "b075992551b34777807de31ff2a36ea7",
+          "hash": "md5:5504d4807de791fb353c1573d2d87c60",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/fd16b43b7917492f9c63854dfc2d403d?Signature=057%2BjiFXDGhnCcswIgcXEEES1ky6VdYFMok0pCyBsk%2BAEp8n0uuwA%2BhbZiNqew4jzPi8BjGZgYyB1gl%2BnPWWCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T17:02:53.189373+02:00",
+          "dateModified": "2022-02-03T17:02:53.189391+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "d9492d12d8ad47809d703ba830e96f64",
+          "description": "підписка \"Газета Баланс-Бюджет\"",
+          "quantity": 1.0,
+          "classification": {
+            "description": "Газети",
+            "scheme": "ДК021",
+            "id": "22210000-5"
+          },
+          "unit": {
+            "name": "комплект",
+            "code": "KT",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            }
+          },
+          "deliveryDate": {
+            "startDate": "2022-04-01T00:00:00+03:00",
+            "endDate": "2022-06-30T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Соборна, 9",
+            "locality": "м.Херсон",
+            "region": "Херсонська область",
+            "postalCode": "73000",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-02-03T16:46:35.836922+02:00",
+  "id": "675a18092f7248ddb4a8790c47ccae05"
+}

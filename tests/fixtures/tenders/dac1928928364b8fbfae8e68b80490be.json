@@ -1,0 +1,211 @@
+{
+  "plans": [
+    {
+      "id": "4c8820c9c98447148708de0f77d14071"
+    }
+  ],
+  "date": "2023-11-28T15:47:51.818460+02:00",
+  "dateModified": "2023-11-28T15:47:51.818460+02:00",
+  "dateCreated": "2023-11-28T15:37:52.089799+02:00",
+  "tenderID": "UA-2023-11-28-012116-a",
+  "owner": "e-tender.biz",
+  "title": "Послуги з постачання теплової енергії",
+  "mainProcurementCategory": "services",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"КИЇВСЬКА МІСЬКА ДИТЯЧА КЛІНІЧНА ТУБЕРКУЛЬОЗНА ЛІКАРНЯ\" ВИКОНАВЧОГО ОРГАНУ КИЇВСЬКОЇ МІСЬКОЇ РАДИ (КИЇВСЬКОЇ МІСЬКОЇ ДЕРЖАВНОЇ АДМІНІСТРАЦІЇ)",
+    "name_en": "KOMUNALNE NEKOMERTsIINE PIDPRIYeMSTVO \"KIYiVSKA MISKA DITYaChA KLINIChNA TUBERKULOZNA LIKARNYa\" VIKONAVChOGO ORGANU KIYiVSKOYi MISKOYi RADI (KIYiVSKOYi MISKOYi DERZhAVNOYi ADMINISTRATsIYi)",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01993687",
+      "legalName": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"КИЇВСЬКА МІСЬКА ДИТЯЧА КЛІНІЧНА ТУБЕРКУЛЬОЗНА ЛІКАРНЯ\" ВИКОНАВЧОГО ОРГАНУ КИЇВСЬКОЇ МІСЬКОЇ РАДИ (КИЇВСЬКОЇ МІСЬКОЇ ДЕРЖАВНОЇ АДМІНІСТРАЦІЇ)",
+      "legalName_en": "KOMUNALNE NEKOMERTsIINE PIDPRIYeMSTVO \"KIYiVSKA MISKA DITYaChA KLINIChNA TUBERKULOZNA LIKARNYa\" VIKONAVChOGO ORGANU KIYiVSKOYi MISKOYi RADI (KIYiVSKOYi MISKOYi DERZhAVNOYi ADMINISTRATsIYi)"
+    },
+    "address": {
+      "streetAddress": "вул. Квітки Цісик , 10",
+      "locality": "Київ",
+      "region": "Київська область",
+      "postalCode": "04075",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "knpcrd@ukr.net",
+      "telephone": "380673902122",
+      "name": "Войцехівська Наталія Володимирівна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "23694b53662c4ee78377fee0735574e0",
+      "description": "Послуги з постачання теплової енергії",
+      "classification": {
+        "description": "Пара, гаряча вода та пов’язана продукція",
+        "scheme": "ДК021",
+        "id": "09320000-8"
+      },
+      "unit": {
+        "name": "Гігакалорія",
+        "code": "E11"
+      },
+      "quantity": 1020.46,
+      "deliveryDate": {
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Квітки Цісик , 10",
+        "locality": "Київ",
+        "region": "Київська область",
+        "postalCode": "04075",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 4619300.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "ca2fa1284c124cdb9a3915101190c146",
+      "status": "active",
+      "date": "2023-11-28T15:38:57.575922+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"ЕНЕРГО РЕСУРС ПЛЮС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "41743897",
+            "legalName": "ТОВ \"ЕНЕРГО РЕСУРС ПЛЮС\""
+          },
+          "address": {
+            "streetAddress": "вул. Райдужна, буд. 13а, офіс 201",
+            "locality": "",
+            "region": "м. Київ",
+            "postalCode": "02218",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "energoresursplus@ukr.net",
+            "telephone": "+380675124707",
+            "name": "Андрущенко Ірина Леонідівна"
+          }
+        }
+      ],
+      "value": {
+        "amount": 4619300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "deea661301ed43eb86fe18e9b15e7d91",
+      "awardID": "ca2fa1284c124cdb9a3915101190c146",
+      "contractID": "UA-2023-11-28-012116-a-a1",
+      "contractNumber": "11-23",
+      "status": "active",
+      "period": {
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 4619300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 3849416.67
+      },
+      "items": [
+        {
+          "id": "23694b53662c4ee78377fee0735574e0",
+          "description": "Послуги з постачання теплової енергії",
+          "classification": {
+            "description": "Пара, гаряча вода та пов’язана продукція",
+            "scheme": "ДК021",
+            "id": "09320000-8"
+          },
+          "unit": {
+            "name": "Гігакалорія",
+            "value": {
+              "amount": 4526.68,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "E11"
+          },
+          "quantity": 1020.46,
+          "deliveryDate": {
+            "endDate": "2023-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Квітки Цісик , 10",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "04075",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-11-28T15:47:51.818460+02:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "a4b9075fb1f244a792f38d2ce4663a2a",
+          "datePublished": "2023-11-28T15:46:36.827258+02:00",
+          "hash": "md5:abb13732dd59c859668498102b1ff114",
+          "title": "Договір_ТОВ ЕНЕРГО РЕСУРС ПЛЮС_11-23.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/dac1928928364b8fbfae8e68b80490be/contracts/deea661301ed43eb86fe18e9b15e7d91/documents/a4b9075fb1f244a792f38d2ce4663a2a?download=7f35e53325804f7c966ec1ff7ccdabec",
+          "documentOf": "tender",
+          "dateModified": "2023-11-28T15:46:36.827258+02:00",
+          "language": "uk"
+        }
+      ],
+      "dateSigned": "2023-11-27T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"ЕНЕРГО РЕСУРС ПЛЮС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "41743897",
+            "legalName": "ТОВ \"ЕНЕРГО РЕСУРС ПЛЮС\""
+          },
+          "address": {
+            "streetAddress": "вул. Райдужна, буд. 13а, офіс 201",
+            "locality": "",
+            "region": "м. Київ",
+            "postalCode": "02218",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "energoresursplus@ukr.net",
+            "telephone": "+380675124707",
+            "name": "Андрущенко Ірина Леонідівна"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "documentType": "notice",
+      "hash": "md5:5c1daaff48514a897616270d8e4c94f3",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/6bc4c245c18643fa9066b78ff325244f?Signature=Rt5d6hXVT9AGQeT4JvUVbHJTYwv9hXFKmlsrlNY5z6FVJg8GJQUnHn1W48q0ugoYhfPHTXZCdRnmIxV0XoEpBQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "1dc836c5871c44fc98bed2bab01594d2",
+      "datePublished": "2023-11-28T15:47:44.545293+02:00",
+      "dateModified": "2023-11-28T15:47:44.545293+02:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "dac1928928364b8fbfae8e68b80490be"
+}

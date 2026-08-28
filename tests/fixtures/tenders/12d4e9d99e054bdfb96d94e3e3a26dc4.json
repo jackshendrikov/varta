@@ -1,0 +1,137 @@
+{
+  "description": "",
+  "date": "2025-07-16T08:55:18.350907+03:00",
+  "dateModified": "2025-07-16T08:55:18.350907+03:00",
+  "dateCreated": "2025-07-16T08:54:19.443987+03:00",
+  "tenderID": "UA-2025-07-16-000332-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "description": "SHA1:9f3d0c955922bfd58a434a76c428d0630ad04661;SHA2-384:0da8f1a561cffdc65b4b17e96f619ae8965cd1b9bec95aaa4ddb73c21257213f240feeb8a9944ff7d95feefa81ef00ca;Antivirus: ESET Antivirus",
+      "id": "807d846f03e04f97b87cf3a6e2d37877",
+      "datePublished": "2025-07-16T08:55:16.213590+03:00",
+      "hash": "md5:da10575a9ec943f8260555f717e923fd",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/b2e83922fd314ba5bcda1ec04ace920d?Signature=mVZWIEjaIuhJcqVEQj3O4kuaJJWn71osNq4JGxKXixhxpPVAP10XGKD4UP4Fc1xf9%2BqaDKsx4n4DNAz4h0vIBg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-07-16T08:55:16.374651+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Дизельне пальне ENERGY",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "e1a7145303e64867ac666d2e1eaa1c09"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Тернівський ліцей Петро-Михайлівської сільської ради",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "26337688",
+      "legalName": "Тернівський ліцей Петро-Михайлівської сільської ради",
+      "uri": "https://nvk.ucoz.net"
+    },
+    "address": {
+      "streetAddress": "вул.Зачиняєва, 1А",
+      "locality": "Запорізький район, с.Тернівка, Петро-Михайлівська ТГ",
+      "region": "Запорізька область",
+      "postalCode": "70010",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Ірина Соболь",
+      "email": "ksenan7@gmail.com",
+      "telephone": "+380508457510",
+      "url": "https://nvk.ucoz.net"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "cb1f2e69bba14adbad4eed11bd52e558",
+      "description": "Дизельне паливо",
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 1600.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "deliveryDate": {
+        "startDate": "2025-07-16T00:00:00+03:00",
+        "endDate": "2025-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Зачиняєва, 1А",
+        "locality": "Тернівка",
+        "region": "Запорізька область",
+        "postalCode": "70010",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 87984.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "482216c4b58f400c86bfca64f8480fd8",
+      "qualified": true,
+      "status": "active",
+      "date": "2025-07-16T08:55:16.880043+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРНАФТА-ПОСТАЧ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43012009",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРНАФТА-ПОСТАЧ\""
+          },
+          "address": {
+            "streetAddress": "ПРОВУЛОК НЕСТОРІВСЬКИЙ будинок 3-5",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "04053",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "value": {
+        "amount": 87984.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "0e5ff5d58f8b4f27aaf93384950a1b16",
+      "status": "active",
+      "awardID": "482216c4b58f400c86bfca64f8480fd8",
+      "date": "2025-07-16T08:55:18.350907+03:00",
+      "contractID": "UA-2025-07-16-000332-a-b1",
+      "value": {
+        "amount": 87984.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 73320.0
+      }
+    }
+  ],
+  "id": "12d4e9d99e054bdfb96d94e3e3a26dc4"
+}
