@@ -1,0 +1,190 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "3fb3475c551f458aae0c347e5ae2e0d6"
+    }
+  ],
+  "date": "2022-10-06T14:56:26.398489+03:00",
+  "dateModified": "2022-10-06T14:56:26.398489+03:00",
+  "dateCreated": "2022-10-06T14:55:42.383067+03:00",
+  "tenderID": "UA-2022-10-06-008327-a",
+  "documents": [
+    {
+      "description": "SHA1:c7d8025aef94a40721e55a8e9c70acee0941cacf;SHA2-384:57b62f573b9b2620880e18d2153be321d95684bebe1f0491d688444055c61f44cd2b6b443bebbba20f786985218bd8e2;Antivirus: ESET Antivirus",
+      "relatedItem": "6f9fcba0d0c34038aee880fc234b3b96",
+      "id": "c641ed7c3b7b439bb95036a8fc859312",
+      "datePublished": "2022-10-06T14:56:23.868207+03:00",
+      "hash": "md5:44c93d3da6cea3d1933a66e0a98ef6d9",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/c0fd2306ea984c8c9c437fb9651ba7bb?Signature=6Q%2Buh8mBNmcmIwaZi6sWWHtADREoyCak3o3BPVHgxlhU%2FYX7PrcFzbPxwylIxMWLH2%2FcLJdwD3E%2BR%2FpBxZNGCw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-10-06T14:56:24.011838+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "код ДК 021:2015 50230000-6 Послуги з ремонту, технічного обслуговування дорожньої інфраструктури і пов\"язаного обладнання та супутні послуги (Поточний ремонт Дніпровського шосе у м. Олександрія Кіровоградської області)",
+  "mainProcurementCategory": "services",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "УПРАВЛІННЯ ЖИТЛОВО-КОМУНАЛЬНОГО ГОСПОДАРСТВА, АРХІТЕКТУРИ ТА МІСТОБУДУВАННЯ ОЛЕКСАНДРІЙСЬКОЇ МІСЬКОЇ РАДИ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "30327520",
+      "legalName": "УПРАВЛІННЯ ЖИТЛОВО-КОМУНАЛЬНОГО ГОСПОДАРСТВА, АРХІТЕКТУРИ ТА МІСТОБУДУВАННЯ ОЛЕКСАНДРІЙСЬКОЇ МІСЬКОЇ РАДИ"
+    },
+    "address": {
+      "streetAddress": "вул. Бульварна, 25",
+      "locality": "м. Олександрія",
+      "region": "Кіровоградська область",
+      "postalCode": "28000",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "upravleniegkh@ukr.net",
+      "telephone": "+380523572616",
+      "name": "Євгенія Садчикова"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "aaf962b78dae47eb8568edd1d98a3551",
+      "description": "код ДК 021:2015 50230000-6 Послуги з ремонту, технічного обслуговування дорожньої інфраструктури і пов\"язаного обладнання та супутні послуги (Поточний ремонт Дніпровського шосе у м. Олександрія Кіровоградської області)",
+      "classification": {
+        "description": "Послуги з ремонту, технічного обслуговування дорожньої інфраструктури і пов’язаного обладнання та супутні послуги",
+        "scheme": "ДК021",
+        "id": "50230000-6"
+      },
+      "unit": {
+        "name": "послуга",
+        "code": "E48"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Дніпровське шосе",
+        "locality": "м. Олександрія ",
+        "region": "Кіровоградська область",
+        "postalCode": "28000",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 99704.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "f820f68ac4f64401abf21c2d322b1b37",
+      "status": "active",
+      "date": "2022-10-06T14:56:24.578237+03:00",
+      "value": {
+        "amount": 99704.0,
+        "valueAddedTaxIncluded": false,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "ДОЧІРНЄ ПІДПРИЄМСТВО \"ПРОМБУДСЕРВІСАЛЬЯНС-1\" ПРИВАТНОГО ПІДПРИЄМСТВА\"ПРОМБУДСЕРВІСАЛЬЯНС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40651837",
+            "legalName": "ДОЧІРНЄ ПІДПРИЄМСТВО \"ПРОМБУДСЕРВІСАЛЬЯНС-1\" ПРИВАТНОГО ПІДПРИЄМСТВА\"ПРОМБУДСЕРВІСАЛЬЯНС\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ 6-ГО ГРУДНЯ будинок 27 кімната 14",
+            "locality": "місто Олександрія",
+            "region": "Кіровоградська область",
+            "postalCode": "28000",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "+380958073538",
+            "name": ""
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e86523b27d79462cae474745cf04609a",
+      "awardID": "f820f68ac4f64401abf21c2d322b1b37",
+      "contractID": "UA-2022-10-06-008327-a-b1",
+      "contractNumber": "195",
+      "status": "active",
+      "period": {
+        "startDate": "2022-10-06T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 99704.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 99704.0
+      },
+      "items": [
+        {
+          "id": "aaf962b78dae47eb8568edd1d98a3551",
+          "description": "код ДК 021:2015 50230000-6 Послуги з ремонту, технічного обслуговування дорожньої інфраструктури і пов\"язаного обладнання та супутні послуги (Поточний ремонт Дніпровського шосе у м. Олександрія Кіровоградської області)",
+          "classification": {
+            "description": "Послуги з ремонту, технічного обслуговування дорожньої інфраструктури і пов’язаного обладнання та супутні послуги",
+            "scheme": "ДК021",
+            "id": "50230000-6"
+          },
+          "unit": {
+            "name": "послуга",
+            "code": "E48"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Дніпровське шосе",
+            "locality": "м. Олександрія ",
+            "region": "Кіровоградська область",
+            "postalCode": "28000",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-10-06T14:56:26.398489+03:00",
+      "dateSigned": "2022-10-06T14:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "ДОЧІРНЄ ПІДПРИЄМСТВО \"ПРОМБУДСЕРВІСАЛЬЯНС-1\" ПРИВАТНОГО ПІДПРИЄМСТВА\"ПРОМБУДСЕРВІСАЛЬЯНС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40651837",
+            "legalName": "ДОЧІРНЄ ПІДПРИЄМСТВО \"ПРОМБУДСЕРВІСАЛЬЯНС-1\" ПРИВАТНОГО ПІДПРИЄМСТВА\"ПРОМБУДСЕРВІСАЛЬЯНС\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ 6-ГО ГРУДНЯ будинок 27 кімната 14",
+            "locality": "місто Олександрія",
+            "region": "Кіровоградська область",
+            "postalCode": "28000",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "+380958073538",
+            "name": ""
+          }
+        }
+      ]
+    }
+  ],
+  "id": "6f9fcba0d0c34038aee880fc234b3b96"
+}

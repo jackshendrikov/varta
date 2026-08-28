@@ -1,0 +1,3182 @@
+{
+  "description": "Закупівля здійснюється відповідно до постанови Кабінету Міністрів України №169 від 28.02.2022",
+  "date": "2022-08-23T15:37:17.210544+03:00",
+  "dateModified": "2022-08-23T15:37:17.210544+03:00",
+  "dateCreated": "2022-08-02T15:57:22.934073+03:00",
+  "tenderID": "UA-2022-08-02-007660-a",
+  "status": "complete",
+  "owner": "e-tender.biz",
+  "title": "Електричне обладнання для двигунів і транспортних засобів (електричне обладнання для автобусів)",
+  "mainProcurementCategory": "goods",
+  "submissionMethod": "electronicAuction",
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 280500.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "minimalStep": {
+    "amount": 2805.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2022-08-08T00:00:00+03:00",
+    "endDate": "2022-08-12T18:00:00+03:00"
+  },
+  "items": [
+    {
+      "id": "c2d80aa101c14799ab636858652d02d0",
+      "description": "Ліхтар габаритний передній 62PF 008 221-177",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "c73b2e2d20d548deac3a86a6eaca1b08",
+      "description": "Ліхтар вказівник повороту передній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "4e9d0488d550467a88b837b9feef144b",
+      "description": "Фара дальнього світла передня",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "b86f0294a9f64c1baa2e12d95b3952a4",
+      "description": "Фара ближнього світла передня\t1BL 008 193-011",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "6799e8e9039a4f2fa42c51146be83027",
+      "description": "Фара протитуманна передня",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "edb5980676f7474eb14e2f1f33cdc3c3",
+      "description": "Вказівник повороту боковий 14.3726-01",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ff98794a20b94b2387e98c2deae7bc7e",
+      "description": "Ліхтар боковий габаритний помаранчевий",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "bfe2ccbaf1dc43d7a2d89edd75c7228f",
+      "description": "Ліхтар боковий габаритний помаранчевий з фішкою",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 30.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "fd21ae67b366418996b8b5fd77c4f3ba",
+      "description": "Ліхтар габаритний задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "886285fed4e94669a14bf30885a75c0f",
+      "description": "Ліхтар вказівник повороту задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "37fa507d3a8741688df2f1e5dffe35ba",
+      "description": "Ліхтар підсвітки номерного знаку задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "189788c963174fabad1c985bfbafee99",
+      "description": "Ліхтар габаритний передній 2PF 008 221-011",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "d91bf417fef64fc0892d74f508309509",
+      "description": "Фара дальнього світла з габаритом передня",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "c6cd3a1a14914628a38405f48d38ae82",
+      "description": "Фара ближнього світла передня\t1BL 008 193-017",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "db9403316bdf45778e1209c9bf42c136",
+      "description": "Модуль протитуманного світла передній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "cf5f8a5223bd4604a90766d7a8f1828c",
+      "description": "Вказівник повороту боковий 581.3.04.26",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "48a8177ebe3242878cd65537948a4944",
+      "description": "Ліхтар боковий габаритний",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "928e3221501e43508fcbbd8b7e4cdc7e",
+      "description": "Ліхтар СТОП-сигнал задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "af8a86f4c9784829973b0b9d103602d9",
+      "description": "Ліхтар заднього ходу",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "80f9c3f78f1e476aa567b9b8b4a97421",
+      "description": "Ліхтар протитуманний задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "768545f0328f4ab08ccc7b959818f010",
+      "description": "Ліхтар габаритний кільцевий діодний задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "2074d61adfb141e59113b67866046f00",
+      "description": "Ліхтар освітлення номеру задній",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "66db57d9ae634b65a570f34ba3e399f0",
+      "description": "Запобіжник автомобільний 7.5А, medium (19мм)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ccabbf81bf1645269a34a51c21658194",
+      "description": "Запобіжник автомобільний 15А, medium (19мм)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "aed195d7b36f4367bf9dc2de279ddccb",
+      "description": "Запобіжник автомобільний 10А, mini (10,9мм)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "90ffe7fb43da4053b4f0f5b95ec4ff4d",
+      "description": "Запобіжник автомобільний 15А, mini (10,9мм)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "a24afc7eaec9478793b7db3d4eb3204a",
+      "description": "Запобіжник автомобільний 20А, mini (10,9мм)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 50.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "6b73f24d4ab94b40ad62b658e2f9af4b",
+      "description": "Запобіжник автомобільний 60А, силовий, стрічковий",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 50.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "1a1cf42114fd4372b0b5dac39b2a8f5b",
+      "description": "Реле автомобільне автобуса Атаман 24V",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "73c3c8aa6c2c4b6286ad51500a4f1814",
+      "description": "Реле автомобільне 24V",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 30.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "b369b04319ca4e0c84e9b034bc692d9d",
+      "description": "Наконечники кабельні мідні луджені\tSC-70-8",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "e1479cae80ed4b0dbdde045a86986526",
+      "description": "Наконечники кабельні мідні луджені\tSC-95-10",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "375c508a37fa4b55af89cd6e7b761557",
+      "description": "Наконечник плоский (мама)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 50.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "e187718955eb4d318d473c483cfff66d",
+      "description": "Провід електричний",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "метри",
+        "code": "MTR"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ea9d47809d3c41c3a3dd4a27a0184eca",
+      "description": "Датчик тиску повітря",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 3.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "246652fcd256462f910e659377b7c2e3",
+      "description": "Реле 12V 0332019150-3РН",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "050d3a72f77f465ebac15e74046c81ae",
+      "description": "Кнопка освітлення фіксуюча",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 50.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "5234053f6f114d67940978ea61f31c2f",
+      "description": "Реле склоочисника МАЗ",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "18226591f2874ad8848934691832f967",
+      "description": "Кнопка пасажирських дверей МАЗ подвійна",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "0be70605271944e2b5a45ccf0ce3c6e5",
+      "description": "Кнопка аварійки МАЗ 8 контакт",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "6a2a6bb3b5e74936a113f1a9f6e0a539",
+      "description": "Перемикач поворотів МАЗ (Дорожня карта)",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "4167241d959642c0a69ccc02536eb578",
+      "description": "Перемикач склоочисника МАЗ",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 5.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "46b36052e0e54ba0ad6c18c9cbecc5c3",
+      "description": "Перемикач поворотів ЕЛЕКТРОН",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "8a6966753ae0445682c8a63803e2c393",
+      "description": "Кнопка аварійки АТАМАН",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "7ad9a8ddef034049b6a979e0a854eb83",
+      "description": "Кнопка відкривання дверей АТАМАН",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "de95c5eb8286406aa4507639ab43b461",
+      "description": "Ел. звукові сигнали",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "комплект",
+        "code": "KT"
+      },
+      "quantity": 5.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "c77ab672bbf545bdb84c92ca7652a02a",
+      "description": "Реле 24V 5WG002450-19",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 5.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "fcf470d99b8149dd9104a09d6bac9ce0",
+      "description": "Замок запалення МАЗ",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ff47036b965a42e5a1069da897e49666",
+      "description": "Замок запалення ЕЛЕКТРОН",
+      "classification": {
+        "description": "Електричне обладнання для двигунів і транспортних засобів",
+        "scheme": "ДК021",
+        "id": "31610000-5"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 6.0,
+      "deliveryDate": {
+        "endDate": "2022-08-23T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Авіаційна, 1",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79040",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "43cd13980f2d4e9191d7db7896d0f0c1",
+      "title": "deliveryOfGoods",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 15,
+        "type": "banking"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "Львівське комунальне автотранспортне підприємство №1",
+    "name_en": "Lviv municipal motor transport enterprise 1",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "23884071",
+      "legalName": "Львівське комунальне автотранспортне підприємство №1",
+      "legalName_en": "Lviv municipal motor transport enterprise 1"
+    },
+    "address": {
+      "streetAddress": "Грунтова 1б",
+      "locality": "Львів",
+      "region": "Львівська область",
+      "postalCode": "79066",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "lk.atp1@ukr.net",
+      "telephone": "0674772297",
+      "name": "Тавридзький Михайло Ростиславович"
+    },
+    "kind": "special"
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-08-02T15:57:22.934073+03:00",
+    "endDate": "2022-08-08T00:00:00+03:00"
+  },
+  "documents": [
+    {
+      "hash": "md5:bb518b9be808571dc5e96fa0e3bafbeb",
+      "title": "Оголошення спрощена закупівля.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/7d9c28174b94442f8eda25eea4ce3859?Signature=dgRwJ0dBBQtLKKm1K2hJd%2FhKIF4nr1dgiVhI1g%2F9VA%2B%2FwEfHg2bpoS9zoAY3c9zAEyfFmWFOEAGVP3%2B%2FZENDCQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "37ecbf9d396c4c5e98a605fe97a10ffd",
+      "datePublished": "2022-08-02T15:58:12.790355+03:00",
+      "dateModified": "2022-08-02T15:58:12.790355+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "hash": "md5:59e26445d82dec189af0614d173fb238",
+      "title": "Перелік документів, які надаються учасниками для підтвердження відповідності пропозиції вимогам встановленим замовником.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/a1347e29a0c7415ea6c336cccddc65b7?Signature=mqemuoa7ZMqwssb3yL03ftt1XpwdCNQyNa7f98rDgZpJ0NbbnyZmzPh6%2FbH0WV69teyVUAUq2iq9xGJlbFfDAw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "4c097f0b869549ca9e897d10c7f9b1d3",
+      "datePublished": "2022-08-02T15:58:25.423367+03:00",
+      "dateModified": "2022-08-02T15:58:25.423367+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "documentType": "technicalSpecifications",
+      "hash": "md5:b3c5caeaa9be235533dfdb527539d77b",
+      "title": "Інформація про технічні, якісні характеристики предмета закупівлі.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/bfdfef4532ab4c1b91d7799d0121105f?Signature=w4meThZ9BQyoYBUKKfCZcjrsZL4sOskhY5HyebqsCAOzxFdNDKbOYZgKZSVN8uCOjIgdeGsecEYhg2JGiIRaDQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "2d3db5de152842a1b9e632ac20eb9deb",
+      "datePublished": "2022-08-02T15:58:36.278996+03:00",
+      "dateModified": "2022-08-02T15:58:36.278996+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "documentType": "contractProforma",
+      "hash": "md5:3b00ff5e167b7db887c18ffa73264663",
+      "title": "Проект договору.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/cffe0edee9d749a2a9d5f1d22881c62d?Signature=yyfkliR39nOCotTcqonhrhtIAjOfGpKk99az8gszc49zJWHILzmypWAlQnDVdvKVA801fZW3nNMUuXC0Mat8DA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "a8a36bd2d29348db90429a63c8840ba7",
+      "datePublished": "2022-08-02T15:58:48.692342+03:00",
+      "dateModified": "2022-08-02T15:58:48.692342+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "hash": "md5:df6b532d15dabf1fec2394db1a3e306f",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/234efec1f70f40e98703974007f99ba2?Signature=0GKdydQasNli3eMQtvZOA%2BJ664ByECPnbxffMY6lgS4bBO%2FEUufH64BVTruKtHTaKqvcE%2BUdXy2Tu8%2Bu2NzZDA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "f2d6c8a2aa084fe28b0e0886bc7ee4c0",
+      "datePublished": "2022-08-02T16:00:40.521272+03:00",
+      "dateModified": "2022-08-02T16:00:40.521272+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "hash": "md5:4754fba575322977090530b97765b053",
+      "title": "audit_1d54447765734a8c9d92c41413ba0974.yaml",
+      "format": "application/octet-stream",
+      "url": "https://public-docs.prozorro.gov.ua/get/078b53684a2241ba8bd5015af32971c1?Signature=%2BI87ucS9UQnpVB%2FQ0WRQqvydDkiCK5%2BSCw%2B6Gcy3m76jelIaLkvFdsIGJzjyVl4xSNIwjlwkMe8MZCI%2BKMbyBA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "75aa889dbc524c5290fe98ab02ab42f6",
+      "datePublished": "2022-08-15T15:27:37.864766+03:00",
+      "dateModified": "2022-08-15T15:27:37.864766+03:00",
+      "author": "auction"
+    }
+  ],
+  "auctionPeriod": {
+    "startDate": "2022-08-15T15:04:37+03:00",
+    "endDate": "2022-08-15T15:27:37.962768+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 249999.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВ \"СІТІ КОМ СЕРВІС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "41323428",
+            "legalName": "ТОВ \"СІТІ КОМ СЕРВІС\""
+          },
+          "address": {
+            "streetAddress": "ПРОВУЛОК ВОРОВСЬКОГО, будинок 7",
+            "locality": "місто Миколаїв",
+            "region": "Миколаївська область",
+            "postalCode": "54036",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "ooo.sks.nk@gmail.com",
+            "telephone": "+380981256410",
+            "name": "Ірина Стручкова"
+          },
+          "scale": "mid"
+        }
+      ],
+      "status": "active",
+      "id": "f76ff0c23da24264910d3358f5de76d7",
+      "date": "2022-08-15T15:09:48.340660+03:00",
+      "documents": [
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:d83954bed6303c3ea4045dcf7164ced98b806808;SHA2-384:bdf8bec41bcfbfcb957a982b5afe9cf2681365cb50731617506d6c4d5e9a2139216c988f3029356894b3d6c15790aa5b;Antivirus: ESET Antivirus,fids:f96edc52c3754d35a9fe7ff129e699f0:fide",
+          "id": "42e7225117924ee6ba6713ff3869e935",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:a67a375a0a83efd150c9dff8c04f434b",
+          "title": "100801 не підлягає сертифікації.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f299236a9fd64d79bda9345d04e438dd?Signature=s9ao0IKhkcO63w58wzz8nq%2BTZbY%2BulSTaAdz%2BN5nK14Tbc4L1Q%2FwX12fpGSrd2oYJMi9uLbxxhimvRpk0XUfCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:cfc9ca14be60e59e1c291c499987b0c35046e74b;SHA2-384:52990f3535dc00403418b12fd72653e47047e961d6469f76863e2d2dd03586193c449eae044560b2da268bd342307713;Antivirus: ESET Antivirus,fids:adfebe2e34b2467f857b90c898f036f6:fide",
+          "id": "f85c6f6c14e447c0b57bd0f702a151f5",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:542022e77c9730acfc8389902484d899",
+          "title": "100802 Лист вид діяльності (Ліцензія).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/619ee8b8e88542ebb3f2b374284c578a?Signature=1KlKQtxKty0io9b3%2FAtdGEqdLnrNuUxsFcnTeafKsCJbnUR533Jr8GZLEDvfXspkrl8fxWhpVysPMFVtxnrfAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:f94bb96d87ba574cfca28fe2b9951bd2a66bf15a;SHA2-384:3c7f5f0a75d2f0012877ae949558f962f28866d6c131d2e802cfca01d237e8e88fc13c5a3a18a33066988b237c0f89e1;Antivirus: ESET Antivirus,fids:3532154f14ae4d11bac23919db0d53d3:fide",
+          "id": "e125f8992c5e4c6e836bbc09dd42f082",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:07474d3338868b2836f43ba971ab0ae0",
+          "title": "100803 довідка відс пдв.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/000174b4e49c4f5db1b3d1bf48fc4f5a?Signature=5fiF17c%2BM8E2nnOryyzDtjwboI27iTqLPDUkPgmPsTEwmI16TfGfzr0ud5CYjKAUOWm2v6ht8rT103ftd4%2BuCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:3b8e86bdd779b4f21a144bdc952ec416c4a156b3;SHA2-384:a2f6be8abe9e6de201f9f06f0d8f8d748d1397d2cda2bbc67dcd492086b48293326bad666f1acd6a6dc5c13e8ab3841a;Antivirus: ESET Antivirus,fids:226ffa1a02824a99bfe17cab01f357ac:fide",
+          "id": "98582fc7a40b4f2fb9b7155c5001d3de",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:a1eadda48ea5926a199e187c4f18c395",
+          "title": "100804 довідка (підписувати договор).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/31bcd126d76745e79b3b586eeee17174?Signature=OwZjwXs5DeXv2Uq78Lo7rr9hPmibUg9PqnIC%2F%2Bm8WV%2F%2BTk4iFEGZ5MQgHC7EZuQ25%2B%2FVOt04unwR0bTSSZdEDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:3497bb5a03669d4a21504d447e737e653f3bdf9a;SHA2-384:66eaf46125c068093d246025e97b5646b6bd374874892c29c6373b31028beaf71856d85eef67bd0ab5cdce9e38d2d707;Antivirus: ESET Antivirus,fids:d37caab468fe488391b54bb2540a2340:fide",
+          "id": "19ddb1596ed649bd937719cdf7d42904",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:d34fe0ff564f4382a7c189fbd734a5a9",
+          "title": "100805 довідка(інформ.про учасника).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c989b34183024e33b533623414d551d4?Signature=GK3XJcGdLV5LzsQTIfzN0CczmAxEXisAux7qLZTyrl8q1YknCI%2Brn0sERCcncDCuMI7pxY5zciAnuERDo%2FqDAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:4066e4632d7505d0edb799cf2a0126410f9175f6;SHA2-384:9da9c5ebb88b874a1fcb4384b58d8aa0322a281a503de944089607f999288a19e7722f0cd9a752a86956a220ce229099;Antivirus: ESET Antivirus,fids:ceeeafac80d444fdb1259837a2b22981:fide",
+          "id": "ab5c7caa5c3241dd89b5e94abe7e0ef9",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:e53d20d8b6f18447f0b4e6e50d5da2a8",
+          "title": "100806 Лист-згода з технічними умовами.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/15eec4cddb154d4096606200c3115d12?Signature=AGNyHH3Lwtoa7tM3awYbYp2i37HcUd0sg31YrEuQQe8D0gYC9ikN8gI%2BrS4OnJ8xJiNFh55NqvhUpYbcb%2BgcCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:65fe139267b95b04076baf0c54c558388e98ab45;SHA2-384:3ab21d24e10d5f2707b818929273a0b1935340cf23df6c53aeb7682ee7dc687072131c9d38c3a272b65f5d2e0dc454d6;Antivirus: ESET Antivirus,fids:bafc254a51114a2dbd4773d5176edad5:fide",
+          "id": "e0722af28c8a435a9d8c274f955b5e54",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:c70bf0177a1d98adb82be49e022e663f",
+          "title": "100808 Лист-погодження прєкт догов.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2a997d6e4d2249499d12b9b4d302b5e0?Signature=%2BtkxmM0%2Fy4NHkqBr7Jk5ZgN%2BABsG73fvu7rT%2ByjCb%2BzzMVbv4aKZcg6PCi4VRP7gDfOVF7T35jRJuyod8ZvtDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "description": "SHA1:c6d3bb01fd7f40be587496ad19fd6df64f8b4c3b;SHA2-384:e7a573ef0bb4ab7b0a1ac71b00432ce9f74553c4b8c442d3d3f4e7ac5e3bcdf6966a8f8fbd866af75fe8ae42f1aa87ee;Antivirus: ESET Antivirus,fids:964ff74c1a734dd0ac5197beaa17d309:fide",
+          "id": "4a4656df138e43538d96fc127aa35eb9",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:5632f7de6f3bdd9765177443b60ff9ea",
+          "title": "100811 ІТХ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8733667e3abd46948fd57d0b8caa70ac?Signature=HUNjcmV6NPxA0ZUIIQjyOE6uXpFaEzz7Bl0NTEQrjEFEb2Df%2BF%2FGhfp%2BD6wNcVfbj4l%2F8t6byjEjqApbM01GDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:c86f636763a8b66ecce8b28ff154fd2972197b80;SHA2-384:db8a3b76e7d02c8280c967eedfc2f6188d9c24a2451fee440d3e4b4b85ddec47a6f88346984627f2461b506d67e924a4;Antivirus: ESET Antivirus,fids:0f70b433cc6b458ca5faa5bab12f92e8:fide",
+          "id": "8e1625226ad94ca3a331621c0e149ead",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:4a8b104b2a77fe4623998dfb771100bb",
+          "title": "Витяг з ЄДР 27.01.22.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c38f2f3892df4e74a40f34fa816ea692?Signature=QLi8vAYdTXlWEyL9kuktgelah1vPUwNizdqRdk527SfX344zFhHCiOI%2F17nEjy2%2FfIvGDgr25aXxpE4paqGzBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:3ece7f8017e9b67c188bd21223b4f2a059f14b3b;SHA2-384:d1d870e504e8402ccb1e94c6b827c30d0979412560bfcb98db1115282d777845429e552de66c65a240e7d52b828e2246;Antivirus: ESET Antivirus,fids:386447970b4648489bc534756d86cd12:fide",
+          "id": "7794cadd18274d21b0a79c280d1bcd2d",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:cb643e016eb373537a618d5386ad3b1b",
+          "title": "Витяг з реєстру платників єдиного податку.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/90e167152b174cffb403cd9d2bc6ec8f?Signature=PBiY7z%2FNaNQ4sFEoaGbdYiEBFmHDhL5mcDJkLK%2F414hAO9VFpwHHY%2B3fjuTwD8mXOz%2BECzzYFstCvtJ8Az5oBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:8efff5952e5cd3f49958a01e713ab09c82a084b0;SHA2-384:3d9fe925d38396d317e3f9d4fa3578f728c8e50c5b1bda3bc2ca6c2662c9845be356d8c6cb1ce831286aa91972b6b517;Antivirus: ESET Antivirus,fids:902107cbe3544210a6d9005795865ebe:fide",
+          "id": "3cfaf6979d5646bfadbd0f0c0da04ccd",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:272be8396434bfef4e6aecc8f4757509",
+          "title": "наказ дир.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/cadb7914185a4db1b1c61f198649f846?Signature=Br%2Fekt4u0HXmxdhHp%2B6VLaap1XBwJMPMIDw97b1qoivkQeZnZzijPzHWUn07u3Jtgk0cijEwR6%2B23oBi9Um4BQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:c000e6575c47ead0bd3ca7eb4f3b53f75d26d1fb;SHA2-384:1341028834dc51ae15432349447d2d6ddf1c97dca2dfac70def4b2fbdef6cf0cc553477bf69009e606754222d278d67f;Antivirus: ESET Antivirus,fids:d3a36e462e4c4d59ac6f3fd4ed0e3678:fide",
+          "id": "88670bde11ea4cfe88a2c454a4260c66",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:1c6f23016b05dc37f4edce421fe5b8d4",
+          "title": "опис+виписка.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/2c6a4104d9f74e1e9b3dae42ba66e5b4?Signature=zTHE8wrXvhBJPIY5Pj0vkvGy3n1xIIWAwr0kSyAGwKCHZPG%2FEQtum7VvsrNa%2B9mJsfUooaNippECSLsETxFlBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:5a2ca2e144cdcf89f28465b92d634da7959dd3c6;SHA2-384:59a08ad1451d9aad0592de02701a95c9ecdd4ce25243249f873ccea66eca6cfd7e467bf01eeaffeabef6b5e58fd680d3;Antivirus: ESET Antivirus,fids:d7e9464804c94ad0911aab9ce01b2677:fide",
+          "id": "5bf23eda32f843a699f3968bd695d9ad",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:5b694ef216690b28ee4e1d8c45aa77e9",
+          "title": "протокол.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/71345d43a2ff4d619e2f28627e0c3a30?Signature=seZcRAQTPtZSQ5sWabs%2BtP9GKYYvSUn%2BDpN1lXsdPgZqlhQCNiVEVUnr%2BpXyxyfU5263cm%2BbnTnDjiBdzFusDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:46a091c18ac11ca59d366f1c1042f7e2430133c8;SHA2-384:5e9b6e0bddb4ed5adf753235f613190b9871eb19123e69d3100da1ed2a40a0a40b9a79f227034d3ab50c2fe0a27e3b90;Antivirus: ESET Antivirus,fids:cc1f2411907448bc93e58f3cc51628f1:fide",
+          "id": "34407daab24e459a9eee2e7175d45c1d",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:bc4c3b6e4e0ab790bc08ced1691b8d17",
+          "title": "статут 1-5.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/50b27630bf604373822b00626b3080cf?Signature=FtReqPtwAel8UW5L%2BelMegGN87YxZQKrbtRalkLwv4XQvMZyHwJCiBWFRNXKrcPh8frWclMbNBG6LWYTAPcIBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:e0e9b1c1a57a9c59f14ae1bbdd24e9e7fb7628fc;SHA2-384:4da1e9f8fd70ffe0d58c65d6d1f6c55397538ba22cfa9c6c55be6d4b38f7b6d3e373dc0331a022193c3d78a851c91bdd;Antivirus: ESET Antivirus,fids:1e3356ef64074ea68d8b3e4e82e702ee:fide",
+          "id": "9ec3e6154e63453d9646d0d63f80afc3",
+          "datePublished": "2022-08-10T00:01:53.619934+03:00",
+          "hash": "md5:a6ad78e189e0ecf1196c4034ffc610c9",
+          "title": "статут6-11.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5d9bd4cab4b44e8680887cf305e971ca?Signature=BVWR%2BjGONf71uq7PMnv0FXdShg7mugxQSKUUMNeHH2riKCejvC9mb2pQIoMiccmsbsdXlrPcju5rxnF%2BEVxDAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:01:53.619934+03:00"
+        },
+        {
+          "description": "SHA1:d395c0d3741136d478bc47f2b50e6880ea5cd813;SHA2-384:35cdb1a590b4812cbec71fd522c3d0f783c404b4b5df1db27f521c2d93a5077d9ee9140c8266a198c9890077afa6457f;Antivirus: ESET Antivirus,fids:6883d60fd1184366bf558e1e0f526568:fide",
+          "id": "1e07663db30f431e8c2dfcf695c6cc73",
+          "datePublished": "2022-08-10T00:07:54.545497+03:00",
+          "hash": "md5:bd6d880999d1dbc75a518d45eccbe620",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/1ce2e7929dd04029bab6eefc895ef586?Signature=Ny9A0alS5YtGuOjaj4jgBx1edgE5RUOdKz1ubIv3elee3gtHoAg5KVhv24LxRqODFQAgcCEOkwZTlL3RhNY0AA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-10T00:07:54.742215+03:00"
+        }
+      ]
+    },
+    {
+      "value": {
+        "amount": 249990.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ФОП Гапонова А.П.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3327200968",
+            "legalName": "ФОП Гапонова А.П."
+          },
+          "address": {
+            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "locality": "Зарванці",
+            "region": "Вінницька область",
+            "postalCode": "23223",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "avto10002@gmail.com",
+            "telephone": "+380984760954",
+            "name": "Чайка Богдан Васильович"
+          },
+          "scale": "micro"
+        }
+      ],
+      "status": "active",
+      "id": "c1c4627be5674882b52c5820f6564e3e",
+      "date": "2022-08-15T15:11:57.714821+03:00",
+      "documents": [
+        {
+          "title_en": "ПРОПОЗИЦІЯ ТА КВАЛІФІКАЦІЙНІ ДОКУМЕНТИ.pdf",
+          "title_ru": "ПРОПОЗИЦІЯ ТА КВАЛІФІКАЦІЙНІ ДОКУМЕНТИ.pdf",
+          "description": "SHA1: a8abaa78add2f82fb473fa3c125091e639e4da9f; SHA2-384: 38617e9c59e138853038d0f8b904db87d45f4a96deb845c8fd50df728dcf8406997d28249cb1b7623fbad6cc6a26eaf0; Antivirus: passed",
+          "id": "1cc502bbd5b14793aa3761242f0b271f",
+          "datePublished": "2022-08-12T17:53:23.402522+03:00",
+          "hash": "md5:64aab29f6a7d8fdaebaea0ceadf9f395",
+          "title": "ПРОПОЗИЦІЯ ТА КВАЛІФІКАЦІЙНІ ДОКУМЕНТИ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/463a1fd25ce341908a1309db67715ade?Signature=d8m3BOl8padsQknJkERsumNIPiX5aWmEFtJ0UmxZVFNgU0M1iinZPn0gZf7m%2FLwAXNblFMSZ6FBSf62EOKrpBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-12T17:53:23.402522+03:00"
+        },
+        {
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: e3f6b687f8a4176661f45b80ed440506b004d3b8; SHA2-384: f2fff18450e562e4f2473a7b7cd73fdc3167244c2a886d36292a46a71e4b58b711258396571f4b3b880191f6f5133e2a; Antivirus: passed",
+          "hash": "md5:bb0828f0c3e3d50faebb17e4a9ef5892",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/7a4e2b0ac7ff4bd9ad602263c51f0a13?Signature=Bas9SIYLoziQsqecoz8ZKrUf9ak%2Fg%2Ba7RJF3%2FuR6GB7UGl3g4ZsAUeYrUx812189689eImIFJQjXhhWSIcUHCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "id": "6c580af05bfe48efa556148ad4811f37",
+          "datePublished": "2022-08-12T17:54:04.578692+03:00",
+          "dateModified": "2022-08-12T17:54:04.578692+03:00"
+        }
+      ]
+    }
+  ],
+  "auctionUrl": "https://auctions.prozorro.gov.ua/tenders/1d54447765734a8c9d92c41413ba0974",
+  "awardPeriod": {
+    "startDate": "2022-08-15T15:27:37.962768+03:00",
+    "endDate": "2022-08-16T14:51:56.978418+03:00"
+  },
+  "awards": [
+    {
+      "id": "c747ead552c84a7992c9481c7f047dad",
+      "status": "active",
+      "date": "2022-08-16T14:51:56.978418+03:00",
+      "value": {
+        "amount": 249990.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Гапонова А.П.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3327200968",
+            "legalName": "ФОП Гапонова А.П."
+          },
+          "address": {
+            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "locality": "Зарванці",
+            "region": "Вінницька область",
+            "postalCode": "23223",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "avto10002@gmail.com",
+            "telephone": "+380984760954",
+            "name": "Чайка Богдан Васильович"
+          },
+          "scale": "micro"
+        }
+      ],
+      "bid_id": "c1c4627be5674882b52c5820f6564e3e",
+      "documents": [
+        {
+          "documentType": "awardNotice",
+          "id": "3bcae87e02af4dafad3d4378f4422ade",
+          "datePublished": "2022-08-16T14:50:32.679316+03:00",
+          "hash": "md5:554bb285526a58e2f89f91072d1a9086",
+          "title": "Протокол №2 УО розгляд пропозицій (електричне обладнання).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d2dda96e90ae4d9698915fd7874af859?Signature=Wmah3JZh4Cfy6%2FQELJGlKQczUeMJqH1LvH%2BfKMTKLSB6Jzy0SydzPDMtFrEXAE2rhlIRWXsmYhpY01qNqZnlCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-16T14:50:32.679316+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "fa7cbe60db2b4f93854a85768311d175",
+          "datePublished": "2022-08-16T14:51:40.640974+03:00",
+          "hash": "md5:55b30c6956732d329845d14c70cdb78f",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/def5174c35fd4b9b9f2f7cf742dee328?Signature=E7cpVj9i3CKVyPCuXTOWNgs%2BoQW%2BdLY6F05%2B25gwPX8ZRAVMA%2F9NJOxsV7tJuJ1lk%2Bi8UMZA1MeaTsiEc3W3DQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-08-16T14:51:40.640974+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-08-16T14:51:56.978418+03:00",
+        "endDate": "2022-08-19T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "233e10f47e2143e5867ba4055b9b32af",
+      "awardID": "c747ead552c84a7992c9481c7f047dad",
+      "contractID": "UA-2022-08-02-007660-a-a1",
+      "contractNumber": "1-Е",
+      "status": "active",
+      "period": {
+        "endDate": "2022-09-13T00:00:00+03:00"
+      },
+      "value": {
+        "amount": 249990.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 249990.0
+      },
+      "items": [
+        {
+          "id": "c2d80aa101c14799ab636858652d02d0",
+          "description": "Ліхтар габаритний передній 62PF 008 221-177",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 380.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "c73b2e2d20d548deac3a86a6eaca1b08",
+          "description": "Ліхтар вказівник повороту передній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 579.08,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "4e9d0488d550467a88b837b9feef144b",
+          "description": "Фара дальнього світла передня",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1878.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "b86f0294a9f64c1baa2e12d95b3952a4",
+          "description": "Фара ближнього світла передня\t1BL 008 193-011",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 2294.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "6799e8e9039a4f2fa42c51146be83027",
+          "description": "Фара протитуманна передня",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 3220.28,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "edb5980676f7474eb14e2f1f33cdc3c3",
+          "description": "Вказівник повороту боковий 14.3726-01",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 147.56,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ff98794a20b94b2387e98c2deae7bc7e",
+          "description": "Ліхтар боковий габаритний помаранчевий",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 78.12,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "bfe2ccbaf1dc43d7a2d89edd75c7228f",
+          "description": "Ліхтар боковий габаритний помаранчевий з фішкою",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 109.12,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 30.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "fd21ae67b366418996b8b5fd77c4f3ba",
+          "description": "Ліхтар габаритний задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 483.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "886285fed4e94669a14bf30885a75c0f",
+          "description": "Ліхтар вказівник повороту задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 483.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "37fa507d3a8741688df2f1e5dffe35ba",
+          "description": "Ліхтар підсвітки номерного знаку задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 86.8,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "189788c963174fabad1c985bfbafee99",
+          "description": "Ліхтар габаритний передній 2PF 008 221-011",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 579.08,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "d91bf417fef64fc0892d74f508309509",
+          "description": "Фара дальнього світла з габаритом передня",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1878.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "c6cd3a1a14914628a38405f48d38ae82",
+          "description": "Фара ближнього світла передня\t1BL 008 193-017",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 2284.08,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "db9403316bdf45778e1209c9bf42c136",
+          "description": "Модуль протитуманного світла передній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 7192.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "cf5f8a5223bd4604a90766d7a8f1828c",
+          "description": "Вказівник повороту боковий 581.3.04.26",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 110.36,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "48a8177ebe3242878cd65537948a4944",
+          "description": "Ліхтар боковий габаритний",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 62.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "928e3221501e43508fcbbd8b7e4cdc7e",
+          "description": "Ліхтар СТОП-сигнал задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1674.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "af8a86f4c9784829973b0b9d103602d9",
+          "description": "Ліхтар заднього ходу",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 922.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "80f9c3f78f1e476aa567b9b8b4a97421",
+          "description": "Ліхтар протитуманний задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1686.4,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "768545f0328f4ab08ccc7b959818f010",
+          "description": "Ліхтар габаритний кільцевий діодний задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1540.08,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "2074d61adfb141e59113b67866046f00",
+          "description": "Ліхтар освітлення номеру задній",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 700.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "66db57d9ae634b65a570f34ba3e399f0",
+          "description": "Запобіжник автомобільний 7.5А, medium (19мм)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 4.96,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ccabbf81bf1645269a34a51c21658194",
+          "description": "Запобіжник автомобільний 15А, medium (19мм)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 4.96,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "aed195d7b36f4367bf9dc2de279ddccb",
+          "description": "Запобіжник автомобільний 10А, mini (10,9мм)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 8.68,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "90ffe7fb43da4053b4f0f5b95ec4ff4d",
+          "description": "Запобіжник автомобільний 15А, mini (10,9мм)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 8.68,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "a24afc7eaec9478793b7db3d4eb3204a",
+          "description": "Запобіжник автомобільний 20А, mini (10,9мм)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 8.68,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 50.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "6b73f24d4ab94b40ad62b658e2f9af4b",
+          "description": "Запобіжник автомобільний 60А, силовий, стрічковий",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 18.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 50.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "1a1cf42114fd4372b0b5dac39b2a8f5b",
+          "description": "Реле автомобільне автобуса Атаман 24V",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 248.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "73c3c8aa6c2c4b6286ad51500a4f1814",
+          "description": "Реле автомобільне 24V",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 161.2,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 30.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "b369b04319ca4e0c84e9b034bc692d9d",
+          "description": "Наконечники кабельні мідні луджені\tSC-70-8",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 74.4,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "e1479cae80ed4b0dbdde045a86986526",
+          "description": "Наконечники кабельні мідні луджені\tSC-95-10",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 109.12,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "375c508a37fa4b55af89cd6e7b761557",
+          "description": "Наконечник плоский (мама)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 22.28,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 50.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "e187718955eb4d318d473c483cfff66d",
+          "description": "Провід електричний",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "метри",
+            "value": {
+              "amount": 11.87,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "MTR"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ea9d47809d3c41c3a3dd4a27a0184eca",
+          "description": "Датчик тиску повітря",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 868.01,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 3.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "246652fcd256462f910e659377b7c2e3",
+          "description": "Реле 12V 0332019150-3РН",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 74.4,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "050d3a72f77f465ebac15e74046c81ae",
+          "description": "Кнопка освітлення фіксуюча",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 54.56,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 50.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "5234053f6f114d67940978ea61f31c2f",
+          "description": "Реле склоочисника МАЗ",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 930.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "18226591f2874ad8848934691832f967",
+          "description": "Кнопка пасажирських дверей МАЗ подвійна",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 620.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "0be70605271944e2b5a45ccf0ce3c6e5",
+          "description": "Кнопка аварійки МАЗ 8 контакт",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 372.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "6a2a6bb3b5e74936a113f1a9f6e0a539",
+          "description": "Перемикач поворотів МАЗ (Дорожня карта)",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 411.68,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "4167241d959642c0a69ccc02536eb578",
+          "description": "Перемикач склоочисника МАЗ",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1984.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 5.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "46b36052e0e54ba0ad6c18c9cbecc5c3",
+          "description": "Перемикач поворотів ЕЛЕКТРОН",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1624.4,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "8a6966753ae0445682c8a63803e2c393",
+          "description": "Кнопка аварійки АТАМАН",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1413.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "7ad9a8ddef034049b6a979e0a854eb83",
+          "description": "Кнопка відкривання дверей АТАМАН",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 124.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "de95c5eb8286406aa4507639ab43b461",
+          "description": "Ел. звукові сигнали",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "комплект",
+            "value": {
+              "amount": 374.53,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "KT"
+          },
+          "quantity": 5.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "c77ab672bbf545bdb84c92ca7652a02a",
+          "description": "Реле 24V 5WG002450-19",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 650.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 5.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "fcf470d99b8149dd9104a09d6bac9ce0",
+          "description": "Замок запалення МАЗ",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 272.8,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ff47036b965a42e5a1069da897e49666",
+          "description": "Замок запалення ЕЛЕКТРОН",
+          "classification": {
+            "description": "Електричне обладнання для двигунів і транспортних засобів",
+            "scheme": "ДК021",
+            "id": "31610000-5"
+          },
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 502.2,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "H87"
+          },
+          "quantity": 6.0,
+          "deliveryDate": {
+            "endDate": "2022-08-23T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Авіаційна, 1",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79040",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ФОП Гапонова А.П.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3327200968",
+            "legalName": "ФОП Гапонова А.П."
+          },
+          "address": {
+            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "locality": "Зарванці",
+            "region": "Вінницька область",
+            "postalCode": "23223",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "avto10002@gmail.com",
+            "telephone": "+380984760954",
+            "name": "Чайка Богдан Васильович"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-08-23T15:37:17.210544+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "9cbf0936fdb74da4ab496ad4c3858771",
+          "datePublished": "2022-08-23T15:35:59.172152+03:00",
+          "hash": "md5:0d963f5e1b091d596d1d8022dfa7f6bb",
+          "title": "Договір про закупівлю товару №1-Е від 18.08.22р..pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/1d54447765734a8c9d92c41413ba0974/contracts/233e10f47e2143e5867ba4055b9b32af/documents/9cbf0936fdb74da4ab496ad4c3858771?download=49cec29611c9448fb85409a5a92dc0de",
+          "documentOf": "tender",
+          "dateModified": "2022-08-23T15:35:59.172152+03:00"
+        },
+        {
+          "id": "ba11183644de4d8aa176d6fc28aa9131",
+          "datePublished": "2022-08-23T15:37:05.434303+03:00",
+          "hash": "md5:1fe2001ea391a4a5d34ceff545b0f7cb",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/1d54447765734a8c9d92c41413ba0974/contracts/233e10f47e2143e5867ba4055b9b32af/documents/ba11183644de4d8aa176d6fc28aa9131?download=e8034be540fd49319ff2f29ae09944d6",
+          "documentOf": "tender",
+          "dateModified": "2022-08-23T15:37:05.434303+03:00"
+        }
+      ],
+      "dateSigned": "2022-08-18T16:00:00+03:00"
+    }
+  ],
+  "id": "1d54447765734a8c9d92c41413ba0974"
+}

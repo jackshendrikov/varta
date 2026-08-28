@@ -1,0 +1,157 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "8ef039e56bb64c02a1dad40d047fc7ac"
+    }
+  ],
+  "date": "2024-09-05T11:09:19.459267+03:00",
+  "dateModified": "2024-09-05T11:09:19.459267+03:00",
+  "dateCreated": "2024-09-05T11:08:11.170473+03:00",
+  "tenderID": "UA-2024-09-05-003413-a",
+  "documents": [
+    {
+      "documentType": "notice",
+      "description": "SHA1:ab925b75a3fb87f27a0dfacabe1335527907c98e;SHA2-384:abf9ff8ea539f7383b01183cbae03fbd64d31140d14524af10d4d5c4b2ad106ec4c2dd10d67e3f9295922d2210c4b97c;Antivirus: ESET Antivirus",
+      "id": "a10039da63ee480c96743d0d8f8c8e52",
+      "datePublished": "2024-09-05T11:09:15.493111+03:00",
+      "hash": "md5:7ea1a5b9605aa80391e013efac897dfb",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/e52926972765431b8c0f411415d97789?Signature=Jm742FEbdYyaXCeZyKxOzOnVDRJJNaT24REJBSKTwB%2FuLPlC5pI73lF%2FeZ%2BUk9iWfDHFG%2BfEa9m%2B65WkzUF7Cw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-09-05T11:09:15.649460+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "ДК 021:2015  33120000-7 «Системи реєстрації медичної інформації та дослідне обладнання» (Комплекс для проведення холтерівського моніторування ЕКГ; Системи добового моніторингу артеріального тиску)",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ВІЙСЬКОВА ЧАСТИНА А7366",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "26615207",
+      "legalName": "ВІЙСЬКОВА ЧАСТИНА А7366"
+    },
+    "address": {
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Наталя Гринчак",
+      "email": "natalia.grinchak@post.mil.gov.ua",
+      "telephone": "+380979096859"
+    },
+    "kind": "defense"
+  },
+  "items": [
+    {
+      "id": "c171a8aea1a548aeb2bd5e3897b8386d",
+      "description": "Комплекс для проведення холтерівського моніторування ЕКГ",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "deliveryDate": {
+        "endDate": "2024-11-30T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Вінниця",
+        "region": "",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "2cb89c7c626246ebb29de98d79a0b206",
+      "description": "Системи добового моніторингу артеріального тиску",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "deliveryDate": {
+        "endDate": "2024-11-30T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Вінниця",
+        "region": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 170300.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "88ba7d5c3e2743b693382d779648afff",
+      "status": "active",
+      "date": "2024-09-05T11:09:16.435778+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БТЛ-УКРАЇНА\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "36257851",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"БТЛ-УКРАЇНА\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ВАСИЛЯ ТЮТЮННИКА будинок 53 приміщення 1147",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "03150",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "value": {
+        "amount": 170300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "5c9a074c9a9c4d199c35894f857bc0d7",
+      "status": "active",
+      "awardID": "88ba7d5c3e2743b693382d779648afff",
+      "date": "2024-09-05T11:09:19.459267+03:00",
+      "contractID": "UA-2024-09-05-003413-a-b1",
+      "value": {
+        "amount": 170300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 159158.88
+      }
+    }
+  ],
+  "causeDetails": {
+    "code": "openUnsuccessful",
+    "description": "UA-2024-08-13-011546-a",
+    "scheme": "DECREE1178",
+    "title": "Підпункт 6 пункту 13",
+    "title_en": "Subparagraph 6 of paragraph 13",
+    "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#n426"
+  },
+  "id": "81ecc1c90be346c7b01b2d7478c96ef4"
+}

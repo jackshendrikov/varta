@@ -1,0 +1,636 @@
+{
+  "description": "Згідно специфікації",
+  "procurementMethodRationale": "defense",
+  "date": "2023-06-17T10:41:47.726946+03:00",
+  "dateModified": "2023-06-17T10:41:47.726946+03:00",
+  "dateCreated": "2023-06-17T10:34:20.926972+03:00",
+  "tenderID": "UA-2023-06-17-000484-a",
+  "owner": "netcast.com.ua",
+  "title": "Майно зв'язку спеціального призначення",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Управління Державної служби спеціального зв'язку та захисту інформації України в Рівненській області",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "34781305",
+      "legalName": "Управління Державної служби спеціального зв'язку та захисту інформації України в Рівненській області"
+    },
+    "address": {
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "GMTZRivne@ukr.net",
+      "telephone": "+380975678838",
+      "name": "Журомська Тетяна Назарівна"
+    },
+    "kind": "defense"
+  },
+  "items": [
+    {
+      "id": "a9d97ba5c254f840798cb1a865386719",
+      "description": "Телекомунікаційна шафа 600х600мм, висотою 42u, колір RAL 7035 (сірий), фронтальні двері з прозорим затемн. склом",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 28041.12,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "668ab909585598bc8eb5dbcd2766ef5d",
+      "description": "Телекомунікаційна шафа 300х350мм, висотою 6U",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 2371.48,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "bbc61c8b49fe1ed720c4f7e55a347d09",
+      "description": "Модем Huawei E3372h-320 3G/4G LTE",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 3561.6,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 4.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "1b42c764cff577d5f696f5ee160271d4",
+      "description": "Вентиляційна панель 4 вентилятори термостат, кріплення в шафу 19\" у компл. колір  RAL 7035 (сірий)",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 3013.74,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "b7f0716b9595257e129eb52287339b37",
+      "description": "Консоль полиця 19'' (1U 450 мм 4 точки кріплення колір RAL 7035 (cірий))",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 664.38,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "39102288883eb549253dba980e144084",
+      "description": "Панель автоматичних перемикачів в телекомунікаційну шафу 19\" з DIN -рейкою",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 1506.84,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "edda4eb96b6995fd67f1762cc970bf94",
+      "description": "Блок розеток в телекомунікаційну шафу 19'', 9 розеток, 16А, кабель 3,0 м",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 1287.72,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 2.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "280e4291d901ebc8a41abcf29ea4d610",
+      "description": "Кріпильний набір до телекомунікаційної шафи (Гвинт М6, гайка, шайба 20 шт)",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 150.0,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 2.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "37ccba0d4a107b67713fe7926b34ff7c",
+      "description": "Шина заземлення в телекомунікаційну шафу 19\" (Мідна 1 U 4х40 мм в комплекті з 2-ма ізоляторами та з комплектом кріплення)",
+      "classification": {
+        "description": "Телекомунікаційні кабелі та обладнання",
+        "scheme": "ДК021",
+        "id": "32520000-4"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "штуки",
+        "value": {
+          "amount": 917.82,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-09-26T10:39:04+03:00"
+      },
+      "deliveryAddress": {
+        "region": "Рівненська область",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 59616.64,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "milestones": [
+    {
+      "id": "0008ba35691f47a29ab5409237554aff",
+      "title": "deliveryOfGoods",
+      "description": "Розрахунки проводяться протягом 10 робочих днів шляхом оплати Замовником після пред'явлення Постачальником накладної на оплату товару. Оплата за товар здійснюється після надходження з Державного бюджету України на реєстраційний рахунки коштів на цілі визначені договором. У разі затримки бюджетного фінансування розрахунок за наданий Товар здійснюється впродовж 10 календарних днів з моменту отримання Замовником бюджетних призначень на свій рахунок.",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "awards": [
+    {
+      "id": "59a01f59ef2a4019a852f5b27958b789",
+      "status": "active",
+      "date": "2023-06-17T10:36:24.693937+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"СП -ЛЕБКОН\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38212278"
+          },
+          "address": {
+            "streetAddress": "вул. Гагаріна, буд.39",
+            "locality": "м. Рівне",
+            "region": "Рівненська область",
+            "postalCode": "33003",
+            "countryName": "Україна"
+          },
+          "scale": "micro",
+          "contactPoint": {
+            "telephone": "0362646544",
+            "name": "Бялик Ігор Миколайович"
+          }
+        }
+      ],
+      "value": {
+        "amount": 59616.64,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "81cddf972064418091e016a09acee913",
+      "awardID": "59a01f59ef2a4019a852f5b27958b789",
+      "contractID": "UA-2023-06-17-000484-a-a1",
+      "contractNumber": "98",
+      "status": "active",
+      "period": {
+        "startDate": "2022-08-29T00:00:00+03:00",
+        "endDate": "2022-11-21T23:59:59+02:00"
+      },
+      "value": {
+        "amount": 59616.64,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 49680.53
+      },
+      "items": [
+        {
+          "id": "a9d97ba5c254f840798cb1a865386719",
+          "description": "Телекомунікаційна шафа 600х600мм, висотою 42u, колір RAL 7035 (сірий), фронтальні двері з прозорим затемн. склом",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 28041.12,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "668ab909585598bc8eb5dbcd2766ef5d",
+          "description": "Телекомунікаційна шафа 300х350мм, висотою 6U",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 2371.48,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "bbc61c8b49fe1ed720c4f7e55a347d09",
+          "description": "Модем Huawei E3372h-320 3G/4G LTE",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 3561.6,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 4.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "1b42c764cff577d5f696f5ee160271d4",
+          "description": "Вентиляційна панель 4 вентилятори термостат, кріплення в шафу 19\" у компл. колір  RAL 7035 (сірий)",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 3013.74,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "b7f0716b9595257e129eb52287339b37",
+          "description": "Консоль полиця 19'' (1U 450 мм 4 точки кріплення колір RAL 7035 (cірий))",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 664.38,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "39102288883eb549253dba980e144084",
+          "description": "Панель автоматичних перемикачів в телекомунікаційну шафу 19\" з DIN -рейкою",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1506.84,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "edda4eb96b6995fd67f1762cc970bf94",
+          "description": "Блок розеток в телекомунікаційну шафу 19'', 9 розеток, 16А, кабель 3,0 м",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 1287.72,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 2.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "280e4291d901ebc8a41abcf29ea4d610",
+          "description": "Кріпильний набір до телекомунікаційної шафи (Гвинт М6, гайка, шайба 20 шт)",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 150.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 2.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "37ccba0d4a107b67713fe7926b34ff7c",
+          "description": "Шина заземлення в телекомунікаційну шафу 19\" (Мідна 1 U 4х40 мм в комплекті з 2-ма ізоляторами та з комплектом кріплення)",
+          "classification": {
+            "description": "Телекомунікаційні кабелі та обладнання",
+            "scheme": "ДК021",
+            "id": "32520000-4"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 917.82,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-09-26T10:39:04+03:00"
+          },
+          "deliveryAddress": {
+            "region": "Рівненська область",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-06-17T10:41:47.726946+03:00",
+      "dateSigned": "2022-08-29T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВ \"СП -ЛЕБКОН\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38212278"
+          },
+          "address": {
+            "streetAddress": "вул. Гагаріна, буд.39",
+            "locality": "м. Рівне",
+            "region": "Рівненська область",
+            "postalCode": "33003",
+            "countryName": "Україна"
+          },
+          "scale": "micro",
+          "contactPoint": {
+            "telephone": "0362646544",
+            "name": "Бялик Ігор Миколайович"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 8d053829754032f917d69d4455bef5f40fa49fb0; SHA2-384: af52dccd38df61ffea10089c2b21d1ad9dbdc5511190e488f524544339b284e11aae08b0efc2837374dda61181cd80f3",
+      "hash": "md5:77ce3511adfe922ac82dc47cbf0021d2",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/9f26a9c201a34894afbecc8731dddbdd?Signature=xDWGKaP9Mw2VIJCTjdW5nMdB%2FL2fsE%2Bxt19s1JTD%2FXA3f%2BBuE71NTWjjK2uCszq985Kkiak6Q4JppBIJjhqGCg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "b8c6ed5a5d1f4e07950274fe5da60577",
+      "datePublished": "2023-06-17T10:39:30.076200+03:00",
+      "dateModified": "2023-06-17T10:39:30.076200+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "b3de9866fab54a9798bf5f3fbec0507f"
+}

@@ -1,0 +1,244 @@
+{
+  "plans": [
+    {
+      "id": "b76d6f74e8564497b49191a6cb9fd54a"
+    }
+  ],
+  "date": "2023-10-11T10:35:37.786451+03:00",
+  "dateModified": "2023-10-11T10:35:37.786451+03:00",
+  "dateCreated": "2023-10-11T10:24:59.927106+03:00",
+  "tenderID": "UA-2023-10-11-002613-a",
+  "owner": "netcast.com.ua",
+  "title": "Нафтопродукти (дизельне паливо, бензин)",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КНП \"Товстенська  селищна лікарня\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "02000665",
+      "legalName": "КНП \"Товстенська  селищна лікарня\""
+    },
+    "address": {
+      "streetAddress": "Робітнича 1",
+      "locality": "Товсте",
+      "region": "Тернопільська область",
+      "postalCode": "48630",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "tovsterkl@ukr.net",
+      "telephone": "+380355435134",
+      "faxNumber": "+380355435138",
+      "name": "Гавринюк Наталія Миколаївна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "88ab251808b106f8b4db707eaba2a6ac",
+      "description": "Паливо дизельне ДП-Л-Євро5-ВО",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2023-12-31T10:29:59+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Робітнича, 1",
+        "locality": "смт. Товсте Чортківський район",
+        "region": "Тернопільська область",
+        "postalCode": "48630",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "0cc49b3670dd3646909acaf19c6c3249",
+      "description": "Бензин А-95",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 100.0,
+      "deliveryDate": {
+        "endDate": "2023-12-31T10:29:59+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Робітнича, 1",
+        "locality": "смт. Товсте Чортківський район",
+        "region": "Тернопільська область",
+        "postalCode": "48630",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 10444.8,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "dfb3d6f6efd0479682873ce18bad1ed7",
+      "status": "active",
+      "date": "2023-10-11T10:27:58.641859+03:00",
+      "suppliers": [
+        {
+          "name": "ФОП Левинський В.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2765719955"
+          },
+          "address": {
+            "streetAddress": "вул. Героїв Майдану, 103 Б, кв. 68",
+            "locality": "м. Чернівці",
+            "region": "Чернівецька область",
+            "postalCode": "58013",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "telephone": "0990222668",
+            "name": "Левинський Віталій Васильович"
+          }
+        }
+      ],
+      "value": {
+        "amount": 10444.8,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "e6d0f44fa61e43aaae09c01a7f05712e",
+      "awardID": "dfb3d6f6efd0479682873ce18bad1ed7",
+      "contractID": "UA-2023-10-11-002613-a-c1",
+      "contractNumber": "78",
+      "status": "active",
+      "period": {
+        "startDate": "2023-10-11T00:00:00+03:00",
+        "endDate": "2023-12-31T23:59:59+02:00"
+      },
+      "value": {
+        "amount": 10444.8,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 8704.0
+      },
+      "items": [
+        {
+          "id": "88ab251808b106f8b4db707eaba2a6ac",
+          "description": "Паливо дизельне ДП-Л-Євро5-ВО",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2023-12-31T10:29:59+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Робітнича, 1",
+            "locality": "смт. Товсте Чортківський район",
+            "region": "Тернопільська область",
+            "postalCode": "48630",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "0cc49b3670dd3646909acaf19c6c3249",
+          "description": "Бензин А-95",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 100.0,
+          "deliveryDate": {
+            "endDate": "2023-12-31T10:29:59+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Робітнича, 1",
+            "locality": "смт. Товсте Чортківський район",
+            "region": "Тернопільська область",
+            "postalCode": "48630",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-10-11T10:35:37.786451+03:00",
+      "dateSigned": "2023-10-11T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "ФОП Левинський В.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2765719955"
+          },
+          "address": {
+            "streetAddress": "вул. Героїв Майдану, 103 Б, кв. 68",
+            "locality": "м. Чернівці",
+            "region": "Чернівецька область",
+            "postalCode": "58013",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "telephone": "0990222668",
+            "name": "Левинський Віталій Васильович"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: bf8605b2f52e72577b0bf50b5e42e92561a61b86; SHA2-384: 2f8f0df306bb0af29499953042cee4549b7081f897c3c766f2e0315e8e252720f83dddc9acdcde6d37b132eaf12bd7dd",
+      "hash": "md5:55a4ae57b55e2afb4fc1bfdfdeec5f28",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/4aca3cad351748b994dd55292640678c?Signature=%2F8MSlma7fOA4GwMndvVQ5XnKI9T8SDVvs27MZF0Wuu9%2FyoZbYepVliXMaX0qgDZfaWzrpF27E7Zh3LF1TSz4BA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "bbc733695068476aa6e3fa64b67e456e",
+      "datePublished": "2023-10-11T10:33:19.157431+03:00",
+      "dateModified": "2023-10-11T10:33:19.157431+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "94802f9befd54591bbb74b536fe8e475"
+}

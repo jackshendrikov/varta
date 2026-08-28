@@ -1,0 +1,1336 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "71a675318c2943d49181f8ec0c5f5a9d"
+    }
+  ],
+  "date": "2024-02-01T13:50:11.308499+02:00",
+  "dateModified": "2024-02-01T13:50:11.308499+02:00",
+  "dateCreated": "2024-01-12T11:38:41.898401+02:00",
+  "tenderID": "UA-2024-01-12-002659-a",
+  "documents": [
+    {
+      "documentType": "biddingDocuments",
+      "relatedItem": "c7aa87e830aa4050ad8388481d8a9685",
+      "id": "fceb25fb4900499a944739dde01eaf0a",
+      "datePublished": "2024-01-12T11:38:43.079705+02:00",
+      "hash": "md5:ec826f2118f0d21cd4f86110af7b7267",
+      "title": "Оголошення яйця.doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/752573c3907e4d159f8033785a301389?Signature=GZLQ5GhoRK6S%2BHUggI1Idh%2BaniEs6QaKrsTSbTzT7iBDPAwZUU20%2BFLek6FzP8P2wWTYennZ%2FcEwz5OICZLtCA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-01-12T11:38:43.079705+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "documentType": "contractProforma",
+      "relatedItem": "c7aa87e830aa4050ad8388481d8a9685",
+      "id": "99f081d9dca64ff08b922b086d9be653",
+      "datePublished": "2024-01-12T11:38:43.079705+02:00",
+      "hash": "md5:f552dabe77c17a332a82e4a781378120",
+      "title": "додаток4_проект_договору.doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/82c2b4b65e654cc6b50ca1349c807566?Signature=8fw2oyhzim4%2FQPNbCaqgsiZ1RFT%2FFyHFyKO4oUkysZwn%2BzQjzN5Ydx2LU2dkT2C7vULBddqpvmGU3hSd0nl6CA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-01-12T11:38:43.079705+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "documentType": "notice",
+      "description": "SHA1:fe39bc8c09fb752fc41189ad2aca3a4895fbda69;SHA2-384:df9fb94ba90c3e2d70106e2ccbfce361761fcf77c5b2eaded70b8643b20686ce8b980f8d89b79fb78ea2c1d0ea9d8c1f;Antivirus: ESET Antivirus",
+      "relatedItem": "c7aa87e830aa4050ad8388481d8a9685",
+      "id": "93404c9ec0f340858dbef552794b4ef4",
+      "datePublished": "2024-01-12T11:39:29.035848+02:00",
+      "hash": "md5:bc884079318ddc79d78cee845d69d784",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/a0c2c05fa60944ba80231514f28a8d85?Signature=X5rLUcK5aLvBwXxHUhE2%2B1SXErf3LOFb2fLipampKmqu28%2Fxii5I2QiFgBFOiuCb5WnudxKnlpPsJ0tUzRZyAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2024-01-12T11:39:29.130369+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "hash": "md5:b9dad30ea97cf89778141b8cbe829fdd",
+      "title": "audit_c7aa87e830aa4050ad8388481d8a9685.yaml",
+      "format": "application/octet-stream",
+      "url": "https://public-docs.prozorro.gov.ua/get/56dbbde19c3043618d06dd9ff23bbab4?Signature=VEbbKaBlh4WodNTILsxCLxoO%2BRdwTHMKG0nzFoH9t7MGI64LedLIEfMJgEx95pS9rfvjMwqk8WchvozpG4aXAQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "f63e2ed8f8c0440aa411247a3ea8d8ef",
+      "datePublished": "2024-01-25T16:07:31.465555+02:00",
+      "dateModified": "2024-01-25T16:07:31.465555+02:00",
+      "author": "auction"
+    }
+  ],
+  "status": "complete",
+  "owner": "prom.ua",
+  "title": "Продукція тваринництва та супутня продукція (Яйця курячі)",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "open",
+  "submissionMethod": "electronicAuction",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 82725.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "minimalStep": {
+    "amount": 413.63,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2024-01-18T12:00:00+02:00",
+    "endDate": "2024-01-24T12:00:00+02:00"
+  },
+  "items": [
+    {
+      "id": "3806a55f41ed4a538238b38e43081cbc",
+      "description": "Яйця курячі",
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 15000.0,
+      "classification": {
+        "description": "Продукція тваринництва та супутня продукція",
+        "scheme": "ДК021",
+        "id": "03140000-4"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-31T02:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "бульвар Маршала Василевського, 11а",
+        "locality": "м. Кривий Ріг",
+        "region": "Дніпропетровська область",
+        "postalCode": "50085",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "b2e7b45e051c4fd4a4032b1036ec7ea6",
+      "title": "deliveryOfGoods",
+      "description": "Оплата товару здійснюється шляхом безготівкового перерахування грошей на розрахунковий рахунок Постачальника, протягом 30 (тридцяти) календарних днів з моменту отримання товару на підставі накладної, при наявності реального фінансування Замовника.",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 30,
+        "type": "calendar"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"КРИВОРІЗЬКИЙ ЦЕНТР МЕДИЧНОЇ РЕАБІЛІТАЦІЇ ТА ПАЛІАТИВНОЇ ДОПОМОГИ ДІТЯМ\" ДНІПРОПЕТРОВСЬКОЇ ОБЛАСНОЇ РАДИ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01987014",
+      "legalName": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"КРИВОРІЗЬКИЙ ЦЕНТР МЕДИЧНОЇ РЕАБІЛІТАЦІЇ ТА ПАЛІАТИВНОЇ ДОПОМОГИ ДІТЯМ\" ДНІПРОПЕТРОВСЬКОЇ ОБЛАСНОЇ РАДИ\""
+    },
+    "address": {
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "kidshouse2.kr@gmail.com",
+      "telephone": "+380677772127",
+      "name": "Оксана  Тютюник"
+    },
+    "kind": "general"
+  },
+  "enquiryPeriod": {
+    "startDate": "2024-01-12T11:38:41.898401+02:00",
+    "clarificationsUntil": "2024-01-20T00:00:00+02:00",
+    "endDate": "2024-01-18T12:00:00+02:00"
+  },
+  "auctionPeriod": {
+    "startDate": "2024-01-25T15:44:31+02:00",
+    "endDate": "2024-01-25T16:07:31.560614+02:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 65700.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВ \"Спарта 2015\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "39625877",
+            "legalName": "ТОВ \"Спарта 2015\""
+          },
+          "address": {
+            "streetAddress": "28500, Кіровоградська обл., Долинський район, місто Долинська, вул. Центральна , буд. 144.",
+            "locality": "Долинська",
+            "region": "Кіровоградська область",
+            "postalCode": "       ",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "Sparta_2015i@ukr.net",
+            "telephone": "380678040987",
+            "name": "Андріасян Михайло"
+          },
+          "scale": "sme"
+        }
+      ],
+      "status": "active",
+      "id": "240d00bd9f3f400c854b55882a97580d",
+      "date": "2024-01-19T00:35:22.700345+02:00",
+      "documents": [
+        {
+          "documentType": "technicalSpecifications",
+          "id": "1c752813712e4e4cae5ef671bc4a7583",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:9656d7fdba2a408f94ce6bfd77704724",
+          "title": "9001 2015.jpg",
+          "format": "image/jpeg",
+          "url": "https://public-docs.prozorro.gov.ua/get/c4dc5afb2120494586bc78a44c99216e?Signature=%2BxLybltu%2FMx6U06Kh5fhQc1MeU8fys2YxaJWdXZa6ldIbIItzD%2FTMwxp5DuGXubl02a3DMAois0Wso7FA3F7BA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "b9016cd2fcbb46d69493650e0d0a374e",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:43ba8caa324e5ef3c722044cbb869bb7",
+          "title": "9001 2015.jpg.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/76f3f747d7ae4f58a20e740370a1b54a?Signature=gqKyZYtVWqmBRr2Yhmz4qDFo40ugjFsk%2FT3rQnITx%2BsLmV4Vjm4lwaofLN98LAvfuLop4rklBOO8%2BeNnouVzAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "db36e0e91a794e7089492d93e0a68c58",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:954b3b3602d027f9edc5284e8d98434b",
+          "title": "14001.jpg",
+          "format": "image/jpeg",
+          "url": "https://public-docs.prozorro.gov.ua/get/755b859146014784bca2399ddfac8ca8?Signature=ajWORYsjdGkykebYpfwQQo98e3h2XZi1VnVAtxB1ueLN2UwkMmJ7V9EVaksdsdpnVKRKxMmvVuD2sJIj4oSaDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "384b60ccda174aa7b4753857f1b8139b",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:cd5c9f9cc97bf82644429909b75dbb94",
+          "title": "14001.jpg.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0dd3ce53026d4bae917503789015967c?Signature=eMwQcySWKpPYvDoJMKaSwcidTF3JhprKmvMEs%2BU4wsrqqDzplmEx47Y2nJkezXwVquPTp3lQ%2BUXAWcEMJA%2BsDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "0f9cfa33e26645c28480ad8a60bbae25",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:72ce6cf397f14cc13b4082a66555a8ce",
+          "title": "22000 2019.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b71c59f53aad47518a7048cea6346fbb?Signature=5Y2HHldkPkYCwTk0UgBNclCPmc5xpLDdYyWn5u1gNwmxwpAFC4Ms15MbfoXON%2BB248vvoDBbeQH1wcgXKHbiBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "07a38c3514e54fe1b712d4a3ecfe7ebe",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5ccd137b053baf778879d4afce484b89",
+          "title": "22000 2019.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/3cc3d5e8aed147dbb3fa5930b76a46a3?Signature=QdkGNXL6Na9Zdf5iG5DjqAJNk8lXdLvFTrgMrEZPP0hce000L7Etw1ZSj%2Bqg1A1IuxRnpsvXwqTbbj3yxigSCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "0e75bb1742444d318b941e1b0871eaad",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:a9206f9aa9d989d3cf4e143c20281a0d",
+          "title": "45001.jpg",
+          "format": "image/jpeg",
+          "url": "https://public-docs.prozorro.gov.ua/get/27cce9c4ba5447b09817260f9352a004?Signature=1faGUwOiXO4ZURpgZjRqKr%2FzSYsIRTRONJ70y5GcsyO2WMjZ0%2F04Q5Whvkc9vEgCbsFkXfk4BPEwzTTcPPUaDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "dfe8b6024ab64cf79eeb1fb5fedf49c0",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:7ec4e2e131b14e8fad369aa9371c8893",
+          "title": "45001.jpg.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/7e4f90fc78c1453aaeffabbfe883eb48?Signature=CTGuuZ%2BBWaFmQswTaI%2FqgKolBh6hN75gKs0790EOmqVL59WSWLgsbAT08PThoa%2BxjZMRjsD6juil8xZcLcYUCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "22ea73f9ae494e9caa3fbad8c6cb3dbc",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:d79f86ccf7dbfa477cf7b437555faf74",
+          "title": "80038 сфера 17092020.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/92308eaaf2cb4aa0a4c5c309efd9dc2c?Signature=rQrC71GU8YOd%2FvKdqtW0fDOr8%2BtrrL9SUVvy5qZXYpcKzpSWE6Ka5pGrcYfqs75qXlossdzqRC0FFTrnPQqVBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "5fd9ddcfb16949859e052786105a7983",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:3f955156da732c34a65f4f1a5f5e716a",
+          "title": "80038 сфера 17092020.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e717640afdcc4a36a38685c29ae5015e?Signature=%2FODBKsGRbd%2FMWxGKv5xsVF%2FoPQOmkLzs0hlg09AyKmnEmtBIWc9F7bAOBgfmRKm5ZyvjWwRevx3BBeuWw99bAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "4d8d9927546a439592af96348d4dc267",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:269567936ca837f3d9e51f69dea634ac",
+          "title": "Атестат акредитації.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/224ef5efd215425db665e6d5fd97fc5a?Signature=dksiY2NSQXtlrMsfD9pVkuw8vBHWVrL2XX3wxVJuScB8ykUYjyzg6GVwhT8M4ZFN0J6h%2FPTINPd4m0ECD1%2BDDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "b9bdcf3cb28b4c2eb4da5d2773fcb739",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5779b0c718c077734c777a5b98399741",
+          "title": "Атестат акредитації.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0e7d9cfa578847b4beb9ec5891b1c0dd?Signature=s3DC1TLm%2FH7vEnbegS%2B4kfb9BaJkTG%2BrZmMfiiL%2F5KqSsr2dqUTpclXPMedcpb3%2FbUzz8x0ARVd%2Bg4bhkcZTCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "d16a14f743b44872a03c9b6531405a0b",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:3fc6dd024b005087c9a8f6744e27f5e2",
+          "title": "Витяг оригінал.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c4ab8fe30ffe490d998f219d3f5899bd?Signature=Yn8if3IIo9xryl8bDjVLpMiBwYeaGKDzQd5aMSUwVqEUoPIHnolZc2UQIwtR4cFHGCYgk8ks3OOpEbsKGBzuAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "c1df23e766e848b18560b8aaff2d3261",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:047bcd947b703ddfe8b83681362db9b0",
+          "title": "Витяг оригінал.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c06e700857584bd698acd3bd7d999383?Signature=m7cdPMPrpz2LzPsZ0TGYJXhrYycfjtUMgagxBMKObkXM40OvTojMgRudn7USN5eaIgf8bO%2FoU%2B64P6a1E5AgCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "6dbcaacf4e324971bf15dc6fc713049d",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:4a37c85927c0ba75567ae325530a9d5f",
+          "title": "Витяг(ПДВ).PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/28623daa1c0540d4993b623883e3e4f0?Signature=kQKHt9JWIiXQbkdQTu3BX1kXh4MMjjMdi6399%2BcxZFnbicmLHZRMbpr8O8az9GSa%2BVUWE2dLf0579Fud4buIAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "f13a54a65e32415bafaab5d163611066",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:b4e9ef19fc66c7ede5d4d478810abdec",
+          "title": "Витяг(ПДВ).PDF.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e18726f0057449c49d2d0ae8b267126f?Signature=ZN52PDCGaFEG0XJDmoWExrqYZ557wOQKqf7014yUMUMYXQiEJkgjWBT7JZ%2Fhb7EAa02il%2BeJksKd6PeEOTdrDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "5bb0d7700ff64749972fa6fb52c0f364",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:04bc98af4efed834011edd3021683871",
+          "title": "гаран. лист щодо Додатку 1 до  оголошення.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a8f212852a014657bf8d2070ec6488f6?Signature=seEj9FFfQSuopNUOxnJ3ai7dRydbJn08caUK8ia8TncWceFjzhSsze5mco1asVI3jFRfEKIPHs9Bmpo74UtlCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "24a0750e27064fd28ad1b1aa63fb878e",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5470690d72f5c0859e2e0f87f591a67c",
+          "title": "гаран. лист щодо Додатку 1 до  оголошення.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e48ab9269e1e410d83df6705a469b53b?Signature=CIMTk%2B2UDGWmaM4f8wjrEKcURxfKhTZOFkd70S%2FmUhzCzlXAMZwtG6nt1mxwhTCxHgKzqisFdd9BgokU5c8QDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "85b49e4358ce43f6aa33bf038c3d54f8",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:265fc006497cec60da0a48ae8bc05c33",
+          "title": "Довідка про підписанта.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f000debf5b904b4ab67459de2e24546d?Signature=i3E7ALFVy82sLRqPpCOBh%2BE%2B1JqksCnvna0FHUImLLXV9OH5PmRm61XEBrJmM5URlRnPD2JuTZC24zhz2i37DA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "68ea1e42c5da4972ab8e4b7ff7dafea5",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:71bc37d8cbadb2b9298de81153fa85e7",
+          "title": "Довідка про підписанта.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e1d8599f2abc4556ad239c37e9c3a9f1?Signature=3led9gbqhghug3c%2FSYbF91dbJfTEqZZcZKf5OqfwewP1OKUvdDmy%2BUcJjKD6w0%2F%2FGAEshTA7dNvdoyrCdKeqAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "00fccf058fcc4bc18244ef0848990bf2",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:c36b26e20d34313ca4f17e9a1ec8b243",
+          "title": "додаток 1 тех.якіс. та кільк. харак..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/82823c6f423f4bff981fe775d4efa55e?Signature=vmpSCu%2BUlYEDIneZEYpOvIBWGWin5M0Fn0zRl3z33ubuaYX79sifgst7k7eAy3r181QEWPt5KY5z%2FoqxW3vgCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "a1d0a1032d2c416c8c30dfb6f342b55f",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5909c0aca1ceaa1cac684ca4f401ec27",
+          "title": "додаток 1 тех.якіс. та кільк. харак..pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d02cf51a28ca4c0782c8e811b0a34ab9?Signature=l6XEYl0sfVGXdwIM9g%2BhgabyM6jqOTFzwSF6CZuvg2wQbDfCqvkgBLSbQ0ktWMsvatCbwIqw8ANq5g3ksTd4Cg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "4f214fbf21f64832ba01be60a8a7ab52",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:db5d98c849c0a05cd0b583e4c510d250",
+          "title": "додаток 3 форма цінов. пропозиції.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2044b4e39cd14d0ebe59157fdef19b8e?Signature=gyNxVS8nw7sVYh7Uy1ee2fn7CXNGWvOvylSmOaXFV2iGTZwgMOVmTGu4%2Bw7ZF4KG9CrP0R1Su8pZlD%2FdJpMNCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "b9d63a5cac8f4f38acca4157848cb862",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:3283f1c1ee25a360e0d94813314a38d7",
+          "title": "додаток 3 форма цінов. пропозиції.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/387c0f556462448c92f75affb34d2e84?Signature=fjbBTvTZHiKYlZnr995Tw0zF6gMMXagZpKL2XcDa3fQP3BaNS7JiKyBiYyPfxDb8EjtOc3HjHXPHdVyEJflaBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "e9e9d104b60f46cc8a710889dd5ebf35",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:9dea246708e9c9f649dca57295347d86",
+          "title": "додаток 4 проект договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/00c319e1b4564aa1848c9a1609fdbfb8?Signature=Ep8bfyIYIn73F7MIrVeG2CA%2FVEDVfXCGBcor7%2BfaEQWp72zW%2BPEaNmrp7PBy3ylpFHI85tHSamt73DoMu1gJAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "0debce5f76a148f08331c795b08252d5",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:86e9c0bbe224e4f105136651d586f41a",
+          "title": "додаток 4 проект договору.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/53cc03e8d77b4c7097735f544e906977?Signature=bx8jEIZcxXdzPhrYdNOLfgrDyWGGXKHgUL2DsdDMvKGzPtbyoH44fU9kTUm%2F7hpm9%2FXQeCaBPEltWESsNMtxAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "cce0ec91ce524f0585fb0f08e747f0e3",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:fbf627cc248a2658ea5db20c95111cab",
+          "title": "ДСТУ яйця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7bacabbf0c73439a9bed3968840d4c74?Signature=MTFGq5mQjoIhb0QHKDaSNxxo2okj1i%2BHYRw25EPFDaLCzzinp524yCZyA8UD5kHvWXTPtwReHKPIP%2FJQ0i78Cg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "70da652489a0406f8c808ba94cffc90b",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:73250fdc586f6235eb24e19d8b0232f2",
+          "title": "ДСТУ яйця.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/756c4cbe1e1840dd8b82976bef367515?Signature=RsqM230JJEVpF3svdV%2BB01P8Xj4xdzVoeh1C6g02VsRsfahnHxEBpPPUgOEC4FHoq7TAllwnP1lKvYkGvqDIBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "531d2edb912e4a2faf5ac50f7b1582be",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:d90119a5ffbfde61d9e8c5eef91cf439",
+          "title": "лист пояснення щодо ЄДРПОУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/91b849b03b01466fb832794692f3da41?Signature=%2FH6JuA54bVzQUVJupH4zXSgt9FWmR3eKObzaxYEBieYJfQyAzrrQoCYNGpPfYfwp%2FopH2c6mqQJwoEihjrV1Bg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "a69774d946094e72b1f7083830f24d31",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:e1b2ba1461c7787d8bc96d3b68e19057",
+          "title": "лист пояснення щодо ЄДРПОУ.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/f289c154cf024178b140a2cfc4477dc0?Signature=4XB%2Bqi1%2BaSN8sIZBO1eb78C9pwLEE2SWOncWrry3m2trFI%2FgUyXlK4ye7FAFruRbvIhfykv5jbmeuG9blL0eDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "a5801558e25446448619d1ca4b3dd7f7",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:20025aa95f511f2f54308c6295420407",
+          "title": "наказ про призначення директора.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a6db39530ec1437d9629ca9c5f4cfa39?Signature=9kDxVXz1CgAlmOs6Fom5JQfG0pftJf642nx3hJaFo3q3S0S9HAMQxSG69GHlUFNz8erhpf2V59bhBzqzn2AKDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "c7ff18d1249e46759530830861e4774e",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5496122050c81250a6de477addc25b83",
+          "title": "наказ про призначення директора.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/2b4ddc3156c245cb9141454f8ca39b6f?Signature=5XIFYM%2FHGFwPw2sA8Y%2BW7aasW2SZ9fL99G6yDpNdnbaPw0NLoSn4Z%2FsFB%2FwDXmQEx9oeaKWgRCOl5UDMMOZvDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "07dbc7fb5313458eb22976528b50c01e",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:edd21bec5ac41b326ed48c0fe8c284ed",
+          "title": "Паспорт Андріасян М.А..PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/57865453960c4dccaf261a9fe64addb6?Signature=kGsUW50KGf%2Fxn9SLAp3BmsZQ0SXRIZVK2HZwTgselZtaMBUXrP%2BIvLw%2BfmSHrgupnzharMF%2FvZBwegl0NZ6LCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "d988ede4ea9744f697ec8b50b95c4c3b",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:fd81be7f67f634752e8f6450c1afb011",
+          "title": "Паспорт Андріасян М.А..PDF.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/ed0169d7d01944149cc97c9de9cd6c23?Signature=m7AjXvYdy0wvdgl3g8oxZG1TW2DVvEFgSH1QZ9DqOaDy6VnsOSXP85UqGYAconOB4hlojlUQV2ihgdHNBUHiCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "b788938273a4429081c57901b5e4d40a",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:5451ee41afffec10e19e8a4f6a6b1515",
+          "title": "Статут ТОВ СПАРТА 2015.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b823baff4e534bc4a6b54774bcb1e413?Signature=1h0LEfpwwSDDFf%2FLzcjtmFIk9rToh3MBAyk9KJ%2BGrWZu%2FoMSMBcYBT5hF%2BeOwbJNZ%2FWxRI5Y2PKNtVPqawvCDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "d3b0263c4e1e42278c46df5070174ffb",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:1d9531fafa2c90866df88cfe9d98a531",
+          "title": "Статут ТОВ СПАРТА 2015.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/6c4567762d6a46d7abe1b1e447e92c1e?Signature=G%2BhQpBzy%2BTT7wWjdnKMcg%2FzwaWMl4FT%2BZfRUN0fLYzhZqoEge%2FoveMHaMOxJvYJ9ss%2FDxy0i8ql1uT%2BuIpqKDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "1d03df857ff444bb83e031a8614661b3",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:6765fa680a3eac37aa164c2401f31de7",
+          "title": "Виписка з ЄДР.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/cdd68c8cce0048b393be5fb8331dfa3c?Signature=deCE1eNYI8rBba8i1au3v2oPRy24y0mXMcSME3ayprQKK2%2FRvaQv6g536UANbqQcT4rCK%2Fgq0s4ZMPdZMWJVAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "ee9bfb4303184678bd9296988c60a04a",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:c210423067b19ff6863772504e55cbc7",
+          "title": "Виписка з ЄДР.PDF.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5306a508edfd49468ca983fc616f8530?Signature=15nT2mFl1UMZ7nntFyLK1LOSI3YuptUukXPTdeviEtZ4Z9QGsM68O7plqCHLf1IbqZLiw5ya1KrbQunTTttYCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "c8ad3457068044669bd406d6ec0e80fa",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:8799e65a7374679b29bb8027d7fe4bbb",
+          "title": "Рішення.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/975512bfea284d3a84aa41b089c6aa69?Signature=To2ktavWTNBo8Tp7RwrmDA4uqZ19KlbUGKJhcR0VOP8cnpeeBhwYuXyxAwEsr2B3hK6jIlqHoBw%2FsPoSC%2FphBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "documentType": "technicalSpecifications",
+          "id": "2f85637046e34bff8d3950af832a845c",
+          "datePublished": "2024-01-19T00:35:22.700345+02:00",
+          "hash": "md5:e978268f2e18635f3965f504227a39b6",
+          "title": "Рішення.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/05c372601b8f41cd9448b01a0a04a4a4?Signature=Mv4BKg81zSyW3BRkLUoTe0uLzCYqEx8kkUWNY6jf3XhYPiC8abgVaaqSOJzzGrw42RrhRIdoCdNPBCQYJ5YjAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:22.700345+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        },
+        {
+          "id": "f6e61a64c9484dda958a2e96420ed005",
+          "datePublished": "2024-01-19T00:35:31.028863+02:00",
+          "hash": "md5:eb5cf54f89c7e884d9a4877c448525b0",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/54adcaf37c694647ba1bbebbb64763e7?Signature=nQ%2B2dpqiD2iwcF9jHVo8BvL6oX6nwSdjgljEw%2Bbg23XkIi22OuPGRSYzyVhWKss06DP4Ub1BNtrqLFkX9wlOAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:31.028863+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "financialDocuments": [
+        {
+          "documentType": "commercialProposal",
+          "id": "72777bdf6b674521ae03fd14dfb64bee",
+          "datePublished": "2024-01-19T00:35:30.219772+02:00",
+          "hash": "md5:367dafb03c2edd5a889e461ede972220",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e6cf1309370847a89dfce55578f4a5fe?Signature=3yte0eI81duWSGNp772%2F7MK1ovXMANZSRDfy0RpPnOOU0RnNjbMUS3eR8XaYXrYhPbc%2FNhuG45macY49JwX3BQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-19T00:35:30.219772+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ]
+    },
+    {
+      "value": {
+        "amount": 63900.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВ \"АЛЬЯНС ФУД\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40422404",
+            "legalName": "ТОВ \"АЛЬЯНС ФУД\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КОРОЛЕНКА, будинок 44",
+            "locality": "місто Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49000",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "21562vv@gmail.com",
+            "telephone": "+380675659339",
+            "name": "Володимир Цимбал"
+          },
+          "scale": "mid"
+        }
+      ],
+      "status": "active",
+      "id": "ff357b3a5cf74218b92b7a3dbf57a277",
+      "date": "2024-01-23T20:05:20.211592+02:00",
+      "documents": [
+        {
+          "description": "SHA1:35aab14cf065fb30937957bccb770bb131c0a6c9;SHA2-384:e0f09d2058da7b00dcb815853dd93316d24d1e29d7815a5b88730484a0adddf2dab393db53f735fe2415a89aa228bf44;Antivirus: ESET Antivirus,fids:50732e3822b14419ae1e28d0c130d9f1:fide",
+          "id": "65f7e906bf264768a9021c02369f30f3",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:97fd9ad5bc46a941146d645afbe6808f",
+          "title": "1 Статут ТОВ АЛЬЯНС ФУД.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/79153cc92ac040de95f7ef9555765734?Signature=NS7LB2v5FhiStg4FWsXIY7JeIMUii3%2BEJef2jhOaw0lMHdjMebmmPKeQjxNMunDOO8ZOg%2BGIvRqJCnQ4HTIxBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:441c1e597f2184b9d21995f0d39357b298060f5d;SHA2-384:9809f35953b4ea1a42e0fd135f834389026312385bfd6dd8d405611f8ce3b9e540264496d5cbf446697787ee2ad69499;Antivirus: ESET Antivirus,fids:95d4353926f84144830427c2b69844dd:fide",
+          "id": "b6f8849f7db34bff914eed600308b8db",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:99665f00ca3295f645321703f23464ec",
+          "title": "2 Виписка з ЄДР ТОВ АЛЬЯНС ФУД 01.12.2022р..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/69bb977566564f2bbc95e0891f0b3dbc?Signature=oZ7whKCtID7yXh65QyQ1YqhgPe2BCMbHgJzpuSS0WJsA%2BXAUAUuK7XRaeOdMiyN%2FkqdS3w%2F5ULQCBXSs61FOCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:5a259c72542c81d71c3093b2a86be472ded8f36c;SHA2-384:dd931def1605e7712aee453639b426dd9b1bf475f760c12ac4a8653f73d04552c22434631568a30091c39fbefd4acf25;Antivirus: ESET Antivirus,fids:266517fbddb4408bb4b58f5722aefc64:fide",
+          "id": "75c0cf093a9243c09401e273658ddb23",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:b8550c8475cbe5884013f945edf87a82",
+          "title": "2 Витяг з ЄДР  ТОВ Альянс Фуд 24.04.2023.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1d0be15169234d2a8e377cf425aa5dfd?Signature=qvWPK19HH5kuVBw38TdBZ6JNyVB2LRAMz7yn5AYqe7dOW5xlRu4GiD1QAwbNqC0CYnM7wT7pq2Ujwgkr%2BR8HAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:e8bf9ac177af7c71a573d24810419c3ffe776ff9;SHA2-384:40953f95c237478b129c719e7f1e86798a03c1fdc322332e7da4757afc3b2cad761e6e11ba1e87ff4f78031236c90586;Antivirus: ESET Antivirus,fids:178e28ce0bc343458e756e4c70945145:fide",
+          "id": "b8861f7f1f134db29d6285e00b07919d",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:f7b68692508edaff9e1de6d1291c6c24",
+          "title": "3 Відомості з ЄДРПОУ ТОВ АЛЬЯНС ФУД.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0e162f87048c4959bc983eb7a8f5639c?Signature=X5Y6lxvoyXNrioa8UvLzULCax%2BubbMHYmdKCEuGEYA38w9ge9v9UfX7%2BvhVcjJJeilO639qHzCkp5lDn0DFOAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:b4a4b94d02fd77255dce3caa0d01be471692c40c;SHA2-384:d59b709482278c08809af28a4a67bda3ff2bcfcb957ab6a160579f4814e0941efa565a87763f562caa904656c81df4c3;Antivirus: ESET Antivirus,fids:dadf1407ad7848bdae873d0417398c7f:fide",
+          "id": "d734e230dcec42dcb1440ab5fea24d52",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:506401f38e86929f2ad0eb1905b21874",
+          "title": "3.1 Пояснення стосовно довідки з ЄДР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3aa4d7f3e78a4efe9c9a2a8cb080d0a5?Signature=LuIeaGEgQ1vLdYO73r6CYZM%2F497nWyxIwNneKcj%2FJ2e7xaOdfQeq4Q8OPOnb8bZ2vmIVjpZZDHhEZk%2FllSqlAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:afccf23684e6e0210541b3aa9a95e044b0e31edb;SHA2-384:1914a739556efd920147b2fe42462d6df2410728f678064c82bc4c7143973bb621252c479cc3dcad0cb0705d7ca38d57;Antivirus: ESET Antivirus,fids:e88cad90e9dc4eac8e632e19efbb6902:fide",
+          "id": "5a453a9195cb40e58eff4e23dd703242",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:33ad426a5e6da549199e18386e2829a4",
+          "title": "4 Витяг ПДВ Альянс Фуд.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b8f9dba6e4324f499b930e4994598916?Signature=hOkDW1%2FK6pn5FY1SZIchY73B%2FbNCX%2BdGNl6KX6dDg405jcNc86s6i6JWC%2BOXhwafB%2BvccFL5EWansT5D5HrCDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:7a99ea122b9023d6029698d3443ed9ce10f72c2f;SHA2-384:dbd1b7806a11c8030305607f0d6e7c709fb4f18f68d25baa0bbe2e2ebecc3cf7e69f522b4f0eaac0156a67b6986f2b70;Antivirus: ESET Antivirus,fids:707bcd0e0b8e463cb92e2f7018ff36b0:fide",
+          "id": "a134cb15cc4f48719481e04d5ba02413",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:0ea35fd75f12acc0b32841d37ed62d7b",
+          "title": "5 Підтвердження повноважень директора Альянс Фуд.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/76becf5cf82b46c2843ae414dda80c12?Signature=GYAz2YSqdbdryTiGKcNOAODE%2BtVXMATbVc7ZD8Vzubyb61cOc0XOlQX8mWYnHQZedLVuoR%2BPH4sRJkhch38TBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:f0cc91023f63eb990ff012875beb04142381c84c;SHA2-384:a8d55629cb386fb4f01135e30d36fe7bb8ea7ed5a8d25f3e41f2ed9bbc0379481a9223d20a03a4d5fb5a5b79b22f3abc;Antivirus: ESET Antivirus,fids:6d50d1731575422c872db752bfa92861:fide",
+          "id": "1f200c75018e4ea49057487f3856068a",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:2439520f71b252de0a814cce25521dd4",
+          "title": "6 Цінова пропозиція яйця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9b3092d68d4d4b8abb0a8811d29e4362?Signature=7QmkBmjwrjh%2FyXq0FNDaPMX7374rc%2FM4obiDQGZE6eFjzL0PzlzILNmX16FD5ss%2FdLD8rf84SDc%2FwTn9Ha16DQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:07d2dbed2568d86071508e7a02f79919b5b8af4b;SHA2-384:2d7afa9936fb52067d7778e2dd27101d09d11ab91ad59867fcb9ac4245efeeb4c2626af0447f36c4a2a585f9a776fe7f;Antivirus: ESET Antivirus,fids:5a10f440ddaf4413b22c3d759ae40160:fide",
+          "id": "17ca445edf1b4b0e9d943119bad6c5cb",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:06842f9a05c143c152dc820f767ec9c8",
+          "title": "7 Погоджені технічні вимоги яйця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d5c61de5d80e4aacb6946e2abce479ee?Signature=8xVch4Oumit2ZUvE7GjqIvzgUEu99AkZTDPW6RFkcWG4vLATGWIa95xvnT9qddZp0iPDcrpO3d6nP7Px3WIuCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:bb2f6b4f714473d83ba765a2c4abd64b2d2e5f24;SHA2-384:3278ad006fe3512954bbd90510003c9684d3fb6ac79d1aa90f8feae92305f0a15a529918dc46582bbc75c2548600fafb;Antivirus: ESET Antivirus,fids:e78d865509d04f33a5257be438e1f6db:fide",
+          "id": "744029d660814ae2ba717a393f22dcde",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:17a52e955f3e90edc7a35fe5011316a4",
+          "title": "7.1 Сертифікати СУБХП 22000 від 08.12.2023 АЛЬЯНС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/60b0b33eae0541c4b500ca649eea9dd8?Signature=H7qIXFoORbS6JXuWdHU1h8DvSAaxZonHHGfNBKascM%2FKD0oehNK1fb3n8hjYZY4eRxVezamsHtalSAD8qVGJAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:6b02c8a6cc3fb26068343e09a4e01418465310e0;SHA2-384:45df3f22a9d2140d85f94d0360b04780806aaf1862215b4a63b8016a7816e80db53cdf7720e36a79bb7b9177a021a25f;Antivirus: ESET Antivirus,fids:5cac0c4fbb244263b80cd5eb96b64300:fide",
+          "id": "da0fba433c844bc5b933b7777bf397e7",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:9fac27704025375496373cd8db5c27f0",
+          "title": "7.2 Сертифікати СУЯ 9001 від 08.12.2023 АЛЬЯНС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/96a5f7dcaeee4b0ba0aa4d1a8b5f0acd?Signature=TbhumjOsP5v0sv9CnTGe%2F6acOApnsEHbEMySpSbEBdNwA%2By%2BxeamOBQ3V21eiFIoxclk5lOMQtK3%2B3I%2Bo3D2DQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:464c862434e6d10a3dbf6400562d04451af3dc95;SHA2-384:defdc3517af805607cac8a3470eaba68a2e9392fb5f2ddc79ead1d93105f0524934abdcde988942d9c64eff6a8bc7a7c;Antivirus: ESET Antivirus,fids:319d254d3b314437be8fa4b5830c3d0b:fide",
+          "id": "de9676114b954d51b1b8d0ce5e895c62",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:5d93724b42e0d000d6be67a96ab33355",
+          "title": "7.3 Сертифікати СЕУ 14001 від 08.12.2023 АЛЬЯНС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/09175798c0474b238550f426bb76a7e3?Signature=BKh5TI4DFCHL697z26IEKJaCFNHZyM47iq21m0Y9QXqURLYaTHYM8hdMSvSfSHANyEX5Sf%2BsiWUVz0OTiFbjDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:1d3a3e723737989028efb1d70c58a155b5c1ef8f;SHA2-384:f78d421cd65c6ee69876fb84fd2850d6b55fc3674b63badce0ffa1af48ca369cc2b4d37870a74d017d6203e3242366bf;Antivirus: ESET Antivirus,fids:33538f49bfd24b55bc5d5530ee7db87b:fide",
+          "id": "946de778b68e4606a73a21de6ba551dd",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:29016d7480ce6aa4931c74ea1ef86925",
+          "title": "7.4 Сертифікати СУБП 45001 від 08.12.2023 АЛЬЯНС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e95e008d61f541d78adbb131bce46c8c?Signature=Rnll%2FJuAzY%2BSZm8qTxADrLyTJrkoB%2BnuXsLPINb6qonSzlmaz%2FDPEMBsxLAYYwmHPmypfdyLAQcSj0MeeqQVBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:b87e2efd4d50330a76aa607b609fc0dc003f8718;SHA2-384:75dda17dff84e2352d0d70b21649143071c92d6d4aabe5e6afb9b147a3e1ef2799a75111c8aeeab66aaea3802c8dd256;Antivirus: ESET Antivirus,fids:1f80657caf5a447a874bab3dc2cf2ae1:fide",
+          "id": "b097ebbb763d478487e717c7281bebc5",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:dfefd60c7e9a816187f6e193c3143ca8",
+          "title": "7.5 Атестат та сфера від 10.01.2024р..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5d5cd0518a224c85896eaf5745f9daf9?Signature=xxVqe15%2F0JQUHg5ooMD%2FBQopGlOSYrUJJaSCZC0RJQJ7BUS7RVekTCO%2BcfWkhfgSMtHPYqUUCSoo0En%2FtdzYBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:1531c7bde04819a79af46e07286d8079ef1ed921;SHA2-384:e1cf0a78adfe75c7d669c294bb9214ec237ff3276056c07cfdf9228d6b74b9f328b5b0cad91f2bee02f9f433f25983e0;Antivirus: ESET Antivirus,fids:8c50752ae636463886cd5eb026549823:fide",
+          "id": "d484785311ec4a5b9c35f7080edc00f1",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:11eaf538d8e53290a52f8adadf900903",
+          "title": "8 Погоджений проект договору яйця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fe8fc4dfd4fb48cb8c6e8b6a0d0ce5bc?Signature=Nvd34O6JojvCY8Z8xiF12n4YZJ11aFEBSfPSypqSCprserwkh0w%2BdVoInw%2B%2F3yJrYKpfxWVatwfv43s%2FJoxXAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:5126f86d4b8be15a176a6c7680d7f30cd5bc040c;SHA2-384:c1aa12f15a69384d88e2ee859cf61a98248690b8f3a0d7938d09ee6097d918582560663584b95b04f32373a0d4cec17a;Antivirus: ESET Antivirus,fids:faf2455b4d2540408776c35417794428:fide",
+          "id": "5411ffb9902641d2bb0d67d0e74a38c4",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:b32a5eed84522b60f345a6d7eb01a59a",
+          "title": "9 Рішення про державну реєстрацію потужності.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9f37c9c5ee5d47b188868107bec0164a?Signature=1dkXRbqosUm%2BTBcXent%2FYRFoWKa2cHyzdhQvDiFLqAvqp4guUyVYd6EbfODJAuto%2F6rHaa4WvEBGv33z0S5KCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:e9c563150930b5bbfad5ab0754542a20f99863f4;SHA2-384:b1e46e2474abba09073ce5ee384360e9212764ec65ef6452dff92b8cfe761bd324064e8dc46079a4f1746e10581969f1;Antivirus: ESET Antivirus,fids:c8e492ab8ec24b6f8d65fa16f6dfb7e7:fide",
+          "id": "0477406f40a74bbd8c6557be6c20cc7a",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:e1c509e813c076e1d3225b0e56df7bf6",
+          "title": "10 Експлуатаційний дозвіл.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6a8847e0dccd4c38bd76c0df285622b8?Signature=t%2BAJbqaJ72rJjJdP9RXSUFTOzcz8hEdWUDFDFVJUrzZ1SKKd9o2Dlb6MnvZpxrXXnF7%2FiL%2FgTBdiWYJFtfsvDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:52d38c0c4b8d051b17a64f71e9a655083fc3f40d;SHA2-384:05f0b1868db61564c2fd89f3609e2d78f3d0ea0ed586e908e7f23ce0aebf37b83acf95182614763a5b80f8f77a11ff20;Antivirus: ESET Antivirus,fids:de91d658eae84066a7e84779f235b20a:fide",
+          "id": "f55f5e30f6154173aabcb19a304024c0",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:4fbe717c0c801953e57bb2769f64bb38",
+          "title": "11 Декларація виробника на яйця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f3fa18522fe84907806dc87c7cba1892?Signature=xSg1INTTJEqrXqGFmASi7ej3doY0UKv5iLsNcqv4YRbOQZIxJrk18hYaaAmp%2FzzyzEkKJzIWRdDK4khgz%2FCuBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:af2483678a25f7bbba93097000401ff19177bd5a;SHA2-384:f46e09b8db2595f084cd340ade1fa6607988e6d0fe56a5fd49a08c3d887549641f7e8a5431efcdfeb5e44eb373cd6d95;Antivirus: ESET Antivirus,fids:f7b16659c00c43549157e5d64e1bbe43:fide",
+          "id": "39588d695fd543059d787ed9466d5cd3",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:dc9a823293842eb0e9794045a3f2fb73",
+          "title": "1 Статут ТОВ АЛЬЯНС ФУД.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/03714230351d439db8e133d06c301b48?Signature=UX9ypVvYX96EMYoyKj8b8Os%2Bhrs6W4sp58aUHsBgbOoubPYqZvfvVCqS5Oq%2BPq9WrBBN%2FTH%2BjZhZeRjwRGrVBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:b0685a80c72f6e151bb0b9fcf45117065ff23341;SHA2-384:20f348846a2f6276b25cfc9fcda62269676f43d623289b38ab13e930f1fce62937ee613bbfaef1e135b1ee6a617af6b3;Antivirus: ESET Antivirus,fids:f8b71a67c7fa45f6a66814b7b62f594b:fide",
+          "id": "f3afaf0a92c74889b15654c043d73ad4",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:70e592cd5f7cb25befdd4ccc6cbebcf9",
+          "title": "3.1 Пояснення стосовно довідки з ЄДР.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/8529f2719e784124823930bebe1a65bc?Signature=RoYZRitIzcZQlcipxAGnq120PVlDxcYOVVS0obri71CP9Wx%2FRfTLeYUfPibCaq%2BiDztnDLAgMSWDId7V%2B5FwAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:3fdbda4b3234fd54fa21d0ddbf5df537928eb1db;SHA2-384:073e05968f7a966e6ee421f132fa4a1143e8713e81a311a526f779c90a16809571251a1d47ccfa2b5a555d946def5594;Antivirus: ESET Antivirus,fids:998a1621171f40a193315c4ef6480a63:fide",
+          "id": "2a3c67e3fab54eba8848574d6142f324",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:3ab74a5da5bd4fefaa32b49e13d3e363",
+          "title": "5 Підтвердження повноважень директора Альянс Фуд.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/afdcf788a19445b2a4513823c28d034e?Signature=uq1e%2FAsJExWJEf4uGz1r5TakgadtjafdkJlpfbU8gnSsuAJ%2B%2Fbrm5R82GKGTB30nB9fQRAeJhsTOPWvI3n4lCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:99379d34947189facc6b6db0582518a00c1df22f;SHA2-384:94bd4046578c6945159ec1449edc0e2fbcf4e2fcfea7198304c3eb7515a978af02305edda8b1bbe25815e56cafd0d3dd;Antivirus: ESET Antivirus,fids:a95c77b6e9c24efca7779a7df57998f0:fide",
+          "id": "320477bc4e3849e1a519b0b31d730e5c",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:11c91d80e189868df80011ab0750dd4c",
+          "title": "6 Цінова пропозиція яйця.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/c14388cb57604276a2ba7c80256baf1a?Signature=HW4Qd4s05Z3Q7%2FelC4U6HYA7HEq6CaZcbRbY5FLX%2Bjdlcs%2FvxeF4cgjj8LvO3sTYK%2FN%2FqHUlpNyjNdqOVdANBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:73c7c7295190f71278fd2590aed5b1681f1b5249;SHA2-384:ebe0a852657e9064762f53d54b77e61865efcd906e577a86edea2d1ffbe8560e076f1a2cc30c437deabcb7e2d02a98fd;Antivirus: ESET Antivirus,fids:0c111ddc18db4b4dabb1b7b704c10301:fide",
+          "id": "83179440e64940fc89079c0c3686129f",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:b94acabdc9e5f1d21d4dbcc295737707",
+          "title": "7 Погоджені технічні вимоги яйця.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/496e000cfa4b438ea2c7dc9a7dc4f609?Signature=0vldEOoEKHKODamKOyXNPjCKqxRfWmZSjD8hYzyDVdFft9ggk1p%2BDONOJ1mfITyCJNlYXEnL6SsP5oMflPvJAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:b46c33734a299193393be7310e3d7d1954281f71;SHA2-384:968f0e74ccac787c6d5f70f82a51c97b45c56a7847af664bff5bfc1a5069f4de56a735213362cfdc934c401cf4761c4d;Antivirus: ESET Antivirus,fids:51c36f4a7cf747d1acc6ba3c1a09bfe6:fide",
+          "id": "71e71fb9f97546f4bf2f4965a4931fbe",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:f4b1f7a48600328eb5a850d852b4de64",
+          "title": "8 Погоджений проект договору яйця.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/f7844974c36e47a2928f30ce6d974dc7?Signature=Q821%2FYvPk80hx%2B7Iaw9AiMCHlsAiMAc19LaSGOV8pnrc%2Fb%2FMlhk7MWLHMQ8kbSn3nc%2BHdHkqviP2EUrNGx3rCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:326142b4a0e21ab045c0f0f6adbe2a12c19a8852;SHA2-384:427814cbc21fd72ebf6ea2096f5d46ca4f2fbcbef97e3b8845010bb32821c1e0a53761bcef3b5ce2a8d497d8fb8e0d50;Antivirus: ESET Antivirus,fids:86fc5023afc144b3afeebcbcbdb0739a:fide",
+          "id": "965e1f4dfb3944f089d5443edb929626",
+          "datePublished": "2024-01-23T20:05:20.211592+02:00",
+          "hash": "md5:b90c33437baa42bb522e979950d4fe69",
+          "title": "11 Декларація виробника на яйця.pdf.asice.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/cfa684b1288145c98355aa49f94f0a40?Signature=Qp20dVw7ivBNBXki4y7GGE2miAjcUwLGxvbXxXsaGauAGWnhd%2FT3NVPGyaGJF5e78UPi2FKRdWO7%2BpnWTi0zCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:05:20.211592+02:00",
+          "language": "uk",
+          "confidentiality": "public",
+          "confidentialityRationale": ""
+        },
+        {
+          "description": "SHA1:58528f4348855cf924d7604b86a8b629e88d638a;SHA2-384:fe7326ee744ed5afe9d0d67c67bf99d0f0ecd808d5b4c100c11f9d60f913f3c8a1f69530df20082f642c46c1c19c66a1;Antivirus: ESET Antivirus,fids:ed64bc8bd14a4f1fa667f24ccb994351:fide",
+          "id": "f8988cbfd3e44f57ae465be7d4d4d61a",
+          "datePublished": "2024-01-23T20:13:45.900868+02:00",
+          "hash": "md5:7befb19b985ff3d4d7627e83ef4653ad",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c3d5b999c6f84d319253a0d00053732e?Signature=pbKPt8Z6qRlZNtuSvIorJ9CNmo5UZBewYhL%2FCFkeIJOvHaQBb1FUeBYzWBYKnTr0jsB9WLyNd56DYdM29IKlAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:13:46.024591+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "financialDocuments": [
+        {
+          "description": "SHA1:963a058ff730035c62982576d887a99b266a587d;SHA2-384:18bdae12d7fbf1436db0c10cc475bf55dd16c4886e217fa07cf6eddaf3d0f9e6ec744445a8dfa467b8e13f95c11d0b3b;Antivirus: ESET Antivirus,fids:07da530e3c9b4af485e5c3420962dfb3:fide",
+          "id": "822a788be5fd4650809157402a1189bb",
+          "datePublished": "2024-01-23T20:13:45.501084+02:00",
+          "hash": "md5:5ae00913fa99d0329723f6d500a4c6f2",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/fa7645a15ffd4f86a9ccd201c28fd2d5?Signature=sMGXBw%2Bbl4cxyxJY1aTRXHkmvd9fKOr%2FiOA7ERJknPwVS1DH9Nrhx6x4iwnvWgZO7soCkDP%2BwJotH7mQRjoACQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-23T20:13:45.611024+02:00",
+          "language": "uk",
+          "confidentiality": "public"
+        }
+      ],
+      "subcontractingDetails": ""
+    }
+  ],
+  "auctionUrl": "https://auctions.prozorro.gov.ua/tenders/c7aa87e830aa4050ad8388481d8a9685",
+  "awardPeriod": {
+    "startDate": "2024-01-25T16:07:31.560614+02:00",
+    "endDate": "2024-01-26T08:35:00.327652+02:00"
+  },
+  "awards": [
+    {
+      "id": "5718a94e41394fabb85b51255df33592",
+      "status": "active",
+      "date": "2024-01-26T08:35:00.327652+02:00",
+      "value": {
+        "amount": 63900.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВ \"АЛЬЯНС ФУД\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40422404",
+            "legalName": "ТОВ \"АЛЬЯНС ФУД\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КОРОЛЕНКА, будинок 44",
+            "locality": "місто Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49000",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "21562vv@gmail.com",
+            "telephone": "+380675659339",
+            "name": "Володимир Цимбал"
+          },
+          "scale": "mid"
+        }
+      ],
+      "bid_id": "ff357b3a5cf74218b92b7a3dbf57a277",
+      "documents": [
+        {
+          "documentType": "evaluationReports",
+          "description": "SHA1:efbcd48ea9dcfb4ba98ee16f3685f39244583202;SHA2-384:cf4777705d770b523a6c9dcf7447e0d1fac399663e43188d2072103c3164e0324c2b115ef450a5cb21a613c6ecdd2967;Antivirus: ESET Antivirus",
+          "id": "0e91429f03644697b330c1fb1efd2302",
+          "datePublished": "2024-01-26T08:31:52.000811+02:00",
+          "hash": "md5:da39f0101914ee69bec1f13565356116",
+          "title": "Протокол розгляду.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/70a7044d992549678e04919105d63cfb?Signature=QOYqc%2FWV6rrAQYIfAYQMH8GvY5Nq43qZTq7iqO8XJ8V7TYRV7H0oIOoEiMvfKZjXC06Es3%2FLze4qQeviAj9EBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-26T08:31:52.163830+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        },
+        {
+          "id": "3f03183a196447be9dcd3cd83a03f8b3",
+          "datePublished": "2024-01-26T08:35:00.209416+02:00",
+          "hash": "md5:94baf4df184b4d8ff9fb118d8b18fe24",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/b57ad603e733411c99a0db1fa4e042e5?Signature=SSUOZbHNWG1%2FWBSOum0w1%2F6wRwbTNfYAEXCQMmq9TWpjKzIJJaSsKCT1Go6V0U9jbL1ikSI7YhCCQ3A9GcWqDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2024-01-26T08:35:00.209416+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2024-01-26T08:35:00.327652+02:00",
+        "endDate": "2024-01-31T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "828dd9fbafa14491808b01667306e634",
+      "awardID": "5718a94e41394fabb85b51255df33592",
+      "contractID": "UA-2024-01-12-002659-a-b1",
+      "contractNumber": "20",
+      "status": "active",
+      "period": {
+        "startDate": "2024-02-01T00:00:00+02:00",
+        "endDate": "2024-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 63900.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 53250.0
+      },
+      "items": [
+        {
+          "id": "3806a55f41ed4a538238b38e43081cbc",
+          "description": "Яйця курячі",
+          "unit": {
+            "name": "штуки",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "H87"
+          },
+          "quantity": 15000.0,
+          "classification": {
+            "description": "Продукція тваринництва та супутня продукція",
+            "scheme": "ДК021",
+            "id": "03140000-4"
+          },
+          "deliveryDate": {
+            "endDate": "2024-12-31T02:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "бульвар Маршала Василевського, 11а",
+            "locality": "м. Кривий Ріг",
+            "region": "Дніпропетровська область",
+            "postalCode": "50085",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"АЛЬЯНС ФУД\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40422404",
+            "legalName": "ТОВ \"АЛЬЯНС ФУД\""
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ КОРОЛЕНКА, будинок 44",
+            "locality": "місто Дніпро",
+            "region": "Дніпропетровська область",
+            "postalCode": "49000",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "21562vv@gmail.com",
+            "telephone": "+380675659339",
+            "name": "Володимир Цимбал"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2024-02-01T13:50:11.308499+02:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "description": "SHA1:0d07d2c230bd92d58649fccc4547febdcf30a3c4;SHA2-384:48f7893db069bf5233ce3cdf587d996a877d29c63328ae59bc56e87b9a0c21713fbe4cb1b721c01efdc31fff3248bb2b;Antivirus: ESET Antivirus",
+          "id": "4a9c1e8949e44938bb2c7e9aff55f3d5",
+          "datePublished": "2024-02-01T13:47:00.062319+02:00",
+          "hash": "md5:c8526a40fa2f675a3ff5966888783a00",
+          "title": "Договір №20 від 01.02.2024.PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/c7aa87e830aa4050ad8388481d8a9685/contracts/828dd9fbafa14491808b01667306e634/documents/4a9c1e8949e44938bb2c7e9aff55f3d5?download=e2821e1c68b249cf87e193f97608c958",
+          "documentOf": "tender",
+          "dateModified": "2024-02-01T13:47:00.202288+02:00",
+          "language": "uk"
+        },
+        {
+          "id": "0ab917063ecd4a0ba8436f9dd70b49ae",
+          "datePublished": "2024-02-01T13:48:14.601333+02:00",
+          "hash": "md5:4df2c25a10afa1cff7eda63f6deb8c4d",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/c7aa87e830aa4050ad8388481d8a9685/contracts/828dd9fbafa14491808b01667306e634/documents/0ab917063ecd4a0ba8436f9dd70b49ae?download=f87cf82381ef42a59926f3f2b493656b",
+          "documentOf": "tender",
+          "dateModified": "2024-02-01T13:50:11.063057+02:00",
+          "language": "uk"
+        }
+      ],
+      "dateSigned": "2024-02-01T10:00:00+02:00"
+    }
+  ],
+  "id": "c7aa87e830aa4050ad8388481d8a9685"
+}

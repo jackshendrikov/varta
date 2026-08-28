@@ -1,0 +1,1696 @@
+{
+  "title": "М'ясопродукти",
+  "documents": [
+    {
+      "id": "5fcd0f933f1e41138767ec97874d5100",
+      "hash": "md5:6f8f832ae73ed31048bbd48478b310f5",
+      "documentType": "technicalSpecifications",
+      "title": "Оголошення спрощеної закупівлі мясопродукти (паштет, тушонка).docx",
+      "description": "SHA1:ca6e1b3871541b1d1a6d0b98891b618e85cc5799;SHA2-384:4dbc8b9d18066f0d2de57b278d8b19be17d32f46e8abeb7838230744430dc98b9d08fdcc38939add1a7a92616ef1828c;Antivirus: ESET Antivirus",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/cfa59faf251344dc8b1cd9092a6ba854?Signature=NodbVD%2FYjjcYktIX22Tcz3u9MQwpV9w2vqKLrpiaQ%2B0dUwNVeVN1Tj5OFO0ersSbhJm2%2F1QYEMFLzwYIKroQDQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-21T15:03:33.636178+02:00",
+      "dateModified": "2022-01-21T15:03:33.636198+02:00",
+      "relatedItem": "7cd20f971cc64d82b2b9a456a8b648d2",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "dd5427cb46a943ee83996444a27f17b2",
+      "hash": "md5:3c3846084c2531d1d8eba5702eae168a",
+      "documentType": "contractProforma",
+      "title": "Договір поставки (проєкт).docx",
+      "description": "SHA1:1b5e6aa02cad3e6d6c568f0fb47ca18f3b34d21f;SHA2-384:085003fb4885022f7e61ce08e5fbae9e29df1bf84fffa9cefd1d1af43748fe4ba4c405b2ea95e53bc16afb345e5ea6ce;Antivirus: ESET Antivirus",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/47c8502507d149319f22191865cb1867?Signature=VShNY2XknX3hcILSrhXOp6AoWjxdl0cyEDMZBnGY8kgmAJnqdKvr7vdTrI2JULXYIB2smvLp6z0%2BS2Cx%2FMJfDA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-21T15:03:34.528676+02:00",
+      "dateModified": "2022-01-21T15:03:34.528696+02:00",
+      "relatedItem": "7cd20f971cc64d82b2b9a456a8b648d2",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "a100b5bf868241b09dd35a6470f183d4",
+      "hash": "md5:0112f82f990ec0aeaabda07dbe311287",
+      "title": "sign.p7s",
+      "description": "SHA1:cd70afba86d7d192f36629914a7267441fc4c482;SHA2-384:d9c40474fdfa853790fb8c87dafd6fbbe5fa251c8c788d90d516a5a93a3697df271f9a6502afc176a286f4ff4bc16804;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/4a1e6afe29f646d597332fa3c26d3237?Signature=5OS%2FekIJ%2FoGY3ImWekJW0b2hmmlWEsij1JA7j1kAZL%2FD9kFqESmEhJpWxswfVxnpuov%2FmBntGF8KM3ao6pGhDg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-21T15:06:28.063082+02:00",
+      "dateModified": "2022-01-21T15:06:28.063115+02:00",
+      "relatedItem": "7cd20f971cc64d82b2b9a456a8b648d2",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "48dd120560ab45a1a1f4a2199522c410",
+      "hash": "md5:fca3ee9e760a14f2923334928455be31",
+      "title": "audit_7cd20f971cc64d82b2b9a456a8b648d2.yaml",
+      "format": "application/octet-stream",
+      "url": "https://public-docs.prozorro.gov.ua/get/e489536b15cc44759519595088ce6884?Signature=g%2Fi4WO4gv1mLOPpCBkKZHJhj%2B4Lg7ca5Z8IhTp7xEe7nL%2BD2SUGxIGRW86dYFtBF9CUTOlfI2RkCR3bGo5fbDA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-02T13:26:47.772781+02:00",
+      "dateModified": "2022-02-02T13:26:47.772792+02:00",
+      "author": "auction",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-02-11T10:16:56.194754+02:00",
+  "dateModified": "2022-02-11T10:16:56.194754+02:00",
+  "tenderID": "UA-2022-01-21-012839-b",
+  "owner": "prom.ua",
+  "procurementMethodRationale": "simple",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "af5ba019eefa41b489e03126a9622262",
+      "title": "deliveryOfGoods",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 15,
+        "type": "banking"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "07fb4c171e39490189e05508036ce3df"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "9b15f55d87044176b31490e3ab057de7",
+      "description": "Сарделі",
+      "quantity": 442.0,
+      "deliveryDate": {
+        "startDate": "2022-01-21T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Центральна 77",
+        "locality": "Новосавицьке",
+        "region": "Одеська область",
+        "postalCode": "67143",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "М’ясопродукти",
+        "scheme": "ДК021",
+        "id": "15130000-8"
+      },
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      }
+    }
+  ],
+  "value": {
+    "amount": 48810.3,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-01-21T15:03:32.788794+02:00",
+    "endDate": "2022-01-27T23:59:00+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-01-28T10:00:00+02:00",
+    "endDate": "2022-02-02T00:00:00+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2022-02-02T13:26:47.970372+02:00",
+    "endDate": "2022-02-07T14:37:43.900274+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ТОВ АЛАН",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "24447183",
+            "legalName": "ТОВ АЛАН"
+          },
+          "address": {
+            "streetAddress": "49000, г. Днепропетровск, ул. Стартовая, 26",
+            "locality": "",
+            "region": "Дніпропетровська область",
+            "postalCode": "",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Екатерина Бурая",
+            "email": "ekaterina8648@gmail.com",
+            "telephone": "+380673340305"
+          },
+          "scale": "not specified"
+        }
+      ],
+      "date": "2022-01-28T17:49:48.101742+02:00",
+      "id": "3b06c6d184e04ba2a145ec5fbbfc95f5",
+      "status": "active",
+      "value": {
+        "amount": 48810.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    },
+    {
+      "tenderers": [
+        {
+          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2521101011",
+            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "locality": "Роздільнянський район, місто Роздільна",
+            "region": "Одеська область",
+            "postalCode": "67400",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Андрей Водопьянов",
+            "email": "vodopyanovandre@i.ua",
+            "telephone": "+380674840199"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-02-01T09:09:17.068625+02:00",
+      "id": "57c542588ca04a8f9e4aa1a86ad73a59",
+      "status": "active",
+      "value": {
+        "amount": 48774.7,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "f9ea2b659d2b43279bfbe0ade670b149",
+          "hash": "md5:fdbf121ad018b49e17fc165ba988d768",
+          "title": "001 Паспорт + код Водоп'янов А.М..pdf",
+          "description": "SHA1:ab0913ca9f3a906ab768caa46682ef2a62dda4fa;SHA2-384:a585630be2ec120c3f350516e8dd112dbf07948ff2c02cb4b48620ced48ec5e2a83123e43e7db7f3cc00f9c0d7857fd8;Antivirus: ESET Antivirus,fids:ec27647cd1034cc28a63bf264d8e1e77:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7f37dbce2be64c068d9adff605839ef9?Signature=Eel7ybcYQ6i7jDEIpdze3UpX8jCK7YAYkz%2FG%2Bj5wL5EFd1TSYczocPJJ7%2Fb0CscCD5IguF1fDBayZBCIp7B6DQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "fd3b46f1c6614095a54fba507bd6bcff",
+          "hash": "md5:dae368f6f0ad5ea1086dc85e62724538",
+          "title": "002 Державна реєстрація В.А.М..pdf",
+          "description": "SHA1:eafc0154df555c2c08a661e4b92ed209559fbe67;SHA2-384:c0022319cce1a0fe6c18cfb44be042b2df4f5d37be6a14a2c7f5f85512d41332067580d8a11759aca272a2c9b4283c90;Antivirus: ESET Antivirus,fids:96d89c24ff9a4a51a65a8edf09b21768:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0b79c80ac8064887b8145daaae238f3e?Signature=jHv3UxYrX05elzPhE20pSQYkKjR5VfhT1hO2DDXgGpCTuBJya%2BEITZT%2BYHUA%2FNwEtKfqvCsYuFCXjW%2F6u6vmCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "2cda387f33474b0b83e9b663b657cc82",
+          "hash": "md5:977ed571cdf7368661241e73ac1bcb24",
+          "title": "003 витяг з РієстраЕд.Налог.pdf",
+          "description": "SHA1:5c55309d27dc58f1742ff26c4f1f984b1ad05c54;SHA2-384:e0588f5cbccd323e1a0ca2f2d64f3a1ee3f310ecbe36035cc5a85af9dbe61e0f63d3668dfa9fe7655670ba23c0d7580d;Antivirus: ESET Antivirus,fids:7aa5de4eadef42e6acb41aec8ec81ae7:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e49f92c355be414cbf019f11970c480a?Signature=4hrY%2B1tnHQPf7I4Ms4O2QKJpq7tKbtLYgnx6l%2FmE%2FMCrrDxjGkPnjFDpQm2ZnbLukcz4rq9yiCFpykuSUvV0Cw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a3e6e4fcc33c470782d25eecae986f8a",
+          "hash": "md5:3cb4875b551196e40676b288b795d911",
+          "title": "004 Витяг з Єдиного Реєстра.pdf",
+          "description": "SHA1:930a33ff33b9bf6e768efff56cccca63e4697785;SHA2-384:d86d5089207a415357155d95a5fb0a8275fd6671f6555c40a18f0829bd6d8fa14f0152510b8f75063de8e9f5c155d5c0;Antivirus: ESET Antivirus,fids:4c90771579e44a71b3711334f91203c1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9da5be87e4ad40efbca1011e4e6f4aa4?Signature=1i91tU6IPpnPH%2FF6YtXcCyg1j5QF8hh%2Bjz6Trcvandm7gYtVXHMiMZTZtL%2BxCa%2FXU4jS1OmUYXOc0Ilal93dAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d2b6092aa54d41cf9da9bd25944a7ba7",
+          "hash": "md5:9de81c5d5ce3f1354d8f5ba8713a1fac",
+          "title": "005 Експлуат. Дозволи.pdf",
+          "description": "SHA1:bed67f2e4c40b91aa55eaf9300cb88d66ca07200;SHA2-384:2b3aa68bca12cbdeb3335af3972e4189f81bf1e1e4e626493e33a5674f82e1133d443072147bf1e90a488ef5e4996c77;Antivirus: ESET Antivirus,fids:8638b6f79c5b4ca2b692e73b62a8daa1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1a38329e80524f02b4acdc2a036cf1c6?Signature=nm4mTP9XPG5yTwETdxSCSmNQoqNprjhU2QdVIFpK9WJlBrsd7cM7FdzdohZtuxsbFgyjd15i%2Bb9LZA64NcaHBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6731a1974d304bbaacf6e9f027296927",
+          "hash": "md5:ecea020b52aafb5d438dc738ccdce72a",
+          "title": "006 Сертифікати ИСО,НАССР.pdf",
+          "description": "SHA1:2ae12de45e8fd7f5c8b705eafa8179e466454da0;SHA2-384:0bc7e153f0cbc04bc42cb8436bd22b1c26dde3e32af2175dda351d3671774ffd4e12108626b6c4f67f98d9d8cd4fe5b5;Antivirus: ESET Antivirus,fids:8c02785936ba49948de58e594ad5a56c:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2e4e1acbdc9245d4968bde083d81f58d?Signature=X%2FBVBcT7aOzO7RgtvDXq5wz4%2FW8BZ1wMMxMa4SVP8%2BF7nMjptxCJmOpASGGuXO3dTnPhGHyE8jDa5YlCj3NJCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d5dda4410d3c4af78dbe6c3070179bce",
+          "hash": "md5:6cecd336d43651625df64bc079a17d99",
+          "title": "07 Техпаспрта авто 2022.pdf",
+          "description": "SHA1:b42dd7663c26adbee8b988c9a738ec7d968f80b1;SHA2-384:c391039d2adfc5283cbce2b0ed43d36d6b1f178ac7a2070388253862eb176144e602e4d9cfa62c92fe8f430f2239fe3f;Antivirus: ESET Antivirus,fids:dd2a7cebcc2a43c89a873e494a963d8f:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/354aef80990d4689b6913d7b1ce814ee?Signature=zpckjbbP0l%2FIdKkJroSjr6oxxcYPlQ0uCOLLNSGrfARlZTVdtBvyhee5kto0p6D01oc0n%2BMR4Id%2FThQhuUz5Cg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "997b6fb73143431db618c61de50a0474",
+          "hash": "md5:60762817c4676125357944d5b5457cdf",
+          "title": "008 Акт перевірки ДержПрод НАССР 05.11.2021.pdf",
+          "description": "SHA1:db58ad60e3367b902459af982828d688695a172c;SHA2-384:37d997b242af136d81c75e20514ca3276f491f9d59542a0e9b8ba5711f2a890fa230e521ffba1b8b7ac87a73d6206ed9;Antivirus: ESET Antivirus,fids:f88666758ca74487bc41b3ded6a44c87:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/95bfe67e4ed14f06a999c96c4dc8e4fc?Signature=Gg5o6WuMEzpfELvgQTh7Y4OJ8HZ%2FnfpQMXGHbZ3CxYtV9QaauK%2F8G5GKzUH67QtjhZdbj6wWRV7u94TZFn0yAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a26b9c75d41f455098e2e03c3d6de80f",
+          "hash": "md5:46c7c216807970ad21814dcbc00343eb",
+          "title": "009  Акт перевірки ДержПрод. підприємства та автомобілей 05.11.2021.pdf",
+          "description": "SHA1:5dc3dacae62615024a0890755268e442243e5685;SHA2-384:8be1095be29587424a9543087a311a29ca853220d4e928d41c9e78b00e1c809573bedf84fcf18a61e7b42175cc5ba0c9;Antivirus: ESET Antivirus,fids:d6e1418fee22445bb191d4341bd5f429:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ab5418c9f19f4ccba9641aeba6bb5350?Signature=kQ%2FLFQfI36U9QaD8RUikUI9asv9LVngwHZlEeTpQW%2FWQHTMpMsdJedXNok3gWx4E2Ryyllm8PUWZQ5xja%2BhgDg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "bd389d9e12eb42879cc9a818caa79776",
+          "hash": "md5:d0e6e9080b2fa26dbdb6675c49813589",
+          "title": "010 Інформаційна довідка про Учасника.pdf",
+          "description": "SHA1:755e9f6f8b9e52b700ee7b5b8ffcadc2854ebee8;SHA2-384:779153b1013d5d9905a0395845fd25f447fb5a2bb9ff783cfc5c6e9f1426ed26fafe35fd53a0e6d52463892d8eb16a46;Antivirus: ESET Antivirus,fids:023c2c1a7153408a9efd57dbc761ad5f:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dd53dc0a17d0498d841345246d970e89?Signature=w3KuZA1Dlj5spZnXF6vYLFpDkhpGP6Hgu2ulvoUrrJXTVZBxwD%2FzJ%2FGa9ZlqN0q1fsLE%2F%2F9V2q9LRIzb1v9FAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "92f987373af9463985f1479e0fa0c33f",
+          "hash": "md5:d71eef2a57a13844d438148f5e58ad64",
+          "title": "011  Лист Згода на обр. П.Д..pdf",
+          "description": "SHA1:dd19da05368af343577bae76458cd46ff8d3d5e6;SHA2-384:a5f74f79ba569bd49139b986e866074e4b737632aa4adc351ad08f8388693cb5a8e9b6622b030d3d27310990dadb1ca2;Antivirus: ESET Antivirus,fids:6848bc9c8c6a4e7d8b0a9c901d321cdd:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8a5ab82f70b34b5abe9737ef58b7c8c8?Signature=feeOfrG2o2L2onqmCLDklEhcdPiuX4G%2Fi8aGDH34oEPERFhZM9TVJ%2FTYqAHQpYT0clMYOYLtKGtdK%2By48rLuDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "230bbf020ddb4d41818322708a9e9435",
+          "hash": "md5:9356b3aab4ddd99619fc2769e707ea91",
+          "title": "012 Лист пояснення про відсутн. наказу.pdf",
+          "description": "SHA1:b6334065331b56755af55a0079ab0fecfae36c09;SHA2-384:6c14d3b5d277b343db8c632906053a9c810141ecc1b1aa0fe6274d83126b11efb30862c85c6804f2d119f081719587de;Antivirus: ESET Antivirus,fids:5e17b154aa75403b9183b2b34e278d75:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9b8156f6acf146dda0411a5e78d0f04e?Signature=nrlqlXmec7SvLNOzJesiOkKX8Bemnnpq9dNRu9iLuq3%2FnRZnTvMQj9BJOZOVYCpWwKgPGi7P5nWzbrGQsZwKCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "9d08c4631ad64efe91a2c143917177b3",
+          "hash": "md5:c8d068dd7e4d7a2ae0defc839b2e9e5a",
+          "title": "013 довідка стосовно відсутності статута.pdf",
+          "description": "SHA1:f74f881d9e7ac0204b6fdd6899fe0e7ff811cdf4;SHA2-384:2f2472deb1bc4fceabc9cf84658c74d2ff6fba6cb7c34cb923f0749242d33aebecbb8e1f686fd1d8cf8b03f20c105cff;Antivirus: ESET Antivirus,fids:a02ca6b58a7c4c6baa9fabf541016b4f:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3cf8fd882b50473cb3f8132d720b1e6d?Signature=2JSzoZ%2BU4t0KvmjDodWslr70mjNn0ZKS5yHTT%2BR9R0hycRNcM5JuwviIsWBtswBK1tGauznLlx%2BZQpFliKZZDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d17866ea888e4eccaba5d76dfe9affef",
+          "hash": "md5:422d60dfac425bf94f21afc27178528f",
+          "title": "014 Лист пояснювання про державну реєстрацію потужності.pdf",
+          "description": "SHA1:5e286a9f959bdef8cb6e99766e1eabd630f5d322;SHA2-384:6fc83bddc8f29464787a77a91ddd43327564a9b0adca660636963846ce6409e8bebe79219bc80be2c0ae057412e93b25;Antivirus: ESET Antivirus,fids:920dcb01bc324188b81ea1030b32cd45:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c90f0dd9723d4e039170b1c8ece0c33d?Signature=PDRsIbKU3%2BV1rV8DXZDE4nnWZ6e5ON7mZyZj53yxQzbs3o58BKY39m9HlYatuz8YsWU6jgPWygsckzF1A338AA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "07c66a6afbdc4d7eb7002affc98699cb",
+          "hash": "md5:78db76d9dbd004fc77c09cb9e32bd909",
+          "title": "015  лист пояснення стосовно відсут.догов.на трансп..pdf",
+          "description": "SHA1:ac9a245efa332bd941770d234c83cc3d5e0e30e7;SHA2-384:405791652aa77adc8bd841b4588c8a038c316f4ac51e5f192a192528fd3200c80c6a5135e3b77d6e6eac6fe56472d6ff;Antivirus: ESET Antivirus,fids:4ca2eaa57d454fb1a6ffb6a2896feb8e:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/659e6d3cbdc94289a1c4e3af2a7ac31e?Signature=dm1k67e0NuWEZypbF00MR5StHDeAuWKNJ0Xcsls6VBbuIT4UlBRHDm%2FbpEtUW%2B6b8W%2FfGo0j9v%2FjdDcAChAGBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "28902645852940ae8c86def7ffb3b9e9",
+          "hash": "md5:dde73f2f97e3ff3feffaecfb54ac9854",
+          "title": "016 довідка повноважень.pdf",
+          "description": "SHA1:07f07d3def7cc0ca4fce7bbc3bf9be1f60a7064a;SHA2-384:b49187617d9a0064dc26b50e1cb148c86b808bedb8240dee5b199b5ed8ea7dc11c997f43d3c63fcf31b6f1a1c6b886b2;Antivirus: ESET Antivirus,fids:2d6b093f515d45b789bb620aa10b70f8:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/39752428c53a47b6af7b9d146df0ed22?Signature=bii1Mq9bpTCojc%2FWZqmxhvMGntwU0%2BhIyy1yJ9B0ssLcTygW6xSny8ygzugJC%2B8RZoFyl6qJP%2BCGQuZ1kyg%2BAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "4d54cb21b9144bfc8629c6530b8724e0",
+          "hash": "md5:f83a8a34fb8b037d1c5a138eb1096a9f",
+          "title": "017 Довідка про транспорт.pdf",
+          "description": "SHA1:f97113ad7b1a9476cdeba655a9d84adc5c3d377f;SHA2-384:84e4e6c863d67784a8bb67a86ee01dc51f214ccb47f1ec28a7a4d680bed6b4fb299d04fe6696f8a5ccb18b6d18a42c31;Antivirus: ESET Antivirus,fids:d27d4791baca479092e2fdf425093f9e:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2ccd8b9729de4b57a6c9736c2159bf3c?Signature=ouHgvzca91vuIp8%2Fn1DJVr2I5vRRW%2BZq9dsArgaMH3uLfqdLBV%2BvDjywxEz21ZQUT7LNmIs46PPhypDr1R3XAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ab56d3aa70404d089751a0c369f16bea",
+          "hash": "md5:6dfd3d6de6db5badb58bfee98be09afe",
+          "title": "018 Довідка про поточний рахунок.pdf",
+          "description": "SHA1:d22a76e39d10ddbfbd561ef8d7ca1797d1a466c6;SHA2-384:f247a0b697e1c23dde7cbcd5f2fb54764cc2d58caf1c94956fa998bbd993d587cde9f2f420d4712d7b21a30c1869b48a;Antivirus: ESET Antivirus,fids:851247a9fa7744e6b22f6372979345f3:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/81ab3f6f78aa4d968cb64eb96e9c858b?Signature=Cy8mX0JOwRb3F%2BuChdegVaYZqrv8apu7W3EIi5PZ4JMcARlEV%2FhiI%2FZp4rl7EN%2B0R2KncmvU8rQX6dJIdqx8CQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e50163f5dbb94e20a87d485326c8b4c6",
+          "hash": "md5:7764a93e16e435a7ac5e52fb43851546",
+          "title": "019 Довідка про наявність обладнання, матеріально-технічної та технологій.pdf",
+          "description": "SHA1:97b47c1d874761203215949f70d4ccb3bd5af44f;SHA2-384:c041be4a0ccaf41f317a95610de989036137f9bfa7eb351a6c9c02a19f7fb8411694030c917f049aa8b015257f2274ba;Antivirus: ESET Antivirus,fids:b2701db591e241efab0890c7786b0846:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/203d6c19b4eb463ab73c5a7e698f6647?Signature=S3wZy3VeWyf2Pb9DHKUKIebmQKoVEio4H87yKk65W2o1iENCvjZ77P54tFZ2JT9VxdhyqE9L0ALx2Pb1WTwrCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d1ff30a98831402a9d5ddc1d39f5726c",
+          "hash": "md5:7b8d92991363cfcdb90aa3664f422041",
+          "title": "020 Довідка про ПДВ.pdf",
+          "description": "SHA1:864a51f6189ec9173b780a1bfa94b14807e91479;SHA2-384:649b0200eb37c59ee449ea8d2eaa62bc112ed7a1f4e5ad99687b8eb64a012ded0c15a084f73296a541cc57ce1288580f;Antivirus: ESET Antivirus,fids:6f766cfdc3e64f42924cefd169761469:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c881c5e3810845a9a1921ad8926e3591?Signature=kMD0iUxGQR0l9sB4jY78kfvsgITqr%2Fa30Nuci6PxhwZwWEfd1NQlU5KmMkg1gO1RYxoLqJ8P7D20FGrkSpwsAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "bdf68ec2daf7435da0b8a304aa9badc9",
+          "hash": "md5:59130bf64275bacf8584f03c5c09b359",
+          "title": "021 довідка стосовно захисту довкілля.pdf",
+          "description": "SHA1:6581e7f6fb1a9eba32215d8d90d1a6f26711b413;SHA2-384:917704028e07a2b2931b89426fcb8492380b28e48afacfbf98d757966d10e38f113a060ec06756406c0504f2555e0d7a;Antivirus: ESET Antivirus,fids:4dc6ea3ff55d4f52961353340a9488db:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7397bec3f2bc46cc99cf1dc9fddb395f?Signature=LZuRfbtapRSAC9EH%2FLO5XOshtnCrPHSx%2FM0FVGSVQajT29hQ8TZ83ezBCAkXSIciP%2FREYWVXWQI2ygu3eZ%2FiAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a22231dc35a54f5ca3c051352c6a5994",
+          "hash": "md5:b0712eba3bdc2df7e91d46523b7b0f81",
+          "title": "022 Довідки про санітарну обробку авто. один раз на 10 днів.pdf",
+          "description": "SHA1:d4f21cd61635ff0d237d653dc083496ea171000e;SHA2-384:db7fa46dfa8ee72956e1f15c47601be5bd22407fcd6316cec810cfd5aadc680ac4e11c9712e3c5f4b67419a011e81f3d;Antivirus: ESET Antivirus,fids:1aed48dcec9f42b6a21e9a2f6b1476a6:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0d33e36209b94d3592fc0dd001ded0c0?Signature=W%2F8Md7IhvYz0gozjZceQ73QDGS33pHg34bnsOS8rP7APvGRzBv0I91x0JH7rvuUMohCDAKZsWVdG%2BDNx6NCTCg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "657132a216a1460abd9891bef34f0ee0",
+          "hash": "md5:9f5cfa8d94fa6f3dfb5f187a1231e511",
+          "title": "023 Договір  та акти викон.робіт на дезинфекц., дератизацію, дезинсекцію за січень 2022р..pdf",
+          "description": "SHA1:5f54e0d0b15032f40c5de485f3282829035f5f73;SHA2-384:d2539d4c3b6a3250c19106c4bb29d8bede622072db3685e8091f1a0a6993017b5900430c2b7c2cc9a03068555c0b540e;Antivirus: ESET Antivirus,fids:eaecdebd05964d56b4adf27cdbd25e65:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7d19a0f831154e48a6885a931afbf954?Signature=QZenBekRatZHWi8Cq212ecmJeHyQ%2BUwn9Yt5%2BzzWOAod6iI9pR8cLZZCkkkmw2hCyML5OxW1w0TBFMZbb%2FvUCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "fa5f1bba1b7f4ba5919a7bd7c7a00f18",
+          "hash": "md5:d263417b06be38f479bde9a264c32ddf",
+          "title": "024  Акти_санітарної обробки авто. один раз на 10 днів.pdf",
+          "description": "SHA1:46c6807402785149a633ef457d4b7843deff9fa9;SHA2-384:7b97f86064b8365bdce4f4671c3c5425fbefaf8390d5ea25ea890a1c7c6eff0bcf32fb81cbef5468300f8703ac1641ac;Antivirus: ESET Antivirus,fids:c45017f790ac40e0aacbebd465abc07b:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1c4959bd095945f28d396cac58fcab8d?Signature=WY0MWGjuVPKitvPdofunuIuWEUJ8ynJCeOIZuttK2566eYy1ignrZzpJm2T5JjoUNzJr%2ByzpAJzzPnPfl8CNBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "7c2054ecd03346ae907ef40afc3108c5",
+          "hash": "md5:124efd397f908c0c29f4d35e945094e1",
+          "title": "026 лист пояснення стосовно виробника Н.Савицк.pdf",
+          "description": "SHA1:20c0dcaff4b77e8d1b075c03ae4bf2000e78be62;SHA2-384:f5b73487bb9e19d415449c955ce43b0243398a983d977264ac0b616c71dde945a52289b3823430f58f429877c600a08e;Antivirus: ESET Antivirus,fids:49aff60a18024ffa902aaef94b4c8459:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0f540b17a97f4c8f8a9633b23960642e?Signature=%2B%2B1Xgaxp5C0l30MiY8GliAHyRYiTcZcooUTVxw5oyEg%2BKjMFzIhZE16lufAehmAEUQherK0HnwugZMBW%2FbQfAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "538d43882b4a40d6802cb36383f83c92",
+          "hash": "md5:115cb2c5f65082d0d8ea052a7aed7c4b",
+          "title": "027  декларація виробника.pdf",
+          "description": "SHA1:03dd15cf230b6039b0a9695cd2117ad2bbc7c510;SHA2-384:9647769e89c3966d95fc66c0b42e0114de2392869f185e09cd70979551c302431db169485bb8724d2dd010ff08b5a0ac;Antivirus: ESET Antivirus,fids:fb9e1ef063964f2d9f967c71db779ad9:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0edd61b8afeb4cb6b1798915c78fc7a2?Signature=l2ON8WpdY31KaGJ0W4oZkY8Ew8Lhsk6hWLJX8Wk%2Fxwg7Xdk%2BDAqY0gM08uqWRe2ej669IgkTpqhVaxxe6GMrAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "51f29619338e450680ee6876ab69b454",
+          "hash": "md5:55a219285144d8d3f3472b4157c4bb3b",
+          "title": "027 лист (90).pdf",
+          "description": "SHA1:a841c453d28a7ba185814e2973ad6c030aa5f220;SHA2-384:d4fba3ceeb8d9777006479ef0ccc54fe78fa6f8de937d794c96fc89707dfdd799c372495475975b61a939af04a096d73;Antivirus: ESET Antivirus,fids:11bcad8225ef490688c9e9222ceb6a01:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4ebb29c6540a4fd2800f8821047eba2d?Signature=VOWOD6lIoBhy51eya8q9v6%2Bp5mktpxvB3MnNxjGHU7AM9QLHsuoJsu9L9As81ThFo5KqZazpexIkcbQwXTdjAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "78a2586e013f457fab0f0e1fd0701ad4",
+          "hash": "md5:94d2a3b1c97d0c2839ac701de301039e",
+          "title": "028 лист (поставка щотижня).pdf",
+          "description": "SHA1:8d836327e70c0cd1f0bfada696c0b631082bf89c;SHA2-384:83e310a8852ee551994e9696c1d9676bd35c249d6b7cc8fdbe8591b3db8b170f625a9437d4e95e86b3504984cef42cdb;Antivirus: ESET Antivirus,fids:1cf8d2c74a104f62a66aa74a074582d1:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/48e8e55795844226b683866c38918058?Signature=aszCTAV9nakyUlT5%2FRPJqbx3k5iUGR0lyzdPqlv3gC%2Fv9mpRygDz2I8zGzpWadaPvHv6c8YTMN%2F8JUmo%2BKtmCg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3e5db32cd15c4115a63cec79286e8248",
+          "hash": "md5:003f59dff375bfeda381490b9b2e45fc",
+          "title": "029 Лист згода з хар-ми товару.pdf",
+          "description": "SHA1:cd882213da8cb757835366b2d604e79d2f3289cf;SHA2-384:40a25c0a20dd929eb4b7cba003e7a3e13e1934a4867608bf9eb0b0cd2735d791c37dc66b0bd22f037fecd744c5fd1688;Antivirus: ESET Antivirus,fids:6effce5a4b2e4759975d4d857570edf4:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d415622c5f174232ada52cfb1467bcb2?Signature=vjwfjvS67P3l%2Bd9dTtZ%2FFIf6Z%2FjHnh9dlkTUR9S5CzdO9Dc8P4BfgyMY4iTa3cFvLue8ierUYIENNB%2Fg%2F1ffDg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "9626fb81081443248d15ba1536e16654",
+          "hash": "md5:19187762a4840a8bbad39d6a88e336a4",
+          "title": "031 Погодж. з проектом договру.pdf",
+          "description": "SHA1:074d7c3c5b3466ed45d3392742423afd2c056da0;SHA2-384:f96e15e36a5d731f878a394f557a721d592a4c317d58683400d07d7731cf24e35e5ab0997d0d87a6c14b4a6b332440a0;Antivirus: ESET Antivirus,fids:45764548420e4ea08a521646b93886e2:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0ce283dcfac54b55b1bb0d54bb46f823?Signature=bY9%2F3rDHSFgxt8Rcoko0GeTkjD1D4FZ3OgsXlCS3zvDgYZimc6b44e85yZq5l0m88xL1LpCAKGvj7%2BOfwcDWBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "b5197446c3f1484bab37c13fc436e963",
+          "hash": "md5:5619e6ab9723c894def09a984bab8ab6",
+          "title": "032 Форма - пропозиція.pdf",
+          "description": "SHA1:235eb24ba10575f0982475074c399a1b319dc91e;SHA2-384:8c913ff9c8ed12621b882605ad55e89a7e7b7200929d646ec85488d741e020df7addbdb0677af740e50389c282e9cdcc;Antivirus: ESET Antivirus,fids:93b499294311438fb28685658a45d4d4:fide",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/59291f0c8a994abf8cae8073d2f32984?Signature=a%2FHPvEcz%2FRXQNfCqdSyKTnwAC4PvVVKnALoCPcnjMJavv5SNTBxKBbFPAWXf3gljgdl46R%2FxG9F6SsYObBfnDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:09:17.068625+02:00",
+          "dateModified": "2022-02-01T09:09:17.068625+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ad2b2d593c634fb589182842afc98ff6",
+          "hash": "md5:2e48637a695694f993cbf38fb693db7c",
+          "title": "sign.p7s",
+          "description": "SHA1:52d8dd03d9022559b772c74c18f0424ebc5c47ad;SHA2-384:043329acb412ae88898d673441472989d5148b0af4ec046efac95e609261a2b3d20d26f0cfd40d39fad348b224d8be48;Antivirus: ESET Antivirus,fids:d9aca6a7d49f491f8527e19dc4a186d2:fide",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/dad53004192b4937975e91b7c28c3e1c?Signature=0X90Jsk%2F6aYCNpJvPi602rrkyhiZiTQaTCtZXNdJ0TiUGKiQO8rNlSjSxu7vsWJTovUZk6kMXd2XAxQUKnDpCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T09:10:21.440492+02:00",
+          "dateModified": "2022-02-01T09:10:21.889079+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    },
+    {
+      "tenderers": [
+        {
+          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2853323304",
+            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+          },
+          "address": {
+            "streetAddress": "Щосейна 26",
+            "locality": "Захарівка",
+            "region": "Одеська область",
+            "postalCode": "66700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Аджалова Арзу Афлатун-кизи",
+            "email": "adjalovaarzu@gmail.com",
+            "telephone": "+380631232486"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-02-02T13:21:13.194799+02:00",
+      "id": "9bc8308cf7f44fac917228ebd7f6ad0c",
+      "status": "active",
+      "value": {
+        "amount": 44190.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "887aebff974a421db9907cf6f2b200a9",
+          "hash": "md5:2fda7624f11159ac70fed51abdb5915c",
+          "title": "Додаток  АРЗУ підпис.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/59f0fc4cd3794a2f8ab0b936feaef04f?Signature=raKlu73NNTxcVxhEnThEuX%2B5%2BEX60BuUz7PBCqOMa%2Fx4XefwWIfY2HYAiM7lJAPW8Wzbw4viu9%2FimYqznoicDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "71cfe802d461402c9f27f1937cdfa1a0",
+          "hash": "md5:be085049203fdbf139050fc65394eee1",
+          "title": "гарантійний лист3 ціни.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/36963ae7f0a84338a336d629ffff9ec4?Signature=2xkpwbtnlO2As3VCc6eM9jkbV4EfVwyE5BTq4DA5Rv6f9isUmHoJPR95yxOGTy6IDrK9ocM%2BbSugCIEvxUX8Aw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "0ea808612ebb4e80a26787873bf4b336",
+          "hash": "md5:87ba74b43e94e3bf78ab590aba704e37",
+          "title": "лист -згода з договором.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8506818191e346ec91c0b6f8ea6b4095?Signature=QgBiUhHLM%2BFQV3EJPONB9C0fBEIiK3tNlFyYwaqrnGI%2F6skMVkwGmt%2Foq9AWtPXqV9w5%2FjIBWFSv9iQDB9TGDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6b62f563c3cc489fb6e7c8fb074dad4c",
+          "hash": "md5:a4b12a54d1a86c959f8614adcbcf6318",
+          "title": "Сертифифкат.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/53163d6160a74432ad866424651ab979?Signature=v1G%2FXWj%2FNfxi9HwDFAFtraqMzJJB%2B59BBq17lONMfSl%2BvL2dzrHqOz8%2F5ExJDB5sug4YCN49vQo69npJ1AeoBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d6a4647b39654925adf9d038a85c46c7",
+          "hash": "md5:726f295bf939bea1f31e4b7ccd12e1b4",
+          "title": "Договір поставки (проєкт) (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8f496d6b3a5c4779bf21283991c298ee?Signature=PcVt3OfUZ2u%2Bg%2BsR5cTrK%2BxZB7nN%2Beap7LYu5FtFFIH6gsjoNbS628dYAWOi4TuHlz2lz7TIQ2fWAUY%2F4J4fDg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "669955f33e374a89827498538222161d",
+          "hash": "md5:1be11c6da8c57d23e4077213a7c6424a",
+          "title": "гарантійний лист.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f88d9144f39545d894243aadb2d0253e?Signature=8%2BaIGxlcQesOhhD1w5iwiP9G1ZfeiPQw7ph5Z04G16fvvANFUsaZQpA709d6RG%2B6AgImIlKMNicncbvS%2BYu5DQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "5fea5a9a392d420c9429b2bc635d8295",
+          "hash": "md5:bf02cbb8f757e04203f46a850f70faa1",
+          "title": "додаток 3-пропозиція22.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a3ba308fe7f343949665d79fbd09744a?Signature=UQ7KMO6a4Qm1GuZYQCaGU7aohqXp07IfiGV9HbUroiyHVMg1vQ3EJkQg%2BO74tATCqGkkwdVOIQtPYmqF5NOqAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3549d89a0d684bb099bd845f441a6fbc",
+          "hash": "md5:92ac5455d61e79254d280b5c4a9607ae",
+          "title": "Сертифика.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b3a8f9d7b17b459d9bd97f965966a96c?Signature=2WjRYI%2Fi6bNIx7RR3UPtDuEenqKbKjAlJQ3EExzNXkVtw9occ5cyHwOF1NplmHnIEHdPsAmqW72cwoZ5nYXEAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "88bfc9c4db94461fa2e1c0c70fc5485c",
+          "hash": "md5:8f90da2be83c5b9a3b4bda119c88d8c8",
+          "title": "інформація про взяття на облік. (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/990c2d3764044cb8892b2018273e996c?Signature=mFOfRltoUoHd74CR9cidVxSHyvb3APlSMNsPWsVOGL%2Blun1rayYh4ZTHJGixZLnlrimK6hLPX0VphPO7%2FtQRDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d574a5bb509346d9b550e0757e056d69",
+          "hash": "md5:c5f8d03edf89551b4354c2a1acc93348",
+          "title": "гарантійний лист2.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/170c72933eb8492da1654ac7af0b7554?Signature=e0XC3689%2FDRJ4SfeA5VeTcqiMX%2Fd7D2N4nSs0w2M9xehoxVslP7J8pVWq0w%2BF1rfjd%2Fm8QIhsVAIlhoNyeEzCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a7d6e16e802546a4ab820aaf1226539f",
+          "hash": "md5:e853ca582fc4d8a0480ff87d15f033f6",
+          "title": "Выписка з ЄДР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e4db879477b54c1c94fae9455276bc0e?Signature=P67E6C7Fs%2BA2yq72H1mVI42xk6SG7WtXLSmOT36A0iq9pjkvoME2Q%2BvXO5I%2Fn3AbYClVcM01UByelkzERKGQAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "0928bebf63ef4cedb10a5e33a03f1921",
+          "hash": "md5:e69ea804a37fda1f380dcd98408fa2f1",
+          "title": "Витяг з реєсту платників єд.податку.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7fdc558b1512415a80569ba73a099dd2?Signature=yau8n4N1jKdPFlYl00X2Xrf4RP2t9x0qxCUsRbmbxERuXzbUib9lbPbn1%2FIh7htg0%2FDsTMpt%2FNji6IP9f4F%2FAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "93ef4a5fa27443d0aa5852b6896798ef",
+          "hash": "md5:d97528165f1a20fd143812342b659407",
+          "title": "Паспорт.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f0168936556e4cc696be71066a49e1f4?Signature=XxSLAyvtVM99IGRQJ9aKtwABh0tT4FkVYqcNok%2B6cmmn%2FkpkAN1siQvGEmtA1LNAxzw63Rv3V8CUk%2FWxhQ82BQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "5d75514954834ac0b5453eb3c71e71a8",
+          "hash": "md5:6a756074500eb0af659b7c5fc9c5d0b4",
+          "title": "Довидка про відкритя рахунку.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bb7d4dcec3dc4f0ebfb8de4b036d09ba?Signature=IL0XL%2FbHUhSecGfDf%2FQRBHBHaeXh7uyGXgc%2Fw%2Bz6fhZD6%2BtqMLH%2B734OICRRjQwvhGsFWeOaUUDUrOGGaLm8AQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "0fdb7605ac3f4fb38721bda33d40f4e2",
+          "hash": "md5:bdf1bbc199790eb52333be06e3e2c96b",
+          "title": "Додаток  АРЗУ транспорт.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ce7d32f0df8d4649a1c6474e9a8e6453?Signature=mvx09Hes6KNjAb%2FL5DznHd2y0DKOX9WzIn2%2BURYjdEdPY6UtACAnZHWPxn%2BC0rgadYBXGjgZb8XnJuqCTUTYDg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "4b666d30f8c34273942e5fa9ce9e1be1",
+          "hash": "md5:e9e2bf0873e2564f93af7384b6b4e49b",
+          "title": "тех паспорт.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7c439df96f274e22b25f569b79bbdf96?Signature=Nkp3wqw2VYaAHvThxDcmfdvXanAug6JSRWgk%2FH8LHYhxOh6Yyrz4y8p6rVLnZM3FlyMXQ48W3TedifLpAHI2Bw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ec1c4284f5854eb1862dd3dcb6cefd97",
+          "hash": "md5:043841fb2b4a2b9fb9baa6fa432dc1b0",
+          "title": "дод.1 Технічні, якісні та інші характеристики.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4d3691af0a4e4dd9aba60037fe19f5c3?Signature=yiLTlq6%2Bl%2BrFujh2KYb%2BaXuNv3mfVMYHdiCPmb8fiLJetnroSLTl31Z518D%2BEkn%2F6YWS%2BUbMxooIMqqMmqhpCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3886907abd8746a3a80922ae3d2541bb",
+          "hash": "md5:1ac13c153bc6a7195e25e16887591708",
+          "title": "арузу персон дані.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bd0957af01524137afbbb00908b157d4?Signature=CbWWpxWUw9vD3Hrk3DDr8uyrSb51fJsLVcNG%2FThFx1gRvSF3hJ5wCI%2FSJP7CXuTooZ4aK6iEVyPV4YZlfmQwBw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "8c0170e051084a75bc7d27f63de5b422",
+          "hash": "md5:65d28fdb0337e9c88b91aa1fa2a4d488",
+          "title": "додаток 1.2 строк придатності.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bba8e57375b44542bc71dae1e6d9fabb?Signature=9exVO2tPIUfJpw7Tv3ByePOmE5iEWwQYTIP5em6pl9Uyk4ZFn4F%2FPZzw0WSdzllGPELXnghnFq1%2BQ5qB4f5KBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "78e89d9400104a969ecac55758b3ccd9",
+          "hash": "md5:079e174626add2cbd8a2944ebf6a603c",
+          "title": "Лист про вiдсутнiсть Статуту.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0fcbb2bfae4f4462a0120bb6511210a8?Signature=uBWqdNm690Cqe5U1FVeGzWqpYeqKA8kpvzx4nl9wTdFIhpJxYnpBu4ibC14XdR04aGLMs0t6wRdOsLuYobtRCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:18:46.708927+02:00",
+          "dateModified": "2022-02-01T15:18:46.708927+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "7c5cbf919ccb4b30b595f48156e4c959",
+          "hash": "md5:0e4284aa69a4554efbfdf12513a092cf",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5755f213ef2d4f6cbca05e81ade07c33?Signature=wZptKebLEK%2FZBdGLMxOgi4e%2F7kyfc6SVLy0eqhCL8gLsCj1%2Fpe%2Brs%2BB6PQ2nYRANYCDxmtHUVBTZxueefhEKDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T15:19:25.869528+02:00",
+          "dateModified": "2022-02-01T15:19:25.869528+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    },
+    {
+      "tenderers": [
+        {
+          "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3135502951",
+            "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+            "locality": "місто Білгород-Дністровський",
+            "region": "Одеська область",
+            "postalCode": "67700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Павлюк Олег Васильевич",
+            "email": "pavlyuk.o@i.ua",
+            "telephone": "+380678988779"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-02-01T20:43:41.876842+02:00",
+      "id": "c78eaa5fdfcf4a2aa9b223b63ee7ec9e",
+      "status": "active",
+      "value": {
+        "amount": 44191.16,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "3b0403cbc5954fbebb3623d755343aae",
+          "hash": "md5:d0d8d4304c87529eaad093cb380e1532",
+          "documentType": "qualificationDocuments",
+          "title": "Технічні Вимоги.pdf",
+          "description": "4096902",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dff837d4ea9f4a238b5ee991422274be?Signature=BbPh%2B%2BJH8mkHbXBOq1U9EM81JtDgUV4waueuH3wDCkDtMmpCSmOs23xEmJcGtOGfxupvctlv9ORtTdy%2FESD8AA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "f3385cd82ab74fe3861ba71785670c0d",
+          "hash": "md5:7fd920e52473aeceec6f15bb3f5e40e0",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка що до протоколу.pdf",
+          "description": "4096894",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/78c70140ec7e44e1a0f0a652cfd5a2f9?Signature=JcN46QlXQ3NXyMxKmrrdbTlg8W%2BIjewY1dPgvzer8OoutzzhSQKLhqBNr57cUqCFjTYAdolItspfmSWof8ATAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "30848a53d9204271be1492d18a5a37e8",
+          "hash": "md5:b71496f8cdc0ba2ef7468e85e7c105ec",
+          "documentType": "qualificationDocuments",
+          "title": "Докумети якості сарделі.pdf",
+          "description": "4096903",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/18d676623d484912bd0e47530abce440?Signature=LlawiGsVK5%2Bnk5kiUIG7MidvRYBQPEnVD4Jev6C1%2ByimLkQ4JvyEd1f0xQwpbxXeS56npY6hARIvaAng%2FkPaBw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6ce56e8abe674dc983efe01afd951b19",
+          "hash": "md5:4070c7b4d2f5cafdc9da4306d19a4a92",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка з банку.pdf",
+          "description": "4096897",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4ae479b54ee2424fb718c2a6f233e073?Signature=NdFWbmJkKByrptIqTMETOGbOnY9P890e4UAQ6AeRQzG8UDbV%2Fs%2FNyHEQ%2FgHKfubcV0cE6QGH5Ov%2BxCaRBeDmAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "79e37ffbeb234d89ba5a073ce85f55a6",
+          "hash": "md5:df9b3274ee5fa65701fc40cab0a41ea1",
+          "documentType": "eligibilityDocuments",
+          "title": "Лист згода персональні данні.pdf",
+          "description": "4096896",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/07d1215e083d4f3a8395b89ebc6bcc01?Signature=vyMztzk3%2BczQP0ex6aQe6alCKNYWj2UQmJLEatUlxQ%2BfpX%2B%2FkvQomexI9Ik0Dx7y1vsXwy6iedMfVot0wiw0BQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "5b984b55d57848bb9d186ec4237d5cdf",
+          "hash": "md5:ee84415c15ea96e834c855ed5b648083",
+          "documentType": "eligibilityDocuments",
+          "title": "Лист-згода з проектом договору.pdf",
+          "description": "4096892",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a0c95040fa474f0a8db5df0f00206f6e?Signature=NAY4zs0Wc0%2Bh1fApqzasJyzpUN7ed21JMkTcyXqwvLQy68JhSEi9DIGARgp2AFoey0NfbLSPpbsOBu6WuPvbBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "b4d4bc96b151442fa2846244f3b4812a",
+          "hash": "md5:748319a6a726469b904283b69b13dc38",
+          "documentType": "eligibilityDocuments",
+          "title": "Гарантійний лист технічні вимоги.pdf",
+          "description": "4096891",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4e2d4887c1f241e09c6e4267bc0cf2fa?Signature=eXUG9pYTWkf3w0iiHtXgRkxmmZOfT3fm8FDZ3Vb2X2cYe1ZuCPI7QHG9ynuY5ClGqQDnX3Yyqf9W7be42KWNDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a51e3083bb5148ecb9ee7ab4d2d7afeb",
+          "hash": "md5:6523bcf802ef3da86411354c348d4818",
+          "documentType": "eligibilityDocuments",
+          "title": "Паспорт _оригінал_.pdf",
+          "description": "4096906",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3c3f97f2ba474ccd9163a5a7a708d2f8?Signature=uaq3GGJ6Bl2WPEmWeFtF3AWFn4Z7SVNaE2SpNhgxmcEGLaEa%2FObq4rj3WQ7I7unIRL9Y0GNEyaho9NdpvG%2FqBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "5cb5303e20ab45e7a6e9dc4709a590d6",
+          "hash": "md5:80244b73ca67dd2a495f58bb9a0f00dd",
+          "documentType": "eligibilityDocuments",
+          "title": "Витяг з реєстру платника ЄП.pdf",
+          "description": "4096900",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/31282d95804443c5b35b3797526830c8?Signature=13Upu4OdCJ70XKbkLQhazfW%2F%2BMSWnR2szm5DOozofVgW%2FMKhleUUBCVTUAbYRyqOCEeAjs4mEKKxBdQMhTK9Dw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "9a21fb1cebfc4d04819066460ca5e99e",
+          "hash": "md5:746d9c65490367faf89a6b3e38d3bff6",
+          "documentType": "eligibilityDocuments",
+          "title": "довідка що до статуту.pdf",
+          "description": "4096895",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4c8d144cfe7f46fcb6bfd8f1dc497354?Signature=3Lz8bwwr820piuU%2F1G3cubZAIdTXI1befxy7rXP6MTmVbQCsJIXMrGElGTvioAJwivJ6%2FWMUaK6iOBDByTpGDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "1d4524f488374fbaa2b9ff91fff4d464",
+          "hash": "md5:d986fb33684efccd5fcc55493e9bcf21",
+          "documentType": "eligibilityDocuments",
+          "title": "Витяг.pdf",
+          "description": "4096905",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2445062bbbec4600ac31777cc72e2e74?Signature=HtVd2qfAnh5z20hQY5k3D7pyYp3kaWi1TD23LxjOXMNBYmfFygshi8GCwOMHuwVi23LnX%2FURpK9jSkcAfnXxCg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6239b30000884cac9d84cd89dd1d3cb8",
+          "hash": "md5:cc1a7c6a19e63dd5f9ceb7679ac74e2e",
+          "documentType": "eligibilityDocuments",
+          "title": "Виписка.pdf",
+          "description": "4096901",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e1b0a04260c642229818090ad7828c16?Signature=q%2FWXlvbLAMjc8%2BW95MhvvxwuJsmrfx5JSXI09%2Bjn0a77scEACcNS6XVpZ47UMY7w6Xze0YUuFZq1g88Blfk0BQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "350f6e3fe74b4982bd4d2afe97ee13ba",
+          "hash": "md5:42f48a4c9f8c0a352063e87f39a824c5",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка що до повноважень.pdf",
+          "description": "4096899",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b5f6fd7b2fa1403299b16be2d369be6c?Signature=1FGkvOQyRDjDeuGdwukN2GS%2B5QhvFyF8k4PPY31YXkT8tMNY5SKIlcwlqDiLaBeBY648Eqz5SPnE28wygYdsCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "b76642ad396043a9aa48d2b7c7d78731",
+          "hash": "md5:eb48ffff56383686a4c16cd2d42310a0",
+          "documentType": "eligibilityDocuments",
+          "title": "Довідка що до сертифікату відповідності.pdf",
+          "description": "4096898",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bf0328e3322448009fee8c7b0bbbb8f2?Signature=pWS%2FnhOGsDi1njWP2W%2BH3ScUBc1OlPDuJIf5OYedHVHutY%2FUxaMnPpSNjE971p32NYkhib02XQLHp40VuSamAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e092cfbe45794f35a3700b0ab0ae83f4",
+          "hash": "md5:0318ca673a4b2fa1696a1a265349da0e",
+          "documentType": "eligibilityDocuments",
+          "title": "Паспорт + код _копія_.pdf",
+          "description": "4096907",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9bda3dd3bc3641d8bedfe47b4d25b759?Signature=OoTVf3ENjk2gGGeoNLdWJXOMbCJKOWao%2B4HyXfqGhpaxPE0R1GKlCnM59sCl7o3IrXRQqM2SOt%2BLc3KjbjESDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "5dee9fc110f74c3a833531b2848cbee7",
+          "hash": "md5:10cbe8b91dea1a8e8d906aece3a3f53b",
+          "documentType": "commercialProposal",
+          "title": "Цінова пропозиція.pdf",
+          "description": "4096904",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e9309a7b1c9b4efd98d97478b5bf3319?Signature=JMNu32ODrre1ESUY42dJMErUZfHkcCgz80ZcedgJiGFtxpq49WlAyredxBzfwP5olwrg29UhXYhUt51VxiU1CQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ba9a64a8dc984bfcbebc3a19ec4cdfd3",
+          "hash": "md5:42106a2c2dc2863c424f5187b2bc0ab3",
+          "documentType": "eligibilityDocuments",
+          "title": "Гарантійний лист що до терміну придатності.pdf",
+          "description": "4096893",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/98719729d2604dc68a78cd7150a2e294?Signature=qIFZkCK6qPWGdBT9X%2B4D7TqRDkqw2G8NBUi9G8cFVEsi5JoDne4tnhxJmyB9rMXCL95n9WgmQthoYlLiuWj6CQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:43:41.876842+02:00",
+          "dateModified": "2022-02-01T20:43:41.876842+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "9371d182ee3549dba375b77a401b0dd4",
+          "hash": "md5:c3b12be5b9fed15d96fd5c057198542c",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/14128c54b1d24e44b972f683b52a4296?Signature=VCZ67XYpthrplLKikvrbUwDAY7nr9ApuqTfXoKDE2oFfmDYY3wRWljNJuUZpTt785l%2FNKHYz%2BceJifmtVry0BA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:46:11.066547+02:00",
+          "dateModified": "2022-02-01T20:46:11.066547+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        },
+        {
+          "id": "9371d182ee3549dba375b77a401b0dd4",
+          "hash": "md5:3c6cad9da90c15bc913c556f132d3a52",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/3dfc1b2383884a19833247aaebe49446?Signature=8llLhovTw7YOSqjyQexu%2FL3xEJJIve1lcgCKxmWznMgZZcoxom%2B%2FAP%2Fjojn%2Fms4OEPYKGhhFg9cmDPn22bt7BA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T20:47:53.839209+02:00",
+          "dateModified": "2022-02-01T20:47:53.839209+02:00",
+          "language": "uk",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "Новосавицький психоневрологічний будинок-інтернат",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "03189110",
+      "legalName": "Новосавицький психоневрологічний будинок-інтернат"
+    },
+    "address": {
+      "streetAddress": "село Новосавицьке ",
+      "locality": "Великомихайлівський р-н ",
+      "region": "Одеська область",
+      "postalCode": "67143",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Тетяна Гоцелюк",
+      "email": "npnbi@i.ua",
+      "telephone": "+380635426665"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "c03043aee53944d280719f4653027163",
+      "status": "cancelled",
+      "date": "2022-02-07T13:03:15.918302+02:00",
+      "value": {
+        "amount": 44190.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2853323304",
+            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+          },
+          "address": {
+            "streetAddress": "Щосейна 26",
+            "locality": "Захарівка",
+            "region": "Одеська область",
+            "postalCode": "66700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Аджалова Арзу Афлатун-кизи",
+            "email": "adjalovaarzu@gmail.com",
+            "telephone": "+380631232486"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "095c32412e5949ac9ffa7101cc9a6cb5",
+          "hash": "md5:a301abf30ff00880c59ce62583e31cf3",
+          "documentType": "evaluationReports",
+          "title": "Протокольне рішення УО про прийняття рішення про намір укласти договір.docx",
+          "description": "SHA1:2a04b9e08a06643d1b426a3f7bb704499f3be65c;SHA2-384:baf555859405f56d6f7a1927bfb21b7c8b2b9fde4acd6bb70e63108338ab720676ad5c15359e9cfcb126392226870768;Antivirus: ESET Antivirus",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/125ce332d6ae403dbdb9764d1ab12bc1?Signature=NbeADqN%2B5N9WsCPYE8ozPc8h0TQojBygYcWI81WXk%2Bg5tPHq%2FJBOJYFKwrzzOGnDB8QvRw6SbT0PfyBaz%2Fd6DA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:10:17.693328+02:00",
+          "dateModified": "2022-02-03T15:10:21.803393+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "7febb20e00254cc28d18170936ff671d",
+          "hash": "md5:6fc501f939e9a4489519f10f021d7529",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/dffe74c398c64f03be8d93495253558e?Signature=nBD0v71Mf2S08%2BsQFJq22PuObuoUD9JzZyJz0S50%2B4ccXEbYFkJH7NyvuuBx00yrRvIswsgVQvySNIw8K1ByAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:11:08.121385+02:00",
+          "dateModified": "2022-02-03T15:11:08.121385+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "9bc8308cf7f44fac917228ebd7f6ad0c",
+      "complaints": [
+        {
+          "id": "5dc98938db474fae9a030685c2043ee5",
+          "complaintID": "UA-2022-01-21-012839-b.b1",
+          "date": "2022-02-06T11:56:50.534712+02:00",
+          "status": "cancelled",
+          "documents": [
+            {
+              "id": "7761e0ad05b74384993662971c8718a0",
+              "hash": "md5:92ac5455d61e79254d280b5c4a9607ae",
+              "title": "Сертифика.pdf",
+              "format": "application/pdf",
+              "url": "https://public-docs.prozorro.gov.ua/get/7d411a7699d14a0c82c4d571f4872e89?Signature=C3noCAFEi0BpTsQH8ENYiisS%2FMyUG2AwTLKmq5CnL8yWMlh1%2FLcD6BC0Ruyz%2B7pJS%2FCIcYArXz6SVRzPXR9kBw%3D%3D&KeyID=52462340",
+              "datePublished": "2022-02-06T11:34:30.390484+02:00",
+              "dateModified": "2022-02-06T11:34:30.390505+02:00",
+              "author": "complaint_owner",
+              "documentOf": "tender"
+            },
+            {
+              "id": "0fd13e2be90d4e9d9e45a8d906973212",
+              "hash": "md5:bdf1bbc199790eb52333be06e3e2c96b",
+              "title": "Додаток  АРЗУ транспорт.pdf",
+              "format": "application/pdf",
+              "url": "https://public-docs.prozorro.gov.ua/get/c10c96fe78fa43b9924c5f1115160772?Signature=t%2F7pNsp4XcHCRdoujDG6GxSU%2B4ilFuu1i9Q6U8iCiobyosydWlrBywe%2B%2FmPLPq7jGd5Yp9M%2Bxid%2FKXh7wP2qAA%3D%3D&KeyID=52462340",
+              "datePublished": "2022-02-06T11:34:31.111454+02:00",
+              "dateModified": "2022-02-06T11:34:31.111473+02:00",
+              "author": "complaint_owner",
+              "documentOf": "tender"
+            }
+          ],
+          "type": "claim",
+          "author": {
+            "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+            "identifier": {
+              "scheme": "UA-EDR",
+              "id": "2521101011",
+              "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+            },
+            "address": {
+              "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+              "locality": "Роздільнянський район, місто Роздільна",
+              "region": "Одеська область",
+              "postalCode": "67400",
+              "countryName": "Україна"
+            },
+            "contactPoint": {
+              "name": "Андрей Водопьянов",
+              "email": "rkcvk@i.ua",
+              "telephone": "+380674840199"
+            }
+          },
+          "title": "Не відповідність тендерним вимогам",
+          "description": "Шановний  Тендерний комітет НОВОСАВИЦЬКОГО ПСИХОНЕВРОЛОГІЧНОГО БУДИНОКУ-ІНТЕРНАТ. Всі учасники мають рівні права і обов’язки, та у своїй діяльності повинні додержуватися чинних законів України. Пропозиція ФО-П АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ код ЕДРПОУ 2853323304 не відповідає вимогам тендерної  документації, а саме:\n- У відповідності до Інформація про технічні, якісні та інші характеристики предмета закупівлі ДК021:2015: 15130000-8   «М’ясопродукти»: сарделі, Транспортування – постачання, вантажно-розвантажувальні роботи здійснюються спеціалізованим транспортом, … Товар, який постачається, повинен бути новим, терміни та умови його зберігання не порушені. ФО-П АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ надана копія технічного паспорту автомобіля держ номер BH4127EP ФУРГОН МАЛОТОНАЖНИЙ-В ВАНТАЖНИИ не є спеціалізованим транспортом ( не є ні ізотермічним, ні реф. Фургоном) та не може здійснювати доставку предмета закупівлі з м.Овідіополь ( місце виробництва предмета закупівлі) до с. Н.Савіцка без порушення температурних режимів зберігання та транспортування предмета закупівлі ( відповідно Декларації виробника від 0 до 6℃ ).\n",
+          "dateSubmitted": "2022-02-06T11:34:31.516853+02:00",
+          "cancellationReason": "cancelled",
+          "dateCanceled": "2022-02-07T13:03:15.918302+02:00"
+        },
+        {
+          "id": "f7ec73725a084c33ae428357b344684f",
+          "complaintID": "UA-2022-01-21-012839-b.b2",
+          "date": "2022-02-07T13:02:53.484145+02:00",
+          "status": "cancelled",
+          "documents": [
+            {
+              "id": "7a4ceae9e23d4ab78bf49080612038ef",
+              "hash": "md5:92ac5455d61e79254d280b5c4a9607ae",
+              "title": "Сертифика.pdf",
+              "format": "application/pdf",
+              "url": "https://public-docs.prozorro.gov.ua/get/c68b4f3ad1b749fba1ff3e3e71190331?Signature=4q%2BcUnLxIQPUavZ6EN92HzOOs3fYJn8mGNjlNoVsEaWkF0ie4FaYYU8s25Ui432nfTnM4y1%2Ft4RGGyMtJZ8%2BAw%3D%3D&KeyID=52462340",
+              "datePublished": "2022-02-06T11:59:11.932060+02:00",
+              "dateModified": "2022-02-06T11:59:11.932080+02:00",
+              "author": "complaint_owner",
+              "documentOf": "tender"
+            },
+            {
+              "id": "dec0ebf698894ec9aee943bc9a80bba9",
+              "hash": "md5:e9e2bf0873e2564f93af7384b6b4e49b",
+              "title": "тех паспорт.pdf",
+              "format": "application/pdf",
+              "url": "https://public-docs.prozorro.gov.ua/get/b8bd6f162e3e47058918722d28342516?Signature=bSKaxrjYxP0SVj2vzN8dP%2BPEmi8H2Ib5cEguHgZjvdSfjDEObsGyjR6iaFfQABxgQ4mkDgl%2BNd%2Bw6r1Tf4RNBw%3D%3D&KeyID=52462340",
+              "datePublished": "2022-02-06T11:59:12.624060+02:00",
+              "dateModified": "2022-02-06T11:59:12.624078+02:00",
+              "author": "complaint_owner",
+              "documentOf": "tender"
+            }
+          ],
+          "type": "claim",
+          "author": {
+            "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+            "identifier": {
+              "scheme": "UA-EDR",
+              "id": "2521101011",
+              "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+            },
+            "address": {
+              "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+              "locality": "Роздільнянський район, місто Роздільна",
+              "region": "Одеська область",
+              "postalCode": "67400",
+              "countryName": "Україна"
+            },
+            "contactPoint": {
+              "name": "Андрей Водопьянов",
+              "email": "rkcvk@i.ua",
+              "telephone": "+380674840199"
+            }
+          },
+          "title": "не відповідає вимогам тендерної  документації",
+          "description": "Шановний  Тендерний комітет НОВОСАВИЦЬКОГО ПСИХОНЕВРОЛОГІЧНОГО БУДИНОКУ-ІНТЕРНАТ. Всі учасники мають рівні права і обов’язки. Пропозиція ФО-П АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ код ЕДРПОУ 2853323304 не відповідає вимогам тендерної  документації, а саме:\n- У відповідності до Інформація про технічні, якісні та інші характеристики предмета закупівлі ДК021:2015: 15130000-8   «М’ясопродукти»: сарделі, Транспортування – постачання, вантажно-розвантажувальні роботи здійснюються спеціалізованим транспортом, … Товар, який постачається, повинен бути новим, терміни та умови його зберігання не порушені.\n ФО-П АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ надана копія технічного паспорту автомобіля держ номер BH4127EP ФУРГОН МАЛОТОНАЖНИЙ-В ВАНТАЖНИИ не є спеціалізованим транспортом ( не є ні ізотермічним, ні реф. Фургоном) та не може здійснювати доставку предмета закупівлі з м.Овідіополь ( місце виробництва предмета закупівлі) до с. Н.Савіцка без порушення температурних режимів зберігання та транспортування предмета закупівлі ( відповідно Декларації виробника від 0 до 6℃ ). Та у відповідності до ПРАВИЛ ТРАНСПОРТУВАННЯ ТА ЗБЕРІГАННЯ:\n1.\tКовбасні вироби транспортують в авторефрижераторах або в автомобілях-фургонах з ізотермічним кузовом, згідно з правилами перевезення вантажів, що швидко псуються, які чинні на даному виді транспорту.\n2.\tВ пакетованому вигляді ковбасні вироби транспортують згідно з ГОСТ 26663. Засоби закріплювання вантажу в транспортні пакети — згідно з ГОСТ 21650, з основними параметрами і розмірами — згідно з ГОСТ 24597.\n3.\tТранспортування ковбасних виробів без пакування (навалом) та у відкритих автомашинах не дозволено.\n4.\tКовбасні вироби випускають у реалізацію з температурою у товщі ковбасного виробу від 0℃ до 15℃.\n",
+          "dateSubmitted": "2022-02-06T11:59:13.027948+02:00",
+          "resolution": "  Шановний учаснику!\n Повідомляємо, що з починаючи з 01.01.2022 року відповідальною за організацію та проведення процедури закупівлі/спрощеної закупівлі є уповноважена особа.\n Розглянувши вашу вимогу,та додатково вивчивши пропозицію  АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ, Замовник прийшов до висновку, відхилити пропозицію учасника  АДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ, в зв'язку з тим, що пропозиція останнього  не відповідає вимогам тендерної документації, а саме:\n- У відповідності до Інформація про технічні, якісні та інші характеристики предмета закупівлі ДК021:2015: 15130000-8 «М’ясопродукти»: сарделі, Транспортування – постачання, вантажно-розвантажувальні роботи здійснюються спеціалізованим транспортом, … Товар, який постачається, повинен бути новим, терміни та умови його зберігання не порушені.\nАДЖАЛОВА АРУЗУ АФЛАТУН КИЗИ надана копія технічного паспорту автомобіля держ номер BH4127EP ФУРГОН МАЛОТОНАЖНИЙ-В ВАНТАЖНИИ не є спеціалізованим транспортом.\nУ зв'язку з вищевикладеним, рішення щодо визначення переможцем закупівлі, Уповноваженою особою буде переглянуте.",
+          "resolutionType": "resolved",
+          "dateAnswered": "2022-02-07T13:02:53.469431+02:00",
+          "cancellationReason": "cancelled",
+          "dateCanceled": "2022-02-07T13:03:15.918302+02:00"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-02-03T15:11:08.394357+02:00",
+        "endDate": "2022-02-07T13:03:15.918302+02:00"
+      },
+      "qualified": true
+    },
+    {
+      "id": "84a62a80c846425a862cf51b1943e844",
+      "title": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі",
+      "description": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі",
+      "status": "unsuccessful",
+      "date": "2022-02-07T13:07:34.535836+02:00",
+      "value": {
+        "amount": 44190.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2853323304",
+            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+          },
+          "address": {
+            "streetAddress": "Щосейна 26",
+            "locality": "Захарівка",
+            "region": "Одеська область",
+            "postalCode": "66700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Аджалова Арзу Афлатун-кизи",
+            "email": "adjalovaarzu@gmail.com",
+            "telephone": "+380631232486"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "3730beffdab64cd49366fcb7d84a53ef",
+          "hash": "md5:6f2d641b9030ff991b99b4019604af1d",
+          "documentType": "evaluationReports",
+          "title": "Протокольне рішення УО про відхилення.docx",
+          "description": "SHA1:0ec5261df4cfbc22df20e1d9d9a426408cbb9813;SHA2-384:42c2ae2fbc6fcf900ce1d23b7492652cc934c9f019b05e65ceeea67edbaa7b023fe1d8d6dbc85b68b941f75be2984f91;Antivirus: ESET Antivirus",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/2ed1e727bdfd47218d542434b721dc6e?Signature=9PgcEmc9VtKlbI6rTlMzvxYuqsjGI%2BcFeuLMVREenOR77z%2B7ygFsLf0TbtQaJWI2bIlAX19DEkjD%2BLKJaJn8DQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T13:06:23.501316+02:00",
+          "dateModified": "2022-02-07T13:06:23.726216+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "1e0590f209054a259d7d3653f223f799",
+          "hash": "md5:215bf3ed41e50225122beba9fc828c81",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/31764c28e7184d8aa99395256deae8fb?Signature=Ki0OK8e3Jt3J0f8ye%2FDYW4b8p7cUcFY0cs7OjIn1hQ0e%2BOC1dOVNPkHQ%2FpMJDMadcBbv2LVIfAPSOs07hslSDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T13:07:34.286608+02:00",
+          "dateModified": "2022-02-07T13:07:34.286608+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "9bc8308cf7f44fac917228ebd7f6ad0c",
+      "complaintPeriod": {
+        "startDate": "2022-02-07T13:07:34.535836+02:00",
+        "endDate": "2022-02-10T00:00:00+02:00"
+      },
+      "qualified": false
+    },
+    {
+      "id": "625183be0fde4391b1f8dd45f844d496",
+      "title": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі",
+      "description": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі",
+      "status": "unsuccessful",
+      "date": "2022-02-07T14:31:01.520923+02:00",
+      "value": {
+        "amount": 44191.16,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3135502951",
+            "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+            "locality": "місто Білгород-Дністровський",
+            "region": "Одеська область",
+            "postalCode": "67700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Павлюк Олег Васильевич",
+            "email": "pavlyuk.o@i.ua",
+            "telephone": "+380678988779"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "202c1a6f33be47a9aa30607d27a0a2b5",
+          "hash": "md5:2c454e3ad93e4f33b9e2095469b79451",
+          "documentType": "evaluationReports",
+          "title": "Протокольне рішення УО про відхилення 1-г.docx",
+          "description": "SHA1:0781e22c9f93da70cead27151307d9a2ed0651e0;SHA2-384:378118c1246137ae95d4bace4b3296e220af7f6b5f0cbd54252738b6eee54b9f45fe95e27a71be131a58a974a434bf55;Antivirus: ESET Antivirus",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/fa800595ab8b4f589504520753da14a6?Signature=yCj9PdYyG6Iv6Ke4VPERmqzyKmjg9Oup%2B7H3rPscILXQSPpsmarILwJwtMDKjH%2F8gL84l%2FilmiBST%2BFdruX2Bg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T14:29:59.524022+02:00",
+          "dateModified": "2022-02-07T14:29:59.739072+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3aa205944b92479080462c3990f47a90",
+          "hash": "md5:5fce540c550130e772e74274eaaa4c48",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0c72fc4bc1864fbaa90902539eb3e51d?Signature=naEOQziXoWmPOQ4iZrBj4VWba43Vg1voyF8IcJHOHWdF97wDlj5OMZUXqIu35TmJR7T2C%2BMSK06kNyPZQtiZAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T14:31:01.223858+02:00",
+          "dateModified": "2022-02-07T14:31:01.223858+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "c78eaa5fdfcf4a2aa9b223b63ee7ec9e",
+      "complaintPeriod": {
+        "startDate": "2022-02-07T14:31:01.520923+02:00",
+        "endDate": "2022-02-10T00:00:00+02:00"
+      },
+      "qualified": false
+    },
+    {
+      "id": "6d8c9367a8f74be0b0a7b4d9b40ba4aa",
+      "status": "active",
+      "date": "2022-02-07T14:37:43.900274+02:00",
+      "value": {
+        "amount": 48774.7,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2521101011",
+            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "locality": "Роздільнянський район, місто Роздільна",
+            "region": "Одеська область",
+            "postalCode": "67400",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Андрей Водопьянов",
+            "email": "vodopyanovandre@i.ua",
+            "telephone": "+380674840199"
+          },
+          "scale": "mid"
+        }
+      ],
+      "documents": [
+        {
+          "id": "7e18cbff036c466d931e847135915e85",
+          "hash": "md5:5204476f868cb3a40a953416e694378a",
+          "documentType": "evaluationReports",
+          "title": "Протокольне рішення УО про прийняття рішення про намір укласти договір - 1-д.docx",
+          "description": "SHA1:ec8670028cda1d3e68c47d225aabd7258e37833f;SHA2-384:ce891958f01e303aaa67ddef9974f529068b198a05f5f177618f87e6cd34816a858fc7f7223d1dd500543c47abe333d2;Antivirus: ESET Antivirus",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/7feaf536da9b4b9bb9de16f32625bf94?Signature=2hPvHPNy3r1bWJqNbi%2BUmAlNoTY8ukftgjq8G4SKi5hdZ%2BxlFcADSuVIOpVe9ODQ2YBmy6DoZs2B1a7fX9WyCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T14:36:39.933062+02:00",
+          "dateModified": "2022-02-07T14:36:40.249325+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "1bcd0512f3054424a4bab2407d2708ef",
+          "hash": "md5:ee3f4725d151983762223dc6f98423d9",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/757f890248004a8ea0401448944b6241?Signature=qCZaxHqLaakFpEo3Z5%2FaxPlMqxe4ntOIle6cRPKocncZPoqkAaczcuvfybSxAB%2B2hIN8Ul2Z3NUIfsvj%2ByjoDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T14:37:43.473543+02:00",
+          "dateModified": "2022-02-07T14:37:43.473543+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "57c542588ca04a8f9e4aa1a86ad73a59",
+      "complaints": [
+        {
+          "id": "a8a4aa3123504e8495e76e3760f8a579",
+          "complaintID": "UA-2022-01-21-012839-b.b3",
+          "date": "2022-02-08T09:23:57.235337+02:00",
+          "status": "declined",
+          "type": "claim",
+          "author": {
+            "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+            "identifier": {
+              "scheme": "UA-EDR",
+              "id": "3135502951",
+              "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+            },
+            "address": {
+              "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+              "locality": "місто Білгород-Дністровський",
+              "region": "Одеська область",
+              "postalCode": "67700",
+              "countryName": "Україна"
+            },
+            "contactPoint": {
+              "name": "Павлюк Олег Васильевич",
+              "email": "pavlyuk.o@i.ua",
+              "telephone": "+380678988779"
+            }
+          },
+          "title": "Вимога",
+          "description": "Шановний Замовнику! у складі тендендерної документації не було вказано: надати свідотство про реєстрацію ТЗ яким буде постачатися товар. Якщо ця вимога була би, ми зі своєї сторони додали би цей документ.",
+          "dateSubmitted": "2022-02-07T17:13:46.920861+02:00",
+          "resolution": "Шановний Учаснику!\nУ відповідності до Інформація про технічні, якісні та інші характеристики предмета закупівлі ДК021:2015: 15130000-8 «М’ясопродукти»: сарделі, Транспортування – постачання, вантажно-розвантажувальні роботи здійснюються спеціалізованим транспортом.... Дійсно,  свідоцтво про реєстрацію ТЗ яким буде постачатися товар не вимагалося, однак, зі своєї сторони.  У відповідності до Правил транспортування та зберігання: Ковбасні вироби транспортують в авторефрижераторах або в автомобілях-фургонах з ізотермічним кузовом, згідно з правилами перевезення вантажів, що швидко псуються, які чинні на даному виді транспорту та транспортування ковбасних виробів без пакування (навалом) та у відкритих автомашинах не дозволено, зі своєї сторони, ви могли би до складу своєї пропозиції надати довільний лист щодо транспортування даного товару.",
+          "resolutionType": "declined",
+          "dateAnswered": "2022-02-08T09:23:57.216593+02:00"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-02-07T14:37:43.900274+02:00",
+        "endDate": "2022-02-10T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "22bf0c56b9714beb8d37ab9200a3e49a",
+      "contractID": "UA-2022-01-21-012839-b-b1",
+      "status": "cancelled",
+      "suppliers": [
+        {
+          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2853323304",
+            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+          },
+          "address": {
+            "streetAddress": "Щосейна 26",
+            "locality": "Захарівка",
+            "region": "Одеська область",
+            "postalCode": "66700",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Аджалова Арзу Афлатун-кизи",
+            "email": "adjalovaarzu@gmail.com",
+            "telephone": "+380631232486"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-02-03T15:11:08.394357+02:00",
+      "value": {
+        "amount": 44190.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 44190.0
+      },
+      "awardID": "c03043aee53944d280719f4653027163",
+      "items": [
+        {
+          "id": "9b15f55d87044176b31490e3ab057de7",
+          "description": "Сарделі",
+          "quantity": 442.0,
+          "deliveryDate": {
+            "startDate": "2022-01-21T00:00:00+02:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Центральна 77",
+            "locality": "Новосавицьке",
+            "region": "Одеська область",
+            "postalCode": "67143",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "М’ясопродукти",
+            "scheme": "ДК021",
+            "id": "15130000-8"
+          },
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f9850098f76143089e208750be779f72",
+      "contractID": "UA-2022-01-21-012839-b-b2",
+      "contractNumber": "6",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-11T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-02-11T09:15:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2521101011",
+            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "locality": "Роздільнянський район, місто Роздільна",
+            "region": "Одеська область",
+            "postalCode": "67400",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Андрей Водопьянов",
+            "email": "vodopyanovandre@i.ua",
+            "telephone": "+380674840199"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-02-11T10:16:56.194754+02:00",
+      "value": {
+        "amount": 48774.7,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 48774.7
+      },
+      "awardID": "6d8c9367a8f74be0b0a7b4d9b40ba4aa",
+      "documents": [
+        {
+          "id": "fe85ee543f4243cf8ae40e687b6959a5",
+          "hash": "md5:300a7bb49831f4f2c27837d40a3fd6f7",
+          "documentType": "contractSigned",
+          "title": "Договір № 6.pdf",
+          "description": "SHA1:aafe94342ebd19f0c0b5f5026cc0f3f082560402;SHA2-384:0c49842704693d1ee7243d0edf02ba6e9ac401db067cb226afa30d3469eac61abf939568c0847053722d7f75faaced63;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ef1edf018d764be296bf4da482eeb28b?Signature=7r1MbHxWcCCrKLa1VozgkaOpV1Pe02c25MJGXfJxwCMeditdXQqcqxi%2Bqy4scV%2B9oA0m2IxPrJov%2BGN20P9lCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-11T10:15:47.025595+02:00",
+          "dateModified": "2022-02-11T10:15:47.025618+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "382fdbc82df04333820f48b9204e1ec9",
+          "hash": "md5:f3828f2afd668cd4f2d461f05c0b95f4",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/898187b7493e4984891126b880d9f7d6?Signature=7K%2BYbCACZ6S7rDUehtjEdA4K8vWzPtgy5GryYgtlXfBuQ%2FmR%2F5UY0Eh8Z%2FByjvVg5cu6VKLPSws0Q2Fuj7ATCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-11T10:16:34.492701+02:00",
+          "dateModified": "2022-02-11T10:16:34.492730+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "9b15f55d87044176b31490e3ab057de7",
+          "description": "Сарделі",
+          "quantity": 442.0,
+          "deliveryDate": {
+            "startDate": "2022-01-21T00:00:00+02:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Центральна 77",
+            "locality": "Новосавицьке",
+            "region": "Одеська область",
+            "postalCode": "67143",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "М’ясопродукти",
+            "scheme": "ДК021",
+            "id": "15130000-8"
+          },
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM",
+            "value": {
+              "amount": 110.35,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "auctionPeriod": {
+    "startDate": "2022-02-02T12:51:47+02:00",
+    "endDate": "2022-02-02T13:26:47.970372+02:00"
+  },
+  "minimalStep": {
+    "amount": 244.05,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "auctionUrl": "https://auctions.prozorro.gov.ua/tenders/7cd20f971cc64d82b2b9a456a8b648d2",
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2022-01-21T15:03:32.791350+02:00",
+  "id": "7cd20f971cc64d82b2b9a456a8b648d2"
+}

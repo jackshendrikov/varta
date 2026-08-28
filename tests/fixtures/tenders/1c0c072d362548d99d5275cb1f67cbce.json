@@ -1,0 +1,473 @@
+{
+  "title": "Насіння маку (ДК 021:2015: 03110000-5 Сільськогосподарські культури, продукція товарного садівництва та рослинництва ) (відповідний код 03111000-2 насіння)",
+  "documents": [
+    {
+      "id": "dbd98995a8c241a982db0a94e5f3e5b5",
+      "hash": "md5:99c70f2d10f9e6506f44521765fd9a44",
+      "title": "Оголошення мак.doc",
+      "description": "SHA1:20b72c8f208375a32cac7f27c30a56def2368931;SHA2-384:f1958762d0a2c6f4228a04ab949d1e375ab47c20fdd7148b6ef8b126bdc5fe34c5c82a283eb3f0d0b6848f9a4c4cf2f5;Antivirus: ESET Antivirus",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/8704263fa564446b8f15321319104e38?Signature=1PpUQ2o6lHFZIIh%2B1OMXChcLFD6FKeIIW9IiIbxFwe%2FqpgI7PQOwok%2FvhMirpvJYDgNmz3Or%2BGUR1%2FIjRIUzAQ%3D%3D&KeyID=52462340",
+      "datePublished": "2021-12-21T16:00:28.212134+02:00",
+      "dateModified": "2021-12-21T16:00:28.212158+02:00",
+      "relatedItem": "1c0c072d362548d99d5275cb1f67cbce",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "16ed741434334adaa75d56365cce7a6e",
+      "hash": "md5:22c9e4fc1ec3a0810ecac10b18e4b29f",
+      "title": "проєкт договору_мак_2022.doc",
+      "description": "SHA1:5d1dc493e1f187a3908492b4ec0d89deebf29c5a;SHA2-384:3e600c639a49cbcaa7fcd9296627bef791d5afe3fef7577517a4d01f396d23a2898b3c3233e92bd0301d56339cfd37ba;Antivirus: ESET Antivirus",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/18a41941bf19448ca74d49a8779e0dad?Signature=Lqpy03TeNTlz17UKOmVtN1ctRioOmYjzqO3mM%2BnDHoxrlh8tecpx2PUZ%2F%2FYHUmcscsEXJc%2BChHlZg8ESrPOGDA%3D%3D&KeyID=52462340",
+      "datePublished": "2021-12-21T16:00:30.065645+02:00",
+      "dateModified": "2021-12-21T16:00:30.065670+02:00",
+      "relatedItem": "1c0c072d362548d99d5275cb1f67cbce",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "62d8011183604163ab180db89e91e705",
+      "hash": "md5:dc770cfc025606f2b19c06b4ef8631f9",
+      "title": "sign.p7s",
+      "description": "SHA1:df276eaf3d9f884afb9af830db6d1a7557ac3547;SHA2-384:5dba742ab9f19f72292c852ac2cf630af4564fd645090ca11a17ac87600719cc59c07a31725968345dcee71aadfaa069;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/7a3eca01d2b54eeb868bd0ac347d5a08?Signature=MVhvkF4KJvictMK5fXEm4tEGhNTOpV2NmUKakdRe7xCd1MubYJDn7l3A%2BPoSiSXbA9aANNruy1NFvztYt4wtDQ%3D%3D&KeyID=52462340",
+      "datePublished": "2021-12-21T16:06:01.592748+02:00",
+      "dateModified": "2021-12-21T16:06:01.592776+02:00",
+      "relatedItem": "1c0c072d362548d99d5275cb1f67cbce",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-01-19T08:39:19.797288+02:00",
+  "dateModified": "2022-01-19T08:39:19.797288+02:00",
+  "tenderID": "UA-2021-12-21-016866-c",
+  "owner": "prom.ua",
+  "procurementMethodRationale": "simple",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "ea5840d343884a83855e729dec0109e5",
+      "title": "deliveryOfGoods",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 14,
+        "type": "calendar"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "e94fa4ea9ce04f29869f74847f7af67f"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "342586df67a04a328cd3f56e885a38b6",
+      "description": "Насіння маку  (відповідний код 03111000-2 насіння)",
+      "quantity": 400.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "region": "",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Сільськогосподарські культури, продукція товарного садівництва та рослинництва",
+        "scheme": "ДК021",
+        "id": "03110000-5"
+      },
+      "unit": {
+        "name": "кілограми",
+        "code": "KGM"
+      }
+    }
+  ],
+  "value": {
+    "amount": 129732.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2021-12-21T16:00:25.297849+02:00",
+    "endDate": "2021-12-28T00:00:00+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2021-12-28T10:00:00+02:00",
+    "endDate": "2021-12-31T15:39:00+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2021-12-31T15:40:24.041426+02:00",
+    "endDate": "2022-01-11T11:30:27.239614+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ФОП Родіна Надія Леонідівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2727209841",
+            "legalName": "ФОП Родіна Надія Леонідівна"
+          },
+          "address": {
+            "streetAddress": "Володарського, 227",
+            "locality": "Слов'янськ",
+            "region": "Донецька область",
+            "postalCode": "84109",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Родіна Надія Леонідівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "nadiyrodina03@gmail.com",
+            "telephone": "+380953916023"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2021-12-28T13:38:16.603345+02:00",
+      "id": "1de1ca5f53064c3dbd20edef2588667a",
+      "status": "active",
+      "value": {
+        "amount": 129000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "c03762801edf4ffa9c7e476f823428ff",
+          "hash": "md5:9c2ca8872c686c2db927ba436ee0c624",
+          "title": "2727209841 Dovidka 24.12.21.pdf",
+          "title_en": "2727209841 Dovidka 24.12.21.pdf",
+          "title_ru": "2727209841 Dovidka 24.12.21.pdf",
+          "description": "SHA1: 7e069c2e84fc6b5abc829041fa6e39d5f3d54a89; SHA2-384: 885288581e4a52af6c0e20b8cc15d4042d64506a24b418b3123083bba1c6b90c11c11a717fec9dec57e46c27fa0dbfa3; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bc52a4b791234a15849585a7296d2f7f?Signature=TQvqbPyPXzeXlbWLCbqHnKhHGmzLhZuCyYIy5D9wLuP9wm80hke57AYbg8%2Bklz%2B%2BFIuY49S67%2BjD901c2rwCCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "acce3db0aae946b6906d3fec8b4328c5",
+          "hash": "md5:92ada81a171f1d5c8f78a37d05fec541",
+          "title": "Request (3).pdf",
+          "title_en": "Request (3).pdf",
+          "title_ru": "Request (3).pdf",
+          "description": "SHA1: b8c9e0d6aa54a65778a1bb2307ae2518ade3c0af; SHA2-384: aa31f241f8253dfcc40dddb77dde7af456d479365ebcda20616296e57da803ca2c637a16922146967766585dd38dd701; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/26ca5c72161742d4b891c03d457cf4a6?Signature=yjCzSNIBmQPVlCVq%2FnZDoD0AY9mMFG86IYwavo%2BVdW2ppRPb2%2F6vS%2FQlqawPBUYpZeu0zcyHvhEMtzOCVz2ZCg%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "83cd89b2e66e49a18dfe5d06c12be9d4",
+          "hash": "md5:291a0b85f846221e55fabc961b03d837",
+          "title": "Довідка відсутність підстав для відхилення пропозиції.pdf",
+          "title_en": "Довідка відсутність підстав для відхилення пропозиції.pdf",
+          "title_ru": "Довідка відсутність підстав для відхилення пропозиції.pdf",
+          "description": "SHA1: 7ad985bf90e632754cd86c47eacd97d60d3fff53; SHA2-384: 2d97f0ed26e010ea9dd7e4043f437817bf48e278cbc0a7ba079dcdea80c4d9edfdc13dc19d186ef1cba8c342e49d61c0; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/db9ceda2aa4e4a0d873c87d5aa62c711?Signature=Cq0fwogt5xE5CYodz8t6ET5I4Drl6aE5zWk8lLtYpFy%2Bf6vh1yCyRN%2FsYm406W6wNxu2jmTONH1D%2BGIAGl53Cg%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "286f73b32c5046d3af982acc624badd7",
+          "hash": "md5:20b7018643d7a98f939280e9fa3ecdb0",
+          "title": "Документи насіння маку.pdf",
+          "title_en": "Документи насіння маку.pdf",
+          "title_ru": "Документи насіння маку.pdf",
+          "description": "SHA1: 2d41bbeb7ea4ec5e2d1d5395802a327e0ba50356; SHA2-384: 970d767d4414ed63a443170fb3602e2b7b38baae9bdaca60b919d3444639c279859bf67db529103a45a1bf603877fc31; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2ff8456b88c244d9a029a399bf7a4bb8?Signature=UWXzPZt0KSBLat9K3TITexkLjMpKy2fPeeh5ZJcvf1FzxuoDgF5xXorB3ODsdiCUiicTyBUWgN9%2Fuy9HGEiSDA%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d2b816d8d016413cadab734094565856",
+          "hash": "md5:41a0250c07ff197ab0e733926c3fae3a",
+          "title": "Документи створені ФОП Надією РОДІНОЮ.pdf",
+          "title_en": "Документи створені ФОП Надією РОДІНОЮ.pdf",
+          "title_ru": "Документи створені ФОП Надією РОДІНОЮ.pdf",
+          "description": "SHA1: 7574d0318a60c5e76e855bc3588657cc83b61560; SHA2-384: d5f6af0fb44a9a9e0bf7a4449a210347132e48dd856101352df545f36e8beaf838868b2d2ae969cca13984b2ef45ea3f; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4fab9e77795841ac89a12ffa0b0d3365?Signature=gOmVo0JJg8AGEXhKjvUntsqinMo6HHMKN5E5pbe1O1bYMiYBUg4WuiyN4UBumL%2BfsHUNPZuzURBvvzNdcj0fAw%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "18cb004ccd554f2aa8183064d7a03984",
+          "hash": "md5:08bc4656211aa3bed27ff861ab1a3940",
+          "title": "Проект договору.pdf",
+          "title_en": "Проект договору.pdf",
+          "title_ru": "Проект договору.pdf",
+          "description": "SHA1: 165ae050c7b01ef6ce028d2c27b89a765e413a89; SHA2-384: 5b5b4292d81bf63a773b84de385b1e803a762db0c6a3e4888f04ef4392311b5099d9fbfb9ebaf4f66033e7cd3b06e876; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/62061f50a8654652a58b0afd2ac1441c?Signature=IcrObrSV3LvE0EPOwPb9g4kyQNQXr89VnBNcoZKkFwlxiTAQdGD6MNppkBfOoC5vgJ8wDAU7Ym2ObCx2LJmWDw%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "f58427d5873b414894a1135f1dd57147",
+          "hash": "md5:025a14c8ae9ec13adcb04e118400e8a3",
+          "title": "Тендерна пропозиція.pdf",
+          "title_en": "Тендерна пропозиція.pdf",
+          "title_ru": "Тендерна пропозиція.pdf",
+          "description": "SHA1: 1c50a5a477238c04069141508f4b85d1b7a87170; SHA2-384: 13c6eb5877f891f23ca36b098feb1543a71b0dcfc23ed504c5ff5764a8f374ddfb2d2dcd54dba2318fe02d78a3a6fcad; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/de2614c153aa4be98df2a2afa2e07d15?Signature=Kp1BZGElav4wuJWlhaxTfgi4IkLbA2PLbzxAh8nIAD%2B7wolrGp0RH0dR4V3Eciy%2FjTikopkSZ790n4c7bt6ICg%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e628442a9f254b59b0d28e6d09af4d83",
+          "hash": "md5:4b50bd649e7b8460c058ddf392c1666d",
+          "title": "Технічні_ якістні та кількістні характеристики предмету закупівлі.pdf",
+          "title_en": "Технічні_ якістні та кількістні характеристики предмету закупівлі.pdf",
+          "title_ru": "Технічні_ якістні та кількістні характеристики предмету закупівлі.pdf",
+          "description": "SHA1: 871860022f8d724bdf0d2d01b1d0632a513a7eec; SHA2-384: f73374769af6250fee36a6f19f84d1b47ece82f57c28e16fe2c827f000d364da0f7d33cefdfd0d9782a4781cd0399f13; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ccbaa87ee3ad40c09b97d8ea2fc1d566?Signature=vBwa3TxH26kD5mmEif7nZMCxraKriRUDDTtAhaD4kCY7CY9s3l%2BjIriGq4KsJc3aihOBlydw0jvh5pAYGrwWCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:38:16.603345+02:00",
+          "dateModified": "2021-12-28T13:38:16.603345+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6442bfc34426470aa8a2515f0535fa0b",
+          "hash": "md5:7534f7fb3c09b8312c499c695cf6200c",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: e4840757570e18386f9aad35356ede893877fc34; SHA2-384: b046c9587065093d9219dbc421d9d097f19555e6e2977bfdfa1ee48b32c69055d831c976e7d59d13f2bd852425e57b61; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/6f44721641e84f1fb3812ddcaebbf0aa?Signature=kWNcUroRRmn0gMSoNP2h0KkVsVrgh7XlnD630V7YodC1PgK5UQqpNHR4wZxT%2FdP0pKG86e%2Fh7KY35r6sYc7uAw%3D%3D&KeyID=52462340",
+          "datePublished": "2021-12-28T13:40:47.996390+02:00",
+          "dateModified": "2021-12-28T13:40:47.996390+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "Відділ освіти Слов'янської міської військово-цивільної адміністрації Краматорського району Донецької області",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "44475329",
+      "legalName": "Відділ освіти Слов'янської міської військово-цивільної адміністрації Краматорського району Донецької області"
+    },
+    "address": {
+      "streetAddress": "пл. Соборна, будинок 2",
+      "locality": "Краматорський р-н, місто Слов'янськ ",
+      "region": "Донецька область",
+      "postalCode": "84122",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Анна Старовецька",
+      "email": "doporogovi.slov-osvita-vca@ukr.net",
+      "telephone": "+380626225491"
+    },
+    "kind": "authority"
+  },
+  "awards": [
+    {
+      "id": "5f4b28aa87d04fd483ab200400a9e814",
+      "status": "active",
+      "date": "2022-01-11T11:30:27.239614+02:00",
+      "value": {
+        "amount": 129000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Родіна Надія Леонідівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2727209841",
+            "legalName": "ФОП Родіна Надія Леонідівна"
+          },
+          "address": {
+            "streetAddress": "Володарського, 227",
+            "locality": "Слов'янськ",
+            "region": "Донецька область",
+            "postalCode": "84109",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Родіна Надія Леонідівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "nadiyrodina03@gmail.com",
+            "telephone": "+380953916023"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "273fdb4192ae403293742296d67d4013",
+          "hash": "md5:09f97ee4b67f6a9765e107b8b4bef45a",
+          "documentType": "evaluationReports",
+          "title": "Протокол 1.pdf",
+          "description": "SHA1:766bd75fa28ef71b2a1f291f2e04aacb5372869e;SHA2-384:24230c1ad617fc4752f7c579bfe49866939bf8d8270d62b762ff8f52e4636680b6201ba0cb192a7ac9b9ceacb322b87a;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ddb1b3f5b9ff4e5a915fc1d4bad2696f?Signature=89TbCA%2FYRnJ%2FCP7FivrG6QxsSyvihR66Np0mNODQTDdgFMMmz312aOBIZ1wIrPOrBhcWPIUcPWmwVo1DMllTDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-11T10:30:46.834559+02:00",
+          "dateModified": "2022-01-11T10:30:47.089107+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6ebc0003738643afa46ecfb1e8f64f52",
+          "hash": "md5:981a2be66e38d98895c271aa926e013e",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/dd3ed49f6c384538b3e1affadcbd4f36?Signature=1lnSDu9KIisgExrOt0itcIHUnsX12i7JiNsYn8UgiYqqwivnqc7LaVSPDY9%2FQ6oHCYhNFkrrjDea%2FAzt6i62Dg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-11T11:30:27.052206+02:00",
+          "dateModified": "2022-01-11T11:30:27.052206+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "1de1ca5f53064c3dbd20edef2588667a",
+      "complaintPeriod": {
+        "startDate": "2022-01-11T11:30:27.239614+02:00",
+        "endDate": "2022-01-14T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "ba2ec0bda64f45eaa97a5b6729d8904a",
+      "contractID": "UA-2021-12-21-016866-c-a1",
+      "contractNumber": "7/22",
+      "status": "active",
+      "period": {
+        "startDate": "2022-01-18T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-01-18T08:23:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Родіна Надія Леонідівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2727209841",
+            "legalName": "ФОП Родіна Надія Леонідівна"
+          },
+          "address": {
+            "streetAddress": "Володарського, 227",
+            "locality": "Слов'янськ",
+            "region": "Донецька область",
+            "postalCode": "84109",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Родіна Надія Леонідівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "nadiyrodina03@gmail.com",
+            "telephone": "+380953916023"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-01-19T08:39:19.797288+02:00",
+      "value": {
+        "amount": 129000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 129000.0
+      },
+      "awardID": "5f4b28aa87d04fd483ab200400a9e814",
+      "documents": [
+        {
+          "id": "34824dae4daa43fa94c0bad14bbc9a39",
+          "hash": "md5:db300dc31921e0c05d24dac84cc156ae",
+          "documentType": "contractSigned",
+          "title": "Договір 7.22.pdf",
+          "description": "SHA1:ed0bc4c74326d6e19121a58d0b69f40dfe358c23;SHA2-384:a090b1fa6fbe1a32dc39a8411d89a3b17dd522f3ee5ac519ca22d1ac7f9adf7a9af2d4ed8b03699f9662a04ceaba746a;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/729615e097fb48158b481d0a471d0b59?Signature=Lo1eH9EKeaNetyjdNr0mEbdtZeFga5ZYFxTkulyvpd6USTSIo2JBWGgXyq1HHadlcGdOaNXQOkax1q4rf945BQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-19T08:37:32.389073+02:00",
+          "dateModified": "2022-01-19T08:37:32.389103+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e13f1544d57440fd9a13187d462bada2",
+          "hash": "md5:235053f72775ebafeed296703fb99f12",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/2a04c8d4250f435888253501b2df33af?Signature=tR2vq%2BQM8e0g%2BboZw40Ix2kyC03DmOl94%2FTLI4BcHql%2B%2F9DgsINN%2ForWEeqSz3R8SIzFExYnLUct%2BCDSxjqYCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-19T08:39:08.644056+02:00",
+          "dateModified": "2022-01-19T08:39:08.644074+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "342586df67a04a328cd3f56e885a38b6",
+          "description": "Насіння маку  (відповідний код 03111000-2 насіння)",
+          "quantity": 400.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "region": "",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Сільськогосподарські культури, продукція товарного садівництва та рослинництва",
+            "scheme": "ДК021",
+            "id": "03110000-5"
+          },
+          "unit": {
+            "name": "кілограми",
+            "code": "KGM",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "minimalStep": {
+    "amount": 1297.32,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2021-12-21T16:00:25.303315+02:00",
+  "id": "1c0c072d362548d99d5275cb1f67cbce"
+}

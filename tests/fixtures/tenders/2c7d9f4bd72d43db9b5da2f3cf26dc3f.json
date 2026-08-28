@@ -1,0 +1,216 @@
+{
+  "description": "",
+  "procurementMethodRationale": "catalogue, offer=7d29abea10787115745a32545b582344",
+  "date": "2022-09-21T14:43:52.715368+03:00",
+  "dateModified": "2022-09-21T14:43:52.715368+03:00",
+  "dateCreated": "2022-09-20T14:23:37.449178+03:00",
+  "tenderID": "UA-2022-09-20-007792-a",
+  "owner": "prom.ua",
+  "title": "М'ясо",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КЗ \"Черкаський геріатричний пансіонат ЧОР\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "02770202",
+      "legalName": "КЗ \"Черкаський геріатричний пансіонат ЧОР\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ МЕНДЕЛЄЄВА, будинок 11",
+      "locality": "місто Черкаси",
+      "region": "Черкаська область",
+      "postalCode": "18009",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "buh_pansionat@ukr.net",
+      "telephone": "+380681922832, +380472370422",
+      "name": "Владислав Комісар"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "8d123f64fe4841f6a23ade2aa61bc596",
+      "description": "М'ясо (Туша без шкіри свинна, охолоджена, 1 категорія, ДСТУ 7158)",
+      "classification": {
+        "description": "М’ясо",
+        "scheme": "ДК021",
+        "id": "15110000-2"
+      },
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 1000.0,
+      "deliveryDate": {
+        "startDate": "2022-09-22T14:23:37.214000+03:00",
+        "endDate": "2022-11-21T14:23:37+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "region": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 184000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "19686de5aab7494ab5f7153d12c1e241",
+      "status": "active",
+      "date": "2022-09-20T14:27:30.129509+03:00",
+      "value": {
+        "amount": 184000.0,
+        "valueAddedTaxIncluded": true,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "ФОП  Демиденко Сергій Григорович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2865109495",
+            "legalName": "ФОП  Демиденко Сергій Григорович"
+          },
+          "address": {
+            "streetAddress": "вулиця Гайдара,будинок 14,квартира 175",
+            "locality": "Черкаси",
+            "region": "Черкаська область",
+            "postalCode": "18000",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "demidenkofop@ukr.net",
+            "telephone": "380965930812",
+            "name": "Демиденко Сергій Григорович"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "documents": [
+    {
+      "description": "SHA1:72382fefcc91c79a829f6fb0e281d5ffcfc1b568;SHA2-384:c89115e773db113eea2bf719f9f42d18235217a9bba6c6533974e25d408630cae892a30f4536e7362f2cfd9408a0a6f3;Antivirus: ESET Antivirus",
+      "relatedItem": "2c7d9f4bd72d43db9b5da2f3cf26dc3f",
+      "id": "9a96e88540bb4d9faae011efcf05fcdf",
+      "datePublished": "2022-09-20T14:27:29.790778+03:00",
+      "hash": "md5:8107358b024b41f659b47427ec12b2b7",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/a216d193d27c47c0809cd46ccb4ea59a?Signature=ZJIM2dmR9HQPNQ6qrPHTub%2FYCQomk1Mby55xUhUBh71IsEMvPpi9IYhe0cdt%2FtxlqFcWMqFRsKBiQGC3WQcgAw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-20T14:27:29.880230+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "contracts": [
+    {
+      "id": "0af641ab9d164c46ab33e2f544c19c1a",
+      "awardID": "19686de5aab7494ab5f7153d12c1e241",
+      "contractID": "UA-2022-09-20-007792-a-b1",
+      "contractNumber": "290",
+      "status": "active",
+      "period": {
+        "startDate": "2022-09-20T00:00:00+03:00",
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 184000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 184000.0
+      },
+      "items": [
+        {
+          "id": "8d123f64fe4841f6a23ade2aa61bc596",
+          "description": "М'ясо (Туша без шкіри свинна, охолоджена, 1 категорія, ДСТУ 7158)",
+          "classification": {
+            "description": "М’ясо",
+            "scheme": "ДК021",
+            "id": "15110000-2"
+          },
+          "unit": {
+            "name": "кілограм",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "KGM"
+          },
+          "quantity": 1000.0,
+          "deliveryDate": {
+            "startDate": "2022-09-22T14:23:37.214000+03:00",
+            "endDate": "2022-11-21T14:23:37+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "region": "",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-09-21T14:43:52.715368+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "description": "SHA1:d4d28571c0c1dfe272288690adba50c8c522954e;SHA2-384:627687a981c4179ac1c424ff9b35abfcb0a7cf6f52f47714ba438f3827d3ee98373d427a5b44ceb219bdd980a7b0e76a;Antivirus: ESET Antivirus",
+          "id": "ff84913e16c045b1ae73ee87ada6ffee",
+          "datePublished": "2022-09-21T14:39:26.643038+03:00",
+          "hash": "md5:5a0cac96feb5f91a70de58f5152060a4",
+          "title": "290 Мясо20 09.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/2c7d9f4bd72d43db9b5da2f3cf26dc3f/contracts/0af641ab9d164c46ab33e2f544c19c1a/documents/ff84913e16c045b1ae73ee87ada6ffee?download=1a8ba7142f12478589a6994a162f67c0",
+          "documentOf": "tender",
+          "dateModified": "2022-09-21T14:39:26.801172+03:00"
+        },
+        {
+          "description": "SHA1:42cf230e11b363e665bec1890f26de24b2aeb4c3;SHA2-384:2fbe6fe638a04e998e2549e2a4ee0da3600ede74cf39c01022adc18c50eb127d94bdbbf7a6ecca88ce49ce401d081d21;Antivirus: ESET Antivirus",
+          "id": "73f15375abb0440ebde61ee1884b5cde",
+          "datePublished": "2022-09-21T14:40:22.573455+03:00",
+          "hash": "md5:08e1ac555be9969aa0d08d4099f0da44",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/2c7d9f4bd72d43db9b5da2f3cf26dc3f/contracts/0af641ab9d164c46ab33e2f544c19c1a/documents/73f15375abb0440ebde61ee1884b5cde?download=13d4efaf6af14962a77b358520bb25a5",
+          "documentOf": "tender",
+          "dateModified": "2022-09-21T14:43:52.554086+03:00"
+        }
+      ],
+      "dateSigned": "2022-09-20T14:39:00+03:00",
+      "suppliers": [
+        {
+          "name": "ФОП  Демиденко Сергій Григорович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2865109495",
+            "legalName": "ФОП  Демиденко Сергій Григорович"
+          },
+          "address": {
+            "streetAddress": "вулиця Гайдара,будинок 14,квартира 175",
+            "locality": "Черкаси",
+            "region": "Черкаська область",
+            "postalCode": "18000",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "demidenkofop@ukr.net",
+            "telephone": "380965930812",
+            "name": "Демиденко Сергій Григорович"
+          }
+        }
+      ]
+    }
+  ],
+  "id": "2c7d9f4bd72d43db9b5da2f3cf26dc3f"
+}

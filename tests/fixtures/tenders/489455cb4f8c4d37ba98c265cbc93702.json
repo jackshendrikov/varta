@@ -1,0 +1,204 @@
+{
+  "plans": [
+    {
+      "id": "c167cae2591341da8b2dcd92b33b3167"
+    }
+  ],
+  "date": "2023-05-23T09:40:32.070503+03:00",
+  "dateModified": "2023-05-23T09:40:32.070503+03:00",
+  "dateCreated": "2023-05-23T09:37:54.460773+03:00",
+  "tenderID": "UA-2023-05-23-001637-a",
+  "owner": "e-tender.biz",
+  "title": "Засіб криптографічного захисту інформації",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Заклад дошкільної освіти №4 \"Вогник\" Нетішинської міської ради",
+    "name_en": "Zaklad doshkilnoyi osviti №4 \"Vognik\" Netishinskoyi miskoyi radi",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "21340042",
+      "legalName": "Заклад дошкільної освіти №4 \"Вогник\" Нетішинської міської ради",
+      "legalName_en": "Zaklad doshkilnoyi osviti №4 \"Vognik\" Netishinskoyi miskoyi radi"
+    },
+    "address": {
+      "streetAddress": "вулиця Будівельників, будинок №3",
+      "locality": "Нетішин",
+      "region": "Хмельницька область",
+      "postalCode": "30100",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "dnz4_vognuk@ukr.net",
+      "telephone": "380384290428",
+      "name": "Грабоус Тетяна "
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "cc4f01e3daa84599897584a593ef2daa",
+      "description": "Засіб криптографічного захисту інформації - Токен",
+      "classification": {
+        "description": "Інформаційне обладнання",
+        "scheme": "ДК021",
+        "id": "32580000-2"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вулиця Будівельників, будинок №3",
+        "locality": "Нетішин",
+        "region": "Хмельницька область",
+        "postalCode": "30100",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 900.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "bad63a25142744d8810cef3accd1ec01",
+      "status": "active",
+      "date": "2023-05-23T09:38:53.424646+03:00",
+      "suppliers": [
+        {
+          "name": "Фізична особа-підприємець Шатковська Людмила Олександрівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2563814589",
+            "legalName": "Фізична особа-підприємець Шатковська Людмила Олександрівна"
+          },
+          "address": {
+            "streetAddress": "Миру, буд.2, кв.14",
+            "locality": "Нетішин",
+            "region": "Хмельницька область",
+            "postalCode": "30100",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "ludmila1@i.ua",
+            "telephone": "+0673626708",
+            "name": "Шатковська Людмила Олександрівна"
+          }
+        }
+      ],
+      "value": {
+        "amount": 900.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "2bf983c2cf764f99835014f952a3e0be",
+      "awardID": "bad63a25142744d8810cef3accd1ec01",
+      "contractID": "UA-2023-05-23-001637-a-b1",
+      "contractNumber": "29/07-10/33",
+      "status": "active",
+      "period": {
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 900.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 900.0
+      },
+      "items": [
+        {
+          "id": "cc4f01e3daa84599897584a593ef2daa",
+          "description": "Засіб криптографічного захисту інформації - Токен",
+          "classification": {
+            "description": "Інформаційне обладнання",
+            "scheme": "ДК021",
+            "id": "32580000-2"
+          },
+          "unit": {
+            "name": "штуки",
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2023-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вулиця Будівельників, будинок №3",
+            "locality": "Нетішин",
+            "region": "Хмельницька область",
+            "postalCode": "30100",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-05-23T09:40:32.070503+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "873e86db6d2a4a769c81f80686652779",
+          "datePublished": "2023-05-23T09:39:56.173017+03:00",
+          "hash": "md5:d44855e89aaa71bc2ec76f426e7c4925",
+          "title": "шатковська 33.PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/489455cb4f8c4d37ba98c265cbc93702/contracts/2bf983c2cf764f99835014f952a3e0be/documents/873e86db6d2a4a769c81f80686652779?download=ba3bcd7f7fc14c9c84728523679bf7d7",
+          "documentOf": "tender",
+          "dateModified": "2023-05-23T09:39:56.173017+03:00"
+        }
+      ],
+      "dateSigned": "2023-05-23T08:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "Фізична особа-підприємець Шатковська Людмила Олександрівна",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2563814589",
+            "legalName": "Фізична особа-підприємець Шатковська Людмила Олександрівна"
+          },
+          "address": {
+            "streetAddress": "Миру, буд.2, кв.14",
+            "locality": "Нетішин",
+            "region": "Хмельницька область",
+            "postalCode": "30100",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "email": "ludmila1@i.ua",
+            "telephone": "+0673626708",
+            "name": "Шатковська Людмила Олександрівна"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "documentType": "notice",
+      "hash": "md5:3525e6bacce5e802b8a1b53fb0395cf1",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/dc5d2914fc604546a18aca5cd67c5058?Signature=eqKRUYqc8XC782m%2Fs4XCepd%2BmaIIoencylOhW7jTOzG%2Bl%2BFWWcU330YKLH30eILkISe%2Bu7P74jyfViSOwbO1CA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "546aea7175bb4561ac246ad7a6ef67bb",
+      "datePublished": "2023-05-23T09:40:22.177025+03:00",
+      "dateModified": "2023-05-23T09:40:22.177025+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "489455cb4f8c4d37ba98c265cbc93702"
+}

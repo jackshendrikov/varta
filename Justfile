@@ -1,0 +1,134 @@
+set dotenv-load := true
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
+
+default:
+    @just --list --unsorted
+
+# ── Середовище ──────────────────────────────────────────────────────────────
+bootstrap:
+    python tools/bootstrap.py
+
+setup:
+    uv sync --all-groups
+    uv run pre-commit install
+
+up:
+    docker compose up -d --wait
+
+down:
+    docker compose down
+
+ps:
+    docker compose ps
+
+logs:
+    docker compose logs -f postgres
+
+# ── Якість коду ─────────────────────────────────────────────────────────────
+fmt:
+    uv run ruff format src tests tools
+    uv run ruff check --fix src tests tools
+
+lint:
+    uv run ruff format --check src tests tools
+    uv run ruff check src tests tools
+    uv run mypy src
+
+test:
+    uv run pytest tests/unit tests/architecture -q
+
+test-int:
+    uv run pytest tests/integration -q -m integration
+
+cov-domain:
+    uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
+
+check: lint test cov-domain
+
+# ── База даних ──────────────────────────────────────────────────────────────
+migrate:
+    uv run alembic upgrade head
+
+migration name:
+    uv run alembic revision --autogenerate -m "{{name}}"
+
+db-dump:
+    uv run varta db dump
+
+# ── Вхідні дані ─────────────────────────────────────────────────────────────
+
+provenance:
+    python tools/provenance.py
+
+samples:
+    python tools/samples.py --rows 50000
+
+external:
+    uv run varta data check-external
+
+fixtures:
+    uv run python tools/fixtures.py
+
+# ── Збір із API ─────────────────────────────────────────────────────────────
+sampling:
+    uv run varta crawl plan-verification
+
+crawl-verify:
+    uv run varta crawl run --plan verification
+
+scope:
+    uv run varta crawl plan-enrichment
+
+crawl-enrich:
+    uv run varta crawl run --plan enrichment
+
+crawl-status:
+    uv run varta crawl status
+
+# ── Конвеєр ─────────────────────────────────────────────────────────────────
+bronze:
+    uv run varta etl bronze
+
+silver:
+    uv run varta etl silver
+
+indicators:
+    uv run varta etl indicators
+
+score:
+    uv run varta etl score
+
+load:
+    uv run varta etl load
+
+all: bronze silver indicators score load metrics figures tables
+
+# ── Аналіз і артефакти дисертації ───────────────────────────────────────────
+profile:
+    uv run varta analysis profile
+
+verify:
+    uv run varta analysis verify
+
+benchmark:
+    uv run varta analysis benchmark --rows 1000000
+
+metrics:
+    uv run varta analysis metrics
+
+figures:
+    uv run varta viz figures --dpi 300
+
+tables:
+    uv run varta viz tables
+
+# ── Застосунок ──────────────────────────────────────────────────────────────
+api:
+    uv run uvicorn varta.api.app:create_app --factory --reload --port 8000
+
+ui:
+    cd src/ui && npm start
+
+openapi:
+    uv run varta api export-openapi
+    cd src/ui && npm run gen:client

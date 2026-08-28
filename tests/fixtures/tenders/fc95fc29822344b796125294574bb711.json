@@ -1,0 +1,1315 @@
+{
+  "title": "Тест-смужки та швидкі тести: код НК 024:2019: 54518 Глюкоза сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз, 54522 рН сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз, 54519 Кетони сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз, 30226 Швидкий випробувальний пристрій сечі, багатокомпонентний, 35362  Індикатор хімічний / фізичний для контролю стерилізації, 50415 Множинні мікроорганізми родини ентеробактерій, ізольований штам IVD, набір, 50890 Коринебактерія дифтерії, токсин антитіла IVD, реагент, 38062 Реагент для мікробіологічного тесту на здатність продукувати оксидазу IVD, 35362  Індикатор хімічний / фізичний для контролю стерилізації, 30728 Набір антигенів вірусу гепатиту В, 30740 Набір для виявлення вірусу гепатиту С",
+  "documents": [
+    {
+      "id": "7cb7ee3a1d344ba68d3f21fc42225629",
+      "hash": "md5:297186edf42deb87c51b924190824737",
+      "documentType": "biddingDocuments",
+      "title": "Додаток №5_Проєкт договору.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/8f8cd9c4a5a84e5b9658efb81b7428a8?Signature=ZaYamuVZAE6GJ8N%2FnziGIK%2B8w6PDL5W0kt%2F3g0UiZ7ekTolow2%2FKw58I8zIHigtCF4ra1H6cMDbHQ4utOjQTCA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-18T11:31:48.216152+02:00",
+      "dateModified": "2022-02-18T11:31:48.216182+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "49c71b3460e940d5bd2ec03af2d14e98",
+      "hash": "md5:c1488013050361e669362c55f46e7b56",
+      "documentType": "biddingDocuments",
+      "title": "Додаток №2_ Технічна специфікація.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/d95388f90ad84b40b4de7506b5cf98ae?Signature=4rPsnci1%2BWomPGXqR5gklIJMjB%2BhLoUiW%2B%2BGhoFkx%2Bro2Zj1gegayUcvqnB3k3F83Jj7NtFga%2FFjBWmNsoTcCw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-18T11:31:48.482700+02:00",
+      "dateModified": "2022-02-18T11:31:48.482719+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "07ec7ea3f0be4951855f547eac02055a",
+      "hash": "md5:f10954afedc2d915a7e58e491b7c1499",
+      "documentType": "biddingDocuments",
+      "title": "Оголошення спрощена закупівля.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/9a00d6f82edc4f05a364a526c9d3070b?Signature=EoCrXe%2FJl9ohuCQvX%2B4on%2FNNeKRExz6i6RsGF9w3LP4fa4FBs5CnfBJLsd%2Fn9U1LIo2jZ58kuSyVox7xGO0DBA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-18T11:31:48.695603+02:00",
+      "dateModified": "2022-02-18T11:31:48.695622+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "d2023d553ec24bbe96dd5528abf4e4ec",
+      "hash": "md5:d628556e3f589ee9636525f7e787bf88",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/379a9c81eb0f443db6686927263bd489?Signature=JbaHKL1UD5Xh%2B%2B%2BY%2BZw0RcVcAf%2B8cGLaZi8Q%2FtJ9aB73lj%2FE%2FtfEuMTZSm7ZZuI7iJ1tB6HFvH3PXYnX61wwAg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-18T11:50:45.759685+02:00",
+      "dateModified": "2022-02-18T11:50:45.759709+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "07ec7ea3f0be4951855f547eac02055a",
+      "hash": "md5:654e978a156eed1b48aaa86c548068f0",
+      "documentType": "biddingDocuments",
+      "title": "Оголошення спрощена закупівля.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/fa66c6822e7d43aca86d5d96129be092?Signature=AWGGOe3oJbopSiOKQiiR9mcqkWwudh9jQRVWAnxiS5jOL05bolYL%2B6iW2uSBHMC0teFZG9i3q1kw1igpmJNPDg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-23T10:19:42.787457+02:00",
+      "dateModified": "2022-02-23T10:19:42.780473+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "e0aa6eb47710417f84320405482eb9c9",
+      "hash": "md5:6c3268027a22385591f8ab51a2bb1c11",
+      "title": "зміни.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/32c161c839ce4a919128e82da03592b2?Signature=3B6YGX5enmhQk7zHOMXqCY0MlJMaZ%2BjQG2nzbtvsqsM8g9DamxxzVHt2DNwPAPmfRAGreCpmebcWznU%2FEPubCA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-23T10:19:54.687638+02:00",
+      "dateModified": "2022-02-23T10:19:54.687658+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "d2023d553ec24bbe96dd5528abf4e4ec",
+      "hash": "md5:8b335e73584fc03447ed91ff6eed5e6f",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/3c4fbbaa84b94e798c1d066150cda356?Signature=YyIBE1U6Z%2B3Ot7jVCcRRv%2FsrUau6W1manU%2FZTbsiOAX5NuvjT99r%2Bmn5E1MEg%2B2x6ZlOBQ37snq1opgs%2F9OJCQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-23T10:41:40.415115+02:00",
+      "dateModified": "2022-02-23T10:41:40.402736+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "кількість-13 найменувань",
+  "date": "2022-03-11T09:34:05.381456+02:00",
+  "dateModified": "2022-03-11T09:34:05.381456+02:00",
+  "tenderID": "UA-2022-02-18-005349-b",
+  "owner": "e-tender.biz",
+  "procurementMethodRationale": "simple",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "1f8fabce19e14f2e86be99694b36b4a6",
+      "title": "deliveryOfGoods",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 30,
+        "type": "calendar"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "b330394ea3be46dcb96e45bdabefb14e"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "c6e70268d920477eb24d6b3de675ad75",
+      "description": "Смужки індикаторні \"Глюкотест\" №100 (Норма)",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "54518",
+          "description": "Глюкоза сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+        }
+      ],
+      "quantity": 50.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "3b2a75c7c11e4f55bea911399d074d1c",
+      "description": "Смужки індикаторні \"рН-тест №50\" (Норма)",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "54522",
+          "description": "рН сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+        }
+      ],
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "d162448adc8b4abd9f3b8f65e63b3011",
+      "description": "Смужки індикаторні \"Ацетонтест\" №50 (Норма)",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "54519",
+          "description": "Кетони сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+        }
+      ],
+      "quantity": 60.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "fad814b87a44471c9c920b5672fe9c90",
+      "description": "Тест-смужки до аналізатора сечі Лаура Смарт ДекаФАН Лаура №100",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "30226",
+          "description": "Швидкий випробувальний пристрій сечі, багатокомпонентний"
+        }
+      ],
+      "quantity": 24.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "0573bfe3c97b4b319db6a5b7849958bb",
+      "description": "Тест-смужки до аналізатора сечі Mindray-UA-66 U-11, №100",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "30226",
+          "description": "Швидкий випробувальний пристрій сечі, багатокомпонентний"
+        }
+      ],
+      "quantity": 24.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "87ec38d9a6f94a5eab827a038448893e",
+      "description": "Смуги індикаторні \"Стерилан\" Уп 180/60 1000смужок",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "35362",
+          "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+        }
+      ],
+      "quantity": 12.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "892d55f3c0ff45669c080dc826a31412",
+      "description": "Смуги індикаторні Стерилан 132/20 (1000смужок)",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "35362",
+          "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+        }
+      ],
+      "quantity": 10.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "735fd2a9041a462c8d64f89825d68d80",
+      "description": "СIП-2 для ентеробактерiй",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "50415",
+          "description": "Множинні мікроорганізми родини ентеробактерій, ізольований штам IVD, набір"
+        }
+      ],
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "9c523b2d0dd14483b898e360f0b1aba2",
+      "description": "СІП-5 для корiнебактерiй",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "50890",
+          "description": "Коринебактерія дифтерії, токсин антитіла IVD, реагент"
+        }
+      ],
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "7a2f4da775d545658ec8837695d0e0f5",
+      "description": "ОХI тест-полоски №50",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "38062",
+          "description": "Реагент для мікробіологічного тесту на здатність продукувати оксидазу IVD"
+        }
+      ],
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "1bb27b21a0d34b6ca8d7ed18823e3a28",
+      "description": "Смуги індикаторні Стерилан 120/45 (1000смужок)",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "35362",
+          "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+        }
+      ],
+      "quantity": 3.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "d140bc4fc8354517980cca9ca0d8988d",
+      "description": "Швидкий тест для діагностики гепатиту В, тест-картки (цільна кров/сироватка/ плазма), комплект",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "30728",
+          "description": "Набір антигенів вірусу гепатиту В"
+        }
+      ],
+      "quantity": 140.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    },
+    {
+      "id": "631dd79d2c0a4ffc919c2622e2858a98",
+      "description": "Швидкий тест для діагностики гепатиту С, тест-картки (цільна кров/сироватка/ плазма), комплект",
+      "additionalClassifications": [
+        {
+          "scheme": "GMDN",
+          "id": "30740",
+          "description": "Набір для виявлення вірусу гепатиту С"
+        }
+      ],
+      "quantity": 140.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Вулиця Оксани Грицей будинок 15",
+        "locality": "Долина",
+        "region": "Івано-Франківська область",
+        "postalCode": "77500",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+        "scheme": "ДК021",
+        "id": "33120000-7"
+      },
+      "unit": {
+        "name": "пачка",
+        "code": "RM"
+      }
+    }
+  ],
+  "value": {
+    "amount": 75000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-02-18T11:31:12+02:00",
+    "endDate": "2022-02-24T00:00:00+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-02-24T00:00:00+02:00",
+    "endDate": "2022-03-04T00:00:00+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2022-03-04T00:04:23.140616+02:00",
+    "endDate": "2022-03-04T11:22:25.222330+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ФОП Стехнович О.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2556300061",
+            "legalName": "ФОП Стехнович О.В."
+          },
+          "address": {
+            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "locality": "Івано-Франківськ",
+            "region": "Івано-Франківська область",
+            "postalCode": "76019",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Стехнович Олександра Василівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "rostyk0509@ukr.net",
+            "telephone": "+380342710819",
+            "faxNumber": "+380342710819"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-02-25T15:35:51.961550+02:00",
+      "id": "3b9ce8e4d91e473abfb6e80bf3e661eb",
+      "status": "active",
+      "value": {
+        "amount": 73930.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "268ab45d5a58417ba6f2becdcb5b0cee",
+          "hash": "md5:cb31435273ecaf247e9aab8c5b05d946",
+          "title": "Додаток 1 Форма пропозиції.PDF",
+          "title_en": "Додаток 1 Форма пропозиції.PDF",
+          "title_ru": "Додаток 1 Форма пропозиції.PDF",
+          "description": "SHA1: f912f23336561bc9c5d590810b7c87373db34ddf; SHA2-384: 367510137321278251905d78b84e65b20968fb7e6ed0d148dc33a7b745b040ad88213f14d4c64981b58a728d5cee9972; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a7701787fe5f43e1ba24e28c218523f8?Signature=e6kXP%2BpihA4aeHLCAS8D6UQ5HlUt5yn3S5tmILrVuYyPs6ZxxqOXia6LBwOaGjN%2BqgtGGxdomJhgNBuGFNyVBw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a281753316a6422297dd68b716534f8b",
+          "hash": "md5:0590044dff1bdccdd97242ee4a89faf5",
+          "title": "Додаток 2.PDF",
+          "title_en": "Додаток 2.PDF",
+          "title_ru": "Додаток 2.PDF",
+          "description": "SHA1: f4269ed0f15b765d5ebce5ace4b4467bd6e8ba57; SHA2-384: 72810033a68135533dc69721588bd9684f5f6feb90222e8ee30f1f61dd8dea52f34a684387b5406a7f82d4d6e912d645; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1528dfd1222140eda8055e421c12a954?Signature=H507R%2FfaP3oxWYYDF%2BBzVzdFBN1lOta5P3FSbCSrHqY6hjkqUccw5zW9CDtiqBfg6J0BHva%2Bu%2Fj9fOrz5ZXPAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "13a3a6a52f6c484aa786efc0d9a74d8c",
+          "hash": "md5:0d0f77e86b218e43f4e9ab52d3ab74a8",
+          "title": "Додаток 3.PDF",
+          "title_en": "Додаток 3.PDF",
+          "title_ru": "Додаток 3.PDF",
+          "description": "SHA1: fe5422c177547bcd497863e837b6b020152c37d9; SHA2-384: 4a5671fbb1260994bf9c2b1c784a3f2ddbc15417ed21e1ae999ca7d135129e3308450266cc25d3bb0cf43abbffd84d74; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0a7bda058cdc457ea65586b53597d6cc?Signature=h8cquDmUKO%2Bjrn3mK8Gofo0RoEEnYijMoC%2BkhmWu3nkQEkWAGYh7TALnypHgQjc8bccxQUKLAL%2B4epoxONk7DQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "0351211a5c4a4e40a0f77bf0b1bc760a",
+          "hash": "md5:30d192569e34fe7875a94e9f7c859135",
+          "title": "Додаток 4.PDF",
+          "title_en": "Додаток 4.PDF",
+          "title_ru": "Додаток 4.PDF",
+          "description": "SHA1: 257e1fd3cec3dc9067c75e5ddcddc7fd2c8ea54a; SHA2-384: 66d2d2403132d2aade732e4116a87ca837275dc4211c4156469dfca672c61b99a7f4ad72e8eb8bd30b14f712a1b94a46; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4724e163ee3746a8acc819c6f074f9f4?Signature=Xes%2B0y%2F5kmi3qAYbQRys0tMZDoccZ8yf7bOpF8FZtxbBkHyvpTvi0Ko3Kt4MOmkbZh%2FsetPVB%2B4dRziWQO6fBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "b40d89a2d4014aad8f6ea23674fcad5a",
+          "hash": "md5:36c00019cb44dfca706b4ad46dc7879d",
+          "title": "Додаток 5.PDF",
+          "title_en": "Додаток 5.PDF",
+          "title_ru": "Додаток 5.PDF",
+          "description": "SHA1: 7a9f9347e3e45864c67a4bfaa954ad091fc2c512; SHA2-384: 62605c3ece136dfe1c1af3a96e0f695ebddad2a89fc530fd20e4c41aea90d2b5bfadc58bdfcd4eae8272f7634be67e04; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5eb145d3113e4047bbee7df9205318ff?Signature=NE5q6fO6zOF%2BnwSli0o4GKb5kB9QGL3Iyv7cWuRz3%2FbX8fYUxTs6Q4IpvlP9FWYoq8g9ponuRl%2FxrL6uqaA7DQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "907742070e6348b9b19993bf66e87c71",
+          "hash": "md5:0bed5ff18427a36f9c2992cae182afa1",
+          "title": "Підтвердження уповноважень _ що до підпису.PDF",
+          "title_en": "Підтвердження уповноважень _ що до підпису.PDF",
+          "title_ru": "Підтвердження уповноважень _ що до підпису.PDF",
+          "description": "SHA1: 37b0b8fda5ae3e692cca988535d906aed44d6879; SHA2-384: b3d4e31d63240865eb572a1afae91143ea0aaf956e46cfe88f2bec66152e446e2e2bac9e1492110ef37ed182e375b2db; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b02d73c02c5e4c7ca4d7e982a6f161ec?Signature=GGCYXp9EhidzooScFKkhGTbxf%2BtltwmIVfZtpIsahvzsi3SyqpBHDNdy8wGIk0Tp97X6K2kor7NJggaBzLuOAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ce4d10e58f8a4f23973a227c4c210a0b",
+          "hash": "md5:c615c59a0e89b2328d031e91cc91a765",
+          "title": "Гарантійний Норма 3312.jpg",
+          "title_en": "Гарантійний Норма 3312.jpg",
+          "title_ru": "Гарантійний Норма 3312.jpg",
+          "description": "SHA1: 0042cb68a556ef174fe015a061bd9cd5246ec12a; SHA2-384: 7f787bf6cc95bb240d8eef9b2c41f6486fe7f3e48860754624d8ae661e85728db99d6dde79259105dfebd54e63dffbf2; Antivirus: passed",
+          "format": "image/jpeg",
+          "url": "https://public-docs.prozorro.gov.ua/get/b86e8e3218d543319c7d1777ff93ca6e?Signature=oDeutLnj5A7Lx436Q22WKcEZsZlJkKT1vW7zoeE%2F9fPNkmOND93Fhj4H%2FTJOe%2FQWhK7Wn0Fh1%2BaL7w6emGIiCw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "8f3dd4334e514ba1a94b023740c8efc0",
+          "hash": "md5:12287bcad41f3050937055f549ed1943",
+          "title": "ГЛ - Стехнович Миндрей.pdf",
+          "title_en": "ГЛ - Стехнович Миндрей.pdf",
+          "title_ru": "ГЛ - Стехнович Миндрей.pdf",
+          "description": "SHA1: bf71c3646be4cf32ede77fc0b820cd840ab21082; SHA2-384: db43275a87a8a77288ff0d7ef26345422df6497c09d7bc6f096f6584724e6e4a09143a841fb19593733fdf17e37244c6; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/332917d91a02406087d02fdbb6215224?Signature=Uh1wswFZW7gLX7bLFN2yTN3s2pNULVsOADz49aF1l8%2FpXrmAv8uJt5%2FGd8Go0SjrKS%2FQVvmGvnoCUi8YX2eyBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "2c9dd7fa02e845149a4e67152a489653",
+          "hash": "md5:c6beed37a523259c97689419f9df5c1b",
+          "title": "Ерба Лахема.pdf",
+          "title_en": "Ерба Лахема.pdf",
+          "title_ru": "Ерба Лахема.pdf",
+          "description": "SHA1: 12e3790a3fd6409a1e15857a96f817e0e36a92db; SHA2-384: 385330bda1fadb6ce7ece717287cdf7114be9241026acc3f1a26f82c40760c75760a4a6cdcee62c0f81fa76c438ff26b; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dee4527fb0c749dc81afe3926b784fed?Signature=EjpnFQx6tel0b81%2BaPD3VhRl3NnUGcqlbjbTtriRlZKjWqA3smajMJiymjsnEufLrMNIUYHMMG9mm1Tar%2BVXBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:35:51.961550+02:00",
+          "dateModified": "2022-02-25T15:35:51.961550+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e224cc812919455fa3cb62da0e9d4949",
+          "hash": "md5:582de1792c3c620e6de7686adfee1db9",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 374caeb47a4776018cdc9c6636a5f706a6614bc0; SHA2-384: a092ec449a93a0e46ab6b3aef6ae51c490d94feeb027d3a522d162ca44386f0955fc3cb4e95b32bd06895633aba0b7cf; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/4262831e3c53446fbff3535a42938e9a?Signature=Z7xAWDMVZhCkcMGYX9HVJ9AXBOmp9Z9nyfmgYvdkPibS9sGOUMrUGUbi%2Fl31Lda2EUhh2tkwKSjvGGDm1eY3AA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:39:14.194987+02:00",
+          "dateModified": "2022-02-25T15:39:14.194987+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e224cc812919455fa3cb62da0e9d4949",
+          "hash": "md5:1ede7f6345620c6d72d2a9445add6501",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 92ea1fba312a41a756d65d3920974bbef8c35bb4; SHA2-384: 884e73c4974cd54f56c44ae11b654b4894b08d2f779cc23e6337bc270f4a4150e21375e04867ad931ed8a7573d781da9; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e25ff82c0a9b4a38acb36b3a1ecb6db4?Signature=kux%2B0ElIJoc%2BsBIjsi9KMthhaQx3q1TMixP4W%2B1lPuU0hqPflp%2F%2BNbITYZnZCfXW5DriBTf3Y1tIznCDV3VwBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-25T15:42:21.700339+02:00",
+          "dateModified": "2022-02-25T15:42:21.700339+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "Комунальне некомерційне підприємство \"Долинська багатопрофільна лікарня\" Долинської міської ради Івано- Франківської області",
+    "name_en": "Komunalne nekomerciine pidpriyemstvo \"Dolinska bagatoprofilna likarnya\" Dolinskoyi miskoyi radi Ivano- Frankivskoyi oblasti",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01993457",
+      "legalName": "Комунальне некомерційне підприємство \"Долинська багатопрофільна лікарня\" Долинської міської ради Івано- Франківської області",
+      "legalName_en": "Komunalne nekomerciine pidpriyemstvo \"Dolinska bagatoprofilna likarnya\" Dolinskoyi miskoyi radi Ivano- Frankivskoyi oblasti"
+    },
+    "address": {
+      "streetAddress": "Вулиця Оксани Грицей будинок 15",
+      "locality": "Долина",
+      "region": "Івано-Франківська область",
+      "postalCode": "77500",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Данилик Віталія Омелянівна",
+      "email": "buh-dcrl@ukr.net",
+      "telephone": "380501030571"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "1e9ca38ff5ce42f8a0a3e142fcba2cea",
+      "status": "active",
+      "date": "2022-03-04T11:22:25.222330+02:00",
+      "value": {
+        "amount": 73930.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Стехнович О.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2556300061",
+            "legalName": "ФОП Стехнович О.В."
+          },
+          "address": {
+            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "locality": "Івано-Франківськ",
+            "region": "Івано-Франківська область",
+            "postalCode": "76019",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Стехнович Олександра Василівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "rostyk0509@ukr.net",
+            "telephone": "+380342710819",
+            "faxNumber": "+380342710819"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "b8e70c3b4bfd4b8ab284a806d9aab361",
+          "hash": "md5:9cb6d0977c7de7cc72113958c337f689",
+          "documentType": "awardNotice",
+          "title": "Протокол0.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1278770e4f7a4d46a7bba9ea5d275d76?Signature=5pJ0dZwK8homjEwsAWgvHf0eOn3ydnWrysHo0I19iSFwg4tLHWpFNbxjALn1L3kjGAU5lGuGgDkb1t9K4zcgAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-03-04T11:15:58.490970+02:00",
+          "dateModified": "2022-03-04T11:15:58.490970+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "850e8332936448e582261f823e615d70",
+          "hash": "md5:adf9d6e303c4c6b786dd03d76b9aa9d1",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/fb9a67e0098b43b6a66f00069217e304?Signature=gSfvcgO4PMoOXE4yzwvGEMHlqhEBKhszQ4Iq50ViZv0rGxf3lwnjAO6b%2BlLIfqTXPTArEDFiCOXMvk8BL92ODA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-03-04T11:21:19.700430+02:00",
+          "dateModified": "2022-03-04T11:21:19.700430+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "3b9ce8e4d91e473abfb6e80bf3e661eb",
+      "complaintPeriod": {
+        "startDate": "2022-03-04T11:22:25.222330+02:00",
+        "endDate": "2022-03-11T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "15582a9e36d2418ebf3c00049938f46e",
+      "contractID": "UA-2022-02-18-005349-b-a1",
+      "contractNumber": "119",
+      "status": "active",
+      "period": {
+        "startDate": "2022-03-11T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-03-11T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Стехнович О.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2556300061",
+            "legalName": "ФОП Стехнович О.В."
+          },
+          "address": {
+            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "locality": "Івано-Франківськ",
+            "region": "Івано-Франківська область",
+            "postalCode": "76019",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Стехнович Олександра Василівна",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "rostyk0509@ukr.net",
+            "telephone": "+380342710819",
+            "faxNumber": "+380342710819"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-03-11T09:34:05.381456+02:00",
+      "value": {
+        "amount": 73930.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 73930.0
+      },
+      "awardID": "1e9ca38ff5ce42f8a0a3e142fcba2cea",
+      "documents": [
+        {
+          "id": "9db4dbb70aff4225987451a4aa8de5ea",
+          "hash": "md5:3644a5f929da29b1601469210e04ad6f",
+          "documentType": "contractSigned",
+          "title": "Договір 119т0.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2cf5fc74581745bcb54523ca1582dbeb?Signature=WV6U90GfVWWw0NgcJ5t0m8GPAzpHDhgMCPFb5t7TTcIta7kTVVx0L63NUpuDR7%2FaRAw40b%2FGrzKXlAwGKnMQAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-03-11T09:28:33.213767+02:00",
+          "dateModified": "2022-03-11T09:28:33.213799+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a1671ab1dd9f48fab88b11e920875bd6",
+          "hash": "md5:51894a1226a1fe350e641a570556ea45",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5349cdb2f15e407b863277d3a51b6890?Signature=klRchJU0pxpTs4mzHQKpRNXRnbvRQAW1Zvhan3j5owNJVGqAi8HnxGBbBJzeu02YQZpnmYyghfr2Cz7jSlmYAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-03-11T09:33:38.791775+02:00",
+          "dateModified": "2022-03-11T09:33:38.791795+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "c6e70268d920477eb24d6b3de675ad75",
+          "description": "Смужки індикаторні \"Глюкотест\" №100 (Норма)",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "54518",
+              "description": "Глюкоза сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+            }
+          ],
+          "quantity": 50.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "3b2a75c7c11e4f55bea911399d074d1c",
+          "description": "Смужки індикаторні \"рН-тест №50\" (Норма)",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "54522",
+              "description": "рН сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+            }
+          ],
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "d162448adc8b4abd9f3b8f65e63b3011",
+          "description": "Смужки індикаторні \"Ацетонтест\" №50 (Норма)",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "54519",
+              "description": "Кетони сечі IVD, набір, колориметрична тест-смужка, експрес-аналіз"
+            }
+          ],
+          "quantity": 60.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "fad814b87a44471c9c920b5672fe9c90",
+          "description": "Тест-смужки до аналізатора сечі Лаура Смарт ДекаФАН Лаура №100",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "30226",
+              "description": "Швидкий випробувальний пристрій сечі, багатокомпонентний"
+            }
+          ],
+          "quantity": 24.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "0573bfe3c97b4b319db6a5b7849958bb",
+          "description": "Тест-смужки до аналізатора сечі Mindray-UA-66 U-11, №100",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "30226",
+              "description": "Швидкий випробувальний пристрій сечі, багатокомпонентний"
+            }
+          ],
+          "quantity": 24.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "87ec38d9a6f94a5eab827a038448893e",
+          "description": "Смуги індикаторні \"Стерилан\" Уп 180/60 1000смужок",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "35362",
+              "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+            }
+          ],
+          "quantity": 12.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "892d55f3c0ff45669c080dc826a31412",
+          "description": "Смуги індикаторні Стерилан 132/20 (1000смужок)",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "35362",
+              "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+            }
+          ],
+          "quantity": 10.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "735fd2a9041a462c8d64f89825d68d80",
+          "description": "СIП-2 для ентеробактерiй",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "50415",
+              "description": "Множинні мікроорганізми родини ентеробактерій, ізольований штам IVD, набір"
+            }
+          ],
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "9c523b2d0dd14483b898e360f0b1aba2",
+          "description": "СІП-5 для корiнебактерiй",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "50890",
+              "description": "Коринебактерія дифтерії, токсин антитіла IVD, реагент"
+            }
+          ],
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "7a2f4da775d545658ec8837695d0e0f5",
+          "description": "ОХI тест-полоски №50",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "38062",
+              "description": "Реагент для мікробіологічного тесту на здатність продукувати оксидазу IVD"
+            }
+          ],
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "1bb27b21a0d34b6ca8d7ed18823e3a28",
+          "description": "Смуги індикаторні Стерилан 120/45 (1000смужок)",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "35362",
+              "description": "Індикатор хімічний / фізичний для контролю стерилізації"
+            }
+          ],
+          "quantity": 3.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "d140bc4fc8354517980cca9ca0d8988d",
+          "description": "Швидкий тест для діагностики гепатиту В, тест-картки (цільна кров/сироватка/ плазма), комплект",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "30728",
+              "description": "Набір антигенів вірусу гепатиту В"
+            }
+          ],
+          "quantity": 140.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        },
+        {
+          "id": "631dd79d2c0a4ffc919c2622e2858a98",
+          "description": "Швидкий тест для діагностики гепатиту С, тест-картки (цільна кров/сироватка/ плазма), комплект",
+          "additionalClassifications": [
+            {
+              "scheme": "GMDN",
+              "id": "30740",
+              "description": "Набір для виявлення вірусу гепатиту С"
+            }
+          ],
+          "quantity": 140.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Вулиця Оксани Грицей будинок 15",
+            "locality": "Долина",
+            "region": "Івано-Франківська область",
+            "postalCode": "77500",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Системи реєстрації медичної інформації та дослідне обладнання",
+            "scheme": "ДК021",
+            "id": "33120000-7"
+          },
+          "unit": {
+            "name": "пачка",
+            "code": "RM"
+          }
+        }
+      ]
+    }
+  ],
+  "minimalStep": {
+    "amount": 375.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "questions": [
+    {
+      "id": "b71fff880ab94c64a77e1b75199f0fce",
+      "author": {
+        "hash": "dd6324aaa89fd4bba4a546ba37020b7c"
+      },
+      "title": "по мтв",
+      "description": "Прошу описати всі товари, які заплановани до закупівлі. Обгрунтувати необхідність надання в складі пропозиції оригіналу авторизаційного листа від виробника або офіційного представництва в Україні, яким підтверджується повноваження учасника і можливість постачання товару який є предметом закупівлі цих торгів, у необхідній кількості, якості, зі строками придатності та в необхідні терміни тільки на тест-смужкидо аналізатора сечі Лаура Смарт ДекаФАН Лаура,Тест-смужки до аналізатора сечі Mindray-UA-66 U-11-інші не будуть закуповуватися чи якість неважлива чи може немає реєстрації .Відсутність документів, який уповноважений орган повинен підтвердити? Можливо учасник всі питання в довідках може подати на свій  розсуд?",
+      "date": "2022-02-18T20:10:51.179536+02:00",
+      "answer": "Доброго дня. \n1)Опис усіх товарів,які є предметом даної закупівлі,міститься у Додатку №2 до Тендерної документації, тому немає додаткової необхідності Замовником ще раз окремо надавати опис предмету закупівлі.\n2)Вимога, яка встановлена в Додатку №2 до Тендерної документації: « надати Учасником в складі пропозиції оригінал авторизаційного листа від виробника або офіційного представництва в Україні, яким підтверджується повноваження учасника і можливість постачання товару який є предметом закупівлі цих торгів, у необхідній кількості, якості, зі строками придатності та в  необхідні терміни.», надає Замовнику можливість переконатись,що предмет закупівлі буде належної якості.\nВиробники дослідного матеріалу ,що є предметом Закупівлі, як вітчизняні, так і іноземні, це як правило, великі компанії з позитивною репутацією та багаторічним досвідом, а тому вони зацікавлені у продажі своїх товарів через надійних партнерів, в укладенні з ними відповідних договорів та наданні гарантій щодо належного виконання своїх зобов’язань у майбутньому. \nВідсутність у складі пропозиції Учасника авторизаційного листа від виробника або офіційного представництва в Україні, яким підтверджується повноваження учасника на дослідний матеріал,що є предметом даної закупівлі,  свідчить про те, що  лікарські засоби  будуть  неналежної якості або взагалі не надаватимуться.\nОкрім того, згідно з ч.3 ст 22 ЗУ «Про Публічні закупівлі», Тендерна документація може містити іншу інформацію, вимоги щодо наявності якої передбачені законодавством та яку замовник вважає за необхідне включити до тендерної документації, тому вищевказана вимога : «надати Учасником в складі пропозиції оригінал авторизаційного листа від виробника або офіційного представництва в Україні, яким підтверджується повноваження учасника і можливість постачання товару який є предметом закупівлі цих торгів, у необхідній кількості, якості, зі строками придатності та в  необхідні терміни.» не може вважатися такою,що обмежує конкуренцію та призводить до дискримінації учасників.",
+      "questionOf": "tender",
+      "relatedItem": "fc95fc29822344b796125294574bb711",
+      "dateAnswered": "2022-02-21T12:10:27.917521+02:00"
+    }
+  ],
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2022-02-18T11:31:12.996462+02:00",
+  "id": "fc95fc29822344b796125294574bb711"
+}

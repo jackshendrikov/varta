@@ -1,0 +1,850 @@
+{
+  "description": "",
+  "date": "2025-09-30T11:02:34.317084+03:00",
+  "dateModified": "2025-09-30T11:02:34.317084+03:00",
+  "dateCreated": "2025-09-17T09:59:15.228203+03:00",
+  "tenderID": "UA-2025-09-17-001784-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "contractProforma",
+      "description": "SHA1:28baeb8915b7dad831876d531a3ffd55cf4da6c5;SHA2-384:b7ad400e35ac3012ae7c5728b1156d7d6872038b051af48d2e7d0c51fa0446e0d884e14690b29691e666c8de0bb35122;Antivirus: ESET Antivirus",
+      "relatedItem": "c66291507ba9455d94e213c60560b7f0",
+      "id": "585eacfb36054b5bacbf58282e00819b",
+      "datePublished": "2025-09-17T09:59:17.829815+03:00",
+      "hash": "md5:e70c453ad747e02ca933c747a61688eb",
+      "title": "Договір на закупівлю товару до 100 тис.docx",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/caaf205314ef40fb910a55ff8839cc5c?Signature=r89yUqLofTQ2jnEiKt5GTlaQsS7dy1WWTchZ0L%2FadQ4KFyrh4TVDFOMOKSLZL66ahF1C70TtTYeGH7Bk60c0Dw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-09-17T09:59:17.829815+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "description": "SHA1:499dd02583327b9aa0cc52dd0dd8ab73d0a54f0e;SHA2-384:075a7512a7ee7ed92dbcfc63737e0e35e33c8a19248dd70202817f16b490c64375f58c70d0e521071cefa20434da22a7;Antivirus: ESET Antivirus",
+      "relatedItem": "c66291507ba9455d94e213c60560b7f0",
+      "id": "6c6d62486a674fa89d850ba8416a999d",
+      "datePublished": "2025-09-17T09:59:17.829815+03:00",
+      "hash": "md5:ed7aed70b182ee69880f30b998aad6ed",
+      "title": "П. 3. Оголошення про проведення спрощеної закупівлі з вимогами до учасника.docx",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/1e1f3bb30b7d41579b0ba53d6ec1f7c7?Signature=YtQDikPtiJfKBDjNAXjDbtB6ASCuHRWQnHz7RhAuyJtMdJk7%2F8SOhNZO%2F4oapEkcXMXAytUa0Cy4TJ0wB95WCA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-09-17T09:59:17.829815+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "description": "SHA1:28baeb8915b7dad831876d531a3ffd55cf4da6c5;SHA2-384:b7ad400e35ac3012ae7c5728b1156d7d6872038b051af48d2e7d0c51fa0446e0d884e14690b29691e666c8de0bb35122;Antivirus: ESET Antivirus",
+      "relatedItem": "62885f98405443008ff7bfc66956bf6a",
+      "id": "80c82051733a4a07ae952f554dc8ead8",
+      "datePublished": "2025-09-17T09:59:17.829815+03:00",
+      "hash": "md5:e70c453ad747e02ca933c747a61688eb",
+      "title": "Договір на закупівлю товару до 100 тис.docx",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/4265c34aa1054e3e86c82acd0703805f?Signature=WNrHEmh0G0%2FtLF5DbTq2Za7Hl6vFVaj5VT%2FkSEQcTJ%2BraGJpFiPgots87Mqw0p8Lybjaj9nGrdNFwyXirARjAw%3D%3D&KeyID=52462340",
+      "documentOf": "lot",
+      "dateModified": "2025-09-17T09:59:17.829815+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "description": "SHA1:499dd02583327b9aa0cc52dd0dd8ab73d0a54f0e;SHA2-384:075a7512a7ee7ed92dbcfc63737e0e35e33c8a19248dd70202817f16b490c64375f58c70d0e521071cefa20434da22a7;Antivirus: ESET Antivirus",
+      "relatedItem": "62885f98405443008ff7bfc66956bf6a",
+      "id": "61a0297877964a2a90e1d60bd96e5be1",
+      "datePublished": "2025-09-17T09:59:17.829815+03:00",
+      "hash": "md5:ed7aed70b182ee69880f30b998aad6ed",
+      "title": "П. 3. Оголошення про проведення спрощеної закупівлі з вимогами до учасника.docx",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/e7303aa85c014a17a548c5e0df80be78?Signature=oG%2BGRpsChnGu0gABckdg8zY3wvVGsR3a7XD6prIXGhBd4IVjS9Ydkf%2FyRHWKy2A38RYfTvep5xJnjg6HVRAuBw%3D%3D&KeyID=52462340",
+      "documentOf": "lot",
+      "dateModified": "2025-09-17T09:59:17.829815+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "description": "SHA1:972c11c03edb52a0ca51a4a20af0bba6c2aa2d33;SHA2-384:bbc2086c3cc6745a2d42998eba28f91707fe2afe977d481cd4e87b7437a87e1aa6e16309642e7f5ba8ec310bf38026bf;Antivirus: ESET Antivirus",
+      "id": "c77e7449d0a9483e93642c74e6a634c7",
+      "datePublished": "2025-09-17T09:59:48.887034+03:00",
+      "hash": "md5:97100bf1fb32f1736fa6a7ac726a0f3e",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/1cc68b6906e0494cad82c62d6f88b7f8?Signature=6riUjwO%2FkHyjeokFpVUTe%2B9NHYhPbVw5qOQBwWIYRAzf5OMItxWALWAf5wGevGCHXJvyhwK57ZRgrhrelCRvDw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-09-17T09:59:49.069083+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "status": "complete",
+  "owner": "prom.ua",
+  "title": "Труба димохідна 1м оцинкована, ø150мм, товщина 0,5 мм, Коліно 90° для димоходу ⌀ 150 мм 0,5 мм оцинковане",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "open",
+  "plans": [
+    {
+      "id": "7792acd2830e4ad1a7589f41a47fe1de"
+    }
+  ],
+  "submissionMethod": "electronicAuction",
+  "awardCriteria": "lowestCost",
+  "procuringEntity": {
+    "name": "Державна установа \"Казанківська виправна колонія (№93)\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "08564044",
+      "legalName": "Державна установа \"Казанківська виправна колонія (№93)\""
+    },
+    "address": {
+      "streetAddress": "Індустріальна , 4",
+      "locality": "Баштанський район, селище Новоданилівка",
+      "region": "Миколаївська область",
+      "postalCode": "56022",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Юлія Слободянюк",
+      "email": "kbo93@ukr.net",
+      "telephone": "+380633962165"
+    },
+    "kind": "general"
+  },
+  "value": {
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true,
+    "amount": 2000.0
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "tenderPeriod": {
+    "startDate": "2025-09-23T09:53:00+03:00",
+    "endDate": "2025-09-26T09:53:00+03:00"
+  },
+  "lots": [
+    {
+      "title": "Трубу димохідну 1м оцинкована, ø150мм, товщина 0,5 мм, Коліно 90° для димоходу ⌀ 150 мм 0,5 мм оцинковане",
+      "description": "",
+      "status": "complete",
+      "id": "62885f98405443008ff7bfc66956bf6a",
+      "date": "2025-09-30T11:02:34.317084+03:00",
+      "value": {
+        "amount": 2000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "minimalStep": {
+        "amount": 10.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "guarantee": {
+        "amount": 0.0,
+        "currency": "UAH"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "2bd5436fd710422f98ff42c8afc17d5b",
+      "title": "deliveryOfGoods",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 60,
+        "type": "banking"
+      },
+      "sequenceNumber": 1,
+      "relatedLot": "62885f98405443008ff7bfc66956bf6a"
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "enquiryPeriod": {
+    "startDate": "2025-09-17T09:59:15.228203+03:00",
+    "clarificationsUntil": "2025-09-25T00:00:00+03:00",
+    "endDate": "2025-09-23T09:53:00+03:00"
+  },
+  "items": [
+    {
+      "id": "4bb3e78d63ec47b0bb332418fbc34f9f",
+      "description": "Трубу димохідну 1м оцинкована, ø150мм, товщина 0,5 мм",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 5.0,
+      "classification": {
+        "description": "Магістралі, трубопроводи, труби, обсадні труби, тюбінги та супутні вироби",
+        "scheme": "ДК021",
+        "id": "44160000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2025-10-10T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Індустріальна,4",
+        "region": "Миколаївська область",
+        "postalCode": "56022",
+        "countryName": "Україна"
+      },
+      "relatedLot": "62885f98405443008ff7bfc66956bf6a"
+    },
+    {
+      "id": "65fcb6a485d54022933867756ef460ab",
+      "description": "Коліно 90° для димоходу ⌀ 150 мм 0,5 мм оцинковане",
+      "unit": {
+        "name": "штука",
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "classification": {
+        "description": "Магістралі, трубопроводи, труби, обсадні труби, тюбінги та супутні вироби",
+        "scheme": "ДК021",
+        "id": "44160000-9"
+      },
+      "deliveryDate": {
+        "endDate": "2025-10-10T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Індустріальна,4",
+        "region": "Миколаївська область",
+        "postalCode": "56022",
+        "countryName": "Україна"
+      },
+      "relatedLot": "62885f98405443008ff7bfc66956bf6a"
+    }
+  ],
+  "noticePublicationDate": "2025-09-17T09:59:49.253872+03:00",
+  "bids": [
+    {
+      "lotValues": [
+        {
+          "value": {
+            "amount": 2000.0,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": true
+          },
+          "relatedLot": "62885f98405443008ff7bfc66956bf6a",
+          "status": "active",
+          "date": "2025-09-23T21:22:13.606559+03:00",
+          "initialValue": {
+            "amount": 2000.0,
+            "currency": "UAH",
+            "valueAddedTaxIncluded": true
+          }
+        }
+      ],
+      "tenderers": [
+        {
+          "name": "ФОП Куц Сергій Анатолійович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2734409717",
+            "legalName": "ФОП Куц Сергій Анатолійович"
+          },
+          "address": {
+            "streetAddress": "ул. Маршака б.14 кв.40",
+            "locality": "місто Кривий Ріг",
+            "region": "Дніпропетровська область",
+            "postalCode": "50089",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Куц Сергій Анатолійович",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "kutss@i.ua",
+            "telephone": "+380672302821",
+            "faxNumber": "+380564512823"
+          },
+          "scale": "micro"
+        }
+      ],
+      "status": "active",
+      "id": "d098b855dcf141fc9ba0e1b43b6b287f",
+      "date": "2025-09-23T21:22:13.606559+03:00",
+      "documents": [
+        {
+          "confidentiality": "public",
+          "title_en": "ТехХар 2000.pdf",
+          "title_ru": "ТехХар 2000.pdf",
+          "description": "SHA1: f03a559e2c37981216cc5ba21f9d9785e740f377",
+          "id": "5d9401c7a6a94ff7b98db6792950ef19",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:fc116543a4fa27e93fd247d3c8c8dabf",
+          "title": "ТехХар 2000.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/251c317b7a63480c855a126091ccb7ac?Signature=3n0Fo21iUI0g1KwOYdDxHp4%2Fi67en3O8DETiz8VF8IVZhc4BcS7%2BlVDHhViAh8sd1jd5B6FrmxLLhEFHTGIGBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ЦП 2000.pdf",
+          "title_ru": "ЦП 2000.pdf",
+          "description": "SHA1: 329c2e7112b98022627a6999bdde5f082b572bb2",
+          "id": "37037ada0efa444bba5d2d7c6ef80640",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:3a2f448cb1f33b6693084be372f16451",
+          "title": "ЦП 2000.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/21bbaf49b56946b58b10e02c9be4aa40?Signature=xZBYnatnRiLkqWCCy2flzBu6Tei9QNmSKt4imjkSLSOSTNdX4pOcS9g%2FCplX2ORHw2x1DMKKSNfpYEZ%2FzXmPCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Св-во ДержРеестр.pdf",
+          "title_ru": "Св-во ДержРеестр.pdf",
+          "description": "SHA1: 350dcb271ee6f6e0ebd6129602440503178d9774",
+          "id": "47a78cfc42834ffeb94a20da50651a29",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:0c96c77fa6f21eac5e4962d945505ec2",
+          "title": "Св-во ДержРеестр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/605a5a6fc8f1459ba2923cf9694d4d9c?Signature=mHy%2FsXVmoua%2FXJM2DVthZQvmBEYFSe93AYbWEQaXYVD4zclfQ5pHQ15GNE8T%2FbpOHmj4QZE5j9%2BssQ1d8%2B2WCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "паспорт_ код.pdf",
+          "title_ru": "паспорт_ код.pdf",
+          "description": "SHA1: f5871c277a2f69192daceb7ab5a9132f224f8a25",
+          "id": "0cccd1a20c03442d84357872719c9cce",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:3b17f322feca1454a6bc699827efe303",
+          "title": "паспорт_ код.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6386f10ebe274b29ae3518a0e28c6035?Signature=mq4sKfTYUTZn98LC0Z4T1Y0VoUEQqpDBFZttkqyMSfUZ59MBAeOKogb%2Blcb60HVVjAI5%2FbqZeHlZuLXRJ4uxBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "погодження з договором.pdf",
+          "title_ru": "погодження з договором.pdf",
+          "description": "SHA1: 3d1ca7e0ae32e9ef2cde2218b3eac4c474160f46",
+          "id": "5c076d56f3e147fc9dd842bd95b44bb9",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:152070518f22f1bcc9278e70cdbe3d24",
+          "title": "погодження з договором.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/42c377c107ae41e4b3cdc12988524053?Signature=CciqoUP%2BBX7F%2FCKRderr0ClcFAP0Djb0k9C6VInp4LF%2BZeenzXmBZ2Q6rY3YK37yPxKXa7xvdoL3qncph%2F8DBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Повноваження Куц.pdf",
+          "title_ru": "Повноваження Куц.pdf",
+          "description": "SHA1: ab466b7c58cb935515cae8280dfe1eadf92a77c2",
+          "id": "cc71b292617d47d88a82d56730f8cf30",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:4faa47aca144782ffeec60eb98259386",
+          "title": "Повноваження Куц.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7c84347e25ac404a8ce8001116ca828b?Signature=p6Zjw2q9ZpkOfSJrIlmBJYxMB%2FhcbZ97lppIAKYuD21DLf4Wt5AT9%2FNbEnlYU8Pva%2B%2FWrL%2BEbMiybCwfVc7vCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Лист сертифікація.pdf",
+          "title_ru": "Лист сертифікація.pdf",
+          "description": "SHA1: 8fdad1ac55df8a2beffc163b32a794209b2b1f8f",
+          "id": "ed617b1fa0f54c24935479491f007689",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:cad94fd005fec08d1a15b820ff62c79d",
+          "title": "Лист сертифікація.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1045bf7808294d3b89aabc25bb2f8454?Signature=WvMYDkGO4go3n%2BKtZt0rSALOyxfVRek4jo3eXO%2FdXzyqr9sdiZ8KVYgPX07uITEyg2EfofpZ9XBJ0Yaf%2BgzTBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ЛИСТ ліцензування.pdf",
+          "title_ru": "ЛИСТ ліцензування.pdf",
+          "description": "SHA1: c1cd39de993c6e841068fa1a3c449db7464e3d3a",
+          "id": "e2344ea7d35c421b8782fecd747b3b93",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:25534cd7bbe54b19570db1f114ecc4a7",
+          "title": "ЛИСТ ліцензування.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/15e08f5fa4a2400cb873eadea27cd369?Signature=Ko4xnfcQ0yCEgGEDykpqpr9Ci8kjQQyqI5L1JYdm6MLKZNWuJJ%2BN2QTPqCjUdMMYi96dCiABYAUXKdRsLrPvBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "лист навколишне середовище.pdf",
+          "title_ru": "лист навколишне середовище.pdf",
+          "description": "SHA1: a24d0dc3b19a539a9e12624cdfaef7bee2c9a101",
+          "id": "b7cdfe7bc12c4ddfb963663cbbdb619b",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:50abbd03ff20a6d19db1a898acee5aa8",
+          "title": "лист навколишне середовище.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ac28a4220b0a40bbb036d508c9574af5?Signature=wl%2B9bT%2F6AcxDNa07fstl63Zc5W1w4ahWgdeUYqi7zA91wFhFwgM8fcMoBZVWpFCn3JCB%2FcruA6YpVMn3w7trDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Лист перс.дані.pdf",
+          "title_ru": "Лист перс.дані.pdf",
+          "description": "SHA1: a165a23d563ae581d09370fc076c273132a446ad",
+          "id": "fa18605072c440cca78faf6b534aa131",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:f014db2b7b2113b735c94bb851740697",
+          "title": "Лист перс.дані.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1f8ea20b86c74ff78de0c8d3802fbc2e?Signature=5zCHQpcB4PgmchAUXn4ODmALvgm4%2FCpR3u8XesTvaxoRAbw5uw10s9ZSMdER9eg4aOygZKMT3wgWMKDchc8vAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Загальна інформація ФОП Куц С.А..pdf",
+          "title_ru": "Загальна інформація ФОП Куц С.А..pdf",
+          "description": "SHA1: fed8354726129f6ded70ee81c251eaca7790edcd",
+          "id": "d4974dcafe234e60b52c93b26ea76039",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:f3e9f0b606ff21b4cf333a0a5c58ca67",
+          "title": "Загальна інформація ФОП Куц С.А..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3b788ae74d364bc6aebc66aa21955327?Signature=mcunwDBfZISc%2BAKLT7cGU0LTi2B48tA8%2FAXOBniIZAr9HzKNzq4tZXo6AmyiHD82TvfFl06NLzKkeCgMLOv0AQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ЕдПодаток св-во.pdf",
+          "title_ru": "ЕдПодаток св-во.pdf",
+          "description": "SHA1: 0cc5308b2cac827a6cd6484d1107535468650218",
+          "id": "85d182a0476846a6b6ebb2b76708ce05",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:c2f8944d8ef129ca3abf2ba2230bd178",
+          "title": "ЕдПодаток св-во.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/19657f26e4d34e9493f72683d3e2ac0a?Signature=yXbz%2B6wOPfDrzyvkMv4YCIFywiCvzRYzWmXQbg5Ptp9PusEMexqFdSXLnj3WBHUw%2FALt3v6XbL3pC4QS%2BKGODw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Довідка НАЗК.pdf",
+          "title_ru": "Довідка НАЗК.pdf",
+          "description": "SHA1: f7ae4b8a422b40fafe0be68b74ccfbd3b2d391c3",
+          "id": "2af823d6b8094576b1a030d7f09ec337",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:321cdfcf5310e43121abf97db00273a2",
+          "title": "Довідка НАЗК.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a2a6ad27e3f44845a41ed5420baf8f0c?Signature=YHhs56lGCldZPi7hkqCdUHOCy2W%2BVXvsL%2FZZNtILuSHaO%2F%2Bt1bvOUbQhXRTpbo6mokoqBDsq5NtoS4x1NxuvDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "довідка бенефіціар.pdf",
+          "title_ru": "довідка бенефіціар.pdf",
+          "description": "SHA1: 421ac71adbbd259856f9d8c39a5b7fcbbd1940a9",
+          "id": "8fabca9a1cff4343adeae2f031a258b5",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:ad4b8dd6a33758b1eb80508d9e36f83a",
+          "title": "довідка бенефіціар.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fc0fba1e3cc443b08dc6eaec6fa7f076?Signature=UJT2BUFqHHxk3dz9oJgBCFIRKY8IB7sYur%2FaSWD94yjYEVf3CoJgNOKx%2BlxhkH0ITk5fNdNDh5MAf%2FSOho4lAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Довідка Банк 2025 ФОП Куц.pdf",
+          "title_ru": "Довідка Банк 2025 ФОП Куц.pdf",
+          "description": "SHA1: 7a94b4d2d59baf7d49cf95da335cb05dfe9b38ab",
+          "id": "34cbe15d5b3d4f6eb29ae8ee6ee8515f",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:3f49e779fd5b11f0503f3d4ccebcd7b4",
+          "title": "Довідка Банк 2025 ФОП Куц.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dae1c856538f4438b54f21b7e08aa37d?Signature=XenfU3SxAK%2BF1LuKUboL80hk4RKx5CsjRKEhBa%2FenwRDSw0HBewYC%2F%2BX%2FD7wl4rGz%2BCxffkGQVi71q3X9RQ0DA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ГарЛист торгівля людьми та дитяча праця.pdf",
+          "title_ru": "ГарЛист торгівля людьми та дитяча праця.pdf",
+          "description": "SHA1: 1b080f592d3f1050fd3202744a2a8b88e0b5125e",
+          "id": "e9222b39f17a45e1834d1c03db45255b",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:5f1a770041702bf917245b215c9d81c4",
+          "title": "ГарЛист торгівля людьми та дитяча праця.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4d5ee93145704d6fb7f250049cc5299d?Signature=lfboj4aw9LvMdWai5xBLQ1er8kEwJSaAs1v3KvnVIdgQSHtY13yyPK65banw3g5PWK0cKjTN5%2BFNG9m20M3YAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ГарЛист окупов.тер..pdf",
+          "title_ru": "ГарЛист окупов.тер..pdf",
+          "description": "SHA1: 4f1048b600f49fcd1134e0bdff019a54025853db",
+          "id": "9f87190878f94d938b6f2b5311cf7507",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:366474812c236640abe85ff8c265c13e",
+          "title": "ГарЛист окупов.тер..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1d0de30519d945208695186960e34f49?Signature=JktcXv5enxyuU%2Bd%2FVXUDmzBcaN8AhsJVx5Hf%2FUNIYwUC9AOq5wGsbebBflOgyEyFu3iNWpAvwyKCaxLf4IBaCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ГарЛист 14.15.pdf",
+          "title_ru": "ГарЛист 14.15.pdf",
+          "description": "SHA1: c9b9043ea5573b9cb0df8c5175dd1b8ea33b7880",
+          "id": "865c3d140654467f97457209e4804899",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:ced8c7f397950aa8395756a011ddee75",
+          "title": "ГарЛист 14.15.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0fe93fa31e874109a88c0fa0d1fd1455?Signature=Id363VdqabdDMcCfsp7auwAdUy5MYq9BopvL4vjGiCIOPA5mzh6vINbwkss5NURpNH7F0%2FKWczRi%2B%2BJ1WvbAAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ГаранЛист  Про санкціі.pdf",
+          "title_ru": "ГаранЛист  Про санкціі.pdf",
+          "description": "SHA1: 92ecad3d5e749cc15a9ff8ec675448e825f2c0c6",
+          "id": "4fe66759400c47e0af9655298070d032",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:50a6b61319637094ee7d401dd43d7167",
+          "title": "ГаранЛист  Про санкціі.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4662b7e92bcc4277854fb72d7e38cab9?Signature=M%2F5HEzHRlG0cDqanC0ZJa5U0LvxIBxTL4rirGPhkwWmmftd5jXp3NCIDFSuviXffn%2FcKvqM42nMDV4gm%2FlbYAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "гар.лист екон.санкції.pdf",
+          "title_ru": "гар.лист екон.санкції.pdf",
+          "description": "SHA1: fb7efaec39307e87bfad1e1e0e1ab49a31bc0bac",
+          "id": "6c4d2d0356bf4558ba32c2453b2275e2",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:6d847a255d7c9924028dafe97968b962",
+          "title": "гар.лист екон.санкції.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8feba1fef460405f8cf26276a247ec14?Signature=EYPDqIrA08dI4hiFr1Mwxb2LxNXoKItoxCazQWGaRSqiQiJCdEG%2FReanJssCYjGDqfCRH2%2BmYfE9XFq7qFHrAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "гар.лист відносини 236.pdf",
+          "title_ru": "гар.лист відносини 236.pdf",
+          "description": "SHA1: 4d3aefd5a426ec500dff4382c01a2512157b8b05",
+          "id": "e2c02de108494e919ad80144362c6a85",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:3e197bc808d84d6a18301dcffa1a40b6",
+          "title": "гар.лист відносини 236.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/319a9f235a314db492196641790e85e6?Signature=hv9sC9uuofY1cJntX%2Bmg9mFPVOswjnm72jqcp%2FlDKdb5ZSYbEgxaLJ0okiK%2BkyEm7dQBQSM1UTEGpD9p3seGCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Витяг Куц С.А..rtf",
+          "title_ru": "Витяг Куц С.А..rtf",
+          "description": "SHA1: 948c9ed983dd37e04fce2f4606e7eeac24108f41",
+          "id": "a743aaa46d834b3193e30b9a82ace585",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:c7cb607e5e5a3b9d993f4c3732dff822",
+          "title": "Витяг Куц С.А..rtf",
+          "format": "application/rtf",
+          "url": "https://public-docs.prozorro.gov.ua/get/764930faef4e4a6babc92c8a767ebce4?Signature=UGaWzIbSBX7GEX9Aq%2Ba%2BixTRoNANBjBk0Nhn9x%2BDryTfFC7WPU%2FUkP7tDVs3jd7b%2FFMufRrit1kA%2BDKNYVokBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Витяг з реестру Платників ЕП.pdf",
+          "title_ru": "Витяг з реестру Платників ЕП.pdf",
+          "description": "SHA1: e1289ee1ffc63aabfa345d69bd7a2c3e7e484ee3",
+          "id": "9a024c70492a42f49f0cbbc9e3899f45",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:c478de1fc1c99c44cb53d82e1054663d",
+          "title": "Витяг з реестру Платників ЕП.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/76f256afa8fc421d8ff9fc804ff329f2?Signature=x2pl0zaYyGu9dX4H4z27M8kT2KoYnZspkui0Jn56cFzpmS4WiYcLBWps6W8FADHlNlBSdqyV%2BXhk1Hr5kTB9Dg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "2734409717_21082025.pdf",
+          "title_ru": "2734409717_21082025.pdf",
+          "description": "SHA1: e0062ea76d0a9aa7c283908b0c3622fd5c957fb6",
+          "id": "a3548594715342e5a74a21aeb5074c53",
+          "datePublished": "2025-09-23T21:20:46.332788+03:00",
+          "hash": "md5:7d6b40442011d786ecbeee26c8a93d76",
+          "title": "2734409717_21082025.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f87e34f508c44b1e99fa3708b35b1467?Signature=TnktikGcwpBCJ7qFiuOiydKz%2BY5MFhT7tBGlU26oIhA9oUbgQZ9VH6WWklqRZGFZb%2BG2ej8CRU16lqy2eEaXAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:20:46.332788+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "documentType": "proposal",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 55ba670e7d5064fe8b1946b598b289242741821e",
+          "id": "60ac47ab0a1447999680a94196d0b69e",
+          "datePublished": "2025-09-23T21:22:12.079631+03:00",
+          "hash": "md5:8156a2250c57102c30c121241ca44bf7",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/8758aedc2e994967bf8ccae30ee56feb?Signature=euoVsolNEyf%2B8JzyLtgNBKuv2iGvn8590jtXDy8A7sW1%2BrD2ZufV7EKdlCjg4hAZ%2BMRh646MCpfNzYuILQItDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-23T21:22:12.079631+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "Довідка НАЗК.pdf",
+          "title_ru": "Довідка НАЗК.pdf",
+          "description": "SHA1: f7ae4b8a422b40fafe0be68b74ccfbd3b2d391c3",
+          "relatedItem": "62885f98405443008ff7bfc66956bf6a",
+          "hash": "md5:321cdfcf5310e43121abf97db00273a2",
+          "title": "витяг",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b36666c6893c40dfb52cb107f7ca7acc?Signature=vi%2FIZ9XtUKOyHQaoUUOuSVUp%2FRFhvSoj5I7fIQ0jy181hugLNAkCUK959nWRBBDeJsGc%2BaAE1imMHOXFr4KEAA%3D%3D&KeyID=52462340",
+          "documentOf": "lot",
+          "language": "uk",
+          "id": "9020b703ef694e0b969c5fd07966ea27",
+          "datePublished": "2025-09-26T20:35:56.723801+03:00",
+          "dateModified": "2025-09-26T20:35:56.723801+03:00"
+        },
+        {
+          "confidentiality": "public",
+          "documentType": "proposal",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 35ac27bde350ec4ad672e308c09cb79bc451b7ba",
+          "id": "60ac47ab0a1447999680a94196d0b69e",
+          "datePublished": "2025-09-26T20:37:52.286753+03:00",
+          "hash": "md5:9c3cd73f24b7c94a8c433a69c14059ab",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d3f91670b4ed42949e5dfc787b572d80?Signature=YahPvuqVNOqFRyvcMKCeQQ2%2Bq8WsIbeItJDTie7mEoHzPhHa4pu66KjkRZwI2Zl9oX0vw4Tk5OVFsK%2BZxq5ODQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-26T20:37:52.286753+03:00",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "title_en": "ЦП 2000.pdf",
+          "title_ru": "ЦП 2000.pdf",
+          "description": "SHA1: 329c2e7112b98022627a6999bdde5f082b572bb2",
+          "relatedItem": "62885f98405443008ff7bfc66956bf6a",
+          "hash": "md5:3a2f448cb1f33b6693084be372f16451",
+          "title": "цінова пропозиція",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/14766b988b614e20b8fac77ccf8b178b?Signature=tgStGtJ%2FuYgz95MmJ%2BdRyZKuTsVZag%2B8ERjfwmnjbzJIy8gwYrhgVdC2kpG75Jexl0VP9UeB5TGqJt%2FT2T7XDg%3D%3D&KeyID=52462340",
+          "documentOf": "lot",
+          "language": "uk",
+          "id": "6f9b8ce43e164da6a8c9a16e1bf6ab7c",
+          "datePublished": "2025-09-26T20:57:06.118908+03:00",
+          "dateModified": "2025-09-26T20:57:06.118908+03:00"
+        },
+        {
+          "confidentiality": "public",
+          "documentType": "proposal",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: d285f7b5f233c8f721cfa01575e175386f29a331",
+          "id": "60ac47ab0a1447999680a94196d0b69e",
+          "datePublished": "2025-09-26T20:59:01.486738+03:00",
+          "hash": "md5:b7456d76cb97f0a84e848250bfc6cac3",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d0143966e4e84c2fadfcdbed0a46a332?Signature=eHdV00sSoTsaXLzfvI9vuz5z6uDvyx9ewPUUUJ95yAz7kQct%2FWVNczhsBh5GJTNLXTT2f%2BaTy7pDq5b7kThfCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-26T20:59:01.486738+03:00",
+          "language": "uk"
+        }
+      ],
+      "items": [
+        {
+          "id": "4bb3e78d63ec47b0bb332418fbc34f9f",
+          "description": "Трубу димохідну 1м оцинкована, ø150мм, товщина 0,5 мм",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 5.0,
+          "relatedLot": "62885f98405443008ff7bfc66956bf6a"
+        },
+        {
+          "id": "65fcb6a485d54022933867756ef460ab",
+          "description": "Коліно 90° для димоходу ⌀ 150 мм 0,5 мм оцинковане",
+          "unit": {
+            "name": "штука",
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "relatedLot": "62885f98405443008ff7bfc66956bf6a"
+        }
+      ],
+      "submissionDate": "2025-09-23T21:22:13.606559+03:00"
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2025-09-26T09:53:00.045617+03:00",
+    "endDate": "2025-09-29T09:25:28.745723+03:00"
+  },
+  "awards": [
+    {
+      "milestones": [
+        {
+          "id": "9bfab53ed1cb42f8b3ee5a9153e102a5",
+          "dueDate": "2025-09-27T14:37:21.765631+03:00",
+          "description": "Згідно пп.2 п. 16.2  оголошення про проведення спрощеної закупівлі пропозиція учасника повинна бути підписана Кваліфікованим електронним підписом (КЕП)\r\nУчасником пропозиція підписана Удосконаленим електронним підписом (УЕП).\r\n\r\nДля усунення зазначеної невідповідності Учаснику необхідно подати пропозиція учасника  підписану Кваліфікованим електронним підписом (КЕП).\r\n",
+          "date": "2025-09-26T14:37:21.765631+03:00",
+          "code": "24h"
+        }
+      ],
+      "id": "128811f5a6f04713b379b347b88c20af",
+      "status": "active",
+      "date": "2025-09-29T09:25:28.745723+03:00",
+      "value": {
+        "amount": 2000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Куц Сергій Анатолійович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2734409717",
+            "legalName": "ФОП Куц Сергій Анатолійович"
+          },
+          "address": {
+            "streetAddress": "ул. Маршака б.14 кв.40",
+            "locality": "місто Кривий Ріг",
+            "region": "Дніпропетровська область",
+            "postalCode": "50089",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Куц Сергій Анатолійович",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "kutss@i.ua",
+            "telephone": "+380672302821",
+            "faxNumber": "+380564512823"
+          },
+          "scale": "micro"
+        }
+      ],
+      "bid_id": "d098b855dcf141fc9ba0e1b43b6b287f",
+      "lotID": "62885f98405443008ff7bfc66956bf6a",
+      "documents": [
+        {
+          "confidentiality": "public",
+          "description": "SHA1:48b07f49da89ae774886e117b9bee3aa77c8c32f;SHA2-384:4c732c6f6f169d29a52ce4a14a2a7ce10da26bacd443476f5684d4ab5dbbec3bfa1b143b0487387f7ef59b25b0254f6a;Antivirus: ESET Antivirus",
+          "id": "3ca7aa094d704bfaade46498ae566394",
+          "datePublished": "2025-09-29T09:24:56.408677+03:00",
+          "hash": "md5:18b2b276c009a834d39f58d9a9839fbf",
+          "title": "Протокол визначення переможця закупівлі.docx",
+          "format": "text/plain",
+          "url": "https://public-docs.prozorro.gov.ua/get/485371c2ace447fba00f35f000f37019?Signature=EecJH8rM8VgH4BU%2B8N%2B%2B%2BY0pCxZaSlXaeevQ3GhRzomAaQEC3%2BVY4QRLaY6GgtFK9bzYOf8nwhAm%2Fck0g0xHBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-29T09:24:56.590649+03:00",
+          "author": "tender_owner",
+          "language": "uk"
+        },
+        {
+          "confidentiality": "public",
+          "documentType": "notice",
+          "id": "3f836ca56f154234ac463849061ee6ca",
+          "datePublished": "2025-09-29T09:25:28.573129+03:00",
+          "hash": "md5:f2dbce220b9715a4a82a5d603f68dea2",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/f4fb1e3f2f3c4e6a966ad3405782a2e8?Signature=HD%2FqNxHssuPi%2BLEfDKSalsQWalxpJNQ%2FLFD%2FAkxGM2vCY0uqu68%2Fm%2FyArDzk86rdyieezcwWwn8GF4IHpCehAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-09-29T09:25:28.573129+03:00",
+          "author": "tender_owner",
+          "language": "uk"
+        }
+      ],
+      "period": {
+        "startDate": "2025-09-26T09:53:00.045617+03:00",
+        "endDate": "2025-10-04T00:00:00+03:00"
+      },
+      "qualified": true,
+      "complaintPeriod": {
+        "startDate": "2025-09-29T09:25:28.745723+03:00",
+        "endDate": "2025-10-02T00:00:00+03:00"
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "3cdcac5704b9458c8d4c4cac6fd1569e",
+      "status": "active",
+      "awardID": "128811f5a6f04713b379b347b88c20af",
+      "date": "2025-09-30T11:02:34.317084+03:00",
+      "contractID": "UA-2025-09-17-001784-a-a1",
+      "value": {
+        "amount": 2000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 2000.0
+      }
+    }
+  ],
+  "id": "c66291507ba9455d94e213c60560b7f0"
+}

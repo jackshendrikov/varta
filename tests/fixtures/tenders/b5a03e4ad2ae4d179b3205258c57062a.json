@@ -1,0 +1,427 @@
+{
+  "title": "Картопля, горох сухий колотий",
+  "documents": [
+    {
+      "id": "76e66a1e17664f37b779f36a43f9f280",
+      "hash": "md5:58edac20fc5776e8fa985fd048a2db48",
+      "documentType": "biddingDocuments",
+      "title": "Документація на проведення спрощенної закупівлі Картопля.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/37675dbb438f476989cd58226d1984aa?Signature=dWHDYbrM4q0zHc7qy%2F3JNVMhg9c5ZlHx%2FNCBOFj3R4f4wWF7VxsJtBMufBnXX8EJdYJ%2Fx8JyPn4btL55sc8BBg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-01T12:15:52.599881+02:00",
+      "dateModified": "2022-02-01T12:15:52.599910+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "6dff80041d4d46faa0a19e73c279ea10",
+      "hash": "md5:01ce0092a95a65c53d4277e85fe22a0b",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/651bcb59728a4d728039f155be09e012?Signature=xYrFTrrQmrw57hhmCC8%2Ftsk%2FQg7B9O9UR2fyZJP6r66C9Ddsjbb9%2FqT0vZLFeK1RiBfo0l6HuvisGWuzK8tVCw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-01T12:16:23.855317+02:00",
+      "dateModified": "2022-02-01T12:16:23.855335+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-02-21T09:09:04.019480+02:00",
+  "dateModified": "2022-02-21T09:09:04.019480+02:00",
+  "tenderID": "UA-2022-02-01-002634-c",
+  "owner": "public-bid.com.ua",
+  "procurementMethodRationale": "simple",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "56e78af1917645519621ff1796b18f3d",
+      "title": "deliveryOfGoods",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "banking"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "cff62bfbf1d7421883b2210ab2aafefd"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "be90eb6575cade630ccdc58c149fa1a0",
+      "description": "Картопля",
+      "quantity": 5000.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Зернові культури та картопля",
+        "scheme": "ДК021",
+        "id": "03210000-6"
+      },
+      "unit": {
+        "name": "кілограми",
+        "code": "KGM"
+      }
+    },
+    {
+      "id": "47bea05de9d5320168a9bd32148262ab",
+      "description": "горох сухий колотий",
+      "quantity": 80.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Зернові культури та картопля",
+        "scheme": "ДК021",
+        "id": "03210000-6"
+      },
+      "unit": {
+        "name": "кілограми",
+        "code": "KGM"
+      }
+    }
+  ],
+  "value": {
+    "amount": 77928.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-02-01T12:15:51.974400+02:00",
+    "endDate": "2022-02-07T12:08:00+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-02-07T12:08:00+02:00",
+    "endDate": "2022-02-10T12:08:00+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2022-02-10T12:11:00.065342+02:00",
+    "endDate": "2022-02-11T11:44:46.802430+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ФОП Гейсман В.Є.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "1826431177",
+            "legalName": "ФОП Гейсман В.Є."
+          },
+          "address": {
+            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "locality": "Одеса",
+            "region": "Одеська область",
+            "postalCode": "65091",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Гейсман Василь Євгенович",
+            "email": "gejsmanv@gmail.com",
+            "telephone": "+380674804980"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-07T12:39:27.120693+02:00",
+      "id": "2736c0cbd80a40508d28d2a7597b0f29",
+      "status": "active",
+      "value": {
+        "amount": 77912.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "9277be7c47fe49ddac0f96739c39dc0d",
+          "hash": "md5:d5d1a0f6c8b556675bdd8ee862653740",
+          "title": "Цінова пропозиція.pdf",
+          "title_en": "Цінова пропозиція.pdf",
+          "title_ru": "Цінова пропозиція.pdf",
+          "description": "SHA1: 2bf432f182cdbf56871963b0ae8e7fc064eb0a1c; SHA2-384: e8cdccdb6c74df6b7e90a76ea82e851e8cebb45b24877d7dc78ca288f22f619049ea06af351a76a3c05e7d105aa12f0f; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d5a833c79b014c8384f597f2ff92c346?Signature=7ox64xJ5DDUCWjq4RCLqvJH5nobWnZ6kZ0w5UJnK5jIbO6JUKKdABaFS7wax9B5pBsSZsMtLqjtiGGs7%2B%2BjXAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T12:39:27.120693+02:00",
+          "dateModified": "2022-02-07T12:39:27.120693+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ec798c71ce26454286ab747ced8faa30",
+          "hash": "md5:ab5c9c1245a82dedaafda40de0c43683",
+          "title": "кваліфікаційні вимоги.pdf",
+          "title_en": "кваліфікаційні вимоги.pdf",
+          "title_ru": "кваліфікаційні вимоги.pdf",
+          "description": "SHA1: 113c4a422c1819c6b8390d883862376c403d6f78; SHA2-384: 01e2fbd5bc5aa489fd38c3dd07102ab3111abc3bbd9b96e22d68f3d7e03b1a6f8a2bf2645e2494758ccf837e2c7e2261; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a47f94b3337a4f3ba276eb65fdaa495a?Signature=RhPB%2Fjw9p2U4YOItIYUVLrsU1N9cfsZSBaOU%2BclzM6LlRhrG6%2BxQM%2FDNocvTZTJf24%2FUabA%2B%2BbsIgraD1N6vAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T12:39:27.120693+02:00",
+          "dateModified": "2022-02-07T12:39:27.120693+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "cc70323409ae409f8552f29d20c17c0f",
+          "hash": "md5:adc6d39f32cfd0602423fe5153720a1c",
+          "title": "Технічна частина.pdf",
+          "title_en": "Технічна частина.pdf",
+          "title_ru": "Технічна частина.pdf",
+          "description": "SHA1: c717e4a7eca74fbffde7b55db5721898f990ea7f; SHA2-384: eb65a86df59598c1d7f363582f19d819f8ae060f7630f1a22294206616be14fa0c9a1bf5dd02e28618238fec276fac0b; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ea060e03e8ea42b3855ee21b0ad8ae48?Signature=85Q7hin9si7eUTq41sHynhHOCaMVWG%2BcR2oCjmIeLjfFlgXu1qpn9nAx3rVZWf5yHsU9%2Btol%2FlEoLU39aVh0Cw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T12:39:27.120693+02:00",
+          "dateModified": "2022-02-07T12:39:27.120693+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "f48848854b8740a18741c72082a8bfcd",
+          "hash": "md5:eb54ea7a91b01aecb21b7bc92035c3c7",
+          "title": "Проект договора.pdf",
+          "title_en": "Проект договора.pdf",
+          "title_ru": "Проект договора.pdf",
+          "description": "SHA1: f6537685a1982fb7fa7d79b30dd99187a596b0f8; SHA2-384: d43552f9699f9bb6b0b96a3d3f639b697ac602583f1656601080bdf34791d1f8a7d5fc32a226204be3b5d91672d19acb; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bb778df7fca54894ab02a6af31d77d20?Signature=qYOFaGFRsrKTrZ3mcBh2a084m8ih5wAbrbHKy%2FMQQ%2BuISyQw3oOa%2Bf3J5bOXRTZ4DE%2BTsYGVf0v522D7L7F0Aw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T12:39:27.120693+02:00",
+          "dateModified": "2022-02-07T12:39:27.120693+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d265a1b0c66749df8111f9fce9352561",
+          "hash": "md5:77c15e8973aad41efec4afcfd637036e",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: be0803db954b36e8ac87e262a1766472b5c97c01; SHA2-384: 3f3d88cb434449574911fb16bc7e068dbc7fd31df458038e8bd165b066c29963c35c9679893ad761e012bf702bfd5450; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/94f80f62f19c4641b850e9d11ae1eeaf?Signature=Iz5IDWZ%2BAa56nV0RTQda985bzPVFDlep4LXQWLIw78Rr8Wc4JFJqs0%2F8pFbzoe8UAMDtzNj5DlgwkOjoJXVZAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-07T12:40:34.855208+02:00",
+          "dateModified": "2022-02-07T12:40:34.855208+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНА УСТАНОВА \"ГЕРІАТРИЧНИЙ ДІМ МИЛОСЕРДЯ ІМЕНІ СВЯТОГО ЦІЛИТЕЛЯ ПАНТЕЛЕЙМОНА\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "26343097",
+      "legalName": "КОМУНАЛЬНА УСТАНОВА \"ГЕРІАТРИЧНИЙ ДІМ МИЛОСЕРДЯ ІМЕНІ СВЯТОГО ЦІЛИТЕЛЯ ПАНТЕЛЕЙМОНА\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ГЕРОЇВ КРУТ, будинок 12",
+      "locality": "місто Одеса",
+      "region": "Одеська область",
+      "postalCode": "65080",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Терещенко Тетяна Костянтинівна",
+      "email": "stpanteleymon@dpsp.omr.gov.ua",
+      "telephone": "0487661750"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "a2b199c9506d46cdb167694ed8aeeb91",
+      "status": "active",
+      "date": "2022-02-11T11:44:46.802430+02:00",
+      "value": {
+        "amount": 77912.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Гейсман В.Є.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "1826431177",
+            "legalName": "ФОП Гейсман В.Є."
+          },
+          "address": {
+            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "locality": "Одеса",
+            "region": "Одеська область",
+            "postalCode": "65091",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Гейсман Василь Євгенович",
+            "email": "gejsmanv@gmail.com",
+            "telephone": "+380674804980"
+          },
+          "scale": "sme"
+        }
+      ],
+      "documents": [
+        {
+          "id": "64d47f65afcd4b769ec9f7a45888bb85",
+          "hash": "md5:c4ff90ecd373091e222db2d26fb6f015",
+          "documentType": "notice",
+          "title": "Протокол 16.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f28dd626a9ef48a9a4295b42bb2cacb4?Signature=KzwrLZJCkJrQwZyl94rqDWNsnE8UnTR3Jp00N%2Bbqspktorgua9cLfoGN9el16J0AcsRQF9AX2VopdZizffRUDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-11T11:43:40.313921+02:00",
+          "dateModified": "2022-02-11T11:43:40.313921+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "6ee118a82fd9445dbcdb54c33f34108b",
+          "hash": "md5:067396ec12150c24b0575c553e68e787",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e0dec67ee91c46a5998c226e74fe0682?Signature=GUc8lZd4hKx5sa%2F20zz2Cd9ToSSbrgguv7ReSza4T8yGnT8bdT6CQ3AqZn7B6JXwftEX352kccX3yxKexNdqAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-11T11:44:21.231316+02:00",
+          "dateModified": "2022-02-11T11:44:21.231316+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "2736c0cbd80a40508d28d2a7597b0f29",
+      "complaintPeriod": {
+        "startDate": "2022-02-11T11:44:46.802430+02:00",
+        "endDate": "2022-02-16T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "83f0f550ff6c4ac5b8930d2e22744093",
+      "contractID": "UA-2022-02-01-002634-c-c1",
+      "contractNumber": "9",
+      "title": "Картопля, горох сухий колотий",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-18T09:05:00+02:00",
+        "endDate": "2022-12-31T09:05:00+02:00"
+      },
+      "dateSigned": "2022-02-18T09:00:59+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Гейсман В.Є.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "1826431177",
+            "legalName": "ФОП Гейсман В.Є."
+          },
+          "address": {
+            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "locality": "Одеса",
+            "region": "Одеська область",
+            "postalCode": "65091",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Гейсман Василь Євгенович",
+            "email": "gejsmanv@gmail.com",
+            "telephone": "+380674804980"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-21T09:09:04.019480+02:00",
+      "value": {
+        "amount": 77912.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 77912.0
+      },
+      "awardID": "a2b199c9506d46cdb167694ed8aeeb91",
+      "documents": [
+        {
+          "id": "5211e537c0c9498a8181d7a3b8d7b02e",
+          "hash": "md5:df3030434144cd826c013858f61c1bad",
+          "documentType": "contractSigned",
+          "title": "Дог 9.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e46a002eaa5f49168531298e5281e046?Signature=%2BfU03Zbws%2FiXiimx32J2%2B4aSR28%2B9r9RZ73l3fJCAklbTBEjl8xA8hiI9oAmu17I%2BQao7Nhj3A1mC8NP9bJTAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-21T09:08:02.532118+02:00",
+          "dateModified": "2022-02-21T09:08:02.532137+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e2960ad934f642618ecb411349e13531",
+          "hash": "md5:3c42ccda1c4c01d5b92555e29df99302",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0b87025bf19c485eb80ec9c46e59121a?Signature=tq1qRuf9P1rFyDBYL2QUy8WADcNgt7GcXS9s0jh%2FVxNHjsCQgoB1y8yJomI%2FeSIXxj4jJjrZy5fXPHEKR%2FvNCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-21T09:08:44.732128+02:00",
+          "dateModified": "2022-02-21T09:08:44.732155+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "be90eb6575cade630ccdc58c149fa1a0",
+          "description": "Картопля",
+          "quantity": 5000.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Зернові культури та картопля",
+            "scheme": "ДК021",
+            "id": "03210000-6"
+          },
+          "unit": {
+            "name": "кілограми",
+            "code": "KGM"
+          }
+        },
+        {
+          "id": "47bea05de9d5320168a9bd32148262ab",
+          "description": "горох сухий колотий",
+          "quantity": 80.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Зернові культури та картопля",
+            "scheme": "ДК021",
+            "id": "03210000-6"
+          },
+          "unit": {
+            "name": "кілограми",
+            "code": "KGM"
+          }
+        }
+      ]
+    }
+  ],
+  "minimalStep": {
+    "amount": 389.64,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2022-02-01T12:15:51.977746+02:00",
+  "id": "b5a03e4ad2ae4d179b3205258c57062a"
+}

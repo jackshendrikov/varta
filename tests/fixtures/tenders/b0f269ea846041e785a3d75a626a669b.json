@@ -1,0 +1,283 @@
+{
+  "title": "Дизельне паливо ",
+  "documents": [
+    {
+      "id": "856ba6b3e2dd4e4b8b9e650620b8e8c5",
+      "hash": "md5:ac9820a2f3079edff79139e40bd445fe",
+      "title": "ПРОТОКОЛ.pdf",
+      "description": "SHA1:acda43379a1cbf2b2e4e44e1e7c8bfb31e4f1f82;SHA2-384:8c6c2807461bfce30bc7252340bb2569885e323b7a105016c7c4f52cb2a49f2e247bc112a448bf611f234ce292ecc678;Antivirus: ESET Antivirus",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/ce5999b7f8df45fea330aee75d44bde3?Signature=d5zqKoQKZIhLjgMuoNafsnRmy7zK1SmRDJj%2B0ZoDLB94iUCp%2BL2m7SYUQvKRB6r9GILmF%2B%2B5ZufOlQH5j7vSDQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-20T12:28:08.825639+02:00",
+      "dateModified": "2022-01-20T12:28:08.825671+02:00",
+      "relatedItem": "b0f269ea846041e785a3d75a626a669b",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "aa52236dba8f4fb397055603ea191e74",
+      "hash": "md5:286d115fa68028798bf120012e7a6feb",
+      "title": "sign.p7s",
+      "description": "SHA1:80a8c3da62549d4c42998603fd6c55cc03b8fad1;SHA2-384:60b62259c3e9deac2971e32b160f857e2d6ed51248d633a921139bfbe0a2ae8915cbb251254aaa1542df29ef032072b3;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/8ca9e4823d1447efaf706b7d86c8e534?Signature=jy3jNRows1Aiww3HDE2PbXAMUhxgWFH22YkoUZx3KXsXtcX9UFoqj79fkX8Yc%2B6WUe8G8%2B7piYhmaY0gP8YhDw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-20T12:29:35.092336+02:00",
+      "dateModified": "2022-01-20T12:29:35.092365+02:00",
+      "relatedItem": "b0f269ea846041e785a3d75a626a669b",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-02-02T07:55:51.293083+02:00",
+  "dateModified": "2022-02-02T07:55:51.293083+02:00",
+  "tenderID": "UA-2022-01-20-004499-b",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "c5659949e7e8487f86124a20f07e2d8e",
+      "title": "deliveryOfGoods",
+      "description": "Джерело фінансування: місцевий бюджет ",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 3,
+        "type": "banking"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "a1791f2322284c1982d17305caaf7e28"
+    }
+  ],
+  "value": {
+    "amount": 284760.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procuringEntity": {
+    "name": "ВІДДІЛ ОСВІТИ, КУЛЬТУРИ, СПОРТУ ТА ТУРИЗМУ ВИКОНАВЧОГО КОМІТЕТУ ПРИШИБСЬКОЇ СІЛЬСЬКОЇ РАДИ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "44559843",
+      "legalName": "ВІДДІЛ ОСВІТИ, КУЛЬТУРИ, СПОРТУ ТА ТУРИЗМУ ВИКОНАВЧОГО КОМІТЕТУ ПРИШИБСЬКОЇ СІЛЬСЬКОЇ РАДИ"
+    },
+    "address": {
+      "streetAddress": "вул. Центральна, будинок 46",
+      "locality": "Кременчуцький р-н, село Пришиб",
+      "region": "Полтавська область",
+      "postalCode": "39750",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Алла Тарасова",
+      "email": "pryshyb_osvita.byh@ukr.net",
+      "telephone": "+380972168889"
+    },
+    "kind": "authority"
+  },
+  "status": "complete",
+  "items": [
+    {
+      "id": "11d9fcf2b30f4ec5904c6a346012075f",
+      "description": "Дизельне паливо ",
+      "quantity": 10500.0,
+      "classification": {
+        "description": "Дизельне паливо",
+        "scheme": "ДК021",
+        "id": "09134200-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "АЗС в радіусі 35 км від місцезнаходження замовника",
+        "locality": "Кременчуцький р-н",
+        "region": "Полтавська область",
+        "postalCode": "39750",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "awards": [
+    {
+      "id": "d838e6b26fa048d4ad60aa09c3caed70",
+      "status": "active",
+      "date": "2022-01-20T12:35:01.146366+02:00",
+      "value": {
+        "amount": 284760.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАДЕЖДА 1988\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43895048",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАДЕЖДА 1988\""
+          },
+          "address": {
+            "streetAddress": "вул.Зіньківська будинок 19Б",
+            "locality": "місто Полтава",
+            "region": "Полтавська область",
+            "postalCode": "36009",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Крачко О.Г.",
+            "telephone": "+380532697070"
+          },
+          "scale": "sme"
+        }
+      ],
+      "qualified": true,
+      "documents": [
+        {
+          "id": "25a14c84008042eebc8fc43dc0e242ff",
+          "hash": "md5:192addc8d70ba00251234c76929d293c",
+          "title": "3. Рішення  Про намір укласти договір.pdf",
+          "description": "SHA1:b986db51b0dedec5f3eb8296060e13b5a08fe89d;SHA2-384:71c950407a591500126c3e1fe512fff1e28c075b5353e74bf3db605657faf819e7b11fa500d392695da72f6fc0616a9a;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4a41b5c3b5ba4f7598de3929e39c9dbb?Signature=e7VC1%2BM8oJ42iBRiboXL9QOUsl3d9NJFVjqh6t9gBfkgfh%2FDO27A9j29ydBnWs4vwAVsrN70aVpjSTHqTUPnBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-20T12:31:06.228691+02:00",
+          "dateModified": "2022-01-20T12:31:06.609931+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ef39db4deda547889e5ce877a9c4a58d",
+          "hash": "md5:a63bd4fda4df71eac57e59e3ce4fa0b7",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/8bf509ceb6da48548f9fe9e1c7d81339?Signature=YURY08IqnjfmmMio2xA3DWb%2Fl4hODdV0xSCJZg%2FqMJGJ3wtm%2F%2BpcytZ3f2jTqjBKTxSDPKA%2BaQrUQWIXr0jEBQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-20T12:35:00.972369+02:00",
+          "dateModified": "2022-01-20T12:35:00.972369+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-01-20T12:35:01.146366+02:00",
+        "endDate": "2022-01-31T00:00:00+02:00"
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "544b1e56947a4721a942cc36bfbd08f8",
+      "contractID": "UA-2022-01-20-004499-b-b1",
+      "contractNumber": "№ 17",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-02-01T13:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАДЕЖДА 1988\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43895048",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"НАДЕЖДА 1988\""
+          },
+          "address": {
+            "streetAddress": "вул.Зіньківська будинок 19Б",
+            "locality": "місто Полтава",
+            "region": "Полтавська область",
+            "postalCode": "36009",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Крачко О.Г.",
+            "telephone": "+380532697070"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-02T07:55:51.293083+02:00",
+      "value": {
+        "amount": 284760.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 237300.0
+      },
+      "awardID": "d838e6b26fa048d4ad60aa09c3caed70",
+      "documents": [
+        {
+          "id": "8f4ae9dde3844fd3a6699ad06d4d1f8b",
+          "hash": "md5:d7b66b0ff4bf84c3e1d7b193321f47d9",
+          "title": "17.pdf",
+          "description": "SHA1:c4e44436855328a877d3613c97f042b639fff3f3;SHA2-384:617b0cdbb195824bd90d70084e2a774c88f01aab3e5dcd101d5e9a3eed5ccaccfdec85c5b2ce557e5e0cfe2e717bc3fc;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8348dda46d35494c8136eb08171e008e?Signature=ItbtI0wBVPaF8prXA7AaxAXN2sz691u2ENTrk1kqKONyYpYFeTLaPt%2FZmH6ycCCNKzGLnM8lFwwHPoz9bJvECg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-01T23:29:09.729672+02:00",
+          "dateModified": "2022-02-01T23:29:09.729691+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "2b2f5edaab7140daabd105ea06c6ce6b",
+          "hash": "md5:5d1cfb4ae8cdf00cee4f1783ca0fff93",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/92b3dceca107442a90b9096f008ecca7?Signature=QZXeQmX6rUyDnoe2r0vISMLkvgJEUgt5LpK50%2F3mFHQSRbJnM14z6TWaLvrFXBcJWWixGtjqI6fOYMBbinKaBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-02T07:55:35.645328+02:00",
+          "dateModified": "2022-02-02T07:55:35.645348+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "11d9fcf2b30f4ec5904c6a346012075f",
+          "description": "Дизельне паливо ",
+          "quantity": 10500.0,
+          "classification": {
+            "description": "Дизельне паливо",
+            "scheme": "ДК021",
+            "id": "09134200-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "АЗС в радіусі 35 км від місцезнаходження замовника",
+            "locality": "Кременчуцький р-н",
+            "region": "Полтавська область",
+            "postalCode": "39750",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "procurementMethodType": "negotiation",
+  "dateCreated": "2022-01-20T12:28:07.699847+02:00",
+  "causeDetails": {
+    "code": "twiceUnsuccessful",
+    "description": "Відповідно до пункту 1 частини 2 статті 40 Закону України «Про публічні закупівлі» (далі – Закону), а саме, – переговорна процедура закупівлі застосовується, якщо було двічі відмінено процедуру відкритих торгів, у тому числі частково (за лотом), через відсутність достатньої кількості тендерних пропозицій, визначеної цим Законом. При цьому предмет закупівлі, його технічні та якісні характеристики, а також вимоги до учасника процедури закупівлі не повинні відрізнятися від вимог, що були визначені замовником у тендерній документації. Електронною системою закупівель було двічі відмінено процедуру відкритих торгів по предмету: код ДК 021:2015: 09130000-9 — Нафта і дистиляти – Дизельне паливо (ДК 021:2015: 09134200-9 – Дизельне паливо) – 10500 літр, тому що на участь у торгах було подано менше двох тендерних пропозицій, що відображається в оголошеннях: UA-2021-12-28-004449-c, UA-2021-12-09-019037-c. Оскільки потреба у закупівлі залишається, як виняток необхідно провести переговорну процедуру закупівлі відповідно до п. 1 ч. 2 ст. 40 Закону. ВІДДІЛ ОСВІТИ, КУЛЬТУРИ, СПОРТУ ТА ТУРИЗМУ ВИКОНАВЧОГО КОМІТЕТУ ПРИШИБСЬКОЇ СІЛЬСЬКОЇ РАДИ прийнято рішення закупівлю за предметом: код ДК 021:2015: 09130000-9 — Нафта і дистиляти – Дизельне паливо (ДК 021:2015: 09134200-9 – Дизельне паливо) – 10500 літр, здійснити у ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «НАДЕЖДА-1988». Вищевказаний постачальник має успішний досвід виконання аналогічних договорів. Окрім цього, під час проведення переговорів, сторонами були погоджені ціни та інші умови поставки товару, а учасник підтвердив свою відповідність критеріям визначеним ст. 16 та 17 Закону. Підстави для відмови в укладенні договору з ТОВАРИСТВОМ З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «НАДЕЖДА-1988» відсутні. Не укладання або несвоєчасне укладання договору з ТОВАРИСТВОМ З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ «НАДЕЖДА-1988», призведе до припинення/обмеження надання товару Замовнику, що як наслідок ускладнить виконання Замовником, завдань та функцій покладених на нього. Документи, що підтверджують наявність умов застосування переговорної процедури закупівлі: 1. Закон України «Про публічні закупівлі». 2. Звіти згідно оголошень: UA-2021-12-28-004449-c, UA-2021-12-09-019037-c.",
+    "scheme": "LAW922",
+    "title": "Пункт 4 частини 2 статті 35",
+    "title_en": "Clause 4, Part 2, Article 35",
+    "uri": "https://zakon.rada.gov.ua/laws/show/922-19/ed20191201#n548"
+  },
+  "id": "b0f269ea846041e785a3d75a626a669b"
+}

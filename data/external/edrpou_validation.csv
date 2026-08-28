@@ -1,0 +1,6 @@
+rule_id,kind,pattern_or_rule,applies_to,description
+legal_entity_format,pattern,^\d{8}$,legal_entity,Код ЄДРПОУ юридичної особи - вісім цифр.
+natural_person_format,pattern,^\d{10}$,natural_person,РНОКПП фізичної особи - десять цифр.
+passport_instead_of_rnokpp,pattern,^([А-ЯІЇЄ]{2}\d{6}|\d{9})$,natural_person,Серія і номер паспорта для осіб без РНОКПП.
+edrpou_checksum,rule,EDRPOU_CHECKSUM,legal_entity,"Контрольна сума за модулем 11. Ваги 1..7; для кодів у діапазоні 30000000-60000000 ваги 7,1,2,3,4,5,6. При залишку 10 - повторний розрахунок з вагами 3..9 (відповідно 9,3..8); якщо знову 10, контрольна цифра 0."
+non_resident_scheme,rule,SCHEME_NOT_UA_EDR,non_resident,Ідентифікатор нерезидента записується в іншій схемі і як ЄДРПОУ не валідується.

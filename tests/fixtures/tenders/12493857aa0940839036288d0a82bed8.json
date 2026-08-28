@@ -1,0 +1,221 @@
+{
+  "title": "Послуги з централізованого водовідведення код 90430000-0 – «Послуги з відведення стічних вод» згідно ДК 021:2015 «Єдиного закупівельного словника»",
+  "documents": [
+    {
+      "id": "26efc8bf52ce4caf88163aebfd9046ec",
+      "hash": "md5:168e4e4b8d0d65e5862a4b201c8dab22",
+      "title": "sign.p7s",
+      "description": "SHA1:205193567eed75030e972f483b6cdaf7c80e268e;SHA2-384:d2c3b3ad86cd3b7b3d145aa53891ed7cd13d0ad5e5800b549df3a98c7b5726680e7e45a261aa17a41ab7482d73e2122b;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/4c788820554f4f699f20892f3b90634b?Signature=dNESlEYQrgNBjMM1qNTAGUvKHRQ7Xg9F%2BwGOr%2BcpqVRv6z3JG7EYh%2BikpKj4uLvrFXfMcigArWEM4px8TLnRAA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-31T14:24:03.748260+02:00",
+      "dateModified": "2022-01-31T14:24:03.748436+02:00",
+      "relatedItem": "12493857aa0940839036288d0a82bed8",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "Послуги з централізованого водовідведення код 90430000-0 – «Послуги з відведення стічних вод» згідно ДК 021:2015 «Єдиного закупівельного словника»",
+  "date": "2022-01-31T15:52:32.509460+02:00",
+  "dateModified": "2022-01-31T15:52:32.509460+02:00",
+  "tenderID": "UA-2022-01-31-007080-b",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "services",
+  "plans": [
+    {
+      "id": "4a52f0798b894ed380951ed16efc2bc0"
+    }
+  ],
+  "items": [
+    {
+      "id": "4026c46059ba4a27b34b9cb082a70da0",
+      "description": "Послуги з централізованого водовідведення код 90430000-0 – «Послуги з відведення стічних вод» згідно ДК 021:2015 «Єдиного закупівельного словника»",
+      "quantity": 8600.0,
+      "classification": {
+        "description": "Послуги з відведення стічних вод",
+        "scheme": "ДК021",
+        "id": "90430000-0"
+      },
+      "unit": {
+        "name": "метри кубічні",
+        "code": "MTQ"
+      },
+      "deliveryDate": {
+        "startDate": "2022-01-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "проспект Павла Тичини, буд. 18",
+        "locality": "м. Київ",
+        "region": "м. Київ",
+        "postalCode": "02098",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 123136.56,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КИЇВСЬКА МІСЬКА ШКОЛА ВИЩОЇ СПОРТИВНОЇ МАЙСТЕРНОСТІ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "02928114",
+      "legalName": "КИЇВСЬКА МІСЬКА ШКОЛА ВИЩОЇ СПОРТИВНОЇ МАЙСТЕРНОСТІ"
+    },
+    "address": {
+      "streetAddress": "ПРОСПЕКТ ТИЧИНИ, будинок 18",
+      "locality": "м.Київ",
+      "region": "м. Київ",
+      "postalCode": "02098",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Оксана Ослам",
+      "email": "okmshvsm@ukr.net",
+      "telephone": "+380958822548"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "85b2b3cb71e34a09af69e9eeb200ec15",
+      "status": "active",
+      "date": "2022-01-31T14:24:06.507720+02:00",
+      "value": {
+        "amount": 123136.56,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "РОЗРАХУНКОВИЙ ДЕПАРТАМЕНТ ПРИВАТНОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"АКЦІОНЕРНА КОМПАНІЯ \"КИЇВВОДОКАНАЛ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "03327629",
+            "legalName": "РОЗРАХУНКОВИЙ ДЕПАРТАМЕНТ ПРИВАТНОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"АКЦІОНЕРНА КОМПАНІЯ \"КИЇВВОДОКАНАЛ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛ. ЕЛЕКТРОТЕХНІЧНА будинок 16",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "02600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Люлін В.О.",
+            "telephone": "+380442020202"
+          },
+          "scale": "mid"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "9c507f03db214884b7751a508e048e71",
+      "contractID": "UA-2022-01-31-007080-b-b1",
+      "contractNumber": "23489/1-5-04-К",
+      "status": "active",
+      "period": {
+        "startDate": "2022-01-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-01-28T14:26:00+02:00",
+      "suppliers": [
+        {
+          "name": "РОЗРАХУНКОВИЙ ДЕПАРТАМЕНТ ПРИВАТНОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"АКЦІОНЕРНА КОМПАНІЯ \"КИЇВВОДОКАНАЛ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "03327629",
+            "legalName": "РОЗРАХУНКОВИЙ ДЕПАРТАМЕНТ ПРИВАТНОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"АКЦІОНЕРНА КОМПАНІЯ \"КИЇВВОДОКАНАЛ\""
+          },
+          "address": {
+            "streetAddress": "ВУЛ. ЕЛЕКТРОТЕХНІЧНА будинок 16",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "02600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Люлін В.О.",
+            "telephone": "+380442020202"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-01-31T15:52:32.509460+02:00",
+      "value": {
+        "amount": 123136.56,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 102613.8
+      },
+      "awardID": "85b2b3cb71e34a09af69e9eeb200ec15",
+      "documents": [
+        {
+          "id": "acd5f656ace9443c87fb570ce787fac7",
+          "hash": "md5:f67de413deef62ffcb4376736b1bb47a",
+          "documentType": "contractSigned",
+          "title": "Договір водовідведення.pdf",
+          "description": "SHA1:4ac0ad8d2427807254236e2cdd735134d33838b5;SHA2-384:f1d90dc0d0b9be380ae562bdd9ead8919b9dc8b83ec8a903dbc287ff2de607078c3bcf418feada0d60a269361fde6a2f;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b301ce8465d944438f5b35e94a33f0cb?Signature=z3AIW4lLOKM41YNxVHaixAAGzIvlum%2BiO9zUi1WX1iAWbk7VQDBx4upqVXz6qP3VmQ6z0pOIto8l2h9dvJQKAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-31T14:27:05.786582+02:00",
+          "dateModified": "2022-01-31T14:27:05.786600+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "cd6bac064cd944fa8d2d88de7fe5f240",
+          "hash": "md5:f73c375313324761f41114047f1d1795",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/ce8f3a7944a141abbc4629eba5b03ea6?Signature=zlyFqhocTlZgPlhI9CANQqlgIotoicb9roAZObOjbo64OBn1cRyF%2FkOJFKzCsP3wFmVx29Gkwq%2FGbW7Y%2FmdVCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-31T14:27:56.146767+02:00",
+          "dateModified": "2022-01-31T14:27:56.146785+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "4026c46059ba4a27b34b9cb082a70da0",
+          "description": "Послуги з централізованого водовідведення код 90430000-0 – «Послуги з відведення стічних вод» згідно ДК 021:2015 «Єдиного закупівельного словника»",
+          "quantity": 8600.0,
+          "classification": {
+            "description": "Послуги з відведення стічних вод",
+            "scheme": "ДК021",
+            "id": "90430000-0"
+          },
+          "unit": {
+            "name": "метри кубічні",
+            "code": "MTQ",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "startDate": "2022-01-01T00:00:00+02:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "проспект Павла Тичини, буд. 18",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "02098",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-01-31T14:22:56.626626+02:00",
+  "id": "12493857aa0940839036288d0a82bed8"
+}

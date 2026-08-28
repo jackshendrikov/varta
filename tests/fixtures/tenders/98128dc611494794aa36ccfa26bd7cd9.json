@@ -1,0 +1,162 @@
+{
+  "description": "",
+  "date": "2025-10-28T13:46:38.269644+02:00",
+  "dateModified": "2025-10-28T13:46:38.269644+02:00",
+  "dateCreated": "2025-10-28T13:46:21.729404+02:00",
+  "tenderID": "UA-2025-10-28-008662-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "biddingDocuments",
+      "id": "baff506e5ae746b3b3c31c875e3973bc",
+      "datePublished": "2025-10-28T13:46:22.257910+02:00",
+      "hash": "md5:08e43b2f539e610829f52e3e68b8075b",
+      "title": "Обгрунтування Прозоро.pdf",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/96fe241e2c9d48d4a73a1e8f36d4c598?Signature=zQgQDxamr%2BitkVha8zWVlJqF9RFj52ag%2FoTAcfG5ktTKSKN4emkpU0J4%2FBYX6I6C5Icw%2F0JKyN7ymr2D9GbBDw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-10-28T13:46:22.257910+02:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "hash": "md5:18ee93571956767059536ce542540d37",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/0d4243a8d47541a7a4b7bb9438eef90e?Signature=2DhMPF4ss7SUSFT0vZeG%2FSmtCTdfV7tiEWR9Mi8ekW45ruifE%2BJgLKEbOPxmG9CkoZ9RsUVL7qrtWAYFu1AJBA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "e2c45b94fcb4472da6e1a83860d3a467",
+      "datePublished": "2025-10-28T13:46:35.214676+02:00",
+      "dateModified": "2025-10-28T13:46:35.214676+02:00",
+      "author": "tender_owner"
+    }
+  ],
+  "owner": "it.ua",
+  "title": "Дизельне паливо (талони)",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "plans": [
+    {
+      "id": "2f03fac241cc44b19d2b75cc362dc1b4"
+    }
+  ],
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ФІЛІЯ «ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ  «АТОМРЕМОНТСЕРВІС» АКЦІОНЕРНОГО ТОВАРИСТВА «НАЦІОНАЛЬНА АТОМНА ЕНЕРГОГЕНЕРУЮЧА КОМПАНІЯ «ЕНЕРГОАТОМ»",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "25881800",
+      "legalName": "ФІЛІЯ «ВІДОКРЕМЛЕНИЙ ПІДРОЗДІЛ  «АТОМРЕМОНТСЕРВІС» АКЦІОНЕРНОГО ТОВАРИСТВА «НАЦІОНАЛЬНА АТОМНА ЕНЕРГОГЕНЕРУЮЧА КОМПАНІЯ «ЕНЕРГОАТОМ»"
+    },
+    "address": {
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Даниленко Юлія Леонідівна",
+      "email": "y.danilenko@ars.atom.gov.ua",
+      "telephone": "380457921320"
+    },
+    "kind": "special"
+  },
+  "items": [
+    {
+      "id": "c6e66879c41344ada845b1c7018ccb07",
+      "description": "Дизельне паливо (талони)",
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 3000.0,
+      "classification": {
+        "description": "Дизельне паливо",
+        "scheme": "ДК021",
+        "id": "09134200-9"
+      },
+      "deliveryDate": {
+        "endDate": "2025-11-03T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Славутич",
+        "region": "Київська область",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 167940.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "5313e7c712444709b7bd52709e880f9d",
+      "qualified": true,
+      "status": "active",
+      "date": "2025-10-28T13:46:23.023099+02:00",
+      "documents": [
+        {
+          "confidentiality": "public",
+          "id": "aa7b956070074970b13eafae84d3b857",
+          "datePublished": "2025-10-28T13:46:22.824478+02:00",
+          "hash": "md5:08e43b2f539e610829f52e3e68b8075b",
+          "title": "Обгрунтування Прозоро.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8585507f98f74ca58ef1b570f7fdf630?Signature=sWW6im6bge16Wff0Z%2BSsfx7DK%2FmOjZh8asotBksv1L1v7bUOfC3X3X%2FhS7Q%2FkUrw8NRZy%2FvzNJPnJgTkFKnZDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2025-10-28T13:46:22.824478+02:00",
+          "author": "tender_owner",
+          "language": "uk"
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"Укрнафта-Постач\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43012009",
+            "legalName": "ТОВ \"Укрнафта-Постач\""
+          },
+          "address": {
+            "locality": "Київ",
+            "region": "Київська область",
+            "countryName": "Україна"
+          },
+          "scale": "mid"
+        }
+      ],
+      "value": {
+        "amount": 167940.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "54b8abeb38de43b39221689bf2cf3575",
+      "status": "active",
+      "awardID": "5313e7c712444709b7bd52709e880f9d",
+      "date": "2025-10-28T13:46:38.269644+02:00",
+      "contractID": "UA-2025-10-28-008662-a-a1",
+      "value": {
+        "amount": 167940.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 139950.0
+      }
+    }
+  ],
+  "causeDetails": {
+    "code": "quick",
+    "description": "підпункт 4) пункту 13 Постанови КМУ від 12.10.2022 №1178 (існує нагальна потреба у здійсненні закупівлі у зв’язку з виникненням об’єктивних обставин, що унеможливлюють дотримання замовником строків для проведення закупівлі із застосуванням відкритих торгів та/або електронного каталогу, яка повинна бути документально підтверджена замовником). На виконання вимог п. 10 Протоколу № 7 позачергового засідання Славутицької міської постійної комісії з питань техногенно-екологічної безпеки та надзвичайних ситуацій від 01 жовтня 2025 року (Додаток 1), у зв’язку із знеструмленням території міста внаслідок дронової атаки рф на об’єкт критичної інфраструктури та з метою організації роботи об’єктів з урахуванням можливої довгострокової відсутності електропостачання необхідно забезпечити можливість електропостачання промислової бази філії «ВП АРС» від дизельгенератора (далі - ДГ) номінальною потужністю 292 кВт.",
+    "scheme": "DECREE1178",
+    "title": "Підпункт 4 пункту 13",
+    "title_en": "Subparagraph 4 of paragraph 13",
+    "uri": "https://zakon.rada.gov.ua/laws/show/1178-2022-%D0%BF#n426"
+  },
+  "id": "98128dc611494794aa36ccfa26bd7cd9"
+}

@@ -1,0 +1,1564 @@
+{
+  "title": "Дрібний поточний ремонт асфальтового покриття по вул. П.Орлика м.Звенигородка, Черкаської області (ДБН В.2.3-5:2018 «Вулиці та дороги населених пунктів»)",
+  "documents": [
+    {
+      "id": "2f9b539b0b4449ebb24ab2c042e67803",
+      "hash": "md5:763668090bc011b445b125f729ae2f44",
+      "title": "Оголошення про закупівлю.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/f2de79382a794390b1846a9823b085e8?Signature=%2B1glRmqwRmlcMH8qOZjyGbCTYcEK4Jz6qGhAehMTkrd8jSmd80w5B0fKRnOQ86kmujBvxq3CoPkb3wI3ess0Ag%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:46:48.901856+03:00",
+      "dateModified": "2022-09-14T23:46:48.901856+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "27ad4fc9775c433187fa7e3318f0ce59",
+      "hash": "md5:2f22dc05debece725eb93e7471e0f357",
+      "title": "Інформація про необхідні технічні, якісні та кількісні характеристики предмету закупівлі.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/2ce1ebae96a24e489739131199f3b6b2?Signature=mYyqQzeno6CdLtL7j%2FM3kWnbViA%2FOnh4zg%2Fkf1OgYbJWs01gqkY9nTxtNzSM1yB2MgXHg1KgmfzNeew8dSZ1BA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:46:58.717781+03:00",
+      "dateModified": "2022-09-14T23:46:58.717781+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "345761995b414980a84c5516dd1b9a02",
+      "hash": "md5:c18e6bef2bc423f7cb94e60c6ba9ba63",
+      "title": "Інші додатки до Оголошення, лист-згода на обробку персональних даних.txt",
+      "format": "text/plain",
+      "url": "https://public-docs.prozorro.gov.ua/get/074fdc0b725b4e28ab18c563f119c548?Signature=yz9pXfaFG4uC3FN%2Bw3gDy1lFi938aVwWiBC7yIHGbia4%2BqmReHZZPB93ejhT7m6L3YyG2lDVtWeOEA1X9SYwAQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:47:06.222231+03:00",
+      "dateModified": "2022-09-14T23:47:06.222231+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "5eb6aa65bb484b40abf403c4408f254d",
+      "hash": "md5:f63fb8277e939f36b6458a022eb43dd6",
+      "title": "Проект договору підряду.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/2eededec53194c80bc028987d767124f?Signature=ygML0Q9QsMLlcGumqtW8wYdJUvCkLLvdTx1qIr5JT%2BcAq4HbLBWVxihi4%2B8Q0FawEP2ih3qR1E3yfEP0MO3lBw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:47:15.552977+03:00",
+      "dateModified": "2022-09-14T23:47:15.552977+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "c55b8aad310b4cc88938d832383a48e3",
+      "hash": "md5:2f9b34456f3eae02a0b61598098de04d",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/a1762c8645034aee9d299ca686673ffd?Signature=KmfeYK7vM8NyZG7OmjgvC8ieVnpHBYDKezN5Eh6I5mZJtm82VP0VkcRCJmCFejyKdc6O5cVu5xwTXQAm1RxBBQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:47:45.607599+03:00",
+      "dateModified": "2022-09-14T23:47:45.607599+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "c55b8aad310b4cc88938d832383a48e3",
+      "hash": "md5:933bb77f911131029cc1a625bd2f346b",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/f0a11ed1de8642e08961471ca2c27380?Signature=uKq91JEzFAW00wb3miN9Y0q7d6r%2Bg1G58eYUC406PcbFsOFKnjYLPvVeI4CGJQwPl4qM5QPHg2ZlEFzR0Xs9AA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-14T23:48:42.204220+03:00",
+      "dateModified": "2022-09-14T23:48:42.204220+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "1ad397b16ccc473f9a111bf0f9dc0ca2",
+      "hash": "md5:cff32099966fc1360aa47f34b91028b3",
+      "title": "Протокол УО (16.09.22).docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/db309ba54b824d5cbd12e11e3db4a97e?Signature=GhVPq8DpgAaMx5GkEcbs32dN%2B5jp0ycVMPYyGfuvgQ5xw%2BQBiTKaReo7M548zDwhnJKO4k%2Bq1p6e9b4Pq0xtDw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-16T17:20:58.146175+03:00",
+      "dateModified": "2022-09-16T17:20:58.146175+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "3fbf7e70dc4b41c98dc5bbf9b15ba31c",
+      "hash": "md5:ab281097e7fd18697bb24590f60278de",
+      "title": "Оголошення про закупівлю    (нова редакція).docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/3561e026c66747f19313d9da18d50afc?Signature=eaj6XY62X3kOQwTrgWXhNopUmv71a2PiHvGw343gvbLZYtCtuTr539WjnAFeJaa0qywM2kWTr6db%2FDPrWKjWBg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-16T17:21:22.230932+03:00",
+      "dateModified": "2022-09-16T17:21:22.230932+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "c55b8aad310b4cc88938d832383a48e3",
+      "hash": "md5:d8b29dcfa46d8a17190045e0dd004e30",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/af26963a8453457eb17770e7797400cd?Signature=XW0wy2dvrlGun6sqNl1t1bpU%2BqniZV64ASptr8ACn6GLKW8wZwZ%2BL%2BBjt88JVnNCdnngqvtDLoyvhdcD1xhvBg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-09-16T17:21:52.563555+03:00",
+      "dateModified": "2022-09-16T17:21:52.563555+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "c55b8aad310b4cc88938d832383a48e3",
+      "datePublished": "2022-09-16T17:22:39.893595+03:00",
+      "hash": "md5:7925e34ce3d0fc52a9c8ada6f63bdd1a",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/132a13f6df1a4e688fec4750b98f526c?Signature=cC1vBkOSuWXZoK%2Fhkg0y1k25ytZLjpDF0G8OAkxMlPCS3ipTj0buvi06xZniFNdUxwjJfU3B%2Ftrfbd4gNRpeDw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-16T17:22:39.893595+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "hash": "md5:4d93092b88cd6a74e88fe16b6411c02c",
+      "title": "audit_d4480d33a8c94ae4b007a89971c06949.yaml",
+      "format": "application/octet-stream",
+      "url": "https://public-docs.prozorro.gov.ua/get/d4b906c0b94f4a60a82f6abddeb56dd7?Signature=hgKBqSqeyr7RKr%2BXU9d7yduG6LgzT8SS6mnhaaLo1vsLIiN08SnUeisNuSqu%2FflkRkMooy5Jiv68FId%2BAvmJDg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "33123267577143d2b34060e651c6fab1",
+      "datePublished": "2022-09-28T15:52:38.805063+03:00",
+      "dateModified": "2022-09-28T15:52:38.805063+03:00",
+      "author": "auction"
+    }
+  ],
+  "date": "2022-10-06T11:00:34.274201+03:00",
+  "dateCreated": "2022-09-14T23:46:08.134778+03:00",
+  "dateModified": "2022-10-06T11:00:34.274201+03:00",
+  "tenderID": "UA-2022-09-14-011800-a",
+  "owner": "e-tender.biz",
+  "mainProcurementCategory": "works",
+  "milestones": [
+    {
+      "id": "8dd498fad7e94153995ca99815870fb6",
+      "title": "executionOfWorks",
+      "description": "Розрахунки поводяться в національній валюті України шляхом оплати Замовником виконаних робіт на підставі документів по обліку в будівництві (форма № КБ-2в, № КБ-3). Вартість виконаних робі, що підлягають оплаті, визначається в межах вартості робіт, передбачених договірною ціною, із урахуванням виконаних обсягів робіт.\nрозрахунки за виконані роботи здійснюються у порядку передбаченому чинним законодавством України.\nОплата вартості робіт здійснюється Замовником шляхом безготівкового банківського переказу грошових коштів на поточний рахунок Підрядника протягом 15 (п’ятнадцяти) банківських днів. \nОплата проводиться відповідно до Актів виконаних робіт (форма №КБ-2в, №КБ-3).\nПередачі робіт Підрядником і приймання їх Замовником оформлюються актом виконаних робіт форми КБ-2в. Підписання  акту виконаних робіт є підставою для проведення остаточних розрахунків між Сторонами.",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 15,
+        "type": "banking"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "0c19468fb467403c8721bdb47b58bde8"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "10e8c5e908e34262996b0eddad5c76fa",
+      "description": "Дрібний поточний ремонт асфальтового покриття по вул. П.Орлика м.Звенигородка, Черкаської області (ДБН В.2.3-5:2018 «Вулиці та дороги населених пунктів»)",
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "",
+        "locality": "Відповідно до документації",
+        "region": "",
+        "postalCode": "",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Будівництво трубопроводів, ліній зв’язку та електропередач, шосе, доріг, аеродромів і залізничних доріг; вирівнювання поверхонь",
+        "scheme": "ДК021",
+        "id": "45230000-8"
+      },
+      "unit": {
+        "name": "роботи",
+        "code": "E51"
+      }
+    }
+  ],
+  "value": {
+    "amount": 187983.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-09-14T23:46:08+03:00",
+    "endDate": "2022-09-20T15:00:00+03:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-09-20T15:00:00+03:00",
+    "endDate": "2022-09-27T15:00:00+03:00"
+  },
+  "procuringEntity": {
+    "name": "ВИКОНАВЧИЙ КОМІТЕТ ЗВЕНИГОРОДСЬКОЇ МІСЬКОЇ РАДИ",
+    "name_en": "Viconautical Committee of the Zvenigorod Myskoy for the sake of",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "04060803",
+      "legalName": "ВИКОНАВЧИЙ КОМІТЕТ ЗВЕНИГОРОДСЬКОЇ МІСЬКОЇ РАДИ",
+      "legalName_en": "Viconautical Committee of the Zvenigorod Myskoy for the sake of"
+    },
+    "address": {
+      "streetAddress": "пр.Шевченка, будинок 63",
+      "locality": "Звенигородка",
+      "region": "Черкаська область",
+      "postalCode": "20202",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Дрига Алла ",
+      "email": "drigaalla77@gmail.com",
+      "telephone": "380676077759"
+    },
+    "kind": "general"
+  },
+  "minimalStep": {
+    "amount": 939.91,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "questions": [
+    {
+      "id": "a2a47d842edb43d88a6d659445e40a3d",
+      "author": {
+        "hash": "3e42f4d68a1e938e9830a219f7e16c9b"
+      },
+      "title": "Щодо закупівлі",
+      "description": "Доброго дня. Згідно пункту 14.11 до Оголошення про проведення спрощеної закупівлі, а саме абцазу \"У випадку, якщо визначені оголошенням документи  не завантажені учасником (або ж завантажені з порушеннями, в тому числі завантажені з порушенням документи з інформацією про ціну пропозиції, що не підлягають розкриттю всупереч абзацу третьому ч. 1 ст. 28 Закону), пропозиція такого учасника відхиляється згідно абзацу третього пункту першого ч. 1 ст. 31 Закону.\", просимо Замовника внести зміни, адже ця вимога може стосуватися тільки закупівель з відкритими торгами, але ніяк не спрощених закупівель. Дякую.",
+      "date": "2022-09-16T16:13:58.979107+03:00",
+      "answer": "Добрий день. Шановний учаснику, Ваше питання прийнято до уваги та розглянуто. Оголошення про закупівлю в новій редакції завантажено до електронної системи закупівель, ознайомтесь.",
+      "questionOf": "tender",
+      "dateAnswered": "2022-09-16T17:22:14.691442+03:00"
+    }
+  ],
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "auctionPeriod": {
+    "startDate": "2022-09-28T15:29:38+03:00",
+    "endDate": "2022-09-28T15:52:38.879477+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 187829.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
+          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2873911001",
+            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "locality": "Звенигородка",
+            "region": "Черкаська область",
+            "postalCode": "20202",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "valyakarapetyan@ukr.net",
+            "telephone": "380983536117",
+            "name": "Карапетян Валентина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "status": "active",
+      "id": "62969bde54754f8eb6129e119201656a",
+      "date": "2022-09-26T22:20:14.717480+03:00",
+      "documents": [
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6a4a08d5f5af479fb3a9ac13031bedb1",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:b48c1098563f337f4253d4c79b327fa5",
+          "title": "документи до пропозиції.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fb2ae7d82aee4332aca2dbb58a427deb?Signature=qXAzmAj%2BDgI5P%2FyTZEbKVY%2BmnsAXR1kwjkGUdOoIF74P6q3chRXyO1Z8hqqkHoM2EU0mBb9o7%2FU8h8hRzydyAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "747687d70c044d1298b4c6097c107315",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:b199e835de1963db15eb71302dac30e4",
+          "title": "вул.П.Орлика Проект договору підряду.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/36d140e669dd4f7ab7c9c9584c342660?Signature=4ZzGli7ykgpx9aHm0ST0rqJkYteZlD%2FqJQq0W5DsaFpVlg%2FJpeAJQax7tQ4CPx9dRw47rXJUT0z5AjYpTLsnAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "9c5a4ada5cba407fad3a3ab6402189b3",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:a2c8f5d09faf7b756c2317e475e81424",
+          "title": "договір на техніку.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/988f1ca39bbd410ea88ee471c0541e52?Signature=VeRK9AXq2V%2F8WPr7dpBjBiqFO5hFNAecBLEFHpqQyOxgrOUQ1QL0GMADFESWNU%2BM2xI4ZMFiZfaAIlNxg%2FXjBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0ee40793cd5e4d1b8806f91663fe8515",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:ee83106850efe5eede9faa98ae82bb21",
+          "title": "календарний графік по вул. П.Орлика.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/639eb1ae71884174b3632cbaeca88e19?Signature=00%2Bsb%2FaPBR5uE4ZMCklj4MKLQvM9U8HwTtST%2B2ANCdLrPTUdoEqBIUcuH%2F7hHYHiZpnqqR%2BFQiuOur4ObE6UAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "531dbf607ca74f04b509af3b4f1473b2",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:780b17671582fe8751916bf66dd060a1",
+          "title": "повноваження.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0b0b36d23d944839ac1e7f096e229d1f?Signature=zmPlRVg8g8uhupztoGLprOUqiNL9rYrkhEPbX%2F%2FWe2nrxZFWuK2dtwflPVvzilm1HpH8UxSnLdiLAlKQLd05AA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "51e0930c15564374b7ae107f5a796873",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:885b3cd789fc396cf70b38765a7b9fa3",
+          "title": "47. погодження з ЦК, ГК.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dea0a481662743d3ab60c81e1dc67be8?Signature=rua%2FOUZku91LUQExeuVbCORGzfrLB6M7K9Ix368RwDANgOUPTVfIkN6EW4vU83QHObcxj30aoiqEK1bv5PB3BQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "8749bb73f94445189f182e45fa1a0a0a",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:f718bc923991ffe0521ba654e03417e2",
+          "title": "4 П.Орлика.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1e1e0d660b2345c6aa8361488d2ae95c?Signature=9ANs9oMKUxQeS1GET7KG02L1JaPHX70DRqzMqX%2FSMP7Kodu86nQfvJX5IsXs5RcB0bcdbRm6TQlUXdrLUzhHCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "a04f70ed5a7f47fb90cf7c6974298a04",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:dde3e4548f339e7cefafd7417b4b99e6",
+          "title": "аналогічний договір.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/507d5a52d1f7469cabb55b545417f47a?Signature=3lOcNSgwLrPQij9NYlKWoHWld1QQ9UbOwg0q7%2Bp%2FpEj9cAI%2BRrnEgKv4I046vL7XLi%2BPF%2Fwj7iaemMxQ15iACg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "8c7662df24914e429a456c7ea3371149",
+          "datePublished": "2022-09-26T22:21:41.458520+03:00",
+          "hash": "md5:4cfa01403a1f600773527883fa326456",
+          "title": "ВІДГУК.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/85b856fba669470c851716dbbc855cd5?Signature=nhKwo04a8Qhx0WgAEQDMSIeLufudADxV%2FR4vBsgvrIkmRNh4xsilRMxlNYO8XqmRKyHk6v8VB6Q5m1OW3RZ6Ag%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:21:41.458520+03:00"
+        },
+        {
+          "id": "33d3123e47294e069d7abaa8559d5684",
+          "datePublished": "2022-09-26T22:22:45.082019+03:00",
+          "hash": "md5:df7aedf64b79133edf6330efefb0c0ae",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/f845ca10b1604847a959e5ed4da2a404?Signature=Sc74feSlmDH8P67iDq%2FZJx0CCvwF8mQK7K42OGt7qOfSpT0T77QfEQLzIGcibETrHj6nAu5dJz3ClM206SPwAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-26T22:22:45.082019+03:00"
+        }
+      ]
+    },
+    {
+      "value": {
+        "amount": 167701.2,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name_en": "EUROBUD-INDUSTRY",
+          "name": "ТОВ\"ЄВРОБУД-ІНДУСТРІЯ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40675093",
+            "legalName": "ТОВ\"ЄВРОБУД-ІНДУСТРІЯ\"",
+            "legalName_en": "EUROBUD-INDUSTRY"
+          },
+          "address": {
+            "streetAddress": "БУЛЬВАР ШЕВЧЕНКА, будинок 145, офіс 222",
+            "locality": "Черкаси",
+            "region": "Черкаська область",
+            "postalCode": "18007",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "Ivashchenko Zhanna Ivanivna",
+            "email": "euro-industry@ukr.net",
+            "telephone": "380675007137",
+            "name": "Іващенко Жанна Іванівна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "status": "active",
+      "id": "c0c644cf1ce74019b79fb215d7b3b27d",
+      "date": "2022-09-27T11:08:29.442872+03:00",
+      "documents": [
+        {
+          "documentType": "qualificationDocuments",
+          "id": "74ae36b29c914f0baf53dab8fd210725",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:882dc726a9155730d334049035d94d69",
+          "title": "Наказ про право підпису Іващенко Ж.І..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/daae73a1e3e04398b5a75befad263d8d?Signature=8Y7daKrXIcajU%2BO7sNbkhlvZagVcVwAV8Ox%2FBXH4BpyV5IhovWJoKQBeqp5QkV9afFrJzZzOkPICnXm20ijJDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "13ec17c31d8a4e34b49e5fa1731734bb",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:d9939eb719dc3c684fa60eea9f29b867",
+          "title": "Договір 601.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0892b0b829db432d8e46e75af1049c31?Signature=LOsehGVz2RtaEIlT4R7mlM4UnvTnbJxEoPwMvm0ES4dxB4SGQ47kRkFvqZD5fW7iPJb%2FP20dIIEJy2RpM8LTAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3ec36eb909944147b64a8d375f3a380e",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:01ab6b6d3ee999982d59f6f45e4ca34e",
+          "title": "Лист роз'яснення.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6085e32694a24eedad1f50dd9ea70729?Signature=GpkMsCJ2qYxUi1zQjo7l9dn20YA80PTSgfUh5PgZcQyUvsuSKP0XCSQaSiAuX%2BydenflwcrJYvOjdJKKR4I%2FAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3558187fabda4fa9ad043ca5acda2ec8",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:9a3377917f27998f15b3e855c7d6c7b4",
+          "title": "автогудронатор MAN TGX 26.440.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/132cad24b91749bc91b2bc5a54742466?Signature=O5mH%2FDn0jNN1YSnuXwRyerIoliOy4Aeo59%2F0stWa6s%2BruoPTOKvR0LuAepiH9UR%2Fdrx1IGYgmtpxHaQuN%2FD5Dg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0d7f7a2b5f3b4d869966ddea8dea7a85",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:7ad7f2e1d5a66112805a601a3708e6b4",
+          "title": "Серт_НААУ_ТОВ_EВРОБУД-IНДУСТРIЯ_9001-2015_№_8О108.СУЯ.101-21.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ae73b18b869e48d2a01e48798c599eff?Signature=IiZpOFPQN7OPsvRkSlwTq1V5whBOrVkx31f9V9xK%2Fupj4gVS198fBWclV8sdkn4x1IVGul%2BRjP57iiGgrcyqDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "aeb0a317b5c44fd592c80b923e375818",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:7c23f0283fca7dfde2cade6b29fc58c7",
+          "title": "80108_доповнення_03.08.2020.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d3eebd84e4264672b32083317af72ca3?Signature=J0V4Z4%2BeS0cN890ko7BMwNDMcLigd95Bm4n9NkbBgbGm5BIEHI3weW7l9R7rbu%2BdG0tJMnsHahDZTBxMiY9bCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "b2ffd1b4996643d39e4f7fec37b5ceb8",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:64a8e75f7c5e93b92afead7b0dea099b",
+          "title": "Серт_НААУ_ТОВ_EВРОБУД-IНДУСТРIЯ_9001-2018_№_8О108.СУЯ.067-1-21.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1b6590fbfb2d43dfb84a60a55df81ac2?Signature=%2Ft7X5DVeS1hKnhcY0AAuE7Wy4MgV9xURHdlQwoiDhapYtEcPorod6dxu16bprzSY0yawoIoSn6BWi%2B6nHg%2FlBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "882afb03a03842f894aeba16c712e3b7",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:3f13ec3369eb916cc1e9d24f1e66a4a2",
+          "title": "Лист згода сертифікати.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/71bec66a61d54e78a060cb980eb8e2b9?Signature=%2Fponb8lVzV7T6Lj8XrRTdDd%2BRQV7i0438jmNEA1AciBtMRQ2i1Mzd6RpCdDNBgSI9pp1fDMYIvb4Z2Sy10phBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3af3fbc4eef2448d83f12d7f3bbce1f9",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:93399dd9e1a46e0ff5fa7062849d11fc",
+          "title": "Лист- Згода договір у період карантину.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/329cbf1d78fc4a1da6caa43da38bfe2a?Signature=weZ6CEo4XeAe0Fu3yrJyhqXJppMzX6EyfWBvHvFozYf2ypLxlbvRyGmjBB8cGvCsxVwfvtRJHEgdHrZUI6i6AQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "feb6e6febbbf469d995c7972824152ea",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:5848d0927a43f1d237a6ae9023be36b3",
+          "title": "Гарантійна згода.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/86f83c504d46471891bd51eca087070e?Signature=HBNAqWy2EYiozFijEVFAq53U1AqVz95bUHjEYzGdKFSnBRPVcLZS0P0jEsZGP5qzOPCgAOvYuStK7Hq9lNTQCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "9a35f12ba2fe423e81700d96c2a3448e",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:0488f38e4c112b8d55e94d1a75f160c5",
+          "title": "Гарантійний лист про довідки.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/97af9a1ee2d1483a992f623ac5479504?Signature=88f%2Fv8Gg6RXPhnnZZDbUmjuHZeDDSqLz%2BQUd5w5VSwF5EdX5fLpHX7PrKQzGPp8MtiUPUMsO2OuWZmb5r69KBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "5dc987c3686b4b7080bb01d9dc8434ac",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:ca1024630d4a4bf1dd011dc5d7b47958",
+          "title": "Коток Ставострой.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/edb4a1727599401bbba98ec4c3495f23?Signature=60aCddW84iTCeeVMYAfr9BBqxDBin0m4nGLQWD8MFldCsI8IU2hFPeArd06%2F9VJVY1qzKb43yYTONpSr8U2WAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "982c178ecfab4dbf95d98791b9a83929",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:87350b8f397718ebed56c52312b94484",
+          "title": "Гарантійний лист про строки 3.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c0f08aff0ed3487ba14863a6321b677e?Signature=hJL8G34NrNLEik%2FzoNtL4tUCiJcCCvlrMyFr4y12HRqlRjeNqaKwN3vJFSZWqEOnl5QfHMvuKtwJVF3C%2FhgrAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "7fbb280788064f16aed017ba90e4a84e",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:73efed35ae62ef95db4f217724955dd0",
+          "title": "Антикорупційна програма+наказ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/60f8cf77a04d414ab128706d699aca9e?Signature=pnwMr4edBwfrDYNewep6ooSG3UKObVy1z1yfYYnODiDcjCo49e6POLiF5%2BmpVjMqsjVSR4oh8EcN3uO0TbnmDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4fdea060fa3a4beb8d20d4ae53c967d1",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:3fe3d02bc36ea01ee711ac7a3c9681c6",
+          "title": "80108_Атестат_03.08.2020_новый_с_расширением_сферы.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5cc72a725d604612bc3e11e52b41948c?Signature=DWz6s3tH%2FqSgum00nj86F9avC72NqJqyfBJFAfISlSH4tff1a6Nl0RFB8CLyByg3Ash5xPyS4UE0gkufAa2uAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6b75c80821d14cf795cee2fa28f2d974",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:bfa35e16ccdf19d5c84f588b0b2247ee",
+          "title": "Договор оренди Бази.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/10a81d837db94eb3b5d29c436308dbb5?Signature=aveoXarvJVxERRd75ewztC57TKmUBk5xTLN8F3wpvqPZWpH4CwrSELUsNH%2Bt65xFTpq7HZkdb5iXM7n4OGJ3Ag%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "2bb296cd75e844ab942141773caa9a9d",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:095294ddcb345de35971a55fc989efca",
+          "title": "Гарантійний лист санкції 2.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fe6b7dab3a8644c29e5615b7f707a2c4?Signature=L1lWb3UocUGo4jhw3H%2BCVA56Mzbt8xNgvAhBy9FjbyZPpTfozyZBIW8AfL4iDevcnZ4vlngNl5HXUkN2N4W7CQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "e048aa59daa74ba9a6c4075262901b6b",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:481dbab2746e0403659cdd517384e3e6",
+          "title": "Погодження формальні помилки.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7c7ef631e27741a1bae7cdcbdd7610bc?Signature=rYDA3AwDyiprCA8HD288WEUlgZQ1SRp8ItebOu3YpEQAkge9iJE2vdilpJ4RecVKp%2B46dn48VWIfcj0ZgQewBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "05b15b9646a7461ca677900d01d2b1f4",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:5a2574d957e8c1b6cff25a4fb722bc81",
+          "title": "Інформація про підприємство і кінцевого бенефіціарного власника.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/514dea803ca04322aabafed96fbdd4a9?Signature=YkdqKC1%2Fhd8lVB1iMc%2BRIsHkEG7O%2FhcI1ilvzxbnMCh7uEc8bQ56ojfv7tjvsyN9cNlwKSlVZZgihfHF3DgeDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "cf0dabbcd81e4f56aa2405572cbc069f",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:ea1e2fe39bd85ad3f2af208d67527ed7",
+          "title": "Відгук.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/79eef00518664e8792d7d43e7253fa81?Signature=AnTK7BQx2f0EPAn7lAjxzodwqupM6FJkx1ks%2BwE1CY1cmC4G8k06Qy%2BcNlvnQDyB4wJgaRd4rwAXh5UO5hcoDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4d2c9c27402c4525a0012e796be799a9",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:9a6c1ce068d6805618de8ed40028d51f",
+          "title": "Письмове погодження.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3f86e513ac9c4cd2b7fe053a37e2abd9?Signature=F%2FasB2yZZwMZ3NQ4RKV8wEUH9CreG1e3hYMFm6nRJwh7idAyjxJtOQpAIACIgaWrRrTgJ79teNLDAUdZybK7Cw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6128cae85d9f4bca810b4bfbb4937c93",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:037c7b3bbaa60c5b4375db84082716c5",
+          "title": "витяг ПДВ оригінал.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8b2dcc18ad7446678bca2ea38950c4ad?Signature=Du0oYUQgLr1SMjYSLne5giuEmH9RG12jL0%2F41Vmkw1AV8alpqnOv33acm%2BW%2BoE4QMtOqCeyY4b9IUfyf7Em9Aw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0b5350110d234821bee77de13a83ba89",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:09d0789bbbe683c2fa346d96d7ed9108",
+          "title": "Письмове підтвердження санкції.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8a781ec744d94218adc12d5ef170c612?Signature=t2QYP6QTY54Hqoa%2Fkgb2AKgsLWsyW2GOVhEm77uEYo8Qfmfy6Q3ybqUYbygj6P8r1Pv8YpfvpcstAQQcWffuCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "acd09acdabfc43aebac1a1571cbcfb84",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:750ac34beb5db05267ed79b8af09cdbc",
+          "title": "Інформаційна довідка МТБ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6e33018c81364aaf8a1aa2757535ec21?Signature=n68WY5Qek6QnuP%2BKrS58ev3401DpCPjBBHsANuDRSfM8pYFXyFHO0t6XFAuNhveI56gIfB3A1RjzMtdXXtEKDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4942615146224db1bfe857a75bb2ea1b",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:33ecc1c48d59c965887ec40f3ee59821",
+          "title": "додаток до ліцензії.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b0c58b5e725a429ea5746521cb979fe0?Signature=F56G4LO%2BSkVb911JSF74sMRCUkgN%2FPPGv7BObrezXUTC3DP%2Bdmp15cL5ywB6ZTTois4hEDWdq7xtCH3MZkknCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3df593164cee41449c9f6c5e06a22001",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:84ca1563dc169d4607fa63db439cd7c7",
+          "title": "Гарантійний лист захист довкілля.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/16a0520be6c147fdbea5088d6506a268?Signature=4OXaHPJXEo3f%2Bl0nb2znMAlQCBo%2BY%2BwXvYc1MilKOpuyytEQ8Wg7G%2Fdqxz5RFWyQKpYDZa6CrCuHQktuNu9SCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "60579effc0294b738053f29953d097a9",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:0fa10fdce8ae09f188ec1bf4076a2cd5",
+          "title": "Статут.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a88d4231f1c44d3d960c753ea8fd8b2b?Signature=p%2B%2BhbXNDVehpcelBsdB%2FD0abqMc9DLY0Ull0VR08y%2FK10VcrOj7%2FTVLA1qkc4ai4Qtj72V8%2BujjJYUa0mu8uDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ab9b9034718640519fc001748b95ab56",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:f325e1b9952914584593a42e00da7a46",
+          "title": "Лист згода ТЕХЗАВДАННЯ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a093b0cf092743058fcb5901dc23dbe2?Signature=N8Qz%2FCfruOyU0FcII5uCQPUu2CKD6crEsd%2F%2FOJ8%2FOZeddtUSs%2BuIOIGgzVYH4gWKf4U107RG641Lxskyv8NoAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "d8ee2d7e2c524f0ea6b3b9f8c5a1c583",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:afbad00a48a1734fb3e27655f4fab552",
+          "title": "Рішення про переобрання директора.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f146868b773f423eb4363bebf9536442?Signature=v3Y8pPbNP6nSvzEBPNkUrr9PRDBwMs9WnYiHxovSqe4SlDTXnv8BSdUGg1qG1n%2BGpGdJb2c0P0C71yLZtOoPDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "9943fc53d3f84585b480f5014cbdbe11",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:f4e20c6489981376560b18668e9ed590",
+          "title": "80108_сфера_06.04.2020.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f3dea656dd7d4526ba05e12b8a8c4924?Signature=umJS0p5Ve8MuRm0CW%2BX9N8zlyEwA%2FrQAAD4%2BcWfCtckZcMKptOrIx8cVtDZxmjIM4trVuyvo%2By7%2FK%2FEx7c18DA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "de2aa39f45424e448be7121b72360d73",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:bdcaec19d84dda2900aeeada57422de7",
+          "title": "8_ЗВIТ_2_го_етапу_14001_ТОВ_EВРОБУД-IНДУСТРIЯ.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/03c4ca00190d415bae464b6947e5f45e?Signature=MqQgTz85poQZnxw77kX%2FzQiQsDuATECNfutASpRhVOJUN8b5h2COEbBCqqLo9i17qZI7aHnQUUyE7V9rcuDKBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "fa2893c8291c4198b8a133f3b69096f4",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:40659bfb6592dd295563bd44e6c08a36",
+          "title": "Витяг ПДВ завірений.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8ba3cdc105e04608a346a2b7b84e1651?Signature=%2FUznlR%2FTRm4wVEOulTdEwNecqHrKZF8kFaoodVa6ivig9FiFHihPQqMhG6rGTqJHk11iMdgFfEX%2BToMtTu5vDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3ab7bee25baf4a8eb6e06451c281e5ba",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:5ee9fef242a6e69812739282d49c3ca0",
+          "title": "Гарантійний лист валюта.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8e67e6079866483e8f801bdc34533bea?Signature=blia%2BGqw%2FYyavOrZJSqLQ8UJjVF8QJDyItPzX8cmvgStrGzagsAHQdgG1at32sEUZfEgYVMUKuyS%2BBABe595BA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "a34c4c7783b6488da0edc69ac0651097",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:6b88fba59e2435b176b4a169dc3c7a77",
+          "title": "Додаток 4.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a11cc3fce6e74eb2b6cb3673bb4b857d?Signature=stK8DtE26D89GT%2FUCO%2BlYDl58jwxcjMAIVUKhV%2FA8sREUg7b0ZSyBdHCHqEFk5XaXXVQuzbQTeHO96yTIY%2BxBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "1f308d0f479a449d84d98cad83396396",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:dcd0eb2f1bf0a31920c0a712331c3f90",
+          "title": "Договір з ТЕХДОР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/22ae98c2bc444e308d246b30ce876c11?Signature=fzPAO26FSwJ%2FYCS5DpE7Xd4%2F65%2BhZaviMM7byHXytEw5kXLDX8gnsdrM7%2F8EKZtnv6fcENXd1BXEtcpgs%2FSFDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4f69b16b87df4cfc90bb7cb086ae6d86",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:6cc4685908c746afa52bb3947fc0426f",
+          "title": "Виписка нова.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0102b2d1ffce43c0b7202ab60dfdb65d?Signature=p7V0ER0EM4hox52uwTxrvDgJTj6tMV3zzjbJ%2BjqPB3EjxnZnBS%2BpGyfYipvgQ54ifajDjugUV8W1nK0MlqyIDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ba7e7de339724a75a24117f7a1df7faa",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:d31cbe7270eee2bf08f3cd091f8993e2",
+          "title": "Гарантійний лист про порядок розрахунків.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/da8bf3e5cac142ae82eefbac55fd2bb2?Signature=AyqnDIZ7Az%2BjjpZjPTmPZEGSpDFyaSRPFlFL%2Fvkhqb1ItKT8slIkEsonCPp8S0pMbnB8xxEokoRiYZBf4pEwBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ba6d1d8084a044d4b57f3df1f2a3fbad",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:f6d2481d2fa438dbac3dd74de3146aed",
+          "title": "акти до аналогічного договору.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/914befbb51e1454dab5a8207a375463c?Signature=zWcEqGGFZ%2F09G7j2tph99agWYzth1DRNZhq9ycgjCQYGR9gspJ0rAvj6tQRupgdErIQGspaXOuUmh6BO4ScTBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "fb5319e008b041519bebf21efd439d9e",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:1459638d1ae2d08c5233d10d20a6e361",
+          "title": "Урарту.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d38c6624ac0d40e1a86e6a2035ac51d1?Signature=eK3dKPNi%2FuOXVwDIaJWRp9mGyiJPA%2BsLgRzcD4xDqP7rlqIFRXetcLKIq7IxWot6%2BMdR2QBkDbL6C5mCvP6ICA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ff351b784f114149bcae68d01336ef40",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:b7fb0a83b1bdd07f08c702ef7e340ed0",
+          "title": "Витяг із Статуту.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/98ddc905b68f4f3c900a09e9ef769525?Signature=jl3dwDIB5DTstAlT%2BKqczMBsS3piRcRkKxv7GkK9U%2Fip%2BXRAollIWAwRrPderBHzH4G8Y1LGohyXGH0PZVi9CA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "1435a7cca8584c9a91e1958450d3dcdf",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:62268ec2e2b3bfa7c08192fca31fbce2",
+          "title": "Автогрейдер ДЗ-122-1-3.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/09580d13c3cf41b2b4381da3d76c1ecf?Signature=0XsbTiHcu37ERmfwMFrjFus3JtE%2FbyY4YWJBQERLyS4cM8p5ulK7PQ%2BzQjkjHWZMweuco5BDdjJs%2FvgOVayuDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "a3424fcd760c470e96fdc2cefda4ec35",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:595a6bb79889d344e642ce54e6fd5f7e",
+          "title": "Додаток 4  Іващенко Жанна.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dcb14436fe174912835e68b151f0e8aa?Signature=BqoNeJ0RB7GMQm7Gr9frOa5o%2Fb9JREtuNtC%2F2s1urovK0y%2F4S8E3MUCzhLX%2BxlXAxnKwYtxdCmgK5GhrTvEUDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0b133a6ea2e64ff2afac79a750b15348",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:794fd4a15e706a721eb7b0ba3bdc5b90",
+          "title": "Довідка про громадянина.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/54c2ff6c71fa46f68e8c356a16d0600f?Signature=In%2FWyBQwUF%2BX5GBaBrhW2k7qKvNN3FWa%2FBAMQjTj1sU9T5%2BTkof5T68S7fCyDCfKNZiS4G%2B5ATtIr6hBc3ZkDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "86dfa815443649fcbdd262fa874fe1aa",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:ce3e99a9eb12fef33bc87607b85b79f1",
+          "title": "Витяг з ЄДР від 20.09.2021 завірений.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/74622de5ee124a0a904a477c79721a4b?Signature=tfGKOK79aPPRetdxqXgtotoK6C8eSurn1%2FQWj%2FQtBMplNFata5z7WjnCFJvuXh%2BS0vVRr2bKmCzJ3dZ5FIJGCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "2890ea298e4d43a8812060549ac132e0",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:5372650fc5f6b085c939e9054aafb849",
+          "title": "Проект договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f8db0a44e4ee4f62b6a1bca056aa21d9?Signature=I5yUU%2FMFBFuFBLMgwpX8hQ0bct01PX01GsKJsA0HqGPrbJOotRl9tIZQvZYCeCwPqfmhgcw6PxldX7NqllXdAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "bd64fddca99e4a73ac555a9ebd9656b7",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:2cf8b3c0eb9c9d1843c631a91a782391",
+          "title": "Рішення і протокол.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fc739cd8ecb844c595d026a0acc1c7aa?Signature=jszrxSGFfoVbQ5xME3BLLreNl8qUeJNeFMLZEHyJl6pbDfp2jYq6tSc3oAibjyUlTyILVs69AXIOruvl%2Bv4NAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0863580e4b954a05b8ca389abca99a1b",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:a388829741ad53a8b98757408e0945dd",
+          "title": "Згоди персональних даних.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0eb71bbbc3854826802e421cfbeeec52?Signature=ZUWDnkMVqvnizEwW90cNkSDj0G8E3vS%2Bpawd5djvz%2BFs2oL1OBqslds68cuDURMtnbqQRcvODXFpOacYNTFkDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "96f580f31a2c438c84e9097c26d1a857",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:86d68df5352f76fff9622b50397ad49e",
+          "title": "Акт прийняття робіт капітальний ремонт.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6d176b785926499ca13eb72c5fbc3d62?Signature=r1lXY4dmYBqc5OG7cEoQSHoExbqmbR0U2CIjh1z%2FMcnEkUJnMX2WabHRMA9x5RDxpyiQaQlawWT5nzduW35SBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "da64919f241d46e8a5e90f10f570d3f3",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:ffe1d415f5a45f94e6581b30f2cb8a1a",
+          "title": "ЗВІТ_45001_Eвробудiндустрiя.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/aae8f97669d94dc4b33c4399d8eb4b4b?Signature=OCwZIwboos%2FRUIFqftLYeZc9gKjBHOJ%2BVXxZqqlX6nrMdNJhK8daHw3wNSJF59Q%2BOUki8WxlV5bpd%2B1BjXGFCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "0d21b1392e064de88b8ede8d1a38839e",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:5ab30b3f14b0fee1f301314973a2aba1",
+          "title": "Довідка про наявність досвіду виконання аналогічного договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3971574974f24bbcb3ee767c2c56fbcd?Signature=eyxl5l0MqxztO8ulRK1S0KT9bURRB0ORqcBRTIdQj2Y0kMRRdH0KRRdXvX7lzjrPo75p9O6EnJ3LGdf0mtYSCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "f4f326961b524d429690ee8990ca88fd",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:00a1f2077a355ae8855ed91ed0c8c7b7",
+          "title": "Гарантійний лист про строки.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bca781eb5e394767b6477beadcfa9903?Signature=gHi4fgNC4rV3%2FCUsw2ffVOYTQp%2FwFcRneyfW7rh3p7MHonGoMB6uOX%2F3bBABrUQJDvoDHyw1Mxcdff84X48lAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "19e0793eab694691afd50815ede5f9b3",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:77d91d5c80a1505506bc1904e0a059db",
+          "title": "Довідка про уповноважену особу.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/48649ae3f7a14ee1bdb9d7f637281c7d?Signature=ZlMifgVqrs0VhtmA2sFjl9fTZkWpwawxGVPLEceya87HyCQnoHcGzIBS9PGZuDfztETY6emu9kdXkXN6%2BepNAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "42c28a69565d4223a77bdf0162af6591",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:1078617772a1ad897a622a661c359fa9",
+          "title": "Серт_НААУ_ТОВ_EВРОБУД-IНДУСТРIЯ,__14001-2015_№_8О108.СЕУ.055-21.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d699dfb577a746beb8fb3ba007d76425?Signature=AJCcUJGbutDfLP1%2BPccHD3HiasPJ2SnxNes6HOCJUDSVT23cfpPgTog5SyPqZt7ApAVgP6BUwE4RZUiTilChAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "1c42b2e166eb48089945d7ecafc7ffdc",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:9e06475d8a1173d6af1066e891a85428",
+          "title": "Гарантійний лист достовірна інформація.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c3a30e78b07948db8959e1025e823bb5?Signature=O2xgGOFqmivpZaxmNgQL4%2B9b3l6YdOXU%2FMyc6LjzEmr2rluo8QbeM52iWNka6ez91VrD7Y67jQ%2BO4nV835aGBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "94a9b32cb31b4072a898bc22018cb766",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:53b1ca49a668b865f2b6cafeaf217db5",
+          "title": "Лист мова.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9d3e50580886425c908499dc7d77757b?Signature=lMEsf1S6KljFKOtsIdVUyvxo05ZE0o7haPpKGilq08muaC442pLp7ovrij8brYhNHDW2znz5QQ9aVZ5qnqmTCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ee5714b520c74c9094f1717cc59d5a13",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:c0fbca7c375cda5455c1ec297e87179c",
+          "title": "80108_Атестат_06.04.2020.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b2d40332884a4f37a6f445a40bd37eb8?Signature=Eu1GAS9JOJqX9oqOlpcUu8LGyUT%2FTRB8w84zBv9z1u3xAMVHIthdoBsuD%2Bwv1ccjzf%2FPlEYA3RpM25nnX0iHDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "a1fc6797cfbb450ea84ba7a6fdcb3b83",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:454bf1763bfdc74945b40a260350d5d6",
+          "title": "9_9001_ЗВIТ_2_го_етапу_ТОВ_ЕВРОБУД-IНДУСТРIЯ.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d636dba5cfd44cacb8dabaa289dd4c9d?Signature=WqOSZa6oufVMjcS3L7LIM5RYjMjTJ9M0yooe%2FkVDxyhhRL%2FIl2vc4tusjW3a2K5ZwPTtIAV7flx5lzo%2Bk857CA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "97c948f8ab9143c08752297544e9187c",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:1b2f5180bfdd4013cdb0560f60e12305",
+          "title": "Договір з ТОВ ДБП ЛІДЕР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2f6f1e23a3f148a59ebae025ee6e31cc?Signature=mQvCzyJSZvqsQ93e13W7ruOdbTYjHdo0UR3zOC1ghxelEMg%2F9t0eeEpwurRN2Yk0ECxOuWSz0aariaj0DLMbDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6a074fa5ffac4db8857c4d7632a22ef2",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:a759b3186ba60afc6dc6495904c42d45",
+          "title": "Відповідність учасника ст.17.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0a44fc1a57f144dd9dd364100acf9911?Signature=ESU%2FpvbWE60H5ILUTd0wUQAFqbnN8ZhrmYTFM9bGWrqba1HwKUn73DOEVACoGhWT7hLHPZ4TwC2Ab7Z5SiTOAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "3ae5829f18ad44de8368fb2a56f83bdd",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:e70aa999daa71cf7a37a5b7245fdd16a",
+          "title": "Витяг з ЄДР від 20.09.2021.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ee0f043d5d814bcba4af6928154dcdc7?Signature=m2RKvzGyirW2UANIWuKgcQtlNz%2BRKS3p5Jo7PtN1ebftlPYonThruL8gD8AFy5TuYPBdPVKbeHWN3n2%2FoiPrBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "df27d61168b848fdb1580d0ef9edbee1",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:72163dd770195bd3ce5c314f574a1bde",
+          "title": "Кошторисна документація.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/49c7fa1287474d27b9d871a8ac1efcdf?Signature=3xCsgD9PiXL%2FcRSIktjgHWHqfFlSQa7F6Lr%2FkFQANxu1mCNKX%2BX5GWbpAiKfsbyW%2FCYiC2%2BdBNngPtjuFdncCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4291522f9ac94ce281100cbbd779c917",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:c0117d905429779703a7b39330361c76",
+          "title": "Паспорт і код Іващенко Ж.І..PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f6cc48315ad64667ae43904fcb40e136?Signature=%2F7CnoOqA4px4ESWXOpFbq0TvzyPKWPyDOm%2BI3EzNtH2ci8HIKb394fQIJHsYi4WTTkPiecndotVB%2FQSmNshuBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "5aeda25453054bffbf61c710b3400ecc",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:8135168114e1d9d92fb6b0fe3629d872",
+          "title": "Поливомийна машина.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c72cc7e4552e4a9583749f9481fbc1eb?Signature=BNR4zsZ%2FCSLqOCrgjj3qb4T%2F%2BmmQxJC2La7AMbMyzl9ChmkqkKcxTXTH70TF7No471sx%2B8UbM71Ncysofqe1BA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "fa2af2d544b84348a3e8f65b8678cf4b",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:af43f8789fd99b4752f8e6139b976046",
+          "title": "сертифікат екологічного менеджменту.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d2cfe00d9b9f496e949c1e6a61c724af?Signature=M%2FDKqd7DbMJVwTBuzhxlfeqzTpDUrhKYG8tbTTwypRWr9qI6z3zhKEC2E076n6jQ2HINSzvJl%2FV7rExc36epBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "47e4747bea2e4370bbfcdfd1a8852d8c",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:023260e0a4d7d4551d6690b1450d081a",
+          "title": "Довідка про наявність обладнання.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2fccab75a9904c2abac6974a6b576d1b?Signature=2r2xfGR6%2FpXWr15jXHfuC6w%2BjvzIaw2qrKBlEvvx31Qczdo87iwRM06Yp9CwyhT7arSk8aymCrugeaG3wRppAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "df0415b3f2ac4b93a8adca93e1b1ef2d",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:06e4bfd0f3085f1d4a61af03e2529acb",
+          "title": "Сертифікат Євробуд-Індустрія.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/792abb37f1c74497944b066c62989346?Signature=d3dgjwdI1XM8F%2BGjWxCQOWD6hkEN8UQj%2BEc1Wg6vqye5mJhPiDVR9eojFKlkcVxBeQ9hOx9AP0asB4E6xwFoDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "394624299c4a4b2687c34090fe065b01",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:b9fd587897ebf0fb125fca85fa3cd879",
+          "title": "Завірений Статут.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ece05cb4744d40d995796363caf20ba3?Signature=MbjUUoHk1Cxs4dQB4LlmrVW9HEK0Wh71aLkPTYE596RxpdHcBv%2BfwhT5x2VmvIlKrXx%2BJ1Nec217eIvqlGl5Dw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "bf7993b559454dfb91a7e98e538642cc",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:f5204fdc09910ed7e2e1c045c84daf6b",
+          "title": "Додаток 5.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7d363c44604f45f6ad1149f1ef4d3919?Signature=amST4C0f%2FluGdz4AHqb0H9GIbmWX5%2BdJgJIeuhhBg%2FApawNEJvyoWhHKZQAQpY3wVug3rHDNRf%2BOlX%2Bw2Z0VAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "ecee237cbe4649f8b9477262fa12190a",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:e9fb116dece92f88a21cafa838b1c510",
+          "title": "Наказ Іващенко Ж.І..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0607866729c54cb4861385b2725e3d3e?Signature=lLFBJ%2FfPb4d56UbAZR9DHdUFs1tHbnVDDbyGLb3PncnuQHHbosmwXPudxa5vbc4ORY9EKzTdmiJ45lrqwe1HDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "16324b76b3ad412697a355c0978e42af",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:f95e70fc879dc2d753c86b4807b3c63d",
+          "title": "Гарантійний лист Строки 2.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/dff7add32ec24aa2921ab4f59c8f07d1?Signature=IdW5OTCz58K%2F%2FT%2FTdWx1rJRrpH5Hn8nW5Rhf4h8fQdBr6hPpJHeBfnnls61lypRu9hR6AkbiCxLGvdlkDz4kCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "94ca7e752e21499fb8b9b5d7f17e0075",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:3e36de497fca7603b7772a5813b68653",
+          "title": "Гарантійний лист цінова пропозиція.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d32acba3479f4cf89de3ca07f66b1493?Signature=9Rhl6dpi3Zr8p4yBAnCDGf5nAdG6PDlr8QyDIcSppRjAXRNJAYZ8b%2B3nLxFTtlXPINGIFN8VP%2FldoiDNjOdTAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "01b93c556ff943feb29aa23c58d74b49",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:0eb4829845e7b4f54d2d82e15068b929",
+          "title": "Гарантійний лист відсутність заборгованості.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8c6ee821cea447c39297fc6df19f77bd?Signature=IZ01lfD%2FbC%2Bp9htK43j9e%2BTF55gC%2BCuBOKye0IgZQBLnnZxTM0GDQyRPaIYtq1ZEmAYRgxWVEQqwoFmp0pqVBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "97bf8182a1c5414e88e68d7bb6a60803",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:cc53182f5d467d722e5df641be87ac8e",
+          "title": "Гарантійний лист захист довкілля 2.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f867b93a47314777ba0c6a5eb2c7d747?Signature=vj%2B1cmTDutd6Ggq3oWrAfoZhovD0BM1qs2RqoPEhh38NftP1IhtWRaWVlG9YeH7I2mqDlincEFkfxrhpN%2FblDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "88ce3d537b1b400b844da372f4947ae5",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:13b4133a39d37c02021a49208812c604",
+          "title": "ліцензія нова.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/82921c7b52424851ab12e591cbc837c9?Signature=OvPF7piCZF1bP0lvT0sZWZS3HChaZ3kENyQgDZ8RPlGX3guQ9YIP8Ucc4wVU14DOGL8U7Gu7R%2FepWklYB3K7Dg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "b943a42a01854489acf05eda5b5d7ce7",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:7918c5420c75c1af91ffc39467e4ceab",
+          "title": "Довідка про підписання договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e5890b0e4d7c4d118171991d2e128082?Signature=HtbUKEeXEXc%2BEjg%2FNgLaXvJAA6Q2fb8hMA1wCRnP8tr8Aup3PUPNajslJZp6kEK4jTNvBYH5KYBwcMjqaT61Aw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "39e2be41e78d41ad864a0dd18c5de0c5",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:42a4e7c8303537d3ba17f340e71e6b21",
+          "title": "договір офісне приміщення.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a2a6e5eb2b47479ab89d8c38786b337e?Signature=ew%2FPqT8vX1uf9%2FpRfVZO7qjVbtyMS7ZkyLKny94Q9QUbuY%2BAq167sIiKW6YKIaREuPugpReV9mBVPBehrn4zAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "1ee6d783717240ff89d4f0421cc25ad3",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:be85a1c46c471abdd6c55dca34215acf",
+          "title": "Довідка про відсутність простроченої заборгованості.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d8281eb7dfa74000adba2821ab7f05bc?Signature=o4FuHyb3XuM%2B3oh4OS3UpKKYPDyhOBuqbTDh6TmZ5EyDGW1pQKWfeLVj5NQemzeHt%2FEfPoJP1yd2TucNOQYpBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "1d9314b7553640abaa621d39fb602680",
+          "datePublished": "2022-09-27T11:11:57.458755+03:00",
+          "hash": "md5:cc5381a8757d7c56f615f4c031313341",
+          "title": "Відомості ЄДРПОУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/48e1e0fad23244bc92e1d25fa59426b6?Signature=sk90o2Io5NqxSZjJlYTwZkg8hqd2s9wQAi986SWTP42cXQJ0%2FOjg5C7I6W7abra8W2qpJcVY5HFEDaU0ByaJAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:11:57.458755+03:00"
+        },
+        {
+          "id": "0244f50e86ba4caba4013fe2cca1fd31",
+          "datePublished": "2022-09-27T11:14:01.464746+03:00",
+          "hash": "md5:fb84a8f8aa2b162787d74f7556e11efb",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c975139ff55f47dba974d1e3c00e62a7?Signature=8mq1NOyI5WFK%2FGYC%2FhRPrjTPXP%2FSKKLIahtBtHhaIA9%2B%2BCoYW%2FyuepY4mx0HYRyVrj4FMSsGMAsOYfF9J6opBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T11:14:01.464746+03:00"
+        },
+        {
+          "documentType": "commercialProposal",
+          "hash": "md5:4f9b3825807b29a6f0cbe36e509444f4",
+          "title": "Комерційна пропозиція по вул. П.Орлика м.Звенигородка.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/53f357003b094753af4a4275c6306635?Signature=a%2BSPtN6qnUTbq6yf%2Bm3s7ZTub0EDLXe35k0FmUOBHnNTw1QC9Lc9Btd5W7Q9bShtgY08l5V0J%2BzUh84Lo4d2CQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "id": "7c707b7d5ad94a398b42083c5167fe00",
+          "datePublished": "2022-09-29T14:17:08.146790+03:00",
+          "dateModified": "2022-09-29T14:17:08.146790+03:00"
+        },
+        {
+          "id": "0244f50e86ba4caba4013fe2cca1fd31",
+          "datePublished": "2022-09-29T14:17:41.929638+03:00",
+          "hash": "md5:27f1f63df93ac970466172ebfdd3a76c",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/58b93a9811da434f9bfbd0dfe2330a48?Signature=oOo2g4dRj5n4r%2BUatGpsgZ8fRsuQzGiwmXdmK72Yt%2BxODI1wGrSbMrWTaT8gtdhf54BPEYGE6NHZMvl%2FxZR2AQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-29T14:17:41.929638+03:00"
+        }
+      ]
+    }
+  ],
+  "auctionUrl": "https://auctions.prozorro.gov.ua/tenders/d4480d33a8c94ae4b007a89971c06949",
+  "awardPeriod": {
+    "startDate": "2022-09-28T15:52:38.879477+03:00",
+    "endDate": "2022-10-01T18:24:10.401045+03:00"
+  },
+  "awards": [
+    {
+      "id": "406d30f0ba034b8ab0dced45a83a1e21",
+      "status": "unsuccessful",
+      "date": "2022-10-01T17:43:10.125809+03:00",
+      "value": {
+        "amount": 167701.2,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name_en": "EUROBUD-INDUSTRY",
+          "name": "ТОВ\"ЄВРОБУД-ІНДУСТРІЯ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "40675093",
+            "legalName": "ТОВ\"ЄВРОБУД-ІНДУСТРІЯ\"",
+            "legalName_en": "EUROBUD-INDUSTRY"
+          },
+          "address": {
+            "streetAddress": "БУЛЬВАР ШЕВЧЕНКА, будинок 145, офіс 222",
+            "locality": "Черкаси",
+            "region": "Черкаська область",
+            "postalCode": "18007",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name_en": "Ivashchenko Zhanna Ivanivna",
+            "email": "euro-industry@ukr.net",
+            "telephone": "380675007137",
+            "name": "Іващенко Жанна Іванівна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "bid_id": "c0c644cf1ce74019b79fb215d7b3b27d",
+      "documents": [
+        {
+          "documentType": "awardNotice",
+          "id": "ad218137de334624abb5d93952927415",
+          "datePublished": "2022-10-01T17:42:11.380315+03:00",
+          "hash": "md5:1db1dde91153dc59ce27a8d96813598f",
+          "title": "ПР УО  (вул. П. Орлика, м.Зв-ка).docx",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/8047275ac33a419e804fa1269df8710a?Signature=5x2qEglgrc0PdhEwcOCvhdEPReUi9JLOSjzt%2Ba7sIqgMLwmyyPkV%2BJDGdQOfrl1trtnqBj7cixTDs6WTD9mJDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-01T17:42:11.380315+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "22949dcc9c2d400caea556bf2132cd77",
+          "datePublished": "2022-10-01T17:42:39.223993+03:00",
+          "hash": "md5:2c9ccb6d46f547b16613fecb0dd6d601",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0875d3c9b55e4194846864c79db2f96a?Signature=KtAyGYp0QuJXmhRFr8b9sVNHIMPOuWy1STiDrh9KOMoVzwThYcHvlcAB9uNaxrU%2FrB4JRpKZp8pL9HaU0xCCBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-01T17:42:39.223993+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "title": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі",
+      "description": "Пропозиція учасника не відповідає умовам, визначеним в оголошенні про проведення спрощеної закупівлі, та вимогам до предмета закупівлі, підстави відхилення пропозиції описані у протоколі уповноваженої особи, який опубліковано у електронній системі на сторінці закупівлі.",
+      "complaintPeriod": {
+        "startDate": "2022-10-01T17:43:10.125809+03:00",
+        "endDate": "2022-10-05T00:00:00+03:00"
+      },
+      "qualified": false
+    },
+    {
+      "id": "0eeac38555d74064979c03413c9d0ddc",
+      "status": "active",
+      "date": "2022-10-01T18:24:10.401045+03:00",
+      "value": {
+        "amount": 187829.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
+          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2873911001",
+            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "locality": "Звенигородка",
+            "region": "Черкаська область",
+            "postalCode": "20202",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "valyakarapetyan@ukr.net",
+            "telephone": "380983536117",
+            "name": "Карапетян Валентина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "bid_id": "62969bde54754f8eb6129e119201656a",
+      "documents": [
+        {
+          "documentType": "awardNotice",
+          "id": "ba68b320bdbd4459bde7a78c7a35903f",
+          "datePublished": "2022-10-01T18:23:17.608866+03:00",
+          "hash": "md5:cfabda81d69e549a92c57fed3b37d531",
+          "title": ".ПР УО про намір укласти договір (вул.П.Орлика, м.Зв-ка).docx",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/36792e2ac47a4f33a78ba65dd0b0788a?Signature=jYDz6LELExQ0gZHbpsymTFVRfHlvb1%2BlmLIzY9m5GUqNWjYf5BjBIYqJLmyOGt3QOvxl%2BU4J91GiTt3rBSnrAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-01T18:23:17.608866+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "61c896f0cfee44568ed125704e916ea7",
+          "datePublished": "2022-10-01T18:23:54.734335+03:00",
+          "hash": "md5:d5418e069800edb905295f662f4cb32d",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/2d29c17058c549c794b2a3e0dd785922?Signature=WHF1gcm8yQLfuRCnrpDsgT295VYc%2B1fc6jS03gUnLo0GUSo9Ip8BAzXkSYY0Z8oK5KBnCpwObfKbRzt%2FdeoOAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-01T18:23:54.734335+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-10-01T18:24:10.401045+03:00",
+        "endDate": "2022-10-05T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "0db1bd08389e4fbd90517fdc0b7ef73f",
+      "awardID": "0eeac38555d74064979c03413c9d0ddc",
+      "contractID": "UA-2022-09-14-011800-a-a1",
+      "contractNumber": "26",
+      "status": "active",
+      "period": {
+        "startDate": "2022-10-06T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 187829.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 187829.0
+      },
+      "items": [
+        {
+          "id": "10e8c5e908e34262996b0eddad5c76fa",
+          "description": "Дрібний поточний ремонт асфальтового покриття по вул. П.Орлика м.Звенигородка, Черкаської області (ДБН В.2.3-5:2018 «Вулиці та дороги населених пунктів»)",
+          "classification": {
+            "description": "Будівництво трубопроводів, ліній зв’язку та електропередач, шосе, доріг, аеродромів і залізничних доріг; вирівнювання поверхонь",
+            "scheme": "ДК021",
+            "id": "45230000-8"
+          },
+          "unit": {
+            "name": "роботи",
+            "value": {
+              "amount": 187829.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "E51"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "",
+            "locality": "Відповідно до документації",
+            "region": "",
+            "postalCode": "",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
+          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2873911001",
+            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "locality": "Звенигородка",
+            "region": "Черкаська область",
+            "postalCode": "20202",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "valyakarapetyan@ukr.net",
+            "telephone": "380983536117",
+            "name": "Карапетян Валентина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-10-06T11:00:34.274201+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "41a52e0b32f04937af13d2424adf3961",
+          "datePublished": "2022-10-06T10:59:40.285458+03:00",
+          "hash": "md5:91adc9776c406105258a539f4c447ec5",
+          "title": "Договір з додатками(вул.П.Орлика,м.Зв-ка).PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/d4480d33a8c94ae4b007a89971c06949/contracts/0db1bd08389e4fbd90517fdc0b7ef73f/documents/41a52e0b32f04937af13d2424adf3961?download=fef9f30e0be848a7bfdcaa96cf43e4e7",
+          "documentOf": "tender",
+          "dateModified": "2022-10-06T10:59:40.285458+03:00"
+        },
+        {
+          "id": "b5ecad3e8dc2426aa94f2e0e2df5b0bb",
+          "datePublished": "2022-10-06T11:00:21.014396+03:00",
+          "hash": "md5:07b238e3ac0054d7949ea01461c5e4bf",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/d4480d33a8c94ae4b007a89971c06949/contracts/0db1bd08389e4fbd90517fdc0b7ef73f/documents/b5ecad3e8dc2426aa94f2e0e2df5b0bb?download=fe3f3bb2692b4a3eaa29110b05abd173",
+          "documentOf": "tender",
+          "dateModified": "2022-10-06T11:00:21.014396+03:00"
+        }
+      ],
+      "dateSigned": "2022-10-06T08:19:00+03:00"
+    }
+  ],
+  "id": "d4480d33a8c94ae4b007a89971c06949"
+}

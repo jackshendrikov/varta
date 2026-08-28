@@ -1,0 +1,258 @@
+{
+  "title": "Фарба водоемульсійна",
+  "documents": [
+    {
+      "id": "3a9f98794f2d4112b26e3387943ffb27",
+      "hash": "md5:cb73d6e7bda312cf6d6ffacba0ddf412",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/6440ac69c9664f8484e420b92f6b8256?Signature=g6JYFbnbXcELrMbxDnBda1F%2FN%2BiZVkLwexJI420zcEisrjZF%2BFvWazCyKPcdQyGaSq4UznkyDiaxLiinVLgtCA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-02-08T14:34:07.275486+02:00",
+      "dateModified": "2022-02-08T14:34:07.275505+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-02-08T14:36:39.504328+02:00",
+  "dateModified": "2022-02-08T14:36:39.504328+02:00",
+  "tenderID": "UA-2022-02-08-010454-b",
+  "owner": "uub.com.ua",
+  "procurementMethodRationale": "",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "592cdb06b76707d85f31648244c64c7b",
+      "title": "deliveryOfGoods",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 10,
+        "type": "banking"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "c357fba8beb649009ecb5d70fba140a7"
+    }
+  ],
+  "items": [
+    {
+      "id": "bdf4c06367fbd0fcefb435a2ddfb22cb",
+      "description": "Фарба водоемульсійна 14 кг",
+      "description_en": "Фарба водоемульсійна 14 кг",
+      "additionalClassifications": [
+        {
+          "scheme": "NONE",
+          "id": "",
+          "description": ""
+        }
+      ],
+      "quantity": 2.0,
+      "classification": {
+        "description": "Фарби",
+        "scheme": "ДК021",
+        "id": "44810000-1"
+      },
+      "deliveryLocation": {
+        "latitude": "",
+        "longitude": ""
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. І. Мазепи, буд 26",
+        "locality": "місто Кременчук",
+        "region": "Полтавська область",
+        "postalCode": "39600",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 1390.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КНМП \"ЦПМСД №1\" м. Кременчука",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "38742830",
+      "legalName": "Комунальне некомерційне медичне підприємство \"Центр первинної медико-санітарної допомоги №1\" м. Кременчука"
+    },
+    "address": {
+      "streetAddress": "вул. І. Мазепи, буд 26",
+      "locality": "місто Кременчук",
+      "region": "Полтавська область",
+      "postalCode": "39600",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Лагода Юлія Валентинівна",
+      "email": "uo.centr1@gmail.com",
+      "telephone": "+380536758425",
+      "faxNumber": ""
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "0b11a1c9447f4b28860818a6b905aa4d",
+      "status": "active",
+      "date": "2022-02-08T14:35:48.636410+02:00",
+      "value": {
+        "amount": 1390.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Черкаський В.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3139812037",
+            "legalName": "ФОП Черкаський В.В."
+          },
+          "address": {
+            "streetAddress": "квартал 287, буд. 23, кв. 31",
+            "locality": "м. Кременчук",
+            "region": "Полтавська область",
+            "postalCode": "39600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Черкаський Віталій Вікторович",
+            "email": "panviknyar@gmail.com",
+            "telephone": "+380974715076",
+            "faxNumber": ""
+          },
+          "scale": "sme"
+        }
+      ],
+      "documents": [
+        {
+          "id": "8f0c3b1a7bbe4150b8ffd245fb9b7b35",
+          "hash": "md5:e85c36fe220f4ca4bda8837caa2b28e7",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/027e46adefe94e6785ef080906d1593b?Signature=Pyhlsbfdt7GU1P5oVhNd0Iw0hMqS0tZLtczu7ptZy81%2B%2FR5Ogncmplv3Tsv9QlXp6dRfIqit5JtsQiCKYUYIAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-08T14:35:48.282772+02:00",
+          "dateModified": "2022-02-08T14:35:48.282772+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c022a82cc1e240958e9a4fe081179f52",
+      "contractID": "UA-2022-02-08-010454-b-b1",
+      "contractNumber": "69",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-08T03:00:00+02:00",
+        "endDate": "2022-12-31T03:00:00+02:00"
+      },
+      "dateSigned": "2022-02-08T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Черкаський В.В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3139812037",
+            "legalName": "ФОП Черкаський В.В."
+          },
+          "address": {
+            "streetAddress": "квартал 287, буд. 23, кв. 31",
+            "locality": "м. Кременчук",
+            "region": "Полтавська область",
+            "postalCode": "39600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Черкаський Віталій Вікторович",
+            "email": "panviknyar@gmail.com",
+            "telephone": "+380974715076",
+            "faxNumber": ""
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-08T14:36:39.504328+02:00",
+      "value": {
+        "amount": 1390.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 1390.0
+      },
+      "awardID": "0b11a1c9447f4b28860818a6b905aa4d",
+      "documents": [
+        {
+          "id": "6f155843097a46d097d2d828605a7f0f",
+          "hash": "md5:6f626ea838bc9726d4a309c0c4bc8d13",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/b885dee3e8c64435b4a72b54a15eb072?Signature=95G6K5HYcQ7LWaCsU86V4HkbSKPAhe3kcyrGtkINNw31uUAgPzPHRVPu1WoMTvHMq09wFpPTXtQAo89%2F%2FBa7CQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-08T14:36:39.007711+02:00",
+          "dateModified": "2022-02-08T14:36:39.007738+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "bdf4c06367fbd0fcefb435a2ddfb22cb",
+          "description": "Фарба водоемульсійна 14 кг",
+          "description_en": "Фарба водоемульсійна 14 кг",
+          "additionalClassifications": [
+            {
+              "scheme": "NONE",
+              "id": "",
+              "description": ""
+            }
+          ],
+          "quantity": 2.0,
+          "classification": {
+            "description": "Фарби",
+            "scheme": "ДК021",
+            "id": "44810000-1"
+          },
+          "deliveryLocation": {
+            "latitude": "",
+            "longitude": ""
+          },
+          "unit": {
+            "name": "штуки",
+            "code": "H87"
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. І. Мазепи, буд 26",
+            "locality": "місто Кременчук",
+            "region": "Полтавська область",
+            "postalCode": "39600",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-02-08T14:33:48.085089+02:00",
+  "id": "035b099c88d445f0a1a6c6c61b524dc1"
+}

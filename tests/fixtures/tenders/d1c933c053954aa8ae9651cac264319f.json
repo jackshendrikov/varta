@@ -1,0 +1,178 @@
+{
+  "description": "",
+  "procurementMethodRationale": "war_for_freedom",
+  "date": "2022-10-04T11:34:02.633957+03:00",
+  "dateModified": "2022-10-04T11:34:02.633957+03:00",
+  "dateCreated": "2022-10-04T11:33:32.243491+03:00",
+  "tenderID": "UA-2022-10-04-003712-a",
+  "documents": [
+    {
+      "description": "SHA1:6faff5b70262d6c4cc2a95966c2fec7bbe4ffb42;SHA2-384:f09874cc09f3eec0a0ae79d7a5b6be466e25f2022cc81c0c9a336e66aaea9275282c7610785b466e7f053d2379e40fc6;Antivirus: ESET Antivirus",
+      "relatedItem": "d1c933c053954aa8ae9651cac264319f",
+      "id": "ae118d078a714d4c97bea3e0ad8cf887",
+      "datePublished": "2022-10-04T11:34:01.041146+03:00",
+      "hash": "md5:ecf5301fb02accb05364575fcdc23458",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/da420c496c2548ec9fc77483c1bf6368?Signature=GR5%2FOu4oUAGF31GQmxQMsPNs0fHVO4shC%2B6jQ7H4KowioR4%2BiK0%2FQOBnnfgdF92h6PtZtxPaUUnNuvpzcARdAQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-10-04T11:34:01.146303+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Мототранспортні вантажні засоби",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "АВАРІЙНО-РЯТУВАЛЬНИЙ ЗАГІН СПЕЦІАЛЬНОГО ПРИЗНАЧЕННЯ ГОЛОВНОГО УПРАВЛІННЯ ДЕРЖАВНОЇ СЛУЖБИ УКРАЇНИ З НАДЗВИЧАЙНИХ СИТУАЦІЙ У КИЇВСЬКІЙ ОБЛАСТІ ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "36055819",
+      "legalName": "АВАРІЙНО-РЯТУВАЛЬНИЙ ЗАГІН СПЕЦІАЛЬНОГО ПРИЗНАЧЕННЯ ГОЛОВНОГО УПРАВЛІННЯ ДЕРЖАВНОЇ СЛУЖБИ УКРАЇНИ З НАДЗВИЧАЙНИХ СИТУАЦІЙ У КИЇВСЬКІЙ ОБЛАСТІ "
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ЗАВОДСЬКА, будинок 3",
+      "locality": "місто Біла Церква, ",
+      "region": "Київська область",
+      "postalCode": "09100",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "oksanaokunitsa@gmail.com",
+      "telephone": "+380972340798",
+      "name": "Оксана Окуниця"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "3b900b5a7aa34b91ab12ea5b826017ed",
+      "description": "Спеціалізований сідельний тягач",
+      "classification": {
+        "description": "Мототранспортні вантажні засоби",
+        "scheme": "ДК021",
+        "id": "34130000-7"
+      },
+      "unit": {
+        "name": "штуки",
+        "code": "H87"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "endDate": "2022-11-20T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Максима Глазкова, 3",
+        "locality": "м. Біла Церква",
+        "region": "Київська область",
+        "postalCode": "09100",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 5205000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "8f8f96d8c087435fbaa5a8a71c2c454a",
+      "status": "active",
+      "date": "2022-10-04T11:34:01.584771+03:00",
+      "value": {
+        "amount": 5205000.0,
+        "valueAddedTaxIncluded": true,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СУЧАСНІ ВАНТАЖІВКИ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "36085246",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СУЧАСНІ ВАНТАЖІВКИ\""
+          },
+          "address": {
+            "streetAddress": "",
+            "locality": "",
+            "region": "",
+            "postalCode": "",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "9a3a2113a3f74823a863efdeeb3a932d",
+      "awardID": "8f8f96d8c087435fbaa5a8a71c2c454a",
+      "contractID": "UA-2022-10-04-003712-a-b1",
+      "contractNumber": "336",
+      "status": "active",
+      "period": {
+        "startDate": "2022-10-03T00:00:00+03:00",
+        "endDate": "2022-12-10T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 5205000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 4337500.0
+      },
+      "items": [
+        {
+          "id": "3b900b5a7aa34b91ab12ea5b826017ed",
+          "description": "Спеціалізований сідельний тягач",
+          "classification": {
+            "description": "Мототранспортні вантажні засоби",
+            "scheme": "ДК021",
+            "id": "34130000-7"
+          },
+          "unit": {
+            "name": "штуки",
+            "code": "H87"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "endDate": "2022-11-20T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Максима Глазкова, 3",
+            "locality": "м. Біла Церква",
+            "region": "Київська область",
+            "postalCode": "09100",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-10-04T11:34:02.633957+03:00",
+      "dateSigned": "2022-10-03T11:31:00+03:00",
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СУЧАСНІ ВАНТАЖІВКИ\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "36085246",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"СУЧАСНІ ВАНТАЖІВКИ\""
+          },
+          "address": {
+            "streetAddress": "",
+            "locality": "",
+            "region": "",
+            "postalCode": "",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ]
+    }
+  ],
+  "id": "d1c933c053954aa8ae9651cac264319f"
+}

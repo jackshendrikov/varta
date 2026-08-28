@@ -1,0 +1,196 @@
+{
+  "title": "ДК 021:2015:09130000-9 - Нафта і дистиляти (Бензин А-95)(Керуючись п. 1 ч. 7 ст. 3 Закону України \"Про публічні закупівлі)",
+  "documents": [
+    {
+      "id": "89c1f91b8998450cb73b867e0dbf20c2",
+      "hash": "md5:f19c51edb0a303f698930e80fd32567b",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/011510e012e54472a8d662ad51a5f4c7?Signature=cAhBTfuZwtF%2FRMldTYV7UH6vQEQ2WSuCd%2BxaXfyl%2B%2B1acUh17fT6edxefxMe%2FTQFMHafBkV2HUeCszqL7sZvAw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-04-20T11:06:36.897272+03:00",
+      "dateModified": "2022-04-20T11:06:36.897284+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-04-20T11:06:44.700217+03:00",
+  "dateModified": "2022-04-20T11:06:44.700217+03:00",
+  "tenderID": "UA-2022-04-20-000969-a",
+  "owner": "e-tender.biz",
+  "mainProcurementCategory": "goods",
+  "plans": [
+    {
+      "id": "911c7fc1a0494b8cbcc8bcc10f8cbfae"
+    }
+  ],
+  "items": [
+    {
+      "id": "b9f9583ca6374a4888080dfce3a64f64",
+      "description": "Бензин А-95",
+      "quantity": 4950.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "",
+        "locality": "",
+        "region": "",
+        "postalCode": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 168300.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ВИКОНАВЧИЙ КОМІТЕТ КОРСУНЬ-ШЕВЧЕНКІВСЬКОЇ МІСЬКОЇ РАДИ",
+    "name_en": "Vikonkom Korsun-Shevchenkivska miskrada",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "04061599",
+      "legalName": "ВИКОНАВЧИЙ КОМІТЕТ КОРСУНЬ-ШЕВЧЕНКІВСЬКОЇ МІСЬКОЇ РАДИ",
+      "legalName_en": "Vikonkom Korsun-Shevchenkivska miskrada"
+    },
+    "address": {
+      "streetAddress": "вул. Шевченка, буд.42",
+      "locality": "Корсунь-Шевченківський",
+      "region": "Черкаська область",
+      "postalCode": "19400",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Безуглий Роман Васильович",
+      "email": "rada_korsun@ukr.net",
+      "telephone": "380473523145"
+    },
+    "kind": "authority"
+  },
+  "awards": [
+    {
+      "id": "5bbeaf888e014127a3db0a600fd54a6f",
+      "status": "active",
+      "date": "2022-04-20T11:02:45.598758+03:00",
+      "value": {
+        "amount": 168300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТзОВ \"Лівайн Торг\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "41449359",
+            "legalName": "ТзОВ \"Лівайн Торг\""
+          },
+          "address": {
+            "streetAddress": "вул.Мандриківська, 47",
+            "locality": "",
+            "region": "Дніпропетровська область",
+            "postalCode": "49600",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Лис Іван Григорович",
+            "email": "lora@oilukraine.ck.ua",
+            "telephone": "+380506482985"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "0725b9e7683e477cb04beae61f4e80ee",
+      "contractID": "UA-2022-04-20-000969-a-c1",
+      "contractNumber": "Б2126/85/08-33",
+      "description": "ДК 021:2015:09130000-9 - Нафта і дистиляти (Бензин А-95)",
+      "status": "active",
+      "period": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-04-19T00:00:00+03:00",
+      "date": "2022-04-20T11:06:44.700217+03:00",
+      "value": {
+        "amount": 168300.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 157289.72
+      },
+      "awardID": "5bbeaf888e014127a3db0a600fd54a6f",
+      "items": [
+        {
+          "id": "b9f9583ca6374a4888080dfce3a64f64",
+          "description": "Бензин А-95",
+          "quantity": 4950.0,
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR",
+            "value": {
+              "amount": 34.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "",
+            "locality": "",
+            "region": "",
+            "postalCode": "",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТзОВ \"Лівайн Торг\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "41449359",
+            "legalName": "ТзОВ \"Лівайн Торг\""
+          },
+          "address": {
+            "streetAddress": "вул.Мандриківська, 47",
+            "locality": "",
+            "region": "Дніпропетровська область",
+            "postalCode": "49600",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Лис Іван Григорович",
+            "email": "lora@oilukraine.ck.ua",
+            "telephone": "+380506482985"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-04-20T11:01:24.084857+03:00",
+  "id": "dda3d16963234e94ab93ad4d58f445d7"
+}

@@ -1,0 +1,60 @@
+# ── Дані ────────────────────────────────────────────────────────────────────
+data/*
+!data/external/
+!data/raw/
+data/raw/*
+!data/raw/kaggle/
+data/raw/kaggle/*
+!data/raw/kaggle/PROVENANCE.md
+!data/raw/kaggle/README.md
+!data/raw/kaggle/DATA_DICTIONARY.md
+
+# ── Локальні документи й конфіги ────────────────────────────────────────────
+docs/
+thesis/
+.claude/
+CLAUDE.md
+todo.md
+
+# ── Згенеровані артефакти ───────────────────────────────────────────────────
+reports/figures/
+reports/tables/
+reports/metrics/
+!reports/.gitkeep
+*.pgdump
+
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# ── Середовище ──────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Node / Angular ──────────────────────────────────────────────────────────
+node_modules/
+src/ui/dist/
+src/ui/.angular/
+
+# ── IDE та ОС ───────────────────────────────────────────────────────────────
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# ── Тимчасове ───────────────────────────────────────────────────────────────
+other/
+*.log
+.crawler_progress*
