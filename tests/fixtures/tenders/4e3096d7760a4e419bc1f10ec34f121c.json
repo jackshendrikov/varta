@@ -1,0 +1,133 @@
+{
+  "description": "Придбання ПММ",
+  "date": "2025-06-11T09:54:10.605659+03:00",
+  "dateModified": "2025-06-11T09:54:10.605659+03:00",
+  "dateCreated": "2025-06-11T09:46:49.126248+03:00",
+  "tenderID": "UA-2025-06-11-001355-a",
+  "documents": [
+    {
+      "confidentiality": "public",
+      "documentType": "notice",
+      "id": "ad4fdba640984b0bb7f1879177255a79",
+      "datePublished": "2025-06-11T09:49:47.305834+03:00",
+      "hash": "md5:27e226049ed8a08c2df852e60a28a558",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/c0227bab3e894376bf1a557afc9ea04b?Signature=ele%2BOQ%2BQmnpEDEnov0N28wcWf%2BKed%2FizMeN%2FW9txoNfxvQqnf74gUSNkuv6T8ev6scnvt5s%2F3pV2RoGxQLYACA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2025-06-11T09:49:47.305834+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "newtend.com",
+  "title": "Придбання ПММ",
+  "mainProcurementCategory": "goods",
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Територіальний центр соціального обслуговування (надання соціальних послуг)",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "33118095",
+      "legalName": "Територіальний центр соціального обслуговування (надання соціальних послуг)"
+    },
+    "address": {
+      "streetAddress": "Куликівка, 16300, Чернігівська обл., вул. Миру 114",
+      "locality": "Куликівка",
+      "region": "Чернігівська область",
+      "postalCode": "16300",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Територіальний центр соціального обслуговування ( надання соціальних послуг)",
+      "email": "terzentr_kul@ukr.net"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "74bae6fd58313d58d9906aa236ca295f",
+      "description": "Бензин А-95 Євро5-Е5",
+      "unit": {
+        "name": "литр",
+        "code": "LTR"
+      },
+      "quantity": 100.0,
+      "classification": {
+        "description": "Бензин",
+        "scheme": "ДК021",
+        "id": "09132000-3"
+      },
+      "deliveryDate": {
+        "startDate": "2025-06-04T00:00:00+03:00",
+        "endDate": "2025-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "",
+        "locality": "Відповідно до документації",
+        "region": "",
+        "postalCode": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 5399.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "07f622eeb03e4bbdb093e98260f43818",
+      "qualified": true,
+      "status": "active",
+      "date": "2025-06-11T09:52:04.324542+03:00",
+      "subcontractingDetails": "",
+      "suppliers": [
+        {
+          "name": "ТОВ \" Сервіс- Чемпіон\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "33944030",
+            "legalName": "ТОВ \" Сервіс- Чемпіон\""
+          },
+          "address": {
+            "streetAddress": "Остапа Вишні 1",
+            "locality": "Вишневе",
+            "region": "Київська область",
+            "postalCode": "08132",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "name": "Борисенко Юрій Анатолійович",
+            "telephone": "0445033983"
+          }
+        }
+      ],
+      "value": {
+        "amount": 5399.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      }
+    }
+  ],
+  "contracts": [
+    {
+      "id": "83a35f089ffe49d59b5819dc87149597",
+      "status": "active",
+      "awardID": "07f622eeb03e4bbdb093e98260f43818",
+      "date": "2025-06-11T09:54:10.605659+03:00",
+      "contractID": "UA-2025-06-11-001355-a-c1",
+      "value": {
+        "amount": 5399.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 4499.17
+      }
+    }
+  ],
+  "id": "4e3096d7760a4e419bc1f10ec34f121c"
+}

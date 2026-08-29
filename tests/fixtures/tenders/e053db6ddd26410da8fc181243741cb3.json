@@ -1,0 +1,662 @@
+{
+  "title": "Послуги з прання ( за кодо ДК 021:2015 - 98310000-9 - Послуги з прання і сухого чищення )",
+  "documents": [
+    {
+      "id": "8aa16a24681041e4bde8b394173b32e2",
+      "hash": "md5:aab6c6e6f08f483a8b57611b3e5dfeb9",
+      "documentType": "biddingDocuments",
+      "title": "ОГОЛОШЕННЯ прання.docx",
+      "title_en": "ОГОЛОШЕННЯ прання.docx",
+      "title_ru": "ОГОЛОШЕННЯ прання.docx",
+      "description": "SHA1: 81ba20d401427fea6e99114c7e18f2fb55f687e5; SHA2-384: 411a034d96163c94bedb8cdfa3449e3343d61b8951da5c611d0ea75b46b611ace23b59c1c526cf1d0c62c875866fabbb; Antivirus: passed",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/a8013ff7513d4f87838af89190c35f72?Signature=XMyGSMzvI%2F7wFKkD525UNVl3OqQc1WsrEGgVxZ776x1ti6E5LBCWoO2sNjHnshZxj2hpNKmd3o2Z1l5SXAgcDg%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-18T15:56:42.565815+02:00",
+      "dateModified": "2022-01-18T15:56:42.565837+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "04a274f377344448a60e0b416ad24561",
+      "hash": "md5:a24fb339940a522f3a7a9c1483e23ea1",
+      "title": "sign.p7s",
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 21a2f89597dbf77c79110f93002a7af20179076c; SHA2-384: afb390e50cacf83b687bf1884ebc99d1339574e6a038db25a50d8e5006cd2f8c39a531bb118ce0814ca8c0ae55202cb8; Antivirus: passed",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/0cb65d600baf4e60b04f12714f3a2d44?Signature=KxYhtGucvoWtnnF47aKkmiJ8WI8q1ObAAX8Rgwtfph%2B8ZK4hq9IVbPu7ZdWKQLbHC%2FqFHTQxLmAHc6s0kdZ%2FCA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-18T16:10:21.210741+02:00",
+      "dateModified": "2022-01-18T16:10:21.210760+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-02-03T15:21:39.273178+02:00",
+  "dateModified": "2022-02-03T15:21:39.273178+02:00",
+  "tenderID": "UA-2022-01-18-001640-b",
+  "owner": "netcast.com.ua",
+  "procurementMethodRationale": "simple",
+  "mainProcurementCategory": "services",
+  "milestones": [
+    {
+      "id": "c176431411b5411fa715b02a1c3ed04d",
+      "title": "submittingServices",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 15,
+        "type": "calendar"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "d8f45bc831664120bf3c0050bf0be078"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "9ea7d040a9556ca107154de8c98af475",
+      "description": "Послуги з прання ( за кодо ДК 021:2015 - 98310000-9 - Послуги з прання і сухого чищення )",
+      "quantity": 2500.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T15:59:27+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул.Івана Богуна,57-А",
+        "locality": "м. Узин",
+        "region": "Київська область",
+        "postalCode": "09161",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Послуги з прання і сухого чищення",
+        "scheme": "ДК021",
+        "id": "98310000-9"
+      },
+      "unit": {
+        "name": "кг",
+        "code": "KGM"
+      }
+    }
+  ],
+  "value": {
+    "amount": 75000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-01-18T15:55:19.616265+02:00",
+    "endDate": "2022-01-24T15:59:27+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-01-24T15:59:27+02:00",
+    "endDate": "2022-01-27T15:59:27+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2022-01-27T16:03:07.291219+02:00",
+    "endDate": "2022-01-28T12:49:03.191896+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ФОП Трофимов Олег Сергійович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2887110651",
+            "legalName": "ФОП Трофимов Олег Сергійович"
+          },
+          "address": {
+            "streetAddress": "вул. Південна б7 кв 38",
+            "locality": "Софіївська Борщагівка",
+            "region": "Київська область",
+            "postalCode": "08131",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Трофимов Олег Сергійович",
+            "email": "dir.lftrade@gmail.com",
+            "telephone": "+380504738503"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-01-25T11:50:01.588699+02:00",
+      "id": "afa5b84418c54241a67c7065fcfcf752",
+      "status": "active",
+      "value": {
+        "amount": 75000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "2d204ec8370948a6862e6a775ee05231",
+          "hash": "md5:914c4a7c12e2868679b403148f2e5bf7",
+          "title": "Виписка.pdf",
+          "title_en": "Виписка.pdf",
+          "title_ru": "Виписка.pdf",
+          "description": "SHA1: 882d7c9aa11d1c2077cb526f211ae2c27091c486; SHA2-384: 9c1febd923a11dd6561b79e9c27bb16b2238f6885420d123b02aac7e5a341f9ed2f141056067b12936686a169497d0b6; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/528a01124d1d4a96a1d40b58d3192d47?Signature=HtCdDBsHNi9thU7llDZkF2dPaHWRa%2BR7AkUGZqXvieq5oLh6LdRgKSEHNVUafJjBtNSe7%2BE6TtMFMie%2BhM05AQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a1782fcf22de4d7cab939dd21d7469cc",
+          "hash": "md5:03e8d1d4fdc8a4cbad50bc01b508cf6a",
+          "title": "Витяг Трофимов О.С .pdf",
+          "title_en": "Витяг Трофимов О.С .pdf",
+          "title_ru": "Витяг Трофимов О.С .pdf",
+          "description": "SHA1: 19174f93aa728b2039cef5da88ca4e6471859af3; SHA2-384: af4a65922076f5c34dc567fde1e3a27fc39b57fbefb69dc61d0597b1a5e9af3a7b2e697470c25ca2eeae610b1316ec24; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bca862331d824a7f81a03bd5702bf0ec?Signature=LhECKGM1em9RbMVHvBCv8kKnJSWSnBj%2FiZgTr5yG6bP8dz%2F7J%2Bx9GRrl6uX3rSa0fC64UD1qZh%2B34%2BuhXRJwBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "3a4d27b6571d47dea8aa451bfe283508",
+          "hash": "md5:817d9f38b7334e66c5caf82ea7b48dab",
+          "title": "Гарантійний лист-відсутність негативного впливу.pdf",
+          "title_en": "Гарантійний лист-відсутність негативного впливу.pdf",
+          "title_ru": "Гарантійний лист-відсутність негативного впливу.pdf",
+          "description": "SHA1: c4d9699f6f064b9d96047e338266d7c3b6e5fb28; SHA2-384: 45ad75a042db59bcfecef09071f36da7fa3c4ae6916fa4371260bed66c701a60b99e103719c27646793d553fd4ec218e; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8b64aad59d8d43fb8a7a2cb56d740481?Signature=GyHdelmSivfCIYlyXmBp3B%2BHlobe2bza%2BBi0rxnt1ezSfPZ%2FSwMcPq4s8huw2Xwn6t%2BZRtUOcdaQXrk4OLKlBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "0c09af7918dc4bc1a81ebdd5160d08d3",
+          "hash": "md5:773562ab24803c5eef9074b9745c7f53",
+          "title": "Гарантійний лист-Заміна білизни.pdf",
+          "title_en": "Гарантійний лист-Заміна білизни.pdf",
+          "title_ru": "Гарантійний лист-Заміна білизни.pdf",
+          "description": "SHA1: 017ca82217af680bfaf86b5dbc0116eb5587587f; SHA2-384: ab84330d85c5babe7b5cc56c06a6889e6ac9efee541819551e3ce29762b422b3bc6857f6f17bf99969b388dc48604cfc; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c57b26962bf9401ebd418efc80edea60?Signature=OEoXGkWYoN%2BBsoUap71Lne4CgqTi%2FyRi6amMoRSNzgD918ULyuOCvVfbCrE20iGqPBMUg%2BjeNa4WChvkdVRwBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "2330f79b57564fb69d4288121a0bd9fa",
+          "hash": "md5:9c519b89d20e5d1908d82508ce174c28",
+          "title": "Гарантійний лист-Застосування технологій.pdf",
+          "title_en": "Гарантійний лист-Застосування технологій.pdf",
+          "title_ru": "Гарантійний лист-Застосування технологій.pdf",
+          "description": "SHA1: 7095d061c419dc768ebf427e6410150388ab73d3; SHA2-384: 605f6654b5171a9e72b1b3fde563d6c3653534a447842551241c03c93a49c8f949a6e7a954f3a74c976d5efa41bf9279; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a11b76c8ee58493590fd1aaa9503f6ff?Signature=Jkzsl77AYuVQ5pD49nHxNXwwW8D3UcbQfOXJRzLVPVFVv1QYX0aeeucPv9n%2BZF%2FZUWj2MfBieUmluCWEMy7XDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d59a6efad3044e4a84e625a51c5d5699",
+          "hash": "md5:6fd99c9325d86a859ca2c943b30e2641",
+          "title": "Гарантійний лист-Захист довкілля.pdf",
+          "title_en": "Гарантійний лист-Захист довкілля.pdf",
+          "title_ru": "Гарантійний лист-Захист довкілля.pdf",
+          "description": "SHA1: 7457991aafb26189993cb64e3b2485786f0fece4; SHA2-384: e9a3d66b24e4e70c940400e2a226e64cda949792c763fcd0ce10b530b684b4a308a9b5ebb067a00bdcfd77b199ad4ac8; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/42dba23e0505476788a441b2e3ae7157?Signature=KTGNfJlMQ7d24PIU3pSCsyOQEPqad%2FhUa463zl2LvWi6JKbeN73LUiPXoaYF5GPssLNOs4tNHZarHw3PYOmbBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "e057cc77ecd0469ca8f9ed4a63d5b131",
+          "hash": "md5:95d7181efdeae181fbe3f6d30fcd17e8",
+          "title": "Гарантійний лист-Пакування білизни.pdf",
+          "title_en": "Гарантійний лист-Пакування білизни.pdf",
+          "title_ru": "Гарантійний лист-Пакування білизни.pdf",
+          "description": "SHA1: 33f539fb93e1a7daae0b46803cabdfc6fb620d05; SHA2-384: 17e790f02213dbcfd5d7f6ad37899a29bc0116143267e5f69fd9e7b8dc82435b7f24e026832f07b03349292c88fdd145; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b30e9be0cead4884b7d9f4e348c70638?Signature=4glv1V6VI23qcEk3wL83t9QH%2FFuDLVg9q58gLhSCcz2K1hMWT5OReua5ZaJ186FF%2FL1C7wVsEDVvDNzk4Ro0AA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "aaae19ab99c849319caf461e049d2526",
+          "hash": "md5:7eabf818c46d86efe79846aedd19d04a",
+          "title": "Гарантійний лист-Періодичність прання.pdf",
+          "title_en": "Гарантійний лист-Періодичність прання.pdf",
+          "title_ru": "Гарантійний лист-Періодичність прання.pdf",
+          "description": "SHA1: fe1dfa003bd8542a4e77b0f1ff52d58f521154d4; SHA2-384: 6b4036530644541227b47740461aaebf437a77e6849c048282d15a8ac1a72e2d6abc7b0d281d2ff2667c8be2f1412f20; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/60c4c525cac543d78b939853929f3f0f?Signature=%2BUQKozkTrTjdURzprnkJRd%2F79XnnxEuk4JLuYqJIikTwQmSSsMemQNytblnpG63rYB7z%2BbLciVWz57VrXu91AA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "55df1b1c02be4409bf0b794a8a090da0",
+          "hash": "md5:4125a2153a2236204d10ef9716c96bc0",
+          "title": "Гарантійний лист-Повторне прання.pdf",
+          "title_en": "Гарантійний лист-Повторне прання.pdf",
+          "title_ru": "Гарантійний лист-Повторне прання.pdf",
+          "description": "SHA1: cf13879ff0d84d1f862e1bb9744cd663c464830c; SHA2-384: b3d531d6a4848370635c0f5eb5f83aa1e580db48f25172258ce7357505de2183c4bbe316baf24e8c9031b1cbced37474; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7990cc442fed484ebf467597f350dab2?Signature=fBtj7u%2B7WG%2BWKJAFZrHaXk7UwvezJzDX9vHPJyCtb3x2WZTXZeaFUqFDRLAI9%2FDtA55upaRGtSZ8wQdiuqeYCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "8b457d6f6f7d43509f6fa1f2f8696c9f",
+          "hash": "md5:1627d03d5bfa4e05ebf9b73bf852ebcc",
+          "title": "Довідка наявність працівників.pdf",
+          "title_en": "Довідка наявність працівників.pdf",
+          "title_ru": "Довідка наявність працівників.pdf",
+          "description": "SHA1: e7b27e5438ffed4dc410a8c4c287d53ff11e764d; SHA2-384: 1f2b2a802a8dd05fbc20a96cef766bd66de71908e82e26a05a4b6268b0d4ab190e728d25366847116ef3a0d7fb014d98; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/79c132c4d1214f8ead45a4761c0d1b92?Signature=JEkLKm%2BzHqTfWGk4UjrNoseIyOlFazKogsev9bnVNw52wM%2B2oyEGxvdf%2Fij5RpUTAQl26w6dAnN5VgvsuuU9BA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "447d3a208b4e4cc8b3aa7f50ab415e01",
+          "hash": "md5:2a3126401f516b2bd84ca5018a19f13f",
+          "title": "Довідка про мат-тех базу.pdf",
+          "title_en": "Довідка про мат-тех базу.pdf",
+          "title_ru": "Довідка про мат-тех базу.pdf",
+          "description": "SHA1: bb3438da67896745ae7624daec4fcfd8f7e9eeb2; SHA2-384: e052aae2c66722837e82613540583ded7ffab15deaba1ba67270082081669c57c543f05e6f952748f058b2a375bb20b3; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/acf29df93f604531bac71c3ae2306485?Signature=2qWXCAAbPKj%2BApH8frYF1JQ7kjZZ9cHeRvImwg8yDCJ%2F5u9H8kceRdCKJGeAZ0gJpzrs3ibqCITtbuQ0K89LCA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "cb897570e9c44408ae3d9133763a3656",
+          "hash": "md5:8e1538f8e62ebb67a8618b497d0224e5",
+          "title": "Довідка_постачання.pdf",
+          "title_en": "Довідка_постачання.pdf",
+          "title_ru": "Довідка_постачання.pdf",
+          "description": "SHA1: 037c8d96af136b24a0b875e62f032d540f988ad5; SHA2-384: 886391c4262f77bca20183fcc01c11ac0b94ad22b0c59f47ce6d343e3bc2813910e92ec9b26cd5941761676ff7eace36; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/edad6d31294f46b882b12582da415f1a?Signature=n3yjqfliIazfjut7QEnUNN4fYEHeUXXSiMfSjWuUNCIregS1oie3tW1HEXPzbi4EUonDXFURPUAbRplEpgtACw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "056ea128a8534a7bb32541bc737c9fba",
+          "hash": "md5:db9f639792c6a6d89821ab72851c893e",
+          "title": "Довідка-Досвід виконання аналогічних договорів.pdf",
+          "title_en": "Довідка-Досвід виконання аналогічних договорів.pdf",
+          "title_ru": "Довідка-Досвід виконання аналогічних договорів.pdf",
+          "description": "SHA1: 97f5da14016ef2fdc926edacb315e9ebf5fc1f3c; SHA2-384: 2e3cb67316f2e6afbd966eb59af119851dfe8d9827947a59432ff8805f6fcd5545bbf2dfba073119651aaf0692f0ae1b; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8f289f5fc8404351aa96d38c8d3958c8?Signature=N4rqRm6xvK%2F6x%2FzpyzFTQV4q5r0HZgKVCDBSIq09xtiwu2B1iku79xNoE2bzBrUipq1DqeTqAHMqUBNrk%2FvpBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "8f37a9009f23434eb68020cb640ac546",
+          "hash": "md5:68ae357cc5cfea0af4d4f0cc5bc983d2",
+          "title": "Довідка-повноваження.pdf",
+          "title_en": "Довідка-повноваження.pdf",
+          "title_ru": "Довідка-повноваження.pdf",
+          "description": "SHA1: cd2437054ae3f7a36534505b4108791e992c09f4; SHA2-384: 439892e36984e9f7196232860867aa2f2d8b4a2684ce0a3738874a98bf3597327e7f324ca0697a6bc2aa7aa77bccb598; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/06e5826cc9d542839dce7836535012ee?Signature=tOFIJ21HW3cxwqVOxCduLowZrayLzJJBviKJJfRmpcO%2BPdsMcwpGryJyKNJHJHylbcHSbn3PpJYwDDVSsg3oDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "ab753ce7268e4e2cb4aadb429cc3e6b0",
+          "hash": "md5:30b1fde822754a1562a80d26c40ea14e",
+          "title": "Додаток4 цінова.пропоз прання (1).pdf",
+          "title_en": "Додаток4 цінова.пропоз прання (1).pdf",
+          "title_ru": "Додаток4 цінова.пропоз прання (1).pdf",
+          "description": "SHA1: ce3a0ca170c35f800cf3f357f4f82e6f6893c11f; SHA2-384: 5a13702e44ea5f43c864551fd3c82cc04f2727de34d849d925c49cb3f6d0470bab2b2bcb8bd5a11dd9a422c7becf96b8; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d4f55f88f4344f0faaae97f4c21b0048?Signature=EbYvAiSe7kQkPgVwRqtaroUBEAkIEDVNiuw%2FihCoZ7eBaN2ThdCik272%2FX70oEXUPlfEOKBz0kdsGDRO6tRaAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "a22d54a8e9214024b134a9a3e1541449",
+          "hash": "md5:db0f5ced2603d7fae50b480eb7697fa7",
+          "title": "Єдиний податок.pdf",
+          "title_en": "Єдиний податок.pdf",
+          "title_ru": "Єдиний податок.pdf",
+          "description": "SHA1: 0a8d76c26d66ccbfd95e566ca4458d6b48ba8b85; SHA2-384: 585e0d2c54bb3bbea42b9ab88b0692a1917e9129980b3ac05a50b5ef88d52047d132073ab9362aed30b95054ddff47b8; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ff5a894a2e7d4816b8c829ded5aa2974?Signature=Pia9IYgjsDgCJbqhiJS7WMUpVOssQYeoaMtsZmazjoQDSEyIohp7nbALwjLQ%2B%2FuTwrx9jrKFhz72AfiKw%2BkCDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "13b3fbbcb8a046ff88cd5022a0e7191a",
+          "hash": "md5:8905e93f1bde0e328857f280b46eddda",
+          "title": "инн Трофимов О.С.pdf",
+          "title_en": "инн Трофимов О.С.pdf",
+          "title_ru": "инн Трофимов О.С.pdf",
+          "description": "SHA1: 8055e8c9160595ce18ea603c79a6ceb74d27336f; SHA2-384: 00118ea466714f80f446f2054acc62fa2273f7155e63971a0f92f18759c8f2385d608321165514aa10eebdab28a8e101; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7c5b11f3382b4e5dbff0df16b15385ae?Signature=NZp%2FmptPDSaOKRgJYxTsU44xGNHcAILIsip7L5MZOi5QdbURRL%2FaFLywzZJCQuS7fy6dN2AqAC9eMfxmw98cAQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d756a60e3ddb43e5a00375432e488494",
+          "hash": "md5:e89929a56403f5350502694b69e24350",
+          "title": "Лист-згода-Персональні.pdf",
+          "title_en": "Лист-згода-Персональні.pdf",
+          "title_ru": "Лист-згода-Персональні.pdf",
+          "description": "SHA1: e0c601db1b914f9864d5d6d1069ef400db1ecee8; SHA2-384: 780e1a65ef92798c81c886250e88de058a6b6fcf39f04323d301c9e82d793ab796b7232b5b4e18114f327ca057cfe368; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7b58db0b591c42c08aff5109aa7fe483?Signature=1VO7p5fIO3irdg6ZgEc0%2Bxle4XjKIsIxu0FJOta04QLEejV3mDBwAvOsOwLPX3q527vT7B3lMG40lcXwqr4SCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "dab658e1cb0442a68b2fc8a6825e8978",
+          "hash": "md5:39831ae1352781bef2ec37b7fc0f67cd",
+          "title": "Лист-згода-Проект договору.pdf",
+          "title_en": "Лист-згода-Проект договору.pdf",
+          "title_ru": "Лист-згода-Проект договору.pdf",
+          "description": "SHA1: 1651ac4cee8e8be99b248f0a51f7217afdf5546e; SHA2-384: 610743902b65635b033c6f45815832b8c46bae3ebf6e80c5d609132c7462b1d104dafac6f37354b0413206a2761d441b; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f85ac6f8ff2d4aae9bd758446c81eea9?Signature=bX6Xy%2BPUNbirQU3umoMxDiewvcM3iLJqdDjQBapP6ELRYVF4lxdrk4X3dEe3jbDRr5PMmW%2F0P4HTmnchxdCvAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d905ad9cb67c4616b441a28d04e35418",
+          "hash": "md5:60a84c3cabb12214cd74fa42685ef55d",
+          "title": "паспорт Трофимов.pdf",
+          "title_en": "паспорт Трофимов.pdf",
+          "title_ru": "паспорт Трофимов.pdf",
+          "description": "SHA1: fa572d17ad68542e3f0f480aea4ac2939cb4c890; SHA2-384: b3f60a25413cec2cb144f9e43b950a4dd80e12deb85fe749820766c13f04ef74f1fb5b85e57770a3f6c7bc5ad8b12bdb; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7cc86db6d8334e67a6ca32d7688d03df?Signature=Ddan5yJpBa2W%2F0hH5UXu7uprr6Zv1ExXKpG4ROjDNHIrbnUrdQJC0iLv1ms6HtKEe0xUuD6gswewhJAx3qQ9AQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d6aa421c7b6549c0837663ca39fa3c41",
+          "hash": "md5:c433d5358537bca516274c021023a847",
+          "title": "Прект Договору.pdf",
+          "title_en": "Прект Договору.pdf",
+          "title_ru": "Прект Договору.pdf",
+          "description": "SHA1: 3e4057b9821fd1d5d32e8a602863bd54d9a1fe81; SHA2-384: af34a9b77582f7a06cb887def573ae4c45a5561eb77c1529575be297eff6281dad230237fa44e342c5196c8f82429b4e; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7d523b1cebea4c689c2be19e294e003f?Signature=TtAg%2Bbs7WEWAXG7%2BfsnWUNLpKbgwu2%2ByjcWuWbxprnywPs2Y40gyv6rGsVyj2QXk7%2FWMF8mFHkbqQN7ea9GqAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "037ec7b8a0ee4ca1be04eb325c6e712d",
+          "hash": "md5:853371b1a894e7278b12bafc92613cb5",
+          "title": "Сертіфікат1.pdf",
+          "title_en": "Сертіфікат1.pdf",
+          "title_ru": "Сертіфікат1.pdf",
+          "description": "SHA1: fd590f98dda7328c02ba9434fc37f3288c890035; SHA2-384: 4a1dd870e4e42cfe046920c71c9fbf4c1f1b609f6ad1766a45c65be3048d384e1383bd1b29ed4ecef1595010b08df40e; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/72c6c9e953e84213a9947ab011c18bc5?Signature=KgIu5fBJuMLtF7nx%2FESlkEtzFZDhnhDcc%2BsbLqiIKXWjqyhCbMCxakVCHISPuNPzVS36x58yYSPrV2I5nX3jAA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "34df9f41b6d04f5ab9b258118e6502cb",
+          "hash": "md5:21b51120ccbccb276cb77630a9f7773b",
+          "title": "Сертіфікат2.pdf",
+          "title_en": "Сертіфікат2.pdf",
+          "title_ru": "Сертіфікат2.pdf",
+          "description": "SHA1: 23302c91cfbd616d4a606db91b60c74810770c9e; SHA2-384: 18bae54259a18c2209b5236d3a9552d66736fac2e5122d0873eb960e264464f2b7892d05aed75d9fb9c964f622a23080; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c95d52c6710c48eb95b8940415f9f369?Signature=un1Z4cNCwiego4nRmkqlBll4I1oe67o7uLc%2Fu9UJBVai0QpmMvTVJ%2FQFeBjyzxYPo%2FC4muqyO5IGpq4g36ySCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:50:01.588699+02:00",
+          "dateModified": "2022-01-25T11:50:01.588699+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "63f69fe695194078b6b222194735706a",
+          "hash": "md5:e83aa69e9118ee5e499a86f96048abbb",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 0fdadb8f91fd520741a0c26efbd6f402bdb30b2f; SHA2-384: f79aa27e25bf2e10177b8776ff51e834a9209d880ed6373ae397c8ba9b252450e530baa44cf16e18bf72193038286c29; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/d845286d9fa446e8855a8447a3c25a1d?Signature=6tVy1yunXt%2BLaGs%2B28Dvs7cbzGO9fsWVpcoDgg50c3zuaziWuNx6YHym7m5wCAxU2WbG%2BgWwiyFYlDJ1jg%2FTCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-25T11:51:18.943178+02:00",
+          "dateModified": "2022-01-25T11:51:18.943178+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "КНП \"Узинська МЛ\" УМР",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01529205",
+      "legalName": "КНП \"Узинська МЛ\" УМР"
+    },
+    "address": {
+      "streetAddress": "Київська область,Білоцерківський район , місто Узин, вул. Івана Богуна ,57-А",
+      "locality": "місто Узин",
+      "region": "Київська область",
+      "postalCode": "09161",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Денисюк Галина Василівна",
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "uzin_likarnya@ukr.net",
+      "telephone": "+380673788311",
+      "faxNumber": "+380456323339"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "384c3851ca2e48ceb36adc2f9fd6064a",
+      "status": "active",
+      "date": "2022-01-28T12:49:03.191896+02:00",
+      "value": {
+        "amount": 75000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Трофимов Олег Сергійович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2887110651",
+            "legalName": "ФОП Трофимов Олег Сергійович"
+          },
+          "address": {
+            "streetAddress": "вул. Південна б7 кв 38",
+            "locality": "Софіївська Борщагівка",
+            "region": "Київська область",
+            "postalCode": "08131",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Трофимов Олег Сергійович",
+            "email": "dir.lftrade@gmail.com",
+            "telephone": "+380504738503"
+          },
+          "scale": "sme"
+        }
+      ],
+      "documents": [
+        {
+          "id": "aabaa906faf0438cbd356f38f8f3a6b9",
+          "hash": "md5:83d9699c215024a090fae9511d5a1637",
+          "documentType": "notice",
+          "title": "протокол",
+          "title_en": "протокол.jpg",
+          "title_ru": "протокол.jpg",
+          "description": "SHA1: 8f50926dc3d6c1bad10826bd4c333de98a775cad; SHA2-384: d88dd187744cfc9b5e32dd4774d054c1863856c35b2d10ae833261423e76c65e4a1ba5e598542b95ef915114246055c6; Antivirus: passed",
+          "format": "image/jpeg",
+          "url": "https://public-docs.prozorro.gov.ua/get/e7c448ec0a664dd5a55d3e62b5c2d286?Signature=4pM0CvHaIVzG0nXyfzuoWGnVgbwmTn37shjpuxyCz3Br7CnogYcawcurpvpKChuQ2NeecIk32R0BflJq34dJDA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-28T12:47:38.830988+02:00",
+          "dateModified": "2022-01-28T12:47:38.830988+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        },
+        {
+          "id": "aa1a86e6ab7c471a98c3e4d8089e94d6",
+          "hash": "md5:8a3f508e111ee7971beaa9a118fa4426",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: a84015185b19f65b6f74b7a829840cb18f054955; SHA2-384: ebb1a5108db1acb6970b3fb35e905050689ac731e58b3a5a3b42e26d77d66158352dae09d842c1d13b18e0de7bb7960e; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/460eed7971e2442a983fa14460492273?Signature=CDwSl4lUaKZz5sNIGzmB7qMwff2goAP6WgqCuS%2F6ktXkJUsZ5BO3NvR42UHz%2B5WrHtjVj11CG7nQQuYfhOEuCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-28T12:49:01.181651+02:00",
+          "dateModified": "2022-01-28T12:49:01.181651+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "afa5b84418c54241a67c7065fcfcf752",
+      "complaintPeriod": {
+        "startDate": "2022-01-28T12:49:03.191896+02:00",
+        "endDate": "2022-02-02T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "423aaa46b94a4c12acd86f8cc65e5fc9",
+      "contractID": "UA-2022-01-18-001640-b-c1",
+      "contractNumber": "64",
+      "status": "active",
+      "period": {
+        "startDate": "2022-02-01T00:00:00+02:00",
+        "endDate": "2022-12-31T23:59:59+02:00"
+      },
+      "dateSigned": "2022-02-01T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Трофимов Олег Сергійович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2887110651",
+            "legalName": "ФОП Трофимов Олег Сергійович"
+          },
+          "address": {
+            "streetAddress": "вул. Південна б7 кв 38",
+            "locality": "Софіївська Борщагівка",
+            "region": "Київська область",
+            "postalCode": "08131",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Трофимов Олег Сергійович",
+            "email": "dir.lftrade@gmail.com",
+            "telephone": "+380504738503"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-03T15:21:39.273178+02:00",
+      "value": {
+        "amount": 75000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 75000.0
+      },
+      "awardID": "384c3851ca2e48ceb36adc2f9fd6064a",
+      "documents": [
+        {
+          "id": "a5da9cfdb48c46bd926d3ab3d00d2b54",
+          "hash": "md5:a92f870dd872add59877a92e8b108883",
+          "documentType": "contractSigned",
+          "title": "договір",
+          "title_en": "договір прання.pdf",
+          "title_ru": "договір прання.pdf",
+          "description": "SHA1: 9fffc7eeb413fe22e8d84c8fffb84f52d1b47034; SHA2-384: 4dba0f3a6afb07f8cabf7fcf33479665ef1d8f30cf880b8a9b5f982c84003043588613e9eab85ae4cfbc9f5f1ca4ce9f; Antivirus: passed",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3c3794bf3d804b54940bdf09257c85f1?Signature=FVQqKRhYAHQTMdBOWJx4q69A1DRVSha%2FynTU8h%2FE7ObZbPReizNApr5286oFW%2BhLM5BFMvaA1%2FxH5BTPZKNFCQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:19:34.390137+02:00",
+          "dateModified": "2022-02-03T15:19:34.390156+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "d8019f2bcbf54c7e9054282ee6edc2fd",
+          "hash": "md5:23162716aa0b9e413dbc4f4b9f89aeed",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: a0ca8c588762f7abd3dd866a3b30a5d3082265de; SHA2-384: 988af874c50aa9aa2a4c4377dc20f650a93b30b15da16742b35bb722920475a57ab949e5c58cd6e5b9730ab2de461872; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/ab9f8b93a38d471e9efaf2e9cd7d6269?Signature=PWfBaE5FxnBS9aHAAVJCsGdnUE82TlUdVr0IvpiPfkzJ3n7KRwvNDL8aMmJktgi4xs0VzBo4MQeJ1pPQ1JSGBw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-03T15:20:51.356653+02:00",
+          "dateModified": "2022-02-03T15:20:51.356682+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "9ea7d040a9556ca107154de8c98af475",
+          "description": "Послуги з прання ( за кодо ДК 021:2015 - 98310000-9 - Послуги з прання і сухого чищення )",
+          "quantity": 2500.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T15:59:27+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул.Івана Богуна,57-А",
+            "locality": "м. Узин",
+            "region": "Київська область",
+            "postalCode": "09161",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Послуги з прання і сухого чищення",
+            "scheme": "ДК021",
+            "id": "98310000-9"
+          },
+          "unit": {
+            "name": "кг",
+            "code": "KGM"
+          }
+        }
+      ]
+    }
+  ],
+  "minimalStep": {
+    "amount": 375.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2022-01-18T15:55:19.621951+02:00",
+  "id": "e053db6ddd26410da8fc181243741cb3"
+}

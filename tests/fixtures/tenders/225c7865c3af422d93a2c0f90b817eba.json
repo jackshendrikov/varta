@@ -1,0 +1,392 @@
+{
+  "title": "Технічне обслуговування обладнання теплового пункту та вузла обліку теплової енергії будівлі Музейно-виставкового центру Музею історії міста Києва за адресою: м. Київ,  вул. Б.Хмельницького, 7",
+  "documents": [
+    {
+      "id": "54cf747138704a51995369052b15ee5e",
+      "hash": "md5:c339e354b9e57b75246167ae0ca8afad",
+      "documentType": "biddingDocuments",
+      "title": "Оголошення  ТО теплопункту Б.Хмельницького (1).doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/fdc4a00f7cdf44edbbea075faceaa925?Signature=dXqpktTfTdkYALzFOKXoHplTqCUuJiUF4sun%2B1T2pRdPqCgsbdeJNrvr2XSOUzBEf9wUKq0N0sd%2BvtX61tyWBw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-04T18:25:57.131904+02:00",
+      "dateModified": "2022-01-04T18:25:57.131934+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "a7bcfbccf5f14e64ba07758c497d27b3",
+      "hash": "md5:7bc537b03ccc2831f7ce9bc7a48ef341",
+      "documentType": "contractProforma",
+      "title": "Додаток 2. Проект Договору. (1).doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/32784508ce55442cadc911b26cd58415?Signature=prOPAtDKQ5Gajtk2KtuUZL6hNunr2rnRL7fsMyKyPiYqSlSNHkbV5sI0iw8iXyY4OZ31diiDmHlKlbGmR9b6AA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-04T18:26:15.132809+02:00",
+      "dateModified": "2022-01-04T18:26:15.132828+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "68f5f9249a6f4ce299d7d818f91e36e3",
+      "hash": "md5:f9a4b6d2c1d130c82f1c8c082c1d111e",
+      "documentType": "technicalSpecifications",
+      "title": "Додаток 1. Перелік робіт  по ТО (1).doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/ef9b403700fe4debbbea0f88816ddde4?Signature=d6zb%2FvPuJuALGeIYi0RTM6a39BSlkdEhxVqfDHBxFPYGbM0DOpMU2YuoH7ZoiqsO53O8ZUzZ8Yr%2Fr98C3n4nAA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-04T18:26:51.231493+02:00",
+      "dateModified": "2022-01-04T18:26:51.231520+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    },
+    {
+      "id": "ce128306766d40a5ae37a263b18716c8",
+      "hash": "md5:50cfe459fe2be51291b94c17327db58d",
+      "documentType": "biddingDocuments",
+      "title": "Додаток 3. Форма пропозиції (3).doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/5e5ff382f4fb4d27892812b8f2f415bd?Signature=mCCsAdBhz%2BxlY6zPP4HaJsZPQYhU12HBJ3EGdOiOaUZBoJrE%2FeXFj1UEN3eDQ1rmOhq5ZKLK262thHTuyqc4CA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-04T18:27:36.277202+02:00",
+      "dateModified": "2022-01-04T18:27:36.277220+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-02-02T09:23:10.886861+02:00",
+  "dateModified": "2022-02-02T09:23:10.886861+02:00",
+  "tenderID": "UA-2022-01-04-004712-c",
+  "owner": "e-tender.biz",
+  "mainProcurementCategory": "services",
+  "milestones": [
+    {
+      "id": "a36e4c94fcfb4e458c91ad6b9753aa0d",
+      "title": "submittingServices",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 25,
+        "type": "calendar"
+      },
+      "sequenceNumber": 1
+    }
+  ],
+  "plans": [
+    {
+      "id": "37093390b559450fac1384982436bcf6"
+    }
+  ],
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "submissionMethod": "electronicAuction",
+  "status": "complete",
+  "items": [
+    {
+      "id": "c0e98848fb6a4ae49ed863a5d4eba0b7",
+      "description": "Технічне обслуговування обладнання теплового пункту та вузла обліку теплової енергії будівлі Музейно-виставкового центру Музею історії міста Києва за адресою: м. Київ,  вул. Б.Хмельницького, 7",
+      "quantity": 12.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "",
+        "locality": "Відповідно до документації",
+        "region": "",
+        "postalCode": "",
+        "countryName": "Україна"
+      },
+      "classification": {
+        "description": "Послуги з ремонту і технічного обслуговування систем центрального опалення",
+        "scheme": "ДК021",
+        "id": "50720000-8"
+      },
+      "unit": {
+        "name": "місяць",
+        "code": "MON"
+      }
+    }
+  ],
+  "value": {
+    "amount": 7000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-01-04T18:25:34.677851+02:00",
+    "endDate": "2022-01-11T00:00:00+02:00"
+  },
+  "tenderPeriod": {
+    "startDate": "2022-01-11T00:00:00+02:00",
+    "endDate": "2022-01-14T00:00:00+02:00"
+  },
+  "awardPeriod": {
+    "startDate": "2022-01-14T00:02:37.051765+02:00",
+    "endDate": "2022-01-14T16:30:36.501744+02:00"
+  },
+  "bids": [
+    {
+      "tenderers": [
+        {
+          "name": "ФОП Петренко Андрій Миколайович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2893707678",
+            "legalName": "ФОП Петренко Андрій Миколайович"
+          },
+          "address": {
+            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02232",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Петренко Андрій Миколайович",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "spd.pan@ukr.net",
+            "telephone": "+380445359089"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-01-12T14:30:24.075982+02:00",
+      "id": "5f54745a4a614320aa25c188ede5ae02",
+      "status": "active",
+      "value": {
+        "amount": 6888.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "documents": [
+        {
+          "id": "cfb11b6f91304efb8710e125f2887889",
+          "hash": "md5:e2822bf03ebfe5e3f858f0cb93f5d312",
+          "title": "Пропозиція_МІК_обс_БХ7_ч1.rar",
+          "title_en": "Пропозиція_МІК_обс_БХ7_ч1.rar",
+          "title_ru": "Пропозиція_МІК_обс_БХ7_ч1.rar",
+          "description": "SHA1: 7161e6a642460f1457f14fa430a8e25e84a00721; SHA2-384: c202d1bd634957a7cc79fe9428616e421427d7c3a446b3a9fe4395158fb554d2d74397568e7be6189e6e48d25ff25fc0; Antivirus: passed",
+          "format": "application/x-rar-compressed",
+          "url": "https://public-docs.prozorro.gov.ua/get/455ebd0f24d4472f85dc83d2ffa5631f?Signature=pCKN78sJ5OV93ec9QfwJy8MZadvOqelK5BfPkL3HVJW4jc1QjnQDHHr05ZyIUVdxjdUTGhR5nOiUOd9l%2F6y7Dg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-12T14:30:24.075982+02:00",
+          "dateModified": "2022-01-12T14:30:24.075982+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "f7205e2f5ac649b3bb9f108cf7e68fb8",
+          "hash": "md5:20c8d2404ce6b8359fd4abc7b4560ed5",
+          "title": "Пропозиція_МІК_обс_БХ7_ч2.rar",
+          "title_en": "Пропозиція_МІК_обс_БХ7_ч2.rar",
+          "title_ru": "Пропозиція_МІК_обс_БХ7_ч2.rar",
+          "description": "SHA1: e0db185900cae9ba96b2e2d710894898c7f6b305; SHA2-384: 6f51ed49756f8697028722da58ce5050d741f2791f7f74fbe3eb2470cba0d4035e0ce091ea4f2e1e1d037a4b0bece25a; Antivirus: passed",
+          "format": "application/x-rar-compressed",
+          "url": "https://public-docs.prozorro.gov.ua/get/f03d35f46e4f4464bb3125d8d539126d?Signature=IWggHKWHTmhlsDHhR7%2FamkYUH4X4AL0go1qCl0AU%2FmcgCU3ZdV%2Bw%2F08u8iPXbClzWsRK7RdpeU%2BtlCyHe6M2AQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-12T14:30:24.075982+02:00",
+          "dateModified": "2022-01-12T14:30:24.075982+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "c6fcb92544f748b891ad55e5f61bc889",
+          "hash": "md5:c446165b4b3d81a399e8f07642c65188",
+          "title": "sign.p7s",
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 2caf5374412797b50090c432ffd42b21c1088cd8; SHA2-384: f04a7c588b0c9a0b45958282083df3ee7bfcbbc4727f61d2073e8ae6ccc985d6ee65ff636943ef41a888e626b2601ccb; Antivirus: passed",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0df1aac16201485ab9f2c5d1cbe24fa1?Signature=fApqzLP0X2OU7uj3alua%2FNlBU9zBQ43pHZ3OA1zM6X6v0CWXVeMpdonBt%2Bc8kSyAWG1XPwxECLWCLHZk2FpCDw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-12T14:31:15.026095+02:00",
+          "dateModified": "2022-01-12T14:31:15.026095+02:00",
+          "documentOf": "tender"
+        }
+      ]
+    }
+  ],
+  "procuringEntity": {
+    "name": "Музей історії міста Києва",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "05534195",
+      "legalName": "Музей історії міста Києва"
+    },
+    "address": {
+      "streetAddress": "вул. Хрещатик, 2",
+      "locality": "Київ",
+      "region": "Київська область",
+      "postalCode": "01001",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Бакалець Людмила Володимирівна",
+      "email": "tender49840@ukr.net",
+      "telephone": "380445202834"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "88202fb900bb4f4497219743cd9b611d",
+      "status": "active",
+      "date": "2022-01-14T16:30:36.501744+02:00",
+      "value": {
+        "amount": 6888.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ФОП Петренко Андрій Миколайович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2893707678",
+            "legalName": "ФОП Петренко Андрій Миколайович"
+          },
+          "address": {
+            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02232",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Петренко Андрій Миколайович",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "spd.pan@ukr.net",
+            "telephone": "+380445359089"
+          },
+          "scale": "sme"
+        }
+      ],
+      "documents": [
+        {
+          "id": "b7c9e0f6cf8a4e44890bbcc20f864ac1",
+          "hash": "md5:75b164797fc8d6cf1cd3b4d6d86e258a",
+          "documentType": "awardNotice",
+          "title": "10.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4a60e6b8fb044df1b67ff242800bb2d4?Signature=HjvRFsIPQ3HBsUJJMSTxgz5%2Fh7%2Bga1fcpsm2gfEBW4MwvpQvEW%2FFrpVw8kEOa1tczFtGmNm30DcV3VaAgaLHBw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-14T16:30:27.902661+02:00",
+          "dateModified": "2022-01-14T16:30:27.902661+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "bid_id": "5f54745a4a614320aa25c188ede5ae02",
+      "complaintPeriod": {
+        "startDate": "2022-01-14T16:30:36.501744+02:00",
+        "endDate": "2022-01-19T00:00:00+02:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "3357be4a57d34be78d2030cd808cdbd7",
+      "contractID": "UA-2022-01-04-004712-c-c1",
+      "contractNumber": "П-5265",
+      "status": "active",
+      "period": {
+        "startDate": "2022-01-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-02-02T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "ФОП Петренко Андрій Миколайович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2893707678",
+            "legalName": "ФОП Петренко Андрій Миколайович"
+          },
+          "address": {
+            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02232",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Петренко Андрій Миколайович",
+            "name_en": "  ",
+            "name_ru": "  ",
+            "email": "spd.pan@ukr.net",
+            "telephone": "+380445359089"
+          },
+          "scale": "sme"
+        }
+      ],
+      "date": "2022-02-02T09:23:10.886861+02:00",
+      "value": {
+        "amount": 6888.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 5740.0
+      },
+      "awardID": "88202fb900bb4f4497219743cd9b611d",
+      "documents": [
+        {
+          "id": "e9e07fb7daaa457eb560c11e75cd0611",
+          "hash": "md5:e2e015e556577c2c45b56c0b3c146f2b",
+          "documentType": "contractSigned",
+          "title": "П-5265 БХ7.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f6a0e2e36d99446daea2210f49ed8ed6?Signature=MEMBeEH0hJd8unX5fRK6VFdyLEWcs2EGIB3ASFlUwa6qP6oNE4gezFxjT%2FWQo0IbPQQaW9SivST4YZcmv1TnBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-02T09:21:58.596314+02:00",
+          "dateModified": "2022-02-02T09:21:58.596335+02:00",
+          "documentOf": "tender"
+        },
+        {
+          "id": "8ab8eceef7a94084b80df2ff6e705364",
+          "hash": "md5:1be20a1cc6eb322ada428c2126c9f227",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e862d24a1d584c81beec6ebb896777a0?Signature=pCQB82AEcXAYM65594nDqApGSDVyHFSg8v5fJ4s5Jw4fp7QPrtC3bYDZUD9yYoNMXeF5MoIjLg8tyXg0tEncBg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-02-02T09:22:54.378364+02:00",
+          "dateModified": "2022-02-02T09:22:54.378390+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "c0e98848fb6a4ae49ed863a5d4eba0b7",
+          "description": "Технічне обслуговування обладнання теплового пункту та вузла обліку теплової енергії будівлі Музейно-виставкового центру Музею історії міста Києва за адресою: м. Київ,  вул. Б.Хмельницького, 7",
+          "quantity": 12.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "",
+            "locality": "Відповідно до документації",
+            "region": "",
+            "postalCode": "",
+            "countryName": "Україна"
+          },
+          "classification": {
+            "description": "Послуги з ремонту і технічного обслуговування систем центрального опалення",
+            "scheme": "ДК021",
+            "id": "50720000-8"
+          },
+          "unit": {
+            "name": "місяць",
+            "code": "MON",
+            "value": {
+              "amount": 574.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "minimalStep": {
+    "amount": 70.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "procurementMethodType": "belowThreshold",
+  "dateCreated": "2022-01-04T18:25:34.680363+02:00",
+  "id": "225c7865c3af422d93a2c0f90b817eba"
+}

@@ -1,0 +1,632 @@
+{
+  "description": "Згідно з постановою Кабінет міністрів України від 28 лютого 2022 р. № 169 Деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану",
+  "plans": [
+    {
+      "id": "7ed4313ed2bb4f2e8da699abc5edf074"
+    }
+  ],
+  "date": "2022-09-27T15:10:36.650545+03:00",
+  "dateModified": "2022-09-27T15:10:36.650545+03:00",
+  "dateCreated": "2022-08-30T16:08:05.710415+03:00",
+  "tenderID": "UA-2022-08-30-007276-a",
+  "documents": [
+    {
+      "documentType": "technicalSpecifications",
+      "id": "e2418d5ed7384f03a46444553856075a",
+      "datePublished": "2022-08-30T16:08:06.452423+03:00",
+      "hash": "md5:9855f93291131f7a81ff39f828aabab2",
+      "title": "Оголошення про проведення.doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/fb1800e0f36b4a8393d1edcddc07cf7d?Signature=5qUl0bsYBQC3BWlB6AX0SNqwQztIW1dmmJapK4gL1q21edGgBmTTTEfmWqqzrKsoqdaDRHJw90rwbOUyZAZeAg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-08-30T16:08:06.452423+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "documentType": "technicalSpecifications",
+      "id": "1538a86f887a4f8d83c29c13cf86613d",
+      "datePublished": "2022-08-30T16:08:06.452423+03:00",
+      "hash": "md5:e2255ac9577807a65cd4c58d08551805",
+      "title": "Проект Послуги.doc",
+      "format": "application/msword",
+      "url": "https://public-docs.prozorro.gov.ua/get/759f75faa47c402c82b89015ae6f508b?Signature=lO7AT2KVY2eFOwEcB89cQBuRJIeq28f0FqH0zujgfpWjw9xQb32OO%2FokiUNrbv3EffCnLE5t177KchQVOQPADg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-08-30T16:08:06.452423+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "id": "4b694667932e4a689fd291dd416e056b",
+      "datePublished": "2022-08-30T16:08:14.676083+03:00",
+      "hash": "md5:333845e0f5133790711cdc547edebcc8",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/9b157c51256c4d4e984c009ea275719d?Signature=UfLAbe%2FoRYk2d8612Z1ZP5KyKNmg9Z0RIMZZ%2FRqh6wFsSr9dav9j8CVfuUt2WUynhO%2BKoTOaRt6a%2F1MnRlUNAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-08-30T16:08:14.676083+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "status": "complete",
+  "owner": "it.ua",
+  "title": "Послуги з ремонту і технічного обслуговування Каналопромивного блоку ROM EcoNomic 200/60 ",
+  "mainProcurementCategory": "services",
+  "submissionMethod": "electronicAuction",
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 29243.4,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "minimalStep": {
+    "amount": 146.22,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2022-09-05T00:00:00+03:00",
+    "endDate": "2022-09-08T00:00:00+03:00"
+  },
+  "items": [
+    {
+      "id": "afde793c68d54aa5966b7dffcaddd42d",
+      "description": "Послуги з ремонту і технічного обслуговування Каналопромивного блоку ROM EcoNomic 200/60",
+      "classification": {
+        "description": "Послуги з ремонту і технічного обслуговування мототранспортних засобів і супутнього обладнання",
+        "scheme": "ДК021",
+        "id": "50110000-9"
+      },
+      "unit": {
+        "name": "послуга",
+        "code": "E48"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "startDate": "2022-09-12T00:00:00+03:00",
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "7ec0571e85684fcc86cab8b8825e86dd",
+      "title": "submittingServices",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 90,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"КРЕМЕНЧУКВОДОКАНАЛ\" КРЕМЕНЧУЦЬКОЇ МІСЬКОЇ РАДИ КРЕМЕНЧУЦЬКОГО РАЙОНУ ПОЛТАВСЬКОЇ ОБЛАСТІ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "03361655",
+      "legalName": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"КРЕМЕНЧУКВОДОКАНАЛ\" КРЕМЕНЧУЦЬКОЇ МІСЬКОЇ РАДИ КРЕМЕНЧУЦЬКОГО РАЙОНУ ПОЛТАВСЬКОЇ ОБЛАСТІ"
+    },
+    "address": {
+      "streetAddress": "вулиця Героїв Маріуполя, будинок 35А",
+      "locality": "Кременчук",
+      "region": "Полтавська область",
+      "postalCode": "39623",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "sene4ka190912@gmail.com",
+      "telephone": "380953959825",
+      "url": "http://kvk.pl.ua/",
+      "name": "Синяговський Богдан Сергійович"
+    },
+    "kind": "special"
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-08-30T16:08:05.710415+03:00",
+    "endDate": "2022-09-05T00:00:00+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 29243.4,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВ \"ІМЕСТ-ПЛЮС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "35390910",
+            "legalName": "ТОВ \"ІМЕСТ-ПЛЮС\""
+          },
+          "address": {
+            "streetAddress": "вул. Колекторна, буд. 40-А",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "03039",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "alexzander@imest.com.ua",
+            "telephone": "+380445251541, +380672086251",
+            "name": "Александр Харченко"
+          },
+          "scale": "mid"
+        }
+      ],
+      "status": "active",
+      "id": "163fb15094e4437d986e48611dc23e4a",
+      "date": "2022-09-06T11:06:30.173606+03:00",
+      "documents": [
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:091bdf1236ea4889f3294bafeea957800ab4b826;SHA2-384:2c81fb96057f049fa6af377695e5a028d26b0116fdf5e1ea67ab02d184dd03aa6e1e55d46d3f467268d6cc92167f4906;Antivirus: ESET Antivirus,fids:7f06155e956e4b7cacdcd8acff0c97b6:fide",
+          "id": "d72288216e49478488820fab5b95b380",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:bc18179af103cdadb73745bf7055f7b4",
+          "title": "01_ДОВІДКА ПРО ОБРОБКУ ПЕРСОНАЛЬНИХ ДАНИХ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bbfaefdc9a2443a0ba63e6405dce9e92?Signature=HxI9M%2F3Rl9QTp5zlq0dV%2FZDWVJknQ85kX7GdJ9MvgIrTLSJuyvWlLgOTUs6%2BZm9y8g6lQGeJXqhmchXbTXYjDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:d223e402e6aabf4b75b021e0369b86ad118bd6c8;SHA2-384:768d2f4fe47d2d1cd8ab879a7ba9617133ed4163ba51e81bc6451b8b3516693a7984513a6cc60a02dd72fc1bccaac064;Antivirus: ESET Antivirus,fids:b7c52b26c6ac45988682f71203ae5ba3:fide",
+          "id": "67ebfbe39da8466392e01b2386bfd7c5",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:aa69c34d43ab02291167637d95f7ebe2",
+          "title": "02_ДОВІДКА ПРО ПОСЛУГИ ПОШТОВОГО ЗВ’ЯЗКУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/207f8e0c14064489a14dc2a3c1c1fd5d?Signature=wn1rZv1fHvRLvgtQBFdXxcE6e4xfXwve6Wu%2FfcJgARjS8GSeOz5%2BkX360bCFZJHocNN0z88X6d4B9JaKvm5DBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:9777bd6e37b34e083c0d6623e1411186c2f002db;SHA2-384:8af7728f7607ca6ae5f4a20c896f4b418d2886a2b4d48856d9f245e19ea1eca992a13bbab1c232af3808feac857a92e8;Antivirus: ESET Antivirus,fids:01aa98e119dd447b8de887d1edfb0454:fide",
+          "id": "b479bb31167245de884f650697538d37",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:8970fd235b02293f9fb2322c3111f956",
+          "title": "03_ДОВІДКА ПРО ВІДПОВІДАЛЬНІСТЬ ЗА ДОСТОВІРНІСТЬ ІНФОРМАЦІЇ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7fd01ccf93cf4a0cb76eff328d4b1f6a?Signature=iHTwTxF9haLw41XD5yOagzd17MX2p4olGYzsUK2XXO%2BxsI6uoOrkNbnNCUIq9Of7%2FYvo72nwq%2BrpEsnhbX3pDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:36122c0483517fad51442e836c1c078b59cf8826;SHA2-384:01c2b5d0b3783056b4a334d0b31eb013ecdefd82eae252a34446ca88c2515a8eae461de710599bcb929fc91f416c1987;Antivirus: ESET Antivirus,fids:106622a538854a87b9a3ae23d40df057:fide",
+          "id": "3a1325470bd24031b129362f7688813b",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:7b31cde0f1510d23bb0b4d693a85eb11",
+          "title": "04_ГАРАНТІЙНИЙ ЛИСТ ПРО ВІДСУТНІСТЬ ПІДСТАВ ДЛЯ ВІДХИЛЕННЯ ПРОПОЗИЦІЇ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/37db3e09fc2b4ce8a9d99e1fbdb5f940?Signature=PE7RzAxvRwbhtesaRNkD5NYltkHjvpBLgDlk3pNRJ6ibh973tkdXLExK%2BebgJ2kPcWndiPEwBFfvCfaEomzdBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:9df18821ce43a195ea6f1c51bff43c6f17228dd1;SHA2-384:6992303336b57384a29b096313d1ccecee039a07279f0264ae6197eed97d27453e7a036e5da6f7c66716c8813da827ea;Antivirus: ESET Antivirus,fids:29c7c1a55e444954958d3b76daa460a5:fide",
+          "id": "c0d1e520782c451f8b07dd2ae5e5a3f5",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:d91e9e1ac50c4f763fd98d70d86348f5",
+          "title": "05_УСТАНОВЧІ ТОВ ІМЕСТ-ПЛЮС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bd9bd21190884e4c8fba8127f4a8bce1?Signature=ds03manbIDf%2BCKJ2MF849gki9pHNSVGWT4BeOEwxHsfxR4%2BaQDsQ%2Bk0vtSPz4OZCqcYneO1idFlbePVixlIsCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:d948499e86169d1c5b6bbb85eb2a03d4f14dafef;SHA2-384:69706a689a01aa04354474e61c9c6f37f4ffd4019d729581b87eb5a263f1e55e5ce7956c184a9203ba0096a683e391f8;Antivirus: ESET Antivirus,fids:f8864784082b46999fd0572800cbb982:fide",
+          "id": "e0c1fb78f1704ae7adc6147ddca67d14",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:0ba08de0da51490d4f0cf0e6a811eecb",
+          "title": "06_ДОВІДКА ПРО УПОВНОВАЖЕНУ ОСОБУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b11e87f9ea004a0c85d6ce5d371907cb?Signature=odzAaPu2NtSHPSbiL%2F%2B7XtHA9CAY4NeBOXtSr3fN%2F2szQQTIQb%2FcV0z2unn9U08iFx0UqCPYdO7ibCZRk8trDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:88c3ad6bb37d3d521856b257d57c8ef5fccc0adf;SHA2-384:0245dd0be7f97f81cba744c7078419e3fee1673bfb029e878d860b900a8d1760195041d8e61a4621c5366977a358e789;Antivirus: ESET Antivirus,fids:8d46316ab7c242c6918a761038613328:fide",
+          "id": "826e4bdb1ac2477a925cb51a9ebe909d",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:8d2f62857342fc5bafabb9e6d197daad",
+          "title": "07_ДИРЕКТОР ТОВ ІМЕСТ-ПЛЮС.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ffb7b14612a8484fa1d198aca9ff8524?Signature=lE%2BlNzSaNAjmUxgKu0pTj4pLa%2BiqfKgGS%2Ft%2Bgx%2FCF14rQ7dSmHcK1Ni1Cw3JPwVI9e0EgJ9KSqMP19%2FoPWnVAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:52eb152d65a713c9e24fbd7a7ee17b09264e45d0;SHA2-384:9cec59658641aa6d1349105b776d287227ea4a1a019c91a3bc99a2ef2b1ae825c1fdba44e22ef0f3bba6fd1a81e3fdf9;Antivirus: ESET Antivirus,fids:64dcf7617b9949f3823bee848848c59b:fide",
+          "id": "4b001608f0334c2d80390119fe9398ae",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:a48b254cb0d9c2221b809059562f2cf1",
+          "title": "08_ЛИСТИ_ROM.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b9bfd04e73e949608e7775ff98bfee38?Signature=RKvKMbWbam6bWUep3jmt4ZyjyygwRyfGzhUKhds5aUhs82IgNv4zAvojSQQl7a1dI7L%2FHTSIQJsvj8hTa3YkDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:c19fa42d90091813fc2b0226ecca5208df25c19c;SHA2-384:7d40dada877e18fe69a7f596e0a71ff6f0f75b3c1c52219e7c989495070e50f1608db15b0705497d7c3c39320b5027ed;Antivirus: ESET Antivirus,fids:34a719892f22459c8cfd61b212d72994:fide",
+          "id": "4bd7596a402c4b5fa0d3603429c1006b",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:06c5a503ab041de596fe7005db6b8aeb",
+          "title": "09_СЕРТИФІКАТИ_ROM ПРО ПРХОДЖЕННЯ НАВЧАННЯ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/069a2a68ef194cf6b1c6cca422802701?Signature=lHwL3YnEeNZpKnfyLcxooYZqofjT0MOlrobD%2FZ9r9yoShs%2FPjZXymhTji9I6Q9EETYS3M6MY6PV5x4btgp22DQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:8adaf4cc798deac9441fd2147da583a2316eb575;SHA2-384:23a2ebced12b7ac723c6672f65b71044b5526a23f7e581e90278131cb664d47218d825de0f266e2480d3b4a6e34e5489;Antivirus: ESET Antivirus,fids:a0d1058cd0af4595a7b40dc70ccbc269:fide",
+          "id": "2539409140f54a30a1db733639fd3fd5",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:d229f36b1e3575e02c9793d50ba25d53",
+          "title": "10_ДОВІДКА ЯКА МІСТИТЬ ІНФОРМАЦІЮ ПРО УЧАСНИКА.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/76e31c55ebe54ab3b634614b2b9c1ae5?Signature=3ozzuzHB87UuWyVO7%2BtwUGSme8x%2FMK441odd5o8dlO8FVXtpk359mLXeWV136l3S7ww607Oq570b3jdmcbEiBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:1dcb27563469b1c9bf2936ca1862703388b1661a;SHA2-384:e5192ac737e7cfca2e52973be9b4ac982b7cc5d6809c1b055cb8bcab24328f3b3e7354564824ab1f3adee6235e9710a8;Antivirus: ESET Antivirus,fids:f51ddbe95ebe402c842a14ccdeb63d4d:fide",
+          "id": "7eaadb61bc634b62a2bdfe3caf06cd60",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:d3931d1a175d0afb3405b29b0bdd79e6",
+          "title": "11_ДОВІДКА ПРО НАЯВНІСТЬ ПРАЦІВНИКІВ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a7ac2503edd84eb18a85e1dee05e246c?Signature=ZSP3B4%2FOBwGNWk0fuk0yZ8X4AFJ1TWgUGUMMmlZDKM2UfGVtx8R2pxzWzfKOTy0gTOOjc4HHdBJeBDebGVwZDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:194cf5ccf826a9baced4bccf124ad57009a5c5b3;SHA2-384:2ee9ba4830b2eda45340f1d8bacfcdb0431b00b13d0c0b4f06a689749b1630cdea2f37192c7cb60d87b77f65c889e430;Antivirus: ESET Antivirus,fids:8d1b7b9fa91e43ef8a8a5da7ad65892c:fide",
+          "id": "3a932ee8f8814d07a2a7c93fd53b8895",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:2609714d896964db35b8e6da01bec73c",
+          "title": "12_ДОВІДКА ПРО НАЯВНІСТЬ ОБЛАДНАННЯ ТА МАТЕРІАЛЬНО-ТЕХНІЧНОЇ БАЗИ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/408c1fe342994f0ab906986bb84e7956?Signature=00rEs%2FxcMCzfUDGawXwPeN%2B8HY2xU22tga8Pqyun1KyDptShfnn5xK0DM%2BDphqfEIk9CLL36GxC3J5ZNVm5VDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:0d284620d7cfcfcad768aad317a62d09a0ae12eb;SHA2-384:f520c9a49006fbf4fce3aad84f1fe1c34810954195109e52bdd447579fc0720a50a5b6d6994147f0dc4c744590852398;Antivirus: ESET Antivirus,fids:13ce277fe9cd447595c53b65473814ed:fide",
+          "id": "df8815b953aa447aa1d0d572c45bffe6",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:9f0f3e57bdbbca67ad07711ace448c41",
+          "title": "13_ЛИСТ ПРО СЕРВІСНИЙ ЦЕНТР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/af01ac4023fe42518962838ebdedbbf9?Signature=12DqBaF4lK3GJz9J4ZBlB8OHPefbGlWKKn%2BpShzkZbFYBe8Nr%2FIbbjpD%2BJ4WzkT1i37%2FJc6k8aMmKL78GDj1Dg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:b073bf5ad05211e94afb1e2bd62977e11cc52eb1;SHA2-384:e5ef808f4e86fd79ffd3d611775e62e90f1bafd47f07a26f8d4bc19f1e18ba1e9562417ef17ade56a2358bba21217eb8;Antivirus: ESET Antivirus,fids:06572ece035845c3ad6257b6e2bdb98b:fide",
+          "id": "db312753371742dbb888800c1a0f0763",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:c4dd163d186e0090b7da4ce379963f5f",
+          "title": "14_ЛИСТ ПРО ЗБЕРЕЖЕННЯ ГАРАНТІЇ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ab546b268a294f29b093f17245aeddeb?Signature=K7q9iwfdmOBZnI6hHtlWqytgPHXzWSfnEbqGwpS57i0KmAm4LjO%2BfmheLR2Qvxn0Be9E5cLTergHt3YR1i%2BJCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:42290ac15a7f8cdffe8ce4814edb964cb1acb15e;SHA2-384:278a86a2b52f6e73d4e7a419296082603c3201b83647aa7aefd63e815a693900e1f2fa8049f7866cc2ace88276f3c58d;Antivirus: ESET Antivirus,fids:a27bf20e93e04ed2a652b685ff421a29:fide",
+          "id": "717f5b18d93145988daf3b7b93f649b0",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:497654783ec75d20014ea84cec3fe304",
+          "title": "15_ДОВІДКА ПРО НЕ ЛІНЦЕНЗУВАННЯ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/22ac196c527440d5ac53d5e44654a4e9?Signature=M1lwrpsX0yxRMw9LPLTZeJvEbZs%2FyORCxNi2POnLkghljzZsoSpN5gkzjr3gN8ClEX1FzkDdPJWV%2BaqWcpf%2FBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:1fad26900c170e3f50eef5a291c33178b40b51dd;SHA2-384:a26ecb5f6a5d13a8ebc34fe58c3cd96038cca3e97527a5fa497a8bf3eadfab0434ef0ecd65268c9dc2ba4d9c0ce196cf;Antivirus: ESET Antivirus,fids:cf4b6c120718429caeba0a5e70aab6b2:fide",
+          "id": "a5a137f360ef48a8ad33f87e45df5393",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:c6b9ce183fb081f05423eec20bac14cf",
+          "title": "16_ЛИСТ ПРО ПОГОДЖЕННЯ З ПРОЕКТОМ ДОГОВОРУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3268be0705cb4f33b8c264c118c88c31?Signature=lBuRVx2Z08ShzxRDYiwqP1ZMI2AiTm2ThSRbhLuk7SuovS1GZuadK6OXuPwKZLtmScmYllHDHYh1hPYjuTIWAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:5be476852752cde01f610b47a8e8cfb6390cfffb;SHA2-384:6a88286e4e999918c68df2d0f91de0b5d3758f1285f5ab05026bd267e291eadec333cabb0fea9f6e90668df50836177e;Antivirus: ESET Antivirus,fids:88d5fbdb01174fb183891cc530c0dd7f:fide",
+          "id": "f4104a4bd2e84a55977aa72c2170da75",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:484e05a83dd80608b094655ddf7492bc",
+          "title": "17_ПРОЕКТ ДОГОВОРУ ПРО НАДАННЯ ПОСЛУГ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e63dbdcede124c6da6d745f5d457ded1?Signature=C4ap%2BmAFKUfDahwDJTZ4IAjfdfjwklZe%2F5A9MBattoZRHodd82d76cJFGLi2TbV%2BvQXax8sfH3OhBTb3NJ3%2FBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:3ba74e7a61de304b299dc9f3de1cf112dfea16d3;SHA2-384:b6521ebf65c211c8fce0cd5f318775484516cdeb23e791bd0897920d440424ea73b27dc575df978ea60d5202fceb6d5e;Antivirus: ESET Antivirus,fids:71e267997ee54120be48a54586f85066:fide",
+          "id": "8adf51b5291c4ad0a2ce4359713f6731",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:d61c8f3b5ebc58e3152d0a62a9fe8392",
+          "title": "18_ГАРАНТІЙНИЙ ЛИСТ ЩО ЗАПЧАСТИНИ НОВІ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/96f8f07dadc84b8db4ec9f3c2c1276cd?Signature=Ekhhno7HHLUWEs1SUcQrMLlet8kgNoTSzly3%2BsGAN9fjJr%2FtqHURVEySFywl2MARzJ4kf%2BqmTUVr4Vo%2BxOHUBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "description": "SHA1:b3446f5fd7046862a773d2b7d20687f0dc23024e;SHA2-384:d69e539db4d1e2ecd03b9af507b73eaa4b6ff53beb83b8c45658b7841838c8a8930408b925ac9dcc140d240105ead4ed;Antivirus: ESET Antivirus,fids:8bb037a7db9449acaca9fa3c548fa7e1:fide",
+          "id": "fac2fa5943184547acdff28ea9fc032b",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:a85d885800e9e1d354fc0217d7c79800",
+          "title": "19_ДОВІДКА ПРО ЗАХИСТ ДОВКІЛЛЯ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/317a8c51f2e44bb8a6c276c21cd78fd5?Signature=%2B62cYFtIXnzPwsyh3W%2FA%2BzdRnQpikKcm3vMQGuOPC77VCsqzL7tDBkmkCqeZDHyh4nplK9Uf%2FnpKQKVEseYRAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "commercialProposal",
+          "description": "SHA1:e9026545afc5c7a7eca389e75218024a2d3f2286;SHA2-384:8ebdc7a36bb1bafbf3df16ccd485485824a73ade485d84133790f2229cd0cd37d54c4e29e404b150e8428c88a707637a;Antivirus: ESET Antivirus,fids:a5fa3445981f448287fad43aa66232c0:fide",
+          "id": "831dd6818145410390868bc21c43a3e6",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:5fae1958345b8bf938b21e299577cf48",
+          "title": "20_ЦІНОВА ПРОПОЗИЦІЯ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1aa6957be7014d07b59b04eef2b96a0c?Signature=92rGDueXO6dPJc6IlIsXueeCmhgIYKvQ%2FxMuj9DLpfGcUmUUOsUIB1JKds0L%2BokN9p80b%2FZv17kUDGEWQLpYAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:4e267a3a87cf90356ff4e226f621d4b0e4e8b106;SHA2-384:9cfc6dd581e4dae67e754d2ca6d343b18d7cc0bf8767228d5deb662a388e8dfcf5355e5d3fda30c2bec2acd80e9a5f8e;Antivirus: ESET Antivirus,fids:7614dd22eeae4501bf42c2e80200e893:fide",
+          "id": "d68fdc4b3379417091ba59dc3398ee5d",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:bd707509c5472be63b3ca93497deeb70",
+          "title": "21_ДОВІДКА ПРО ВІДСУТНОСТЬ НЕВИКОНАННЯ СВОЇХ ЗОБОВ’ЯЗАНЬ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e488abb40b734756a623b56e2f028bb7?Signature=yeWp5R%2BElk2mQrpMr2LAJs9QSDuBtbtFZ5IZ8zzqhBA9wWN86U49f9mW%2FjzisX%2Fo4YZL08YGN84aOnr4QFRcCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "description": "SHA1:a6d61f5ce9010f1253c9eace39c5418eb7ead400;SHA2-384:5e0b1fb5247e80430ff6cf46d2aca6aec9fb697178cbf2c6bb26d58ad1b7a1d4c21c73b50952424650823361c1859131;Antivirus: ESET Antivirus,fids:67b49d7b2d5847c58f66b5a949b11ea8:fide",
+          "id": "8125507bd72449edaf13e2202dfd92b8",
+          "datePublished": "2022-09-06T11:06:30.173606+03:00",
+          "hash": "md5:0c2cc9d16171ee356406cfff96b9e2d2",
+          "title": "22_ДОВІДКА ПРО ВІДСУТНІСТЬ ЗАБОРГОВАНОСТІ СПЛАТИ ПОДАТКІВ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6ac2803c96b04c3699beba91998cb4bb?Signature=kamkd%2FUYjJzqOFCOPqiuGKXZ7YzgidK0ZWStx29FHIerQu1rBpuH7cV8O82t%2BnrA0hMhaW%2BwEhm%2BqaqICU1TDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:06:30.173606+03:00"
+        },
+        {
+          "description": "SHA1:2c47738897290567478d1e586d0cf0badcc939e3;SHA2-384:82282c5f2c764bd8f6582ab2ad9e48775aec0851c59f04d05a41e01a98c5d3f47078a87792fbbe0758766607ce47f487;Antivirus: ESET Antivirus,fids:bc486ff3523747a18d3092d661e1eb7d:fide",
+          "id": "07795e06ec2349bdb5a48eff995dd466",
+          "datePublished": "2022-09-06T11:26:11.798388+03:00",
+          "hash": "md5:24b3fa6cde238f2a5308e7711f652065",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/710e857c75f3481a87776803c59d0458?Signature=xxeC62Q41ABu6pylgPJjBUceNVgaTLdrA%2F6F5DZuVPWuxxkbCrU%2FIO5x6BGi4dkVBqz92toWDzyeyiwxPa44Aw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-06T11:26:11.960956+03:00"
+        },
+        {
+          "description": "SHA1:8c4879f48f7ab4fe37156588442c9dc580efd28c;SHA2-384:4d88a55e5824512f10ec398e9f36541fc74d039732ead3a1ee8dc2ad26319b6f15d5ffd07f7f7a1763d369a34b251ab7;Antivirus: ESET Antivirus,fids:4748d13d0cbc49b6937dc91ec0d02313:fide",
+          "id": "881bf0e6954c4cb7a1cedf09a2d2e282",
+          "datePublished": "2022-09-14T10:43:34.508922+03:00",
+          "hash": "md5:0d34aba983520df88bf1c032e6069542",
+          "title": "J1400305 Довідка про відсутність заборгованості з платежів, контроль за справлянням яких покладено на контролюючі органи.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b9d657dc498943d39e5ccf95471c140b?Signature=elPeeseb1b5YD0z1f%2FVxjslCoK4SF36HYFE2in%2BH8BRbJOeu%2FEmZWZJFiiyfLlhUihuvOsXZQttgysWseIsECQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-14T10:43:34.705296+03:00"
+        },
+        {
+          "description": "SHA1:be5a9118a8734c14d35043bf93ee225c2d7173fb;SHA2-384:16aedcf8dced0bb0b551f6c286733515c81b435aca020e01e78574d843563963f7b0217037ccc0fa7eec6e1572533b7a;Antivirus: ESET Antivirus,fids:9302754ba6e049b892429cf2e840f5f7:fide",
+          "id": "07795e06ec2349bdb5a48eff995dd466",
+          "datePublished": "2022-09-14T10:48:44.272799+03:00",
+          "hash": "md5:493ed1db2ac62293cfa9fff9cd894199",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c0da65a097f0480caa9da21a3850b0c1?Signature=kf%2F%2BiwGqzmjW%2FSAtiUEc%2FGA8Y2hlHAZuxeMMBiGCV8oAxKOAFzfx1goAPd0tFngtO%2F1WU9ruEbcy2EkvwO9FCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-14T10:48:44.378514+03:00"
+        }
+      ]
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2022-09-08T00:01:27.033251+03:00",
+    "endDate": "2022-09-13T10:27:29.072169+03:00"
+  },
+  "awards": [
+    {
+      "id": "8e1dc42929de4a2a938528942c965bff",
+      "status": "active",
+      "date": "2022-09-13T10:27:29.072169+03:00",
+      "value": {
+        "amount": 29243.4,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВ \"ІМЕСТ-ПЛЮС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "35390910",
+            "legalName": "ТОВ \"ІМЕСТ-ПЛЮС\""
+          },
+          "address": {
+            "streetAddress": "вул. Колекторна, буд. 40-А",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "03039",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "alexzander@imest.com.ua",
+            "telephone": "+380445251541, +380672086251",
+            "name": "Александр Харченко"
+          },
+          "scale": "mid"
+        }
+      ],
+      "bid_id": "163fb15094e4437d986e48611dc23e4a",
+      "documents": [
+        {
+          "id": "73ccfc4b5a804ed4a5504f8387b98615",
+          "datePublished": "2022-09-13T10:25:47.546116+03:00",
+          "hash": "md5:aa7ddc0d9ffe8037a0fd00acc3db2ba1",
+          "title": "Протокол розгляд №13-09-22.doc",
+          "format": "application/msword",
+          "url": "https://public-docs.prozorro.gov.ua/get/fcb36cdaa55c44d189993eb389dab3ee?Signature=cmIHWYQjJUKlJZulneVFh0KU4qkmjz1PsMWKk6zaPSFtTsd%2BVZ9qpaQRIJzp0WeivoKKp%2BO1MGvjg6ZoF7tuBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-13T10:25:47.546116+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "1da9443614834d42b460be7fd6044c06",
+          "datePublished": "2022-09-13T10:27:28.744086+03:00",
+          "hash": "md5:4c8ae0a86bd16ec738e968ef3e2e1198",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/25f39eaca3564e7496f0623fa7728279?Signature=efgyU2D0nW1F%2FWS5Z6cQHUZbPo%2F64akhqjbXeVqIB01Q5IKrQMGfE4maY8lkkR71owITGtLPQQUuzggjIBvaBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-13T10:27:28.744086+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "title": "Визнаний переможцем",
+      "description": "Визначити –  ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"ІМЕСТ-ПЛЮС\" код за ЄДРПОУ 35390910 переможцем Закупівлі.",
+      "complaintPeriod": {
+        "startDate": "2022-09-13T10:27:29.072169+03:00",
+        "endDate": "2022-09-16T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "01784f57ac234ae1bf9ac339296b49f8",
+      "awardID": "8e1dc42929de4a2a938528942c965bff",
+      "contractID": "UA-2022-08-30-007276-a-b1",
+      "contractNumber": "12675",
+      "status": "active",
+      "period": {
+        "startDate": "2022-09-26T00:00:00+03:00",
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 29243.4,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 24369.5
+      },
+      "items": [
+        {
+          "id": "afde793c68d54aa5966b7dffcaddd42d",
+          "description": "Послуги з ремонту і технічного обслуговування Каналопромивного блоку ROM EcoNomic 200/60",
+          "classification": {
+            "description": "Послуги з ремонту і технічного обслуговування мототранспортних засобів і супутнього обладнання",
+            "scheme": "ДК021",
+            "id": "50110000-9"
+          },
+          "unit": {
+            "name": "послуга",
+            "code": "E48"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "startDate": "2022-09-12T00:00:00+03:00",
+            "endDate": "2022-11-21T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВ \"ІМЕСТ-ПЛЮС\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "35390910",
+            "legalName": "ТОВ \"ІМЕСТ-ПЛЮС\""
+          },
+          "address": {
+            "streetAddress": "вул. Колекторна, буд. 40-А",
+            "locality": "м. Київ",
+            "region": "м. Київ",
+            "postalCode": "03039",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "alexzander@imest.com.ua",
+            "telephone": "+380445251541, +380672086251",
+            "name": "Александр Харченко"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-09-27T15:10:36.650545+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "fabaeeecd2b347288b0538907ff6ed8c",
+          "datePublished": "2022-09-27T15:10:14.888358+03:00",
+          "hash": "md5:b274b500130ecf22f4cb1db27e3d06f4",
+          "title": "Договір №12675 від 26-09-2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/12a06127e5bd47d3a8061ddab5f6e93f/contracts/01784f57ac234ae1bf9ac339296b49f8/documents/fabaeeecd2b347288b0538907ff6ed8c?download=9a14f8bd8dca46ccadfbd376f8b1bd4f",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T15:10:14.888358+03:00"
+        },
+        {
+          "id": "91e6d581023e451ba20a12fde3e0812b",
+          "datePublished": "2022-09-27T15:10:36.459688+03:00",
+          "hash": "md5:74b1b5c6905eadef73c654db1da63eeb",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/12a06127e5bd47d3a8061ddab5f6e93f/contracts/01784f57ac234ae1bf9ac339296b49f8/documents/91e6d581023e451ba20a12fde3e0812b?download=d8660dcb574b4de7b07a52a19623b749",
+          "documentOf": "tender",
+          "dateModified": "2022-09-27T15:10:36.459688+03:00"
+        }
+      ],
+      "dateSigned": "2022-09-26T00:00:00+03:00"
+    }
+  ],
+  "id": "12a06127e5bd47d3a8061ddab5f6e93f"
+}

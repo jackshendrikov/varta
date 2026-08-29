@@ -1,0 +1,137 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "39cee1d76ac545dc952636a7d1611237"
+    }
+  ],
+  "date": "2024-09-09T14:23:18.801273+03:00",
+  "dateModified": "2024-09-09T14:23:18.801273+03:00",
+  "dateCreated": "2024-09-09T14:22:25.497079+03:00",
+  "tenderID": "UA-2024-09-09-008031-a",
+  "owner": "it.ua",
+  "title": "Поточний ремонт дороги по вулиці Миру сел. Панютине Лозівського району Харківської області",
+  "mainProcurementCategory": "services",
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "УПРАВЛІННЯ ЖИТЛОВО-КОМУНАЛЬНОГО ГОСПОДАРСТВА ТА БУДІВНИЦТВА ЛОЗІВСЬКОЇ МІСЬКОЇ РАДИ ХАРКІВСЬКОЇ ОБЛАСТІ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "22682313",
+      "legalName": "УПРАВЛІННЯ ЖИТЛОВО-КОМУНАЛЬНОГО ГОСПОДАРСТВА ТА БУДІВНИЦТВА ЛОЗІВСЬКОЇ МІСЬКОЇ РАДИ ХАРКІВСЬКОЇ ОБЛАСТІ"
+    },
+    "address": {
+      "streetAddress": "вул. Козацька, будинок  5",
+      "locality": "Лозова",
+      "region": "Харківська область",
+      "postalCode": "64602",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Журбенко Марина",
+      "email": "uzhkgb_tender@ukr.net",
+      "telephone": "380574527840"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "6b1d4e89f1c84a15a03c9781634fdb9c",
+      "description": "Поточний ремонт дороги по вулиці Миру сел. Панютине Лозівського району Харківської області",
+      "unit": {
+        "name": "послуга",
+        "code": "E48"
+      },
+      "quantity": 1.0,
+      "classification": {
+        "description": "Будівництво трубопроводів, ліній зв’язку та електропередач, шосе, доріг, аеродромів і залізничних доріг; вирівнювання поверхонь",
+        "scheme": "ДК021",
+        "id": "45230000-8"
+      },
+      "deliveryDate": {
+        "endDate": "2024-12-25T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Козацька, будинок  5",
+        "locality": "Лозова",
+        "region": "Харківська область",
+        "postalCode": "64602",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 83325.78,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "status": "complete",
+  "awards": [
+    {
+      "id": "42d7349f48dc443d8ea4a461190b248b",
+      "status": "active",
+      "date": "2024-09-09T14:22:25.850919+03:00",
+      "suppliers": [
+        {
+          "name": "Комунальне підприємство \"Еко-Сан\" Лозівської міської ради Харківської області",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "38429746",
+            "legalName": "Комунальне підприємство \"Еко-Сан\" Лозівської міської ради Харківської області"
+          },
+          "address": {
+            "streetAddress": "вул. Правди, буд. 4",
+            "locality": "Лозова",
+            "region": "Харківська область",
+            "postalCode": "64603",
+            "countryName": "Україна"
+          },
+          "scale": "mid",
+          "contactPoint": {
+            "name": "Селезньов В.І.",
+            "email": "kp_ecosan@ukr.net",
+            "telephone": "0574523561"
+          }
+        }
+      ],
+      "value": {
+        "amount": 83325.78,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "f043797dc96a477eb2ec3d67fad9a4d4",
+      "status": "active",
+      "awardID": "42d7349f48dc443d8ea4a461190b248b",
+      "date": "2024-09-09T14:23:18.801273+03:00",
+      "contractID": "UA-2024-09-09-008031-a-c1",
+      "value": {
+        "amount": 83325.78,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 69438.15
+      }
+    }
+  ],
+  "documents": [
+    {
+      "documentType": "notice",
+      "hash": "md5:1b2c09e4e518f700ea36ef0db8c003e2",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/b2d08456efe84a75a2aec4514ec5acb5?Signature=OGcRawKMxo2n29615ySODr%2BggbHka%2FRcd479wQ8WEMpyduCt46KLGHQ07lb6CNTosvALTDOSWYJlj3bvZdIrBQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "63e7a657c47b4a8a8046f815621221c4",
+      "datePublished": "2024-09-09T14:23:17.987033+03:00",
+      "dateModified": "2024-09-09T14:23:17.987033+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "049f865d378a4424a01cfb30b56906bb"
+}
