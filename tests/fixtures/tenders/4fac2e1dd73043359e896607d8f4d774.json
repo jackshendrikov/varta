@@ -1,0 +1,192 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "50d111554c184456bc5b3123c4a300fc"
+    }
+  ],
+  "date": "2022-08-25T10:25:30.317301+03:00",
+  "dateModified": "2022-08-25T10:25:30.317301+03:00",
+  "dateCreated": "2022-08-25T10:22:43.572928+03:00",
+  "tenderID": "UA-2022-08-25-001501-a",
+  "documents": [
+    {
+      "description": "SHA1:1d93506bcb486c2e2903ad5fd7c2656910c181c3;SHA2-384:68fe5b83948b3f1361e2dbcbf9b2008bc96531d7ffed02e66e4505577a38d96c3f9768f9ba1d50aa9c2f5c8f98a2ab00;Antivirus: ESET Antivirus",
+      "relatedItem": "4fac2e1dd73043359e896607d8f4d774",
+      "id": "cc0fda5699df49afa3804a4a4a737a5a",
+      "datePublished": "2022-08-25T10:25:28.903766+03:00",
+      "hash": "md5:edb89e2101bc2f9d1354720fd7559dff",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/12659ce531854c1ca597d1447c909380?Signature=5g7uXp9RrTIkCIHhGQh%2Bpwa6srDWEf1Y8IYOtLI4hSH6DDIBqxjht%2FBYJUjibBJvwp6OWjFOrR%2FkdHg2dcRMDg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-08-25T10:25:29.043995+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Прокат вантажних транспортних засобів із водієм для перевезення товарів (Автопослуги Камаз АІ 0573 ІН)",
+  "mainProcurementCategory": "services",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО КАГАРЛИЦЬКОЇ МІСЬКОЇ РАДИ \"МІСЬКРЕМБУДСЕРВІС\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "03330815",
+      "legalName": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО КАГАРЛИЦЬКОЇ МІСЬКОЇ РАДИ \"МІСЬКРЕМБУДСЕРВІС\""
+    },
+    "address": {
+      "streetAddress": "вул. Каштанова, 93 ",
+      "locality": "м. Кагарлик",
+      "region": "Київська область",
+      "postalCode": "09201",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "mrbs2017@ukr.net",
+      "telephone": "+380457352381, +380686221215",
+      "name": "Юлія Наконечна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "99aa1de0430146b4998d04920e9b524e",
+      "description": "Прокат вантажних транспортних засобів із водієм для перевезення товарів (Автопослуги Камаз АІ 0573 ІН)",
+      "classification": {
+        "description": "Прокат вантажних транспортних засобів із водієм для перевезення товарів",
+        "scheme": "ДК021",
+        "id": "60180000-3"
+      },
+      "unit": {
+        "name": "година",
+        "code": "HUR"
+      },
+      "quantity": 2.0,
+      "deliveryDate": {
+        "startDate": "2022-08-24T00:00:00+03:00",
+        "endDate": "2022-08-31T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Каштанова,93",
+        "locality": "Кагарлик",
+        "region": "Київська область",
+        "postalCode": "09200",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 1100.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "bdd3a0fec4344418967d6e5bc33df80e",
+      "status": "active",
+      "date": "2022-08-25T10:25:29.428472+03:00",
+      "value": {
+        "amount": 1100.0,
+        "valueAddedTaxIncluded": false,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2751305398",
+            "legalName": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "Кагарлицький р-н місто Кагарлик ВУЛИЦЯ ЧЕРВОНОАРМІЙСЬКА будинок 17 квартира 3",
+            "locality": "м. Кагарлик",
+            "region": "Київська область",
+            "postalCode": "09200",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "+380972132773",
+            "name": ""
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "74805a6dcc8640e8ab4bc581ad0a1447",
+      "awardID": "bdd3a0fec4344418967d6e5bc33df80e",
+      "contractID": "UA-2022-08-25-001501-a-b1",
+      "contractNumber": "138",
+      "status": "active",
+      "period": {
+        "startDate": "2022-08-24T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 1100.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 1100.0
+      },
+      "items": [
+        {
+          "id": "99aa1de0430146b4998d04920e9b524e",
+          "description": "Прокат вантажних транспортних засобів із водієм для перевезення товарів (Автопослуги Камаз АІ 0573 ІН)",
+          "classification": {
+            "description": "Прокат вантажних транспортних засобів із водієм для перевезення товарів",
+            "scheme": "ДК021",
+            "id": "60180000-3"
+          },
+          "unit": {
+            "name": "година",
+            "code": "HUR"
+          },
+          "quantity": 2.0,
+          "deliveryDate": {
+            "startDate": "2022-08-24T00:00:00+03:00",
+            "endDate": "2022-08-31T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Каштанова,93",
+            "locality": "Кагарлик",
+            "region": "Київська область",
+            "postalCode": "09200",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-08-25T10:25:30.317301+03:00",
+      "dateSigned": "2022-08-24T10:20:00+03:00",
+      "suppliers": [
+        {
+          "name": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2751305398",
+            "legalName": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ"
+          },
+          "address": {
+            "streetAddress": "Кагарлицький р-н місто Кагарлик ВУЛИЦЯ ЧЕРВОНОАРМІЙСЬКА будинок 17 квартира 3",
+            "locality": "м. Кагарлик",
+            "region": "Київська область",
+            "postalCode": "09200",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "+380972132773",
+            "name": ""
+          }
+        }
+      ]
+    }
+  ],
+  "id": "4fac2e1dd73043359e896607d8f4d774"
+}

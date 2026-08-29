@@ -1,0 +1,234 @@
+{
+  "title": "Молоко та вершки",
+  "documents": [
+    {
+      "id": "2297e026845d4bac98994724d1c61952",
+      "hash": "md5:01388da9b5a7c4c9f1acf39c0aca7fee",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/50bb71c26e874c959edf9171eba3691c?Signature=oieQ%2FD3Qrne%2BN0nY49EOrVnuWgKEXHj1G0ryRlLrjc4WR0%2BZFq2X0o%2BPSV96t%2FOPzBbbGZdT8k8P59%2F76GS0BQ%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-31T12:02:09.189193+02:00",
+      "dateModified": "2022-01-31T12:02:09.189214+02:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-01-31T12:04:34.056041+02:00",
+  "dateModified": "2022-01-31T12:04:34.056041+02:00",
+  "tenderID": "UA-2022-01-31-001139-a",
+  "owner": "it.ua",
+  "mainProcurementCategory": "goods",
+  "milestones": [
+    {
+      "id": "69a9b9da5c5648b289176f2ed8164991",
+      "title": "deliveryOfGoods",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 30,
+        "type": "calendar"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "dc2e4aff5f544c1983680d9ba15e8521"
+    }
+  ],
+  "items": [
+    {
+      "id": "8ef6ee87a77a46e5b1d55c60e3397c8a",
+      "description": "Молоко та вершки",
+      "quantity": 1630.0,
+      "classification": {
+        "description": "Ультрапастеризоване молоко",
+        "scheme": "ДК021",
+        "id": "15511210-8"
+      },
+      "unit": {
+        "name": "л",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "startDate": "2022-01-28T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Хмельницьке шосе, 110",
+        "locality": "Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21029",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 49000.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ВІННИЦЬКИЙ НАВЧАЛЬНО-РЕАБІЛІТАЦІЙНИЙ ЦЕНТР \"ГНІЗДЕЧКО\" ВІННИЦЬКОЇ ОБЛАСНОЇ РАДИ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "20097071",
+      "legalName": "ВІННИЦЬКИЙ НАВЧАЛЬНО-РЕАБІЛІТАЦІЙНИЙ ЦЕНТР \"ГНІЗДЕЧКО\" ВІННИЦЬКОЇ ОБЛАСНОЇ РАДИ"
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ХМЕЛЬНИЦЬКЕ ШОСЕ, будинок 110",
+      "locality": "Вінниця",
+      "region": "Вінницька область",
+      "postalCode": "21029",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Григоренко Ольга Миколаївна",
+      "email": "gnizdechko@gmail.com",
+      "telephone": "380432439101"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "a9399ed539584e0f918c37747ffd8540",
+      "title": "Визнаний переможцем",
+      "description": "Пропозиція відповідає вимогам замовника",
+      "status": "active",
+      "date": "2022-01-31T12:03:51.249144+02:00",
+      "value": {
+        "amount": 49000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "suppliers": [
+        {
+          "name": "Матущак Р. В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3107623280",
+            "legalName": "Матущак Р. В."
+          },
+          "address": {
+            "streetAddress": "пров. Карєрний",
+            "locality": "Жмеринка",
+            "region": "Вінницька область",
+            "postalCode": "21000",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Матущак Р. В.",
+            "email": "3@ukr.net",
+            "faxNumber": "+0962851984"
+          },
+          "scale": "micro"
+        }
+      ],
+      "documents": [
+        {
+          "id": "69ec358416f4439fa1e1c2475a464fb2",
+          "hash": "md5:893fdfed33bd6d301cef2527e8bfdd82",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/b756bcd12e6746f1934e86dbabfe85da?Signature=NJG9U7d1dUvoGk5%2B%2B2SnyLs5KTtAX4LWEDJpVDGrVjcfg8TSK0xqImkkzZmiSZ7%2FnxxNhIl2510ndGETyScPAg%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-31T12:03:51.053355+02:00",
+          "dateModified": "2022-01-31T12:03:51.053355+02:00",
+          "author": "tender_owner",
+          "documentOf": "tender"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "8294433bea5e4134894b72d18aafce63",
+      "contractID": "UA-2022-01-31-001139-a-a1",
+      "contractNumber": "9",
+      "status": "active",
+      "period": {
+        "startDate": "2022-01-28T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-01-28T00:00:00+02:00",
+      "suppliers": [
+        {
+          "name": "Матущак Р. В.",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3107623280",
+            "legalName": "Матущак Р. В."
+          },
+          "address": {
+            "streetAddress": "пров. Карєрний",
+            "locality": "Жмеринка",
+            "region": "Вінницька область",
+            "postalCode": "21000",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Матущак Р. В.",
+            "email": "3@ukr.net",
+            "faxNumber": "+0962851984"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-01-31T12:04:34.056041+02:00",
+      "value": {
+        "amount": 49000.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 49000.0
+      },
+      "awardID": "a9399ed539584e0f918c37747ffd8540",
+      "documents": [
+        {
+          "id": "0c7f902b0d674954a34dce718792a298",
+          "hash": "md5:5b6a7f6437052416494976c47a09701f",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/23950b046c424256a75414865de24ce7?Signature=4QCiIwGHyqnQHN1iFlATuVrlaAncfm7sWHKU387en2HSfzTlft184qQuc0FiuQFUENiYwhKGE9FiJRUXemgJBA%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-31T12:04:33.757755+02:00",
+          "dateModified": "2022-01-31T12:04:33.757768+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "8ef6ee87a77a46e5b1d55c60e3397c8a",
+          "description": "Молоко та вершки",
+          "quantity": 1630.0,
+          "classification": {
+            "description": "Ультрапастеризоване молоко",
+            "scheme": "ДК021",
+            "id": "15511210-8"
+          },
+          "unit": {
+            "name": "л",
+            "code": "LTR"
+          },
+          "deliveryDate": {
+            "startDate": "2022-01-28T00:00:00+02:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Хмельницьке шосе, 110",
+            "locality": "Вінниця",
+            "region": "Вінницька область",
+            "postalCode": "21029",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-01-31T12:02:05.808434+02:00",
+  "id": "8b036896f7e8407cb4ba4488b8bcdf2a"
+}

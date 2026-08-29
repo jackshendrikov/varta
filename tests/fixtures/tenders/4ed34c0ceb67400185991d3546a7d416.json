@@ -1,0 +1,252 @@
+{
+  "title": "код ДК 021:2015 - 09130000  - Нафта та дистиляти  ( Бензин А-92;Бензин А-95).\n\n\nУ зв’язку з військовою агресією рф проти України, що стало підставою введення воєнного стану із 05 годин 30 хвилин 24 лютого 2022 року відповідно до Указу Президента України від 24 лютого 2022 року № 64/2022 «Про введення воєнного стану в Україні», та продовження строку дії воєнного стану в Україні від 18.04.2022р №259/2022, керуючись Постановою Кабінету Міністрів України від 28.02.2022 № 169 (із змінами) «Деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану», закупівля здійснюється для нагальних потреб у період воєнного стану.",
+  "documents": [
+    {
+      "id": "dddc88e9c45b41d5aba35948ebe1fb55",
+      "hash": "md5:36a8c7b0ceb3f150bbf3f43e82ad7a4d",
+      "title": "sign.p7s",
+      "description": "SHA1:b9dac3824f2a750cd6d698d7119202c4456ecfb7;SHA2-384:8448782c0fea915eda9d4d071524148c8bb0e9505bbc0a7c655626c8e3b32711a2be0cccc0a35a19f5ad5ebf11bec9f9;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/acec4b1bffea46a78e0208de9b2f1d2e?Signature=G3Q4bjVH4tt%2BHF%2B%2FaZer8azuT9IqfbDYin0ddgCeF%2Fg2VabERm1K8FVIWJnVOO1Kcalmho2eqI5rFjpLGHqpAA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-05-26T17:08:00.302312+03:00",
+      "dateModified": "2022-05-26T17:08:00.411818+03:00",
+      "relatedItem": "4ed34c0ceb67400185991d3546a7d416",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "",
+  "date": "2022-05-26T17:08:03.179200+03:00",
+  "dateCreated": "2022-05-26T17:05:38.481554+03:00",
+  "dateModified": "2022-05-26T17:08:03.179200+03:00",
+  "tenderID": "UA-2022-05-26-005500-a",
+  "owner": "prom.ua",
+  "procurementMethodRationale": "war_for_freedom",
+  "mainProcurementCategory": "goods",
+  "items": [
+    {
+      "id": "a243fa30415947d0a705c341eb0f3294",
+      "description": "Бензин А-92",
+      "quantity": 600.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "startDate": "2022-05-25T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "ВУЛИЦЯ ДУХНОВИЧА будинок №63",
+        "locality": "село Поляна",
+        "region": "Закарпатська область",
+        "postalCode": "89313",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "af16a382f4f74123be5bd6a12d077fcf",
+      "description": "Бензин А-95",
+      "quantity": 900.0,
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "deliveryDate": {
+        "startDate": "2022-05-25T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "ВУЛИЦЯ ДУХНОВИЧА будинок №63",
+        "locality": "село Поляна",
+        "region": "Закарпатська область",
+        "postalCode": "89313",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 85050.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"ЦЕНТР ПЕРВИННОЇ МЕДИКО - САНІТАРНОЇ ДОПОМОГИ ПОЛЯНСЬКОЇ СІЛЬСЬКОЇ РАДИ МУКАЧІВСЬКОГО РАЙОНУ ЗАКАРПАТСЬКОЇ ОБЛАСТІ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "41190270",
+      "legalName": "КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО \"ЦЕНТР ПЕРВИННОЇ МЕДИКО - САНІТАРНОЇ ДОПОМОГИ ПОЛЯНСЬКОЇ СІЛЬСЬКОЇ РАДИ МУКАЧІВСЬКОГО РАЙОНУ ЗАКАРПАТСЬКОЇ ОБЛАСТІ\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ДУХНОВИЧА будинок №63",
+      "locality": "Свалявський район село Поляна",
+      "region": "Закарпатська область",
+      "postalCode": "89313",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Валентина Волковська",
+      "email": "polyanamed@ukr.net",
+      "telephone": "+380982755792"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "f55225040e4b4042a81af2aead03c052",
+      "status": "active",
+      "date": "2022-05-26T17:08:00.755060+03:00",
+      "value": {
+        "amount": 85050.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"М-7 ТРЕЙД\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44353937",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"М-7 ТРЕЙД\""
+          },
+          "address": {
+            "streetAddress": "Південне шосе будинок 57 офіс 36",
+            "locality": "місто Запоріжжя",
+            "region": "Запорізька область",
+            "postalCode": "69032",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380676107337"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "827f0386da2b414a89420081cb0c9362",
+      "contractID": "UA-2022-05-26-005500-a-b1",
+      "contractNumber": "№21",
+      "status": "active",
+      "period": {
+        "startDate": "2022-05-25T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-05-25T15:58:00+03:00",
+      "date": "2022-05-26T17:08:03.179200+03:00",
+      "value": {
+        "amount": 85050.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 79485.98
+      },
+      "awardID": "f55225040e4b4042a81af2aead03c052",
+      "documents": [
+        {
+          "id": "32a7d5c3b57248f3a2946cbe80964c2b",
+          "hash": "md5:8a8d0cee3dc3ab2f60d71324aa7acf59",
+          "documentType": "contractSigned",
+          "title": "Договір_21_бензин.PDF",
+          "description": "SHA1:5e22d512ddc95c8c3c63c9e87f68ad970f6bafda;SHA2-384:7a75d597f7eb4af4a4fb70c086301a396ed9c0211038ffccdd9dd378d0755c046c6bea91e09556e6ead8d5454ae0eb6d;Antivirus: ESET Antivirus",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/74403ef5fa15456ea01d303426109ab3?Signature=o8kcuxcQ53RKOOCs4odUUYEbHUkfcTlO9awb4FhzkZtEMFUfnSkuFZCN85kdoiGSKLz4GB4VB9sNvrtbf2nMAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-05-26T17:08:02.835910+03:00",
+          "dateModified": "2022-05-26T17:08:02.835928+03:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "a243fa30415947d0a705c341eb0f3294",
+          "description": "Бензин А-92",
+          "quantity": 600.0,
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "deliveryDate": {
+            "startDate": "2022-05-25T00:00:00+03:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "ВУЛИЦЯ ДУХНОВИЧА будинок №63",
+            "locality": "село Поляна",
+            "region": "Закарпатська область",
+            "postalCode": "89313",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "af16a382f4f74123be5bd6a12d077fcf",
+          "description": "Бензин А-95",
+          "quantity": 900.0,
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "deliveryDate": {
+            "startDate": "2022-05-25T00:00:00+03:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "ВУЛИЦЯ ДУХНОВИЧА будинок №63",
+            "locality": "село Поляна",
+            "region": "Закарпатська область",
+            "postalCode": "89313",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"М-7 ТРЕЙД\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "44353937",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"М-7 ТРЕЙД\""
+          },
+          "address": {
+            "streetAddress": "Південне шосе будинок 57 офіс 36",
+            "locality": "місто Запоріжжя",
+            "region": "Запорізька область",
+            "postalCode": "69032",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "",
+            "telephone": "+380676107337"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "id": "4ed34c0ceb67400185991d3546a7d416"
+}

@@ -1,0 +1,257 @@
+{
+  "title": "Кисень медичний газоподібний",
+  "documents": [
+    {
+      "id": "5750e3ac67154139b4fe0fda2ca95d24",
+      "hash": "md5:e0e635999d7a0e886f69bc03571a2db6",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/28d513d0ebf54dfcb974caf0aa6d765d?Signature=r51RGWqszS4tKjRp15xQqWKa1G1akiiuNEQKsZ%2Ff0C3XXBlIiXFMdxqqk%2Fj4H4CBC1Rb%2FQymUzCHRQAbtEJdAw%3D%3D&KeyID=52462340",
+      "datePublished": "2022-04-14T13:44:43.516103+03:00",
+      "dateModified": "2022-04-14T13:44:43.516119+03:00",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "date": "2022-04-14T13:46:17.328589+03:00",
+  "dateModified": "2022-04-14T13:46:17.328589+03:00",
+  "tenderID": "UA-2022-04-14-001018-a",
+  "owner": "e-tender.biz",
+  "mainProcurementCategory": "goods",
+  "items": [
+    {
+      "id": "ee7f9cc8b9a44ec4b254d4a00f9ee67d",
+      "description": "Кисень медичний газоподібний",
+      "quantity": 50000.0,
+      "classification": {
+        "description": "Промислові гази",
+        "scheme": "ДК021",
+        "id": "24110000-8"
+      },
+      "unit": {
+        "name": "метри кубічні",
+        "code": "MTQ"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Зелена, буд. 477",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79066",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "ae82b82b2e574b8c82667a8a234881b7",
+      "description": "Кисень медичний газоподібний (1 балон =6,5 куб. м)",
+      "quantity": 156.0,
+      "classification": {
+        "description": "Промислові гази",
+        "scheme": "ДК021",
+        "id": "24110000-8"
+      },
+      "unit": {
+        "name": "метри кубічні",
+        "code": "MTQ"
+      },
+      "deliveryDate": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Зелена, буд. 477",
+        "locality": "",
+        "region": "Львівська область",
+        "postalCode": "79066",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 1610920.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Комунальне некомерційне підприємство Львівської обласної ради «Львівський регіональний фтизіопульмонологічний клінічний лікувально-діагностичний центр»",
+    "name_en": "Komunalne nekomerciine pidpriyemstvo Lvivskoyi oblasnoyi radi «Lvivskii regionalnii ftiziopulmonologichnii klinichnii likuvalno-diagnostichnii centr»",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "01998147",
+      "legalName": "Комунальне некомерційне підприємство Львівської обласної ради «Львівський регіональний фтизіопульмонологічний клінічний лікувально-діагностичний центр»",
+      "legalName_en": "Komunalne nekomerciine pidpriyemstvo Lvivskoyi oblasnoyi radi «Lvivskii regionalnii ftiziopulmonologichnii klinichnii likuvalno-diagnostichnii centr»"
+    },
+    "address": {
+      "streetAddress": "Зелена, буд. 477",
+      "locality": "Львів",
+      "region": "Львівська область",
+      "postalCode": "79066",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Мороз Юрій Андрійович",
+      "email": "lrfpkldc@gmail.com",
+      "telephone": "380322368989"
+    },
+    "kind": "general"
+  },
+  "awards": [
+    {
+      "id": "974443eea23843de88bc51736d645d9e",
+      "status": "active",
+      "date": "2022-04-14T13:35:32.193839+03:00",
+      "value": {
+        "amount": 1610920.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю Фірма \"Львівкисень\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "32053870",
+            "legalName": "Товариство з обмеженою відповідальністю Фірма \"Львівкисень\""
+          },
+          "address": {
+            "streetAddress": "Личаківська, 227",
+            "locality": "",
+            "region": "Львівська область",
+            "postalCode": "79070",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Гром Ярослав Романович",
+            "email": "gromjarko@yahoo.com",
+            "telephone": "+380504306783"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "4761148a9bb74994ad2be3b076af4ac6",
+      "contractID": "UA-2022-04-14-001018-a-c1",
+      "contractNumber": "74",
+      "description": "Договір укладено відповідно до статті 64 Конституції України, статті 121 Закону України «Про правовий режим воєнного стану”, пункту 3 частини першої статті 4 Закону України “Про оборонні закупівлі”, Указу Президента України від 24 лютого 2022 р. № 64 “Про введення воєнного стану в Україні”, керуючись Постановою Кабінету Міністрів України, від 28 лютого 2022 р. № 169, «Про деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану», із змінами від 5 березня 2022 р. N 201, «Про внесення змін до пункту 1 постанови Кабінету Міністрів України від 28 лютого 2022 р. N 169»",
+      "status": "active",
+      "period": {
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-04-11T10:00:00+03:00",
+      "date": "2022-04-14T13:46:17.328589+03:00",
+      "value": {
+        "amount": 1610920.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 1610920.0
+      },
+      "awardID": "974443eea23843de88bc51736d645d9e",
+      "documents": [
+        {
+          "id": "d623f124ab904ef1a819c46161e6932d",
+          "hash": "md5:576d75526e44b073176da2dc58dca693",
+          "documentType": "contractSigned",
+          "title": "Кисень 169 04-14-2022 13-37-55.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b7e118f8ebb642e592e57cbd967fac08?Signature=94S9fkouBz5ORzXVXkQTWhAv%2Fz9Cb8tYwdEXWwzbRQ0JpUtaDo5TFeYnWGHvXv%2F3ZMVUwglGwXXIpOaSCQH%2BAw%3D%3D&KeyID=52462340",
+          "datePublished": "2022-04-14T13:41:26.185328+03:00",
+          "dateModified": "2022-04-14T13:41:26.185340+03:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "ee7f9cc8b9a44ec4b254d4a00f9ee67d",
+          "description": "Кисень медичний газоподібний",
+          "quantity": 50000.0,
+          "classification": {
+            "description": "Промислові гази",
+            "scheme": "ДК021",
+            "id": "24110000-8"
+          },
+          "unit": {
+            "name": "метри кубічні",
+            "code": "MTQ",
+            "value": {
+              "amount": 32.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Зелена, буд. 477",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79066",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "ae82b82b2e574b8c82667a8a234881b7",
+          "description": "Кисень медичний газоподібний (1 балон =6,5 куб. м)",
+          "quantity": 156.0,
+          "classification": {
+            "description": "Промислові гази",
+            "scheme": "ДК021",
+            "id": "24110000-8"
+          },
+          "unit": {
+            "name": "метри кубічні",
+            "code": "MTQ",
+            "value": {
+              "amount": 70.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            }
+          },
+          "deliveryDate": {
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Зелена, буд. 477",
+            "locality": "",
+            "region": "Львівська область",
+            "postalCode": "79066",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю Фірма \"Львівкисень\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "32053870",
+            "legalName": "Товариство з обмеженою відповідальністю Фірма \"Львівкисень\""
+          },
+          "address": {
+            "streetAddress": "Личаківська, 227",
+            "locality": "",
+            "region": "Львівська область",
+            "postalCode": "79070",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "name": "Гром Ярослав Романович",
+            "email": "gromjarko@yahoo.com",
+            "telephone": "+380504306783"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-04-14T13:30:15.194296+03:00",
+  "id": "f8919c3fad944122a82edfc5efbfb982"
+}

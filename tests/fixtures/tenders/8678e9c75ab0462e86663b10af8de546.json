@@ -1,0 +1,200 @@
+{
+  "description": "",
+  "procurementMethodRationale": "war_for_freedom",
+  "date": "2022-09-13T16:47:47.352373+03:00",
+  "dateModified": "2022-09-13T16:47:47.352373+03:00",
+  "dateCreated": "2022-09-13T16:47:35.992187+03:00",
+  "tenderID": "UA-2022-09-13-010636-a",
+  "owner": "it.ua",
+  "title": "Конструкції та їх частини",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ПТМ \"КОВЕЛЬТЕПЛО\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "30514446",
+      "legalName": "ПТМ \"КОВЕЛЬТЕПЛО\""
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ВОЛОДИМИРСЬКА, будинок 97, А",
+      "locality": "Ковель",
+      "region": "Волинська область",
+      "postalCode": "45006",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "urist@kovelteplo.org.ua",
+      "telephone": "380504382668",
+      "url": "http://kovelteplo.org.ua",
+      "name": "Заікін Василь Миколайович"
+    },
+    "kind": "special"
+  },
+  "items": [
+    {
+      "id": "d4585f8d154a47b98f9a24258d70831e",
+      "description": "ворота гаражні промислові",
+      "classification": {
+        "description": "Конструкції та їх частини",
+        "scheme": "ДК021",
+        "id": "44210000-5"
+      },
+      "unit": {
+        "name": "комплект",
+        "code": "KT"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "startDate": "2022-09-05T00:00:00+03:00",
+        "endDate": "2022-09-30T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "ВУЛИЦЯ ВОЛОДИМИРСЬКА, будинок 97, А",
+        "locality": "Ковель",
+        "region": "Волинська область",
+        "postalCode": "45006",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 125103.6,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "2da4b739c1fe4ed1afbe31deaf20e129",
+      "status": "active",
+      "date": "2022-09-13T16:47:36.258044+03:00",
+      "value": {
+        "amount": 125103.6,
+        "valueAddedTaxIncluded": true,
+        "currency": "UAH"
+      },
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "332851134",
+            "legalName": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”"
+          },
+          "address": {
+            "streetAddress": "Велика Васильківська, 65, офіс 347",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "03150",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "0445024721",
+            "name": "Храпчун Людмила Анатоліївна"
+          }
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "c7460e3fa7674fdc9307c1ec2e9597b6",
+      "awardID": "2da4b739c1fe4ed1afbe31deaf20e129",
+      "contractID": "UA-2022-09-13-010636-a-b1",
+      "contractNumber": "98",
+      "status": "active",
+      "period": {
+        "startDate": "2022-09-05T00:00:00+03:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 125103.6,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 104253.0
+      },
+      "items": [
+        {
+          "id": "d4585f8d154a47b98f9a24258d70831e",
+          "description": "ворота гаражні промислові",
+          "classification": {
+            "description": "Конструкції та їх частини",
+            "scheme": "ДК021",
+            "id": "44210000-5"
+          },
+          "unit": {
+            "name": "комплект",
+            "code": "KT"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "startDate": "2022-09-05T00:00:00+03:00",
+            "endDate": "2022-09-30T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "ВУЛИЦЯ ВОЛОДИМИРСЬКА, будинок 97, А",
+            "locality": "Ковель",
+            "region": "Волинська область",
+            "postalCode": "45006",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2022-09-13T16:47:47.352373+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "e93945252e134828b343c3555306d0ba",
+          "datePublished": "2022-09-13T16:47:39.102079+03:00",
+          "hash": "md5:bf131e30bf1e459c05d268ef1673aebd",
+          "title": "Договір ТзОВ РІТЕРНА УА.PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/8678e9c75ab0462e86663b10af8de546/contracts/c7460e3fa7674fdc9307c1ec2e9597b6/documents/e93945252e134828b343c3555306d0ba?download=b39f0f577bb9457cb5935794f5460dc9",
+          "documentOf": "tender",
+          "dateModified": "2022-09-13T16:47:39.102079+03:00"
+        }
+      ],
+      "dateSigned": "2022-09-05T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "332851134",
+            "legalName": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”"
+          },
+          "address": {
+            "streetAddress": "Велика Васильківська, 65, офіс 347",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "03150",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "0445024721",
+            "name": "Храпчун Людмила Анатоліївна"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "hash": "md5:4e5ec5cf18befc3d59d263a805d55b18",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/a04caa8fdb5c4add8803384b491bf43a?Signature=NTRuKBCldixgxH9JL4JT1xJDUIZMTr437zmIX0qVrRlyE1oAHrGk5e%2B9c3Ac1Whxc%2Bt7Iq7xzVBhHTI8XmzUCw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "id": "ecc0c17ad9744de99dd7e99298437c02",
+      "datePublished": "2022-09-13T16:47:47.016232+03:00",
+      "dateModified": "2022-09-13T16:47:47.016232+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "8678e9c75ab0462e86663b10af8de546"
+}

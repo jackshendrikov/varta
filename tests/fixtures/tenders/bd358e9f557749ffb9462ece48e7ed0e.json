@@ -1,0 +1,211 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "212f747391024ceabf9a408d6d6a500c"
+    }
+  ],
+  "date": "2023-06-27T12:16:50.367254+03:00",
+  "dateModified": "2023-06-27T12:16:50.367254+03:00",
+  "dateCreated": "2023-06-27T12:08:00.391492+03:00",
+  "tenderID": "UA-2023-06-27-005043-a",
+  "documents": [
+    {
+      "description": "SHA1:cdb93b9c94f0dfa6539865fc3e6194c4cc3a17f4;SHA2-384:18555db2b192f0c504ad3fd1cbb9ea38fb637bacda87a0c81bc970b56e7b3add1676f17244f8d781b30dc91185d36ac2;Antivirus: ESET Antivirus",
+      "relatedItem": "bd358e9f557749ffb9462ece48e7ed0e",
+      "id": "539c5b93166745c1919481e1bcbfff06",
+      "datePublished": "2023-06-27T12:08:01.119057+03:00",
+      "hash": "md5:8cbd7d66acb575403e0de3420bade1d3",
+      "title": "№ 76  Протокол щодо закупівлі за виключенням пп. 6 п. 13 Особливостей.PDF",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/5830defc99d94097a31cc87f31fa86ad?Signature=byuIzq14ig6Sesq62dyzMxZyX4TTpLvFOrwTIZa1C3VqlYDP4UikriAVPwlpN1m6ritnC%2B%2FSy7Km3wykWruKBA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2023-06-27T12:08:01.119057+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "documentType": "notice",
+      "description": "SHA1:114d5550b8b414a7b5d405e56472518e76035d72;SHA2-384:2447677b28b30840c49a629b8328851a9e1b6da906a4ee4425551753d96091d1794a64ff1c2273f5e6b62f55f1a94255;Antivirus: ESET Antivirus",
+      "relatedItem": "bd358e9f557749ffb9462ece48e7ed0e",
+      "id": "bcd96d348ace48ff9192f91385320352",
+      "datePublished": "2023-06-27T12:16:48.215428+03:00",
+      "hash": "md5:ab0f30a5cef4670a9c1ae5eff7d86c56",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/60439b68161843478d2cd4f769395a0c?Signature=JzUG1Ohz8tIcgd7OItVUXbCvV92qhiF%2FtAw2yFrDHRFrrrypv0mneTJFMeFIrjGRwL2v034b2lzgqrm85V5cAA%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2023-06-27T12:16:48.321785+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Послуги з ремонту інфраструктури у сфері дорожнього господарства: профілювання ґрунтових, щебеневих та гравійних доріг комунальної власності за допомогою автогрейдера середнього типу на території Валківської територіальної громади Богодухівського району Харківської області",
+  "mainProcurementCategory": "services",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНА УСТАНОВА \"МІСЦЕВА СЛУЖБА КОМУНАЛЬНОЇ ВЛАСНОСТІ ВАЛКІВСЬКОЇ МІСЬКОЇ РАДИ БОГОДУХІВСЬКОГО РАЙОНУ ХАРКІВСЬКОЇ ОБЛАСТІ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "44257877",
+      "legalName": "КОМУНАЛЬНА УСТАНОВА \"МІСЦЕВА СЛУЖБА КОМУНАЛЬНОЇ ВЛАСНОСТІ ВАЛКІВСЬКОЇ МІСЬКОЇ РАДИ БОГОДУХІВСЬКОГО РАЙОНУ ХАРКІВСЬКОЇ ОБЛАСТІ\""
+    },
+    "address": {
+      "streetAddress": "вул.1 Травня, будинок 1",
+      "locality": "Богодухівський р-н, місто Валки ",
+      "region": "Харківська область",
+      "postalCode": "63002",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "qaz525@ukr.net",
+      "telephone": "+380968562765",
+      "name": "Наталія Буряк"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "ef07b047161246b0af2e514da965ec5b",
+      "description": "послуги з ремонту інфраструктури у сфері дорожнього господарства: профілювання ґрунтових, щебеневих та гравійних доріг комунальної власності за допомогою автогрейдера середнього типу на території Валківської територіальної громади Богодухівського району Харківської області",
+      "classification": {
+        "description": "Прокат обладнання з оператором для виконання земляних робіт",
+        "scheme": "ДК021",
+        "id": "45520000-8"
+      },
+      "unit": {
+        "name": "година",
+        "code": "HUR"
+      },
+      "quantity": 155.0,
+      "deliveryDate": {
+        "endDate": "2023-10-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "region": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 201500.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "db7508c57faf4378a46a769ac8c6bd21",
+      "status": "active",
+      "date": "2023-06-27T12:16:48.692368+03:00",
+      "suppliers": [
+        {
+          "name": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3103920578",
+            "legalName": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ"
+          },
+          "address": {
+            "streetAddress": "Валківський р-н село Піски ВУЛИЦЯ ПЕРЕМОГИ будинок 1",
+            "locality": "",
+            "region": "Харківська область",
+            "postalCode": "63033",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ],
+      "value": {
+        "amount": 201500.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "7f401f1097b148989a2ad92227d2be5a",
+      "awardID": "db7508c57faf4378a46a769ac8c6bd21",
+      "contractID": "UA-2023-06-27-005043-a-c1",
+      "contractNumber": "2-Х",
+      "status": "active",
+      "period": {
+        "startDate": "2023-06-27T00:00:00+03:00",
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 201500.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 201500.0
+      },
+      "items": [
+        {
+          "id": "ef07b047161246b0af2e514da965ec5b",
+          "description": "послуги з ремонту інфраструктури у сфері дорожнього господарства: профілювання ґрунтових, щебеневих та гравійних доріг комунальної власності за допомогою автогрейдера середнього типу на території Валківської територіальної громади Богодухівського району Харківської області",
+          "classification": {
+            "description": "Прокат обладнання з оператором для виконання земляних робіт",
+            "scheme": "ДК021",
+            "id": "45520000-8"
+          },
+          "unit": {
+            "name": "година",
+            "value": {
+              "amount": 1300.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "HUR"
+          },
+          "quantity": 155.0,
+          "deliveryDate": {
+            "endDate": "2023-10-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "region": "",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-06-27T12:16:50.367254+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "description": "SHA1:9b24104ee3bafcb38c5cd93271512420a87547dd;SHA2-384:af0be685a016bfc7a9b6deb2084aa0a9a5ebddff461aeb53adade6592f0c83129dd43b61c670322744b32171e8aa6a8c;Antivirus: ESET Antivirus",
+          "id": "b85f205896e44ce1b38698bb8eb212ee",
+          "datePublished": "2023-06-27T12:16:49.962095+03:00",
+          "hash": "md5:62781f7ac5366bbcde3534effcd5a9b1",
+          "title": "Договір 2-Х ФОП Халявка О.В..PDF",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/bd358e9f557749ffb9462ece48e7ed0e/contracts/7f401f1097b148989a2ad92227d2be5a/documents/b85f205896e44ce1b38698bb8eb212ee?download=1c9d456d157b4e7f8ed2dedc2fd0b034",
+          "documentOf": "tender",
+          "dateModified": "2023-06-27T12:16:50.131674+03:00"
+        }
+      ],
+      "dateSigned": "2023-06-27T11:53:00+03:00",
+      "suppliers": [
+        {
+          "name": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3103920578",
+            "legalName": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ"
+          },
+          "address": {
+            "streetAddress": "Валківський р-н село Піски ВУЛИЦЯ ПЕРЕМОГИ будинок 1",
+            "locality": "",
+            "region": "Харківська область",
+            "postalCode": "63033",
+            "countryName": "Україна"
+          },
+          "scale": "sme"
+        }
+      ]
+    }
+  ],
+  "id": "bd358e9f557749ffb9462ece48e7ed0e"
+}

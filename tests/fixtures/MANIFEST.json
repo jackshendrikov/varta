@@ -1,13 +1,13 @@
 {
   "seed": 42,
   "rows_scanned": 12877960,
-  "tenders_requested": 56,
+  "tenders_requested": 84,
   "tenders_missing": 0,
   "monitorings": [
+    "active_542f256ac8a8481199373e8a02472ae2.json",
+    "active_fcdaddd6ea594855bdc9560989419ae2.json",
+    "addressed_535b8aa5fd4e41428125e272b6982a6b.json",
     "addressed_635572199fd1441983653f0afa97db71.json",
-    "active_528be993c1364fbb87b623bf2471e2aa.json",
-    "addressed_e0d63e95e7954f5cbb9b9de85e043d70.json",
-    "active_6bf60c73c24e414782b1333a4c383bfd.json",
     "declined_3468d22eba854232b697f4083ab78245.json",
     "declined_7bdeb6911a044bd6b5488432025e58f9.json",
     "closed_614d37df051c4aec9f332cdcc29beed8.json",
@@ -15,6 +15,14 @@
     "completed_190d3ee69a804abfb2a92c3481809c68.json",
     "completed_763682789c33487aa60abd06d5f611f6.json"
   ],
+  "monitoring_census": {
+    "active": 640,
+    "addressed": 54002,
+    "declined": 15598,
+    "closed": 7441,
+    "completed": 4802,
+    "stopped": 3
+  },
   "items": [
     {
       "tender_id": "035b099c88d445f0a1a6c6c61b524dc1",
@@ -34,6 +42,17 @@
       "dataset_value": "828.00",
       "dataset_cpv": "22210000-5",
       "dataset_published": "2022-02-03",
+      "cell": "prewar|limited|under_50k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "8b036896f7e8407cb4ba4488b8bcdf2a",
+      "regime": "prewar",
+      "dataset_method": "limited",
+      "dataset_value": "49000.00",
+      "dataset_cpv": "15511210-8",
+      "dataset_published": "2022-01-31",
       "cell": "prewar|limited|under_50k",
       "method_type": "reporting",
       "found": true
@@ -61,6 +80,17 @@
       "found": true
     },
     {
+      "tender_id": "eb595080b61343f2817e062a37421a11",
+      "regime": "prewar",
+      "dataset_method": "limited",
+      "dataset_value": "67008.00",
+      "dataset_cpv": "79710000-4",
+      "dataset_published": "2022-01-10",
+      "cell": "prewar|limited|band_50k_100k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
       "tender_id": "12493857aa0940839036288d0a82bed8",
       "regime": "prewar",
       "dataset_method": "limited",
@@ -78,6 +108,17 @@
       "dataset_value": "199990.40",
       "dataset_cpv": "09320000-8",
       "dataset_published": "2022-01-31",
+      "cell": "prewar|limited|band_100k_200k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "3899be08940b40f1bc1db68089063f2a",
+      "regime": "prewar",
+      "dataset_method": "limited",
+      "dataset_value": "106470.00",
+      "dataset_cpv": "65310000-9",
+      "dataset_published": "2022-01-28",
       "cell": "prewar|limited|band_100k_200k",
       "method_type": "reporting",
       "found": true
@@ -105,6 +146,17 @@
       "found": true
     },
     {
+      "tender_id": "6d93a762a60744cda1dcafe6925db4ed",
+      "regime": "prewar",
+      "dataset_method": "limited",
+      "dataset_value": "2822284.00",
+      "dataset_cpv": "09320000-8",
+      "dataset_published": "2022-01-17",
+      "cell": "prewar|limited|over_200k",
+      "method_type": "negotiation.quick",
+      "found": true
+    },
+    {
       "tender_id": "7cd20f971cc64d82b2b9a456a8b648d2",
       "regime": "prewar",
       "dataset_method": "open",
@@ -122,6 +174,17 @@
       "dataset_value": "30250.00",
       "dataset_cpv": "35110000-8",
       "dataset_published": "2022-02-23",
+      "cell": "prewar|open|under_50k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "225c7865c3af422d93a2c0f90b817eba",
+      "regime": "prewar",
+      "dataset_method": "open",
+      "dataset_value": "7000.00",
+      "dataset_cpv": "50720000-8",
+      "dataset_published": "2022-02-02",
       "cell": "prewar|open|under_50k",
       "method_type": "belowThreshold",
       "found": true
@@ -149,6 +212,17 @@
       "found": true
     },
     {
+      "tender_id": "e053db6ddd26410da8fc181243741cb3",
+      "regime": "prewar",
+      "dataset_method": "open",
+      "dataset_value": "75000.00",
+      "dataset_cpv": "98310000-9",
+      "dataset_published": "2022-02-03",
+      "cell": "prewar|open|band_50k_100k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
       "tender_id": "f7511fbf7bb44e659e65dd98382d14f3",
       "regime": "prewar",
       "dataset_method": "open",
@@ -166,6 +240,17 @@
       "dataset_value": "129732.00",
       "dataset_cpv": "03110000-5",
       "dataset_published": "2022-01-19",
+      "cell": "prewar|open|band_100k_200k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "38dd60f92db04657a2dc19252743582a",
+      "regime": "prewar",
+      "dataset_method": "open",
+      "dataset_value": "138000.00",
+      "dataset_cpv": "15510000-6",
+      "dataset_published": "2022-02-01",
       "cell": "prewar|open|band_100k_200k",
       "method_type": "belowThreshold",
       "found": true
@@ -193,6 +278,17 @@
       "found": true
     },
     {
+      "tender_id": "ab427896977e4ec889cd3ceaede865eb",
+      "regime": "prewar",
+      "dataset_method": "open",
+      "dataset_value": "235892.00",
+      "dataset_cpv": "09132100-4",
+      "dataset_published": "2022-02-01",
+      "cell": "prewar|open|over_200k",
+      "method_type": "aboveThresholdUA",
+      "found": true
+    },
+    {
       "tender_id": "a08cde6cfdef4dc4ae2548570274450c",
       "regime": "decree169",
       "dataset_method": "limited",
@@ -210,6 +306,17 @@
       "dataset_value": "14700.00",
       "dataset_cpv": "22993300-0",
       "dataset_published": "2022-09-28",
+      "cell": "decree169|limited|under_50k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "4fac2e1dd73043359e896607d8f4d774",
+      "regime": "decree169",
+      "dataset_method": "limited",
+      "dataset_value": "1100.00",
+      "dataset_cpv": "60180000-3",
+      "dataset_published": "2022-08-25",
       "cell": "decree169|limited|under_50k",
       "method_type": "reporting",
       "found": true
@@ -237,6 +344,17 @@
       "found": true
     },
     {
+      "tender_id": "4ed34c0ceb67400185991d3546a7d416",
+      "regime": "decree169",
+      "dataset_method": "limited",
+      "dataset_value": "85050.00",
+      "dataset_cpv": "09130000-9",
+      "dataset_published": "2022-05-26",
+      "cell": "decree169|limited|band_50k_100k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
       "tender_id": "2c7d9f4bd72d43db9b5da2f3cf26dc3f",
       "regime": "decree169",
       "dataset_method": "limited",
@@ -254,6 +372,17 @@
       "dataset_value": "168300.00",
       "dataset_cpv": "09130000-9",
       "dataset_published": "2022-04-20",
+      "cell": "decree169|limited|band_100k_200k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "8678e9c75ab0462e86663b10af8de546",
+      "regime": "decree169",
+      "dataset_method": "limited",
+      "dataset_value": "125103.60",
+      "dataset_cpv": "44210000-5",
+      "dataset_published": "2022-09-13",
       "cell": "decree169|limited|band_100k_200k",
       "method_type": "reporting",
       "found": true
@@ -281,6 +410,17 @@
       "found": true
     },
     {
+      "tender_id": "f8919c3fad944122a82edfc5efbfb982",
+      "regime": "decree169",
+      "dataset_method": "limited",
+      "dataset_value": "1610920.00",
+      "dataset_cpv": "24110000-8",
+      "dataset_published": "2022-04-14",
+      "cell": "decree169|limited|over_200k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
       "tender_id": "2a34445aef0940a6932db7a2e005dfed",
       "regime": "decree169",
       "dataset_method": "open",
@@ -298,6 +438,17 @@
       "dataset_value": "29500.00",
       "dataset_cpv": "33600000-6",
       "dataset_published": "2022-08-15",
+      "cell": "decree169|open|under_50k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "12a06127e5bd47d3a8061ddab5f6e93f",
+      "regime": "decree169",
+      "dataset_method": "open",
+      "dataset_value": "29243.40",
+      "dataset_cpv": "50110000-9",
+      "dataset_published": "2022-09-27",
       "cell": "decree169|open|under_50k",
       "method_type": "belowThreshold",
       "found": true
@@ -325,6 +476,17 @@
       "found": true
     },
     {
+      "tender_id": "7ccef098906a41229ce699b58aec11d3",
+      "regime": "decree169",
+      "dataset_method": "open",
+      "dataset_value": "63300.00",
+      "dataset_cpv": "15332100-5",
+      "dataset_published": "2022-09-23",
+      "cell": "decree169|open|band_50k_100k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
       "tender_id": "d4480d33a8c94ae4b007a89971c06949",
       "regime": "decree169",
       "dataset_method": "open",
@@ -342,6 +504,17 @@
       "dataset_value": "180000.00",
       "dataset_cpv": "42130000-9",
       "dataset_published": "2022-03-07",
+      "cell": "decree169|open|band_100k_200k",
+      "method_type": "belowThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "9e7dfc0151c84fec90cba38de93446c5",
+      "regime": "decree169",
+      "dataset_method": "open",
+      "dataset_value": "199000.00",
+      "dataset_cpv": "92220000-9",
+      "dataset_published": "2022-03-02",
       "cell": "decree169|open|band_100k_200k",
       "method_type": "belowThreshold",
       "found": true
@@ -369,6 +542,17 @@
       "found": true
     },
     {
+      "tender_id": "a76c6dde976546248e1283d5e26321f1",
+      "regime": "decree169",
+      "dataset_method": "open",
+      "dataset_value": "555000.00",
+      "dataset_cpv": "33140000-3",
+      "dataset_published": "2022-03-11",
+      "cell": "decree169|open|over_200k",
+      "method_type": "aboveThresholdUA",
+      "found": true
+    },
+    {
       "tender_id": "489455cb4f8c4d37ba98c265cbc93702",
       "regime": "decree1178",
       "dataset_method": "limited",
@@ -386,6 +570,17 @@
       "dataset_value": "2450.00",
       "dataset_cpv": "50312000-5",
       "dataset_published": "2024-10-11",
+      "cell": "decree1178|limited|under_50k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "7d2214697a2a4d8391c28065834da820",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "1902.00",
+      "dataset_cpv": "15860000-4",
+      "dataset_published": "2023-09-26",
       "cell": "decree1178|limited|under_50k",
       "method_type": "reporting",
       "found": true
@@ -413,6 +608,17 @@
       "found": true
     },
     {
+      "tender_id": "049f865d378a4424a01cfb30b56906bb",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "83325.78",
+      "dataset_cpv": "45230000-8",
+      "dataset_published": "2024-09-09",
+      "cell": "decree1178|limited|band_50k_100k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
       "tender_id": "e6f542e5dcd14d15a84dc5747f5a9fcb",
       "regime": "decree1178",
       "dataset_method": "limited",
@@ -430,6 +636,17 @@
       "dataset_value": "170300.00",
       "dataset_cpv": "33120000-7",
       "dataset_published": "2024-09-05",
+      "cell": "decree1178|limited|band_100k_200k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "0a343f2a453c48bb8f52c37887ca70a7",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "149814.00",
+      "dataset_cpv": "60410000-5",
+      "dataset_published": "2023-10-23",
       "cell": "decree1178|limited|band_100k_200k",
       "method_type": "reporting",
       "found": true
@@ -457,6 +674,17 @@
       "found": true
     },
     {
+      "tender_id": "bd358e9f557749ffb9462ece48e7ed0e",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "201500.00",
+      "dataset_cpv": "45520000-8",
+      "dataset_published": "2023-06-27",
+      "cell": "decree1178|limited|over_200k",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
       "tender_id": "c66291507ba9455d94e213c60560b7f0",
       "regime": "decree1178",
       "dataset_method": "open",
@@ -474,6 +702,17 @@
       "dataset_value": "43200.00",
       "dataset_cpv": "33660000-4",
       "dataset_published": "2023-09-18",
+      "cell": "decree1178|open|under_50k",
+      "method_type": "aboveThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "b19e94ac3aa54606aa768cdaf5ddff3b",
+      "regime": "decree1178",
+      "dataset_method": "open",
+      "dataset_value": "3601.69",
+      "dataset_cpv": "71240000-2",
+      "dataset_published": "2024-03-04",
       "cell": "decree1178|open|under_50k",
       "method_type": "aboveThreshold",
       "found": true
@@ -501,6 +740,17 @@
       "found": true
     },
     {
+      "tender_id": "94c20069a2ab493fbda9d59457de3864",
+      "regime": "decree1178",
+      "dataset_method": "open",
+      "dataset_value": "50000.00",
+      "dataset_cpv": "09132000-3",
+      "dataset_published": "2022-12-08",
+      "cell": "decree1178|open|band_50k_100k",
+      "method_type": "aboveThreshold",
+      "found": true
+    },
+    {
       "tender_id": "77c17d4918244ab9b789145326e90ceb",
       "regime": "decree1178",
       "dataset_method": "open",
@@ -523,6 +773,17 @@
       "found": true
     },
     {
+      "tender_id": "8fb5b99c5b864b12bff9ba9ddd6e089b",
+      "regime": "decree1178",
+      "dataset_method": "open",
+      "dataset_value": "174966.33",
+      "dataset_cpv": "66510000-8",
+      "dataset_published": "2024-04-16",
+      "cell": "decree1178|open|band_100k_200k",
+      "method_type": "aboveThreshold",
+      "found": true
+    },
+    {
       "tender_id": "6e0e254327764dd1b254cf7be5c2a84d",
       "regime": "decree1178",
       "dataset_method": "open",
@@ -540,6 +801,17 @@
       "dataset_value": "415708.00",
       "dataset_cpv": "50110000-9",
       "dataset_published": "2025-04-10",
+      "cell": "decree1178|open|over_200k",
+      "method_type": "aboveThreshold",
+      "found": true
+    },
+    {
+      "tender_id": "24e63fffe68e4f82871e04f780e4caa2",
+      "regime": "decree1178",
+      "dataset_method": "open",
+      "dataset_value": "279104.00",
+      "dataset_cpv": "71321000-4",
+      "dataset_published": "2023-01-13",
       "cell": "decree1178|open|over_200k",
       "method_type": "aboveThreshold",
       "found": true
@@ -630,6 +902,50 @@
       "dataset_published": "2024-04-01",
       "cell": "fuel",
       "method_type": "priceQuotation",
+      "found": true
+    },
+    {
+      "tender_id": "172d58d3238847c8815985090f9cae67",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "2116.00",
+      "dataset_cpv": "09130000-9",
+      "dataset_published": "2023-09-08",
+      "cell": "fuel",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "288f7117e68d4a17be1a81cd3f4d2290",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "19136.70",
+      "dataset_cpv": "09130000-9",
+      "dataset_published": "2025-11-05",
+      "cell": "fuel",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "4e3096d7760a4e419bc1f10ec34f121c",
+      "regime": "decree1178",
+      "dataset_method": "limited",
+      "dataset_value": "5399.00",
+      "dataset_cpv": "09132000-3",
+      "dataset_published": "2025-06-11",
+      "cell": "fuel",
+      "method_type": "reporting",
+      "found": true
+    },
+    {
+      "tender_id": "022327d665284dffb1579eb52cdef92a",
+      "regime": "decree169",
+      "dataset_method": "open",
+      "dataset_value": "403600.00",
+      "dataset_cpv": "09130000-9",
+      "dataset_published": "2022-10-12",
+      "cell": "fuel",
+      "method_type": "belowThreshold",
       "found": true
     }
   ]
