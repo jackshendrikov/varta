@@ -1,0 +1,1200 @@
+{
+  "plans": [
+    {
+      "id": "6479f799fdf647e18ec86404c0b47eb0"
+    }
+  ],
+  "date": "2022-09-23T12:02:02.300489+03:00",
+  "dateModified": "2022-09-23T12:02:02.300489+03:00",
+  "dateCreated": "2022-09-07T13:06:02.872133+03:00",
+  "tenderID": "UA-2022-09-07-005435-a",
+  "documents": [
+    {
+      "documentType": "biddingDocuments",
+      "title_en": "тендерна ОВОЧІ ФРУКТИ 1.docx",
+      "title_ru": "тендерна ОВОЧІ ФРУКТИ 1.docx",
+      "description": "SHA1: a4c457d7d4229b57f447e164b5f3de3f01f0dd66; SHA2-384: 47c50aca7ca6fb56c71b58ce166fb7d2121d69ed43f5f2bbe5a7bdb4cc33d6e07f74a9ef42979ff625f821c42cc8850d; Antivirus: passed",
+      "id": "e67f4c76c71d47298e1e60dd194f9fb3",
+      "datePublished": "2022-09-07T13:06:19.201220+03:00",
+      "hash": "md5:b71057b4aa80e05308688134af627fbf",
+      "title": "тендерна ОВОЧІ ФРУКТИ 1.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/0e81ae82911d4254b7bd4815e69b3f61?Signature=6ABDIAnb2Akdkcj6PnvKe3pbrE5aFTOb%2B2PQzFFnQfbzpON61obGZGABwcq4eRpppGJhWTT5QfHSwoOQNjp3AQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-07T13:06:19.201220+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 874f5a4b3daefc32b94b1c9e3ec6366b99533703; SHA2-384: 63a672d9126a3be5f56600047fec748f02e751101e1abcc6ada4be07b9e5cbde777f9f268b23d73246b6074d38e6c881; Antivirus: passed",
+      "id": "c88541ba46b04a58ad94d6a7acf0e25e",
+      "datePublished": "2022-09-07T13:09:07.882196+03:00",
+      "hash": "md5:677a246f19f0f3f80ec1b039d8b48ba4",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/ab972665f7ee4184bdb4583b9521d384?Signature=u%2FJJfxaiBrK7JstKFYkPVphq2JznmH0zy3rb3nlZIXDDIpS2CgGdwFS52Nxk5WNoc3rgIGPnhwvFDWVyEkD6Bg%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-07T13:09:07.882196+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "status": "complete",
+  "owner": "netcast.com.ua",
+  "title": "««ДК 021:2015: (CPV) Оброблені фрукти та овочі (15330000-0) (Слива (свіжоморожена); Курага; Чорнослив; Родзинки ; Шипшина; Сухофрукти (яблука, груші); Повидло; Вишня без кісточок (свіжоморожена); Полуниця(свіжоморожена); Смородина (свіжоморожена); Насіння соняшника)»",
+  "mainProcurementCategory": "goods",
+  "submissionMethod": "electronicAuction",
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 63300.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "guarantee": {
+    "amount": 0.0,
+    "currency": "UAH"
+  },
+  "minimalStep": {
+    "amount": 316.5,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2022-09-14T00:00:00+03:00",
+    "endDate": "2022-09-16T23:55:00+03:00"
+  },
+  "items": [
+    {
+      "id": "ac0b2df868f9c3c28bd1de27b56bbc39",
+      "description": "слива свіжоморожена",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 80.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "7ccc265e9f0ba1c5de4062e49fc95df2",
+      "description": "курага",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 3.5,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "850b473c242d961412c749d2970c33af",
+      "description": "чорнослив",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 19.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "0c114c8dfbd16314b8aff69a2c7c4239",
+      "description": "родзинки",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 7.3,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "82f372a3487c095c6098dd00183f2145",
+      "description": "сухофрукти (яблуко груші)",
+      "classification": {
+        "description": "Сухофрукти",
+        "scheme": "ДК021",
+        "id": "15332410-1"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 130.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "e4f611faa807f5a46a46cc238f1cba8f",
+      "description": "повидло",
+      "classification": {
+        "description": "Джеми",
+        "scheme": "ДК021",
+        "id": "15332290-3"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 45.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "2ffa29b2dfedc2598d8bfcc69c5fb522",
+      "description": "вишня без кісточок (свіжоморожена)",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 42.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "2047cad17087525c4ea0d7bd83ffe1c0",
+      "description": "полуниця(свіжоморожена)",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 42.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "95b548867d9e6582b1be4bacb6568a4d",
+      "description": "смородина (свіжоморожена)",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 42.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "99606e99d6949db6f67630c48f0c11f6",
+      "description": "шипшина",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 160.0,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "7a600d650f500455795116a355dcc781",
+      "description": "насіння соняшника",
+      "classification": {
+        "description": "Оброблені фрукти",
+        "scheme": "ДК021",
+        "id": "15332100-5"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 6.5,
+      "deliveryDate": {
+        "endDate": "2022-12-31T13:11:01+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Караджича,29",
+        "locality": "Львів",
+        "region": "Львівська область",
+        "postalCode": "79054",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "9ac0b3074e1043bbb20a61d6f166d790",
+      "title": "deliveryOfGoods",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 20,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "Львівський фізико-математичний ліцей-інтернат при ЛНУ імені Івана Франка",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "13807543",
+      "legalName": "Львівський фізико-математичний ліцей-інтернат при ЛНУ імені Івана Франка"
+    },
+    "address": {
+      "streetAddress": "вул. Караджича, 29",
+      "locality": "Львів",
+      "region": "Львівська область",
+      "postalCode": "79054",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name_en": "  ",
+      "name_ru": "  ",
+      "email": "mr@lpml.com.ua",
+      "telephone": "+380322625040",
+      "name": "Добосевич Марян Станіславович"
+    },
+    "kind": "general"
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-09-07T13:06:02.872133+03:00",
+    "endDate": "2022-09-14T00:00:00+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 63268.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2907607247",
+            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+          },
+          "address": {
+            "streetAddress": "Лисенка 17/24",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79008",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "balanduh@ukr.net",
+            "telephone": "+380678938455",
+            "name": "Ірина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "status": "active",
+      "id": "abb876b82ebb4d9080523e6de05af517",
+      "date": "2022-09-16T21:03:31.579395+03:00",
+      "documents": [
+        {
+          "documentType": "technicalSpecifications",
+          "id": "964f3bb562c3441ba1d509deb03ce1a8",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:b971a295099b195f9ed6e2a4fc329f89",
+          "title": "техзавдання.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/155e99177ab9438e9e89771895cd4eb6?Signature=h%2BvCMfh0G2UytWM2Sz8H%2FbWN05r%2B7ga2VPAtsaW%2F9mm%2Bqj8A80aI5q7qa9RmMunjGiJ8cy5ZOni6kgTSuDzBAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "4962b550b3584499ac58a4a666efab70",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:15a18cc6df4844110616e22521e98d9c",
+          "title": "Витяг-146311-БАЛАНДЮХ-2022-07-05.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0f82e6b102724f9f96b42a868333c6b6?Signature=T%2BUnzalw%2FX4uPbT3N5Gi0%2FWO%2FAzczpgKZHkGlGA5Q6dQMojPKpEWDX7zpWk5DNviVsi%2BLQTpGo4vwwdgeeMVDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1ce13dcb9cb449b29632ac1ed40d0540",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ba3dd1a8cef88df42ba48c58495fe647",
+          "title": "ст 17.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/83a4ad646d194e56ba7e92fa8c7ce2bb?Signature=F0xt%2BQcYFb76HNDjkt69HM8WdiL2rkOpnT9R4N2GzXyEKUJGhRHqod%2FpnOMeHu%2F5pGjPZjS%2F48wyzrgMEyAyBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "id": "edd2da02a887459ca316ba338e8186e7",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:5a59f4685709623f67e2c84327a31a39",
+          "title": "Потужнісь Баландюх І.О..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/58b963a0dbf74eb9869f79964b413f47?Signature=S3xs5mlGzbn%2F%2BVehHaT9QsSLjOX0ss81Wv5YoU4g%2Ft99YZSLCn%2Br2f94Mh6%2B7dCvdqyKekD3uTCa1ay%2BVQCRAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "b0769b3e9efd4b2191dc95d4de49a85a",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:9cc3db48230b9caf52cbc00aa4ca53e4",
+          "title": "Витяг-146311-БАЛАНДЮХ-2022-07-05.pdf.p7s",
+          "format": "application/octet-stream",
+          "url": "https://public-docs.prozorro.gov.ua/get/519f722841d54646a99203cb6a8e96c6?Signature=fbe%2BiS7i9exPpaS6n%2F3Bv%2FvTF%2FTPR4vopGHguF0t0sqJX40QjNj9a46K8ARxf2143m6HYCQ5%2B60rxw2uAVaQDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "55f620740a3943e5b3129c0c7009dc5b",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:a9611312198414d363eb441afdb8c8bf",
+          "title": "охорона праці.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bd0edf248a4f4b8093adf5f50325e30e?Signature=yiU4Z5m3xhjATsUCrv3Xa7kqLYEP8Mp6MWtQMuk2Ml3k2dORXnZpqhTuYNlKxFhjmDqtJjA%2Bgm7ZoSnQEMsKCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c19ea8e8601c4e8a927d8c0e4910750a",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ba537384f3e27294aeb7899c5ac3eb2a",
+          "title": "Баландюх І.О. Сертифікат ЕКО.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2744337393e84f8eba3d3c7396d2a023?Signature=9vLmvUrs3GlcjmkKY0ccWO1d63ohaecgufRhLzJbTLaBLvVP%2FiZw4H7E%2FwkLhrMOy1wNWuZaxbgG4VBNtABDAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "058b22fad48c42f7af72b95630a27a4d",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ef61059f27064bc9a08117a0e7b1be35",
+          "title": "проект.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/52128c8be9e34d819b0dad485ec6c552?Signature=hhFRDOd7WyHjU1cf3vHR7X87xqumw84g0GARe%2F0IQ9rKheTzN%2B60SlTeuKnSyzlLX2B1ubWTyvdu8hV8Mi%2BdCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "d52ae527f12d4d4f8dd3cf9fcb02a3fa",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:01ffabe774c5d96066b5f7e9a4b07e5b",
+          "title": "Шум дослідж.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e1424afbc72b43098f6d42d6be5750b1?Signature=aRpiJrSVQWeUsuaRCgRbSk8We6XTvjhPNYxUgZPKblwv28fd8guI8mha7iIXDIZ9RWNFg9kv%2FJvLS858%2FAuwCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "b98684bac0504c24ab286a7c9b185954",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:500d0320b20f7bb9ad715d5b5f22e4d8",
+          "title": "Декларація про відходи Баландюх І.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/692ecba7114549a7a5deacd09aba306f?Signature=e4zmylLZVfaXeLJncZJR%2BjiGDT09DPHB80TJZQ5wt8uuGSyaNbvaQuCTNmK9NlaukcwAyh%2B0youTVNXJeFYhAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "291f4f53b17b4d75a051a682d3c7b526",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ee8907ceaa09c3092c4dd6252a96b468",
+          "title": "Копія паспорта всі стор ІПН.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4f3b3c06a9d8448c896bc4caaf98ef23?Signature=zjm0Oc7fAibmouHeko4k1PkFChJdh96PzUyqGfWjnKvMdUZG0DVmvpy6x0gSaEwp8b1bg0PciST4RunaIiNXDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "b1d4371a102f44b090f0ad0b0f5d6041",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:923f333c83029b2539a3f64556bb8fea",
+          "title": "Мед Книжка Іра.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/12d3aae6dc9446abbc8b3f8493516b67?Signature=NLOOOxGMMlAk6RhUVFMZ%2Bc8Mn0dvk3zq4brswvXo16YZBSTIuu5oHAdo9HrQ8e3hwWZ62I4qjndI4V5SajDJAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "7c3829a486e14b8684ca8cea3ba30e89",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ec363bc2e9e604cafa0ecee2c356e825",
+          "title": "пропозиція.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ab7a188ee0ac4fbdabdb731d4e8822b0?Signature=%2BvTCkQji1As4dSIgbR%2B%2FvZKQ754gr9BlHqnT%2B1DWCxfb5kmVrfUHZXKkNPICzaP1b7N1jW0887d4kBBqshQKAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "af1b61d45ac248e59badfcf752c45255",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:3aebc6538ca0ebb66a491c7b2cceff59",
+          "title": "витяг РПЄП.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/13f008915a9a41be95169b510fb24a2d?Signature=RA%2BAq%2FSepivK8iTLLrCOC8iJIBFwFxjKYJnCzO7kYaLnUhplAGKv9woKpz6CXrAjLFsvhGonXpVYyGwN7TIdAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6bfe8619dda6430a9a8718771313c098",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:81f652f51b27c74aaa738baa3dd1458b",
+          "title": "Якість обробл Бал І.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a71789d603aa45a3ac121f16b985d13b?Signature=cdRSDUOd9C4ad9o1x570rboHYSQaV2ok%2BZKht%2Bksaqb0bi7kKGGQJQCKiS8yfoMhdUxrgcW%2BSmnDsUCdAjWkCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "00927a20696e462a9dd88210c26b3525",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:4959fefa0ebadbf646d0c5ba5aa5db49",
+          "title": "Тех паспорт Баландюх І.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a33bfba98f6e4e39a8d14af3138c85ed?Signature=Xu04CT5A4fWK6A%2B7dagXt1qf3iYHvf4M3ZlDUnrtos5TXty%2BJFVJYF%2BvHGIaLzhX1OPoZS3R2xFcfdf0weV3Bg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "9e845877d5f846848d98ed26a555caf1",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:37b3fb2d99dc48d1f766567e013985cb",
+          "title": "довідка підтвердження.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d6b499f78dc24b67a640e82328922a76?Signature=lSiY1Z8ncudI%2BpA6JrcJSec%2Bgb2O0ZzJAijbBchX6ceHM6HlXEmBKKaGRKoyPUr2YeulSf%2Bn22hQrLkuvDquCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "b0af2b9a63db46ac8888c56608e37879",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:c2ad1d63dd7d0057c78e24ba5fdb5e0a",
+          "title": "права водія.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/979323e3b89f49be8b8a0805609d7e75?Signature=skdAzTbYjAfz64PpXE05j05EPd8gUZjJHFCGx9D3zPXh6y1W16%2FiydVppMKqvyZARrT7m%2FgNQjXVzG3kcmMYAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "6607d051883c4a79a449b72540a52666",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:de2a751df0c6d2cda2e54251ad18a9ae",
+          "title": "дог дез акт змив Баландюх І.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/98bbbe0de20247aea4530837ba2e81ec?Signature=DumWPvSumOE6PsLt4QWJms7d0RAiKR7S8mz4TiBNWEdo3iNosmxKkTrGWSUO3Hx8Qt0p8LE9W1aVX4ie7ISpAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "fa073f75883346d5a66088093599294b",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:ed6c0be69e550882c77b1071ef513bc8",
+          "title": "Гігієна Балландюх Ірина.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/090a1249f47e40ba82a72411dc006ad8?Signature=O%2FoxEHvhq%2Ba%2FbR9CKh7a3I6VVr633qYuk3ppqsxLXgeP4GwTGgIpFsq6QjzGAQvGCaup3c7PthFT2764oddhDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "qualificationDocuments",
+          "id": "4047d15aa4d040dda88ba23ebdda969c",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:8b805839e59826e0f582ad0e8c49bf02",
+          "title": "досвід договори  акти  відгуки суш.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b053875308384f88a87637e27d8a54b9?Signature=8kgt3x8MwgeEicVTL%2FnxJND%2F%2FI462jzy1V4NDzzRWQ2rBU%2FXox9wxsE5PAGvHGUkJJLzEZHxQll0xq802rUzBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "301baf10f25a40daae9b11e34f883894",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:a486879b040548f9fd5946ec55db556b",
+          "title": "Радіологія Баландюх І.О..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/73272816cb7548379480d708bc4c1d4e?Signature=vSuOkyD%2BzRYnCWRewijGwOEaG%2FG2e%2FpxdzanRNlLQdxlCTrwgqnjGGfFWMRz6atB1Cg9AcCFLeYxpkJ0cVEjCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "b1de6fb224ba4ba4baed9a69040b3160",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:07394a6a07a8a75029d87e0db766aee4",
+          "title": "згоди.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/188a041c22a646fda774b194139e6513?Signature=2MEl30Fgn4c5Tn1yTXk4bbSOQc50kHbhfXa9jJtKmv2YooFquqYg%2BprTqH%2BUyj5%2Fn96hIsSKizHo3KcfFBSnCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "509e106e60044a7baeb9452d06155f00",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:6777d5f9a5a9ff4ef00e397156f0e7cb",
+          "title": "Довідка.zip",
+          "format": "application/zip",
+          "url": "https://public-docs.prozorro.gov.ua/get/f1365667336449a38dc53b75ed52d46c?Signature=9D4DybeZSDxyA1S9xfsq%2B4h7DG2sPVt7so10QbKbzdhyrJe38iRYQ8C41QTyuOxvdHgqHlrckuMOocisuC08BQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "10c7a00422f24e31842b2b0adbfcb62a",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:4687c583951764934895049d0e908314",
+          "title": "шум досл початок.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/abad61c6f90c4700b68bf0e24d42113c?Signature=UMxyJS6UTz88wkEpdsyPoV2MMnhhYLiIQhEaDAzvakb0Yyj78TeJx%2FZexssXeG2YwGsk6RdgbHdLvzr%2FajgqBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "64eeb30fdac443409abae6053723f0b6",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:9c5ff3d6a935ca2ba85613933cde4427",
+          "title": "якість 2.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6f7448ab611e4f10a2a1b8ae9c8e5b8e?Signature=aB4tYD9Y5YZ%2FCRynj6F%2BJl5ocT5CqQ7wPF9c2fXutDcMWRTvNvdZxVNQPtT3os%2F2BJ5kUVuiJcWGmjdks4CDBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "90a7bf9d260f45e1b6a7738da9f50b79",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:2f50b94639016a200024f71d8454e62a",
+          "title": "Акт №35 Баландюх І.О..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/85c0e7cfa78a49f590ec7e7c6f05caa3?Signature=OJQ2gvpBs1%2BaVCvYPqMTi%2BsQg7TW5jKKf7Py0o9V3XNsG5vNEecD6d8MGEXuYWLIyYu4wGB4MTaRW065sM94DA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1c732172453d43b28ba05fb4d82fe432",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:72e26cf3a0051444a423a2761199a9af",
+          "title": "витяг з ЄДР.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/d83cffc66c564510825355decd0aaaad?Signature=85mPcWVspvGGcUilZipN5dEjn0nc8byqX327BkTG3ah0HfgQcYF5Cnn%2BX%2FOauN4Z9W6T3G5IKmpZoGY1Ef0fCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "0dbfc9ac6ae94abf8100e7fff7a7c7e4",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:8b90773479cf5f93ee596767b2b239cb",
+          "title": "впровадження виконавче І.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4c2c527379964becb9d0e3e773ef896d?Signature=xh%2BmdknSULqzgIhqr0IpIQ4aiARosDtfQXsjVd9c9n2UuBkSyOj4Z62lxW306ZRkwnms4V8f8pDti%2FK167EsDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "8466ef7cb09a4f2a84a7f4e9852be594",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:5bb2e1a51415eb763489e88ee3d924d2",
+          "title": "листи довідки.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a7966a025d3f45baa644bffa305933ea?Signature=4xJyrQlWb%2FN5p8R8M%2BUzxcaipbHn8VkuveRIpaizGht%2Brp%2BQj4JNo8U38bAyjCjPdp9oWdyXe8ZU9F2NWUe7Ag%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1c3265e260534540847da3a4661a2d57",
+          "datePublished": "2022-09-16T21:03:31.579395+03:00",
+          "hash": "md5:331de3e43e596e25565c58ac437ba1cf",
+          "title": "Копія Виписки.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7cfc66f1063e40cebd0a120e620cb2c0?Signature=4KWLAQ%2FsFx4HZkVZKS9S2eAe2KnQG2mhxMxlV6FcnfyP0%2FjuBiuU6MigNWgqA3CKL%2Fwj3y9X0VFo45cHV8CFBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:03:31.579395+03:00"
+        },
+        {
+          "id": "2c1ef3cc38a24ea596f2321ef57171b1",
+          "datePublished": "2022-09-16T21:04:14.640675+03:00",
+          "hash": "md5:1c5b3ff435fea2f4b07085a2de65b361",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/344ea32b439e4110a61ce7deced9587f?Signature=7qcQJYOFwrTFyWXUd%2Fmur8I8aj38LfyT4Fy%2BP9nGEQa2vSWhXVPurff%2BIbxQffVBN%2BV7o7k3ylVQPnscegBYBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-16T21:04:14.640675+03:00"
+        }
+      ]
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2022-09-16T23:55:25.081680+03:00",
+    "endDate": "2022-09-19T09:21:38.477889+03:00"
+  },
+  "awards": [
+    {
+      "id": "131f96024939495cb33d9d7ca00577f4",
+      "status": "active",
+      "date": "2022-09-19T09:21:38.477889+03:00",
+      "value": {
+        "amount": 63268.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2907607247",
+            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+          },
+          "address": {
+            "streetAddress": "Лисенка 17/24",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79008",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "balanduh@ukr.net",
+            "telephone": "+380678938455",
+            "name": "Ірина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "bid_id": "abb876b82ebb4d9080523e6de05af517",
+      "documents": [
+        {
+          "documentType": "notice",
+          "title_en": "ПРОТОКОЛ.docx",
+          "title_ru": "ПРОТОКОЛ.docx",
+          "description": "SHA1: 217ae0bd8eba0a3fc483ed430ba1bef636cf971b; SHA2-384: f4236313597c168f6155b46020fcc1ff6df6ac9feb18c0fb0b27fceaa6a8203a6f82887764bb5946ac04a51b8e5bbd30; Antivirus: passed",
+          "id": "efb92169033b4590a8667a5e2936d008",
+          "datePublished": "2022-09-19T09:19:29.732061+03:00",
+          "hash": "md5:6a05a94ac1107cfdaad58b06761d5dcf",
+          "title": "ПРОТОКОЛ.docx",
+          "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "url": "https://public-docs.prozorro.gov.ua/get/cf7dbcc9476e4d7bbffad7fd33a41c6e?Signature=jhZl5BFf5x7j4lieBKQ8lZFHfIP0zQdU%2FGUjdkwjghHo5AVxwhMfZeFY%2B1vnDg4oExSA%2F%2B1lKIh%2ByKGEQvLpAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-19T09:19:29.732061+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 73189e34412068761cfc689b79bd04a1f6fa5d64; SHA2-384: ca4235f87dd4ea17dc8c177a9de2c2de02639b49728dff7cda9ea52f892113fb9d55c9fb90f8d28fae57f5893cefd769; Antivirus: passed",
+          "id": "87fbee579ddc41b5944d4fc13eaa7515",
+          "datePublished": "2022-09-19T09:21:35.560242+03:00",
+          "hash": "md5:28d744587633ed1f35b5f0ec36500e6e",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0729b33528ba42c7a22f4420101a4442?Signature=PqSGx8Xu73mX%2F%2FSMHthKF1JSH7He4sfepUp9JopUG93xYzYU4mXV0VdN5e09xNvp9nvN%2FiPWlSGF%2ByjbScuwAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-09-19T09:21:35.560242+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "complaintPeriod": {
+        "startDate": "2022-09-19T09:21:38.477889+03:00",
+        "endDate": "2022-09-22T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "8c6950f4f819409888bd5de40bcef26d",
+      "awardID": "131f96024939495cb33d9d7ca00577f4",
+      "contractID": "UA-2022-09-07-005435-a-c1",
+      "contractNumber": "5/3",
+      "status": "active",
+      "period": {
+        "startDate": "2022-09-21T00:00:00+03:00",
+        "endDate": "2022-12-31T23:59:59+02:00"
+      },
+      "value": {
+        "amount": 63268.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 52723.33
+      },
+      "items": [
+        {
+          "id": "ac0b2df868f9c3c28bd1de27b56bbc39",
+          "description": "слива свіжоморожена",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 80.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "7ccc265e9f0ba1c5de4062e49fc95df2",
+          "description": "курага",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 3.5,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "850b473c242d961412c749d2970c33af",
+          "description": "чорнослив",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 19.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "0c114c8dfbd16314b8aff69a2c7c4239",
+          "description": "родзинки",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 7.3,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "82f372a3487c095c6098dd00183f2145",
+          "description": "сухофрукти (яблуко груші)",
+          "classification": {
+            "description": "Сухофрукти",
+            "scheme": "ДК021",
+            "id": "15332410-1"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 130.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "e4f611faa807f5a46a46cc238f1cba8f",
+          "description": "повидло",
+          "classification": {
+            "description": "Джеми",
+            "scheme": "ДК021",
+            "id": "15332290-3"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 45.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "2ffa29b2dfedc2598d8bfcc69c5fb522",
+          "description": "вишня без кісточок (свіжоморожена)",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 42.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "2047cad17087525c4ea0d7bd83ffe1c0",
+          "description": "полуниця(свіжоморожена)",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 42.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "95b548867d9e6582b1be4bacb6568a4d",
+          "description": "смородина (свіжоморожена)",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 42.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "99606e99d6949db6f67630c48f0c11f6",
+          "description": "шипшина",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 160.0,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "7a600d650f500455795116a355dcc781",
+          "description": "насіння соняшника",
+          "classification": {
+            "description": "Оброблені фрукти",
+            "scheme": "ДК021",
+            "id": "15332100-5"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "кілограм",
+            "code": "KGM"
+          },
+          "quantity": 6.5,
+          "deliveryDate": {
+            "endDate": "2022-12-31T13:11:01+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Караджича,29",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79054",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "2907607247",
+            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+          },
+          "address": {
+            "streetAddress": "Лисенка 17/24",
+            "locality": "Львів",
+            "region": "Львівська область",
+            "postalCode": "79008",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "balanduh@ukr.net",
+            "telephone": "+380678938455",
+            "name": "Ірина"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-09-23T12:02:02.300489+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "title_en": "СПРОЩЕНА договір оброблені фрукти баландюх.pdf",
+          "title_ru": "СПРОЩЕНА договір оброблені фрукти баландюх.pdf",
+          "description": "SHA1: ff256136da9c59f8b6c4dafdd4457e0dad0ddf8f; SHA2-384: 87c23852fa63e0042ab9aa470520e539f0ed5ec9c7cb7752aa43132bdf846c155e18822f6a53a60b15956c2992f43953; Antivirus: passed",
+          "id": "fd344d8a81ef46c9a9380e0d1575fb7f",
+          "datePublished": "2022-09-23T12:01:12.559712+03:00",
+          "hash": "md5:25afcbcd6d82ae801293f4e41aa9156b",
+          "title": "СПРОЩЕНА договір оброблені фрукти баландюх.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/7ccef098906a41229ce699b58aec11d3/contracts/8c6950f4f819409888bd5de40bcef26d/documents/fd344d8a81ef46c9a9380e0d1575fb7f?download=e212a2b0725a4fe1b0d3709e484dd68b",
+          "documentOf": "tender",
+          "dateModified": "2022-09-23T12:01:12.559712+03:00"
+        },
+        {
+          "title_en": "sign.p7s",
+          "title_ru": "sign.p7s",
+          "description": "SHA1: 9d59f9fcb851b223b5a94dc622eddf114f296d6c; SHA2-384: 4a4b3d39688c2f68f24938791220d5699ec84ab3684709921f9ad19901c3807612d549b3d24fd8d7172835f96d9be9ed; Antivirus: passed",
+          "id": "2c0b22da05d9425aace2d449da3e079e",
+          "datePublished": "2022-09-23T12:01:59.285490+03:00",
+          "hash": "md5:08ad57af2770d670e66c7e3e66da044f",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/7ccef098906a41229ce699b58aec11d3/contracts/8c6950f4f819409888bd5de40bcef26d/documents/2c0b22da05d9425aace2d449da3e079e?download=36580cb1e2ed43d8a9382cf38871856c",
+          "documentOf": "tender",
+          "dateModified": "2022-09-23T12:01:59.285490+03:00"
+        }
+      ],
+      "dateSigned": "2022-09-21T00:00:00+03:00"
+    }
+  ],
+  "id": "7ccef098906a41229ce699b58aec11d3"
+}

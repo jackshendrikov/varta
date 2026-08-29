@@ -1,0 +1,210 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "76695c6da3b74a7aaa78b720c8fde432"
+    }
+  ],
+  "date": "2023-10-23T14:18:58.145775+03:00",
+  "dateModified": "2023-10-23T14:18:58.145775+03:00",
+  "dateCreated": "2023-10-23T14:16:11.291095+03:00",
+  "tenderID": "UA-2023-10-23-009419-a",
+  "documents": [
+    {
+      "description": "SHA1:aca55115ac132d3b4f72559cb382dbd2d75b2cd4;SHA2-384:b031c2ce3d0b491949ed69baa27e559fc434bd8706e6de3f5d87acea2acefbc16ac2cbe2ac675a7c55b363613001ae4f;Antivirus: ESET Antivirus",
+      "relatedItem": "0a343f2a453c48bb8f52c37887ca70a7",
+      "id": "8000bb4debad4db3adca0f26f409c628",
+      "datePublished": "2023-10-23T14:16:12.556256+03:00",
+      "hash": "md5:1b580df6012d31cfd577d3fab2045947",
+      "title": "Обгрунтування до договору 1-2368-3м_0001.pdf",
+      "format": "application/pdf",
+      "url": "https://public-docs.prozorro.gov.ua/get/e0d046400e114009b2f411793e62a903?Signature=vni4pM03K3SLTrfz17VuDd0QYf7EEaDMvZXBrjBrBOmbUt5ir8VkNMXkM8e84ucZvlGGAFgX80PSpurxEVCyAQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2023-10-23T14:16:12.556256+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    },
+    {
+      "documentType": "notice",
+      "description": "SHA1:798eec93ee61a9ea895fb5f990e13534915fe89e;SHA2-384:9772aed454ba0a703d6b3d00c64a0164d38e8356367cab7ef8f8365e08b35f91b2e251720fbee80f7f688b996aeb12c3;Antivirus: ESET Antivirus",
+      "relatedItem": "0a343f2a453c48bb8f52c37887ca70a7",
+      "id": "f55ad71bc13b48689f581c4fb1307368",
+      "datePublished": "2023-10-23T14:16:43.538020+03:00",
+      "hash": "md5:c8ddd8782c25d5be1121ff6dafc6bb28",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/18148e225f584398a36fbc4dd10116ec?Signature=V5h15rNb%2BJoQ5%2B8sJsl7GZryZOyxpWl6EDKZV8CNNtRSH0x5gL36oWUh5VUH9PRxg0ZMUzJ3%2BvBeTpH4DeXgBw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2023-10-23T14:16:43.633635+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "послуги з міжнародних повітряних перевезень пасажирів та багажу (придбання електронних квитків на міжнародні повітряні перевезення)  (2480/1.050/4, 2368/3м)",
+  "mainProcurementCategory": "services",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ДЕРЖАВНА УСТАНОВА \"УПРАВЛІННЯ ЗБІРНИХ КОМАНД ТА ЗАБЕЗПЕЧЕННЯ СПОРТИВНИХ ЗАХОДІВ \"УКРСПОРТЗАБЕЗПЕЧЕННЯ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "03767831",
+      "legalName": "ДЕРЖАВНА УСТАНОВА \"УПРАВЛІННЯ ЗБІРНИХ КОМАНД ТА ЗАБЕЗПЕЧЕННЯ СПОРТИВНИХ ЗАХОДІВ \"УКРСПОРТЗАБЕЗПЕЧЕННЯ\""
+    },
+    "address": {
+      "streetAddress": "ВУЛ. ЕСПЛАНАДНА, буд. 30-Б",
+      "locality": "м. Київ",
+      "region": "м. Київ",
+      "postalCode": "01001",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "maryna.osmanova.usz@gmail.com",
+      "telephone": "+380442897667",
+      "name": "Османова Марина Сeргіївна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "860da05983ce477fb21d98fdb6c12823",
+      "description": "послуги з міжнародних повітряних перевезень пасажирів та багажу (придбання електронних квитків на міжнародні повітряні перевезення)  (2480/1.050/4, 2368/3м)",
+      "classification": {
+        "description": "Послуги з регулярних авіаційних перевезень",
+        "scheme": "ДК021",
+        "id": "60410000-5"
+      },
+      "unit": {
+        "name": "послуга",
+        "code": "E48"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "startDate": "2023-10-22T00:00:00+03:00",
+        "endDate": "2023-10-22T00:00:00+03:00"
+      },
+      "deliveryAddress": {
+        "locality": "Відповідно до документації",
+        "region": "",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 149814.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "cc733f3fc1c34c3881f0f768a585affb",
+      "status": "active",
+      "date": "2023-10-23T14:16:44.010697+03:00",
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю \" ЦЕНТР МІЖНАРОДНИХ ПЕРЕВЕЗЕНЬ ТА ТУРИЗМУ \"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "30513547",
+            "legalName": "Товариство з обмеженою відповідальністю \" ЦЕНТР МІЖНАРОДНИХ ПЕРЕВЕЗЕНЬ ТА ТУРИЗМУ \""
+          },
+          "address": {
+            "streetAddress": "м. Харків",
+            "locality": "м. Харків",
+            "region": "Харківська область",
+            "postalCode": "61058",
+            "countryName": "Україна"
+          },
+          "scale": "mid"
+        }
+      ],
+      "value": {
+        "amount": 149814.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "b1c14fd5975c4439909f2618f45c2dc4",
+      "awardID": "cc733f3fc1c34c3881f0f768a585affb",
+      "contractID": "UA-2023-10-23-009419-a-b1",
+      "contractNumber": "1-2368-3м",
+      "status": "active",
+      "period": {
+        "startDate": "2023-10-20T00:00:00+03:00",
+        "endDate": "2023-12-29T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 149814.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 149814.0
+      },
+      "items": [
+        {
+          "id": "860da05983ce477fb21d98fdb6c12823",
+          "description": "послуги з міжнародних повітряних перевезень пасажирів та багажу (придбання електронних квитків на міжнародні повітряні перевезення)  (2480/1.050/4, 2368/3м)",
+          "classification": {
+            "description": "Послуги з регулярних авіаційних перевезень",
+            "scheme": "ДК021",
+            "id": "60410000-5"
+          },
+          "unit": {
+            "name": "послуга",
+            "code": "E48"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "startDate": "2023-10-22T00:00:00+03:00",
+            "endDate": "2023-10-22T00:00:00+03:00"
+          },
+          "deliveryAddress": {
+            "locality": "Відповідно до документації",
+            "region": "",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-10-23T14:18:58.145775+03:00",
+      "documents": [
+        {
+          "description": "SHA1:ec49f3533abc83d2082a28398cb8c35b47c68afd;SHA2-384:d96509cb6a243a61215dfb85159cd67394d357188f08221139d3bf40190d791c8d9e5dda94104f005b82023634ed667a;Antivirus: ESET Antivirus",
+          "id": "a2bdb49ec1d94484a731010d0f5e80d5",
+          "datePublished": "2023-10-23T14:16:45.161147+03:00",
+          "hash": "md5:e2f0e0f2a4241fb8e0060972e290f549",
+          "title": "Договір+№+1-2368-3м+про+закупівлю+послуг+з+міжнародних+повітряних+перевезень+пасажирів+та+багажу.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/0a343f2a453c48bb8f52c37887ca70a7/contracts/b1c14fd5975c4439909f2618f45c2dc4/documents/a2bdb49ec1d94484a731010d0f5e80d5?download=30707403e5554a9591ebb2350d39f856",
+          "documentOf": "tender",
+          "dateModified": "2023-10-23T14:16:45.333486+03:00",
+          "language": "uk"
+        }
+      ],
+      "dateSigned": "2023-10-20T14:14:00+03:00",
+      "suppliers": [
+        {
+          "name": "Товариство з обмеженою відповідальністю \" ЦЕНТР МІЖНАРОДНИХ ПЕРЕВЕЗЕНЬ ТА ТУРИЗМУ \"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "30513547",
+            "legalName": "Товариство з обмеженою відповідальністю \" ЦЕНТР МІЖНАРОДНИХ ПЕРЕВЕЗЕНЬ ТА ТУРИЗМУ \""
+          },
+          "address": {
+            "streetAddress": "м. Харків",
+            "locality": "м. Харків",
+            "region": "Харківська область",
+            "postalCode": "61058",
+            "countryName": "Україна"
+          },
+          "scale": "mid"
+        }
+      ]
+    }
+  ],
+  "id": "0a343f2a453c48bb8f52c37887ca70a7"
+}

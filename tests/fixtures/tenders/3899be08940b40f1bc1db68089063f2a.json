@@ -1,0 +1,224 @@
+{
+  "title": "ДК 021:2015 65310000-9 Розподіл електричної енергії (Послуги з розподілу електричної енергії)",
+  "documents": [
+    {
+      "id": "8ca09628060246e3802e0b3cd365ba4a",
+      "hash": "md5:e823c5e79f5179861d5681ed5c3c4e50",
+      "title": "sign.p7s",
+      "description": "SHA1:ba301f9a06f36b5a26b5afa41f030f5c34dacbe9;SHA2-384:00f9d18d16cba6305e293c43e4921bdefbe24479548e08cab75b6a52c8c84aad55d48e2b817b12ef12b1471339775c09;Antivirus: ESET Antivirus",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/7c28fe1350ba45ddaac5c95a772ae618?Signature=eHKQWKRRBOo7SvYRki6bsysCbce56W2DbdKWu80umHpbo8YFYfokpCuACvIgcIH8nRYG0Ebbw%2BvKBYWq245%2FAA%3D%3D&KeyID=52462340",
+      "datePublished": "2022-01-28T14:34:30.821632+02:00",
+      "dateModified": "2022-01-28T14:34:30.821652+02:00",
+      "relatedItem": "3899be08940b40f1bc1db68089063f2a",
+      "author": "tender_owner",
+      "documentOf": "tender"
+    }
+  ],
+  "description": "Послуги з розподілу електричної енергії",
+  "date": "2022-01-28T14:38:00.750166+02:00",
+  "dateModified": "2022-01-28T14:38:00.750166+02:00",
+  "tenderID": "UA-2022-01-28-008863-b",
+  "owner": "prom.ua",
+  "mainProcurementCategory": "services",
+  "milestones": [
+    {
+      "id": "d48469da631d4ae8a02e845db9cf9290",
+      "title": "dateOfInvoicing",
+      "description": "",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 7,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "plans": [
+    {
+      "id": "76328ce2dc274add8d1186393c42799e"
+    }
+  ],
+  "items": [
+    {
+      "id": "d5af22b5387f4860b69b6b7cda353cb7",
+      "description": "Послуги з розподілу електричної енергії",
+      "quantity": 1.0,
+      "classification": {
+        "description": "Розподіл електричної енергії",
+        "scheme": "ДК021",
+        "id": "65310000-9"
+      },
+      "unit": {
+        "name": "послуга",
+        "code": "E48"
+      },
+      "deliveryDate": {
+        "startDate": "2022-01-01T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Галицька, 15",
+        "locality": "смт. Козлів",
+        "region": "Тернопільська область",
+        "postalCode": "47631",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 106470.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "Відділ освіти Козлівської селищної ради ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "41080689",
+      "legalName": "Відділ освіти Козлівської селищної ради "
+    },
+    "address": {
+      "streetAddress": "вул. Галицька, буд. 15",
+      "locality": "смт. Козлів",
+      "region": "Тернопільська область",
+      "postalCode": "47631",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "name": "Галина Гбур",
+      "email": "kozliv_osvita@ukr.net",
+      "telephone": "+380968944963"
+    },
+    "kind": "authority"
+  },
+  "awards": [
+    {
+      "id": "6a2b949ced93466d93db8b71e1fb6eab",
+      "status": "active",
+      "date": "2022-01-28T14:34:31.711669+02:00",
+      "value": {
+        "amount": 106470.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "КОЗІВСЬКИЙ РАЙОН ЕЛЕКТРИЧНИХ МЕРЕЖ ВІДКРИТОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"ТЕРНОПІЛЬОБЛЕНЕРГО\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "25781010",
+            "legalName": "КОЗІВСЬКИЙ РАЙОН ЕЛЕКТРИЧНИХ МЕРЕЖ ВІДКРИТОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"ТЕРНОПІЛЬОБЛЕНЕРГО\""
+          },
+          "address": {
+            "streetAddress": "ГРУШЕВСЬКОГО, 5 А",
+            "locality": "смт. Козова",
+            "region": "Тернопільська область",
+            "postalCode": "47600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Гнатишин В. Г.",
+            "telephone": "035221476"
+          },
+          "scale": "mid"
+        }
+      ],
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "7358ce43cce644fd81d984f693cb5052",
+      "contractID": "UA-2022-01-28-008863-b-b1",
+      "contractNumber": "14",
+      "status": "active",
+      "period": {
+        "startDate": "2022-01-27T00:00:00+02:00",
+        "endDate": "2022-12-31T00:00:00+02:00"
+      },
+      "dateSigned": "2022-01-27T14:35:00+02:00",
+      "suppliers": [
+        {
+          "name": "КОЗІВСЬКИЙ РАЙОН ЕЛЕКТРИЧНИХ МЕРЕЖ ВІДКРИТОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"ТЕРНОПІЛЬОБЛЕНЕРГО\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "25781010",
+            "legalName": "КОЗІВСЬКИЙ РАЙОН ЕЛЕКТРИЧНИХ МЕРЕЖ ВІДКРИТОГО АКЦІОНЕРНОГО ТОВАРИСТВА \"ТЕРНОПІЛЬОБЛЕНЕРГО\""
+          },
+          "address": {
+            "streetAddress": "ГРУШЕВСЬКОГО, 5 А",
+            "locality": "смт. Козова",
+            "region": "Тернопільська область",
+            "postalCode": "47600",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "name": "Гнатишин В. Г.",
+            "telephone": "035221476"
+          },
+          "scale": "mid"
+        }
+      ],
+      "date": "2022-01-28T14:38:00.750166+02:00",
+      "value": {
+        "amount": 106470.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 88725.0
+      },
+      "awardID": "6a2b949ced93466d93db8b71e1fb6eab",
+      "documents": [
+        {
+          "id": "cfde2185dc9446c69c5c3929b3b1f619",
+          "hash": "md5:e99c9731b4252977c1e336bddd01aa05",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/1a7b67f819e44bb587022fe7944fa388?Signature=%2FBhUybSDEnWYk1bxVLyPqy4SvucGRrzczGAtyb%2BtWewGUEMy3yk5QPr6R9qJy9e0bAFHLjXSUMmBH2d6x0NUDQ%3D%3D&KeyID=52462340",
+          "datePublished": "2022-01-28T14:37:22.060739+02:00",
+          "dateModified": "2022-01-28T14:37:22.060764+02:00",
+          "documentOf": "tender"
+        }
+      ],
+      "items": [
+        {
+          "id": "d5af22b5387f4860b69b6b7cda353cb7",
+          "description": "Послуги з розподілу електричної енергії",
+          "quantity": 1.0,
+          "classification": {
+            "description": "Розподіл електричної енергії",
+            "scheme": "ДК021",
+            "id": "65310000-9"
+          },
+          "unit": {
+            "name": "послуга",
+            "code": "E48",
+            "value": {
+              "amount": 0.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            }
+          },
+          "deliveryDate": {
+            "startDate": "2022-01-01T00:00:00+02:00",
+            "endDate": "2022-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Галицька, 15",
+            "locality": "смт. Козлів",
+            "region": "Тернопільська область",
+            "postalCode": "47631",
+            "countryName": "Україна"
+          }
+        }
+      ]
+    }
+  ],
+  "status": "complete",
+  "dateCreated": "2022-01-28T14:32:26.078306+02:00",
+  "id": "3899be08940b40f1bc1db68089063f2a"
+}

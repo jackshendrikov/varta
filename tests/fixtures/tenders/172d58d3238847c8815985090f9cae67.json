@@ -1,0 +1,261 @@
+{
+  "plans": [
+    {
+      "id": "d3eba8e3609044c29551197a7828bed1"
+    }
+  ],
+  "date": "2023-09-08T12:02:42.646099+03:00",
+  "dateModified": "2023-09-08T12:02:42.646099+03:00",
+  "dateCreated": "2023-09-08T11:56:37.627305+03:00",
+  "tenderID": "UA-2023-09-08-005416-a",
+  "owner": "netcast.com.ua",
+  "title": "Бензин А-95, Паливо дизельне (авансовий звіт)",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "КП Вінницької міської ради \"Дирекція парків та дозвілля територіальної громади\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "38675555",
+      "legalName": "КП Вінницької міської ради \"Дирекція парків та дозвілля територіальної громади\""
+    },
+    "address": {
+      "streetAddress": "вул.Соборна, будинок 59",
+      "locality": "Вінниця",
+      "region": "Вінницька область",
+      "postalCode": "21050",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "kpvmrpark@gmail.com",
+      "telephone": "+380971288171",
+      "name": "Дуб Олена Вадимівна"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "5b37cd862ed633ec2e57b79f6cbcc0d0",
+      "description": "Бензин А-95",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "літр",
+        "value": {
+          "amount": 53.9,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "LTR"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2023-09-30T12:01:36+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Хлібна, 1",
+        "locality": "м. Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21050",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "252d044a38bf1af2ac816c9c53f5dc94",
+      "description": "Паливо дизельне",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "additionalClassifications": [],
+      "unit": {
+        "name": "літр",
+        "value": {
+          "amount": 51.9,
+          "currency": "UAH",
+          "valueAddedTaxIncluded": true
+        },
+        "code": "LTR"
+      },
+      "quantity": 20.0,
+      "deliveryDate": {
+        "endDate": "2023-09-30T12:01:36+03:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "вул. Хлібна, 1",
+        "locality": "м. Вінниця",
+        "region": "Вінницька область",
+        "postalCode": "21050",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 2116.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "73eb0f29e7714bc1a76d6632c6626ec0",
+      "status": "active",
+      "date": "2023-09-08T11:58:13.916855+03:00",
+      "suppliers": [
+        {
+          "name": "Людвік Ілля Ігорович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3538105653"
+          },
+          "address": {
+            "streetAddress": "вул. Хлібна, 1",
+            "locality": "м. Вінниця",
+            "region": "Вінницька область",
+            "postalCode": "21050",
+            "countryName": "Україна"
+          },
+          "scale": "not specified",
+          "contactPoint": {
+            "telephone": "00",
+            "name": "Людвік Ілля Ігорович"
+          }
+        }
+      ],
+      "value": {
+        "amount": 2116.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "956c516958e145a88518c974d943c303",
+      "awardID": "73eb0f29e7714bc1a76d6632c6626ec0",
+      "contractID": "UA-2023-09-08-005416-a-b1",
+      "contractNumber": "Авансовий звіт №85",
+      "status": "active",
+      "period": {
+        "startDate": "2023-09-08T00:00:00+03:00",
+        "endDate": "2023-12-31T23:59:59+02:00"
+      },
+      "value": {
+        "amount": 2116.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 1763.33
+      },
+      "items": [
+        {
+          "id": "5b37cd862ed633ec2e57b79f6cbcc0d0",
+          "description": "Бензин А-95",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "літр",
+            "value": {
+              "amount": 53.9,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "LTR"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2023-09-30T12:01:36+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Хлібна, 1",
+            "locality": "м. Вінниця",
+            "region": "Вінницька область",
+            "postalCode": "21050",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "252d044a38bf1af2ac816c9c53f5dc94",
+          "description": "Паливо дизельне",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "additionalClassifications": [],
+          "unit": {
+            "name": "літр",
+            "value": {
+              "amount": 51.9,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": true
+            },
+            "code": "LTR"
+          },
+          "quantity": 20.0,
+          "deliveryDate": {
+            "endDate": "2023-09-30T12:01:36+03:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "вул. Хлібна, 1",
+            "locality": "м. Вінниця",
+            "region": "Вінницька область",
+            "postalCode": "21050",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-09-08T12:02:42.646099+03:00",
+      "dateSigned": "2023-09-08T00:00:00+03:00",
+      "suppliers": [
+        {
+          "name": "Людвік Ілля Ігорович",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3538105653"
+          },
+          "address": {
+            "streetAddress": "вул. Хлібна, 1",
+            "locality": "м. Вінниця",
+            "region": "Вінницька область",
+            "postalCode": "21050",
+            "countryName": "Україна"
+          },
+          "scale": "not specified",
+          "contactPoint": {
+            "telephone": "00",
+            "name": "Людвік Ілля Ігорович"
+          }
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "title_en": "sign.p7s",
+      "title_ru": "sign.p7s",
+      "description": "SHA1: 74fc610512ad760e6f9dd2a0bc6b7036d200b332; SHA2-384: 6c795947b030c5a4af567b862082de29965f7cc001dc34c033159b3a759ca0a1c06943e1640a36585ad16bf419884692",
+      "hash": "md5:6d456edd31640be5eadd46544b8ffdad",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/13ac71731dc5450aa6b01147efca66d5?Signature=gyRVkGj5GaGF8DEciT8pIade4awoHGEo2I6Haj3a2HBfNWCX1AA88v7NT76CoaL8rcp8C2vaqeaPZ8jsalsECw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "language": "uk",
+      "id": "be6967935d354185a13d0b921d8be89d",
+      "datePublished": "2023-09-08T12:00:41.817863+03:00",
+      "dateModified": "2023-09-08T12:00:41.817863+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "id": "172d58d3238847c8815985090f9cae67"
+}

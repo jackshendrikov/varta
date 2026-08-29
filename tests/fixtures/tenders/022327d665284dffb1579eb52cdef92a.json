@@ -1,0 +1,1234 @@
+{
+  "description": "спрощена процедура проводиться відповідно до Постанови КМУ №169 від 28.02.2022 року \"Деякі питання здійснення оборонних та публічних закупівель товарів, робіт і послуг в умовах воєнного стану\" зі змінами",
+  "plans": [
+    {
+      "id": "d01b235af2cb4cb8985114c25ca72d7d"
+    }
+  ],
+  "date": "2022-10-12T19:19:46.554190+03:00",
+  "dateModified": "2022-10-12T19:19:46.554190+03:00",
+  "dateCreated": "2022-09-26T20:57:11.692395+03:00",
+  "tenderID": "UA-2022-09-26-011330-a",
+  "documents": [
+    {
+      "documentType": "technicalSpecifications",
+      "id": "232001a42f4f485a93bd86a4491571e1",
+      "datePublished": "2022-09-26T20:57:12.333709+03:00",
+      "hash": "md5:121b9793ea5ae8b21d408c4e460b7030",
+      "title": "Оголошення паливо від 26.09.2022.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/983849d2c6ce481abc8254aba1b9dd2e?Signature=niWFM82Gvythy%2Btpd4vfdeCKdhLVV6LwU38cmAW6XbQf4omd1hUC31wHNasXjt7P5VEgI36%2F08YAytJEo%2BbLDQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-26T20:57:12.333709+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "documentType": "contractProforma",
+      "id": "6c8fd9033fd44ed892f073cda546b4b8",
+      "datePublished": "2022-09-26T20:57:12.333709+03:00",
+      "hash": "md5:fc5949b3e18fdd7350150365a5de31f1",
+      "title": "Договір ВС- (спрощена) до 21.11.2022 року.docx",
+      "format": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "url": "https://public-docs.prozorro.gov.ua/get/4be5894cd12b4f66a0420cdae72f0e0d?Signature=1mOI9M9XYhIqcEQrOnwNof4noS%2FNNLx%2FEFTUqpA2oMbU0CGQtALj5mkKh5CE%2FMjIwQUh7U%2BeryTE%2BGdORzkqAQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-26T20:57:12.333709+03:00",
+      "author": "tender_owner"
+    },
+    {
+      "id": "7f981035843249d098e875ddd026d154",
+      "datePublished": "2022-09-26T20:57:27.166575+03:00",
+      "hash": "md5:17f0537c99a78d905403fabd1ac5def9",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/845b946a92e4457d98aba801e0f5b6d9?Signature=g5PSbU3MR4DFkjwoBckhvX6r2ZYfIwLL6Tl6zpvSwx1%2BkWLftE%2FFWcda%2Bqvn1rY6lA2qS7pm994BXGRLvdtzCw%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2022-09-26T20:57:27.166575+03:00",
+      "author": "tender_owner"
+    }
+  ],
+  "status": "complete",
+  "owner": "it.ua",
+  "title": "паливо (бензин А-95,дизельне паливо)(ДК 021:2015 09130000-9 Нафта і дистиляти)",
+  "mainProcurementCategory": "goods",
+  "submissionMethod": "electronicAuction",
+  "procurementMethod": "open",
+  "awardCriteria": "lowestCost",
+  "value": {
+    "amount": 403600.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "minimalStep": {
+    "amount": 2018.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": true
+  },
+  "tenderPeriod": {
+    "startDate": "2022-09-30T00:00:00+03:00",
+    "endDate": "2022-10-05T00:00:00+03:00"
+  },
+  "items": [
+    {
+      "id": "e838cacfcfe140c385783071d0bbc00b",
+      "description": "бензин А-95(ДК 021:2015 \n09130000-9 Нафта і дистиляти)",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 3600.0,
+      "deliveryDate": {
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "82200, Львівська обл., місто Трускавець, ВУЛИЦЯ ГЕРОЇВ УПА, будинок 2",
+        "locality": "Трускавець",
+        "region": "Львівська область",
+        "postalCode": "82200",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "f42e71ce0f4c45588901d7a4ff0bb96f",
+      "description": "Дизельне паливо (ДК 021:2015 09130000-9 Нафта і дистиляти)",
+      "classification": {
+        "description": "Нафта і дистиляти",
+        "scheme": "ДК021",
+        "id": "09130000-9"
+      },
+      "unit": {
+        "name": "літр",
+        "code": "LTR"
+      },
+      "quantity": 4000.0,
+      "deliveryDate": {
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "82200, Львівська обл., місто Трускавець, ВУЛИЦЯ ГЕРОЇВ УПА, будинок 2",
+        "locality": "Трускавець",
+        "region": "Львівська область",
+        "postalCode": "82200",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "milestones": [
+    {
+      "id": "b18ceb561f2646e5abd893bc98797a54",
+      "title": "deliveryOfGoods",
+      "description": "Покупець здійснює оплату за придбаний Товар протягом 30 (тридцяти ) робочих днів з моменту передачі товару (дати оформлення видаткової накладної).",
+      "type": "financing",
+      "code": "postpayment",
+      "percentage": 100.0,
+      "duration": {
+        "days": 30,
+        "type": "working"
+      },
+      "sequenceNumber": 0
+    }
+  ],
+  "procurementMethodType": "belowThreshold",
+  "procuringEntity": {
+    "name": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"ПАРК \"КУРОРТНИЙ\"",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "35722130",
+      "legalName": "КОМУНАЛЬНЕ ПІДПРИЄМСТВО \"ПАРК \"КУРОРТНИЙ\""
+    },
+    "address": {
+      "streetAddress": "82200, Львівська обл., місто Трускавець, ВУЛИЦЯ ГЕРОЇВ УПА, будинок 2",
+      "locality": "Трускавець",
+      "region": "Львівська область",
+      "postalCode": "",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "parkcurort@gmail.com",
+      "telephone": "380672661468",
+      "name": "Андроник Богдан Богданович"
+    },
+    "kind": "general"
+  },
+  "enquiryPeriod": {
+    "startDate": "2022-09-26T20:57:11.692395+03:00",
+    "clarificationsUntil": "2022-10-01T00:00:00+03:00",
+    "endDate": "2022-09-30T00:00:00+03:00"
+  },
+  "bids": [
+    {
+      "value": {
+        "amount": 401880.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "tenderers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43699122",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\""
+          },
+          "address": {
+            "streetAddress": "02166, місто Київ, ВУЛИЦЯ КУРЧАТОВА, будинок 23, квартира 90",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02166",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "ukrpetrolcentr.tender@gmail.com",
+            "telephone": "380944401884",
+            "name": "Олег"
+          },
+          "scale": "micro"
+        }
+      ],
+      "status": "active",
+      "id": "95e4c15e1c9d4dd9bc13884c0460cd0f",
+      "date": "2022-10-04T21:30:22.436105+03:00",
+      "documents": [
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "21adbf434b5e4c47ae4fa3daab97c35a",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:82d62754e0a66ed623e3399b02a32eed",
+          "title": "11 ДПРЗ в Донецькій області (аналог. дог., в.н., л. в.) (А-92 ДТ).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/785e8b417ee94f86a574593a47080870?Signature=2LfH7EQkrMoA%2B3skqGWPtdagEfrllZDQmkJmRFMnJJaKMWgWZoUiRNip8CuKrW6Ml8gW%2Ff8vUTtUEBSN9NfYBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "ba34746b372d4a56832a547b97c9153c",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:7362aeba02c8f85250582d548ac4578b",
+          "title": "11 ДПРЗ в Донецькій області (аналог. дог., в.н., л. в.) (А-92 ДТ).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5676c89f16d54bd38fefb66ac4f8e06b?Signature=kvNcQxfdjec0g%2BIPJMDq%2BVqUgl%2FTLAJz6THfh57SmLvIlHVGI3fnPEHDbv4Cdzxxv5GQtYYLEobkDgdvzWBmBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "2052aa5b64ae42809f9033dd87aa0f0d",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:d3a7f4b704bb4a6fda24f98caf1b02dd",
+          "title": "АД БУВР Середнього Дніпра 92,95, дп, газ (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/0bfe04f14f414388bc6a3c27e0ef2f50?Signature=Tb7wUXqcmaWp1PMEac3MBUxAifhpJEjwYYbVWtxqCmxKHjrmbYDCtRxTc2dOA1wHZnabOQqqG1v4zQkOLO96Dw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "5259bc6e9ab74a40a948e9770ef3a6e3",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:5c522058cac2f988185f7097e7ce59fc",
+          "title": "АД БУВР Середнього Дніпра 92,95, дп, газ (1).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/48a010ab3a474107a134c0096e549c08?Signature=rGhrAGa1wmcnkQSrErgH9y0Q2CyQkE7Mv5yefZCMYG9aMPKMyTnMV9SRHtiYwx5MEdnmX26Lh5uxwhRnMzgIDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "ca946aec2f0e4506bfd7a2983dfe40f2",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:7f118fbeb7c14d405b5887b51865f43a",
+          "title": "Витяг з ЄДР від 02.08.2022 (повний).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3d0aed3db29d4f858060b2f00251724c?Signature=Eza7LVIAuuEaVGLB%2FSXI6Ke7VK7laisR1kJDbqTXUgbdQdBURYAWNcwTkql9wR%2BNdBsk6yqmV9CWIY7ThTn6CQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "b1dcb7f2a99447849a97bb42a85305e4",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:fe547797d7a537073792bb9abac69311",
+          "title": "Витяг з ЄДР від 02.08.2022 (повний).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/ede5ac5b4a5d4bbeb7d7e5c273fad38d?Signature=4x5Y2tU41dHTatuscbDYSPdXHh4RPAAyltaGErkHQeLVrPvw6Wye5syCgottRzl1ODYXkqtB6r9NOg5rC8fKAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "9ffea5fe70744d78ba2608bab6be42dd",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:2ab2c1da2b97cf9bebf590ca42b8a054",
+          "title": "Витяг з наказу (директор БогославецьО.В.).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b8960114b26d450eb7eee52d53fad337?Signature=UcKjY9ZFiGvtDNXMyxxexGK77xc9OT%2BaLTlGCm38GYyL23rdLEuyeoETHrk%2BZGrf803ZuOxkx3wFnN%2FCjXr2DQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c04f0c81aa884f98bae03c7abe8709df",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:3f9790aefaaf483137db743c622f06a9",
+          "title": "Витяг з наказу (директор БогославецьО.В.).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c4ea9d51a73f4e27851d95e877b3e5e5?Signature=tYI05k2Toz%2BGJpvVf%2B6arwb3V7pByXCP6L0upKF5e2xqj5wjy9pfzQrOxj%2Fewopjaeyt4R%2FEdlenF1wULx9hDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "fccd7fe04bd7446ea90bd79850b496b0",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:22bcb6795c0ca8ee2c38cdea9f6e3340",
+          "title": "Витяг з реєстру платника ацизного податку з реалізації пального ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2fd2a1270e5743589d577e675b457982?Signature=mc7MXskjVj50mo4cjKfdFfYAmL6oeN3ihn0EXKbjFKrrXmdGr6CXZ%2FhDlZqfeU3CLb8bJW%2B7l4QizXKgRQXHCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "df0339515a314f478c6b285baae81786",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:203cf415355def5ddf6923606a07c4a8",
+          "title": "Витяг з реєстру платника ацизного податку з реалізації пального ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c6595e1b63414e539a6c208a3c2f81a1?Signature=ZTztOOgF63UcX6maoBPPTKKINpGqYsvur00FrAAqac6jXRLqxpq8NIraahIHxSTMmxfxy3%2FCZaWm4ZnRsnSrAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c238f487ea3841beaf5e21037b9492b3",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:cd25d1dfd76fd77978325558028efc58",
+          "title": "Витяг з реєстру платника пдв ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9211138fc2d348029bc1e1944eed2a49?Signature=grxhJy05KW16emEVC000mBkIYgoLyhK3KMb809eDM0PSdiG0LjXAI8Z2ce%2BmAwPco27Z55kMO8b2FiO4qT0AAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1591543f99b14deb895798fce839f872",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:60ef6958cbfea60b3a33e32827f11161",
+          "title": "Витяг з реєстру платника пдв ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/71e0787e7e614998a1b7bcd325d1ae55?Signature=0LKHRcQR2g7mwPdqvkFQ%2BWd8CqatGl4yhCMOGC%2FWKF6DtXXy5t4gJJv8vGqZn9qoGVbEjhV9YJNK%2FDNgJbxtBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "793bb1cfde0940778847a9a6c2b9f68a",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:3944c4be3d49b5716eef98759b65cac2",
+          "title": "Відомості ЄДРПОУ с 01.07.22.PDF",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5781e9215c3d434294b2ca14226d225e?Signature=b%2F8Oy%2F%2F4p4dh0LsAliNQ37SaauZfysm0k3ZViBcO2dHrOYrVIMiMzov32t4xnXdaiY0%2FbwTAPcvACMxK2CArDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "dfca4a4415d24ddabca5c55c150f39f5",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:6c571cc9c5a7b23ac67fde3d8d114c65",
+          "title": "Відомості ЄДРПОУ с 01.07.22.PDF.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/25a6c342b0344e7fb19649a9ad8e284f?Signature=1RSq31ukcSu8pfJyhpxkx4SdIYLo5JD%2BHOoj%2B2tpqtal4Eo1b8m2WgJ1UYwfe9BPS%2FJmyF2HxrZN4XaexUcDCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "016a147e5e5b416b8dfc4bea4d0e27a7",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f368ad46abdf33eae2c0437c72b2381a",
+          "title": "Відомості про Учасника - ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/31c3c2e3daed4cf9b289d6c2ac8cd816?Signature=Ph5D%2BGsdVIzj90w06o7xWubbn3Li0wt%2BcHyqAcKxmYSfynxQV1D3088aBFrmLBRr3%2BkJGVmMMm0xILwl1tPPDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "86271a092e094bb9a4d73834859d301a",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:787fe77d86beaf40f88914cd48d7827d",
+          "title": "Відомості про Учасника - ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/1e0ad6559bd74b35b7187862a5c2dc52?Signature=kxX49EZ0rrgTpJUetpW04x9pPS01fXUpbDY4RN9U8CUrz1FXZroBY%2Fs%2FAQbG9IbIg4zSHosWssEwP%2FVjTWhfCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "48ee5e01d2c84f9eadb320df43fdfbb7",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:38bb13443fa61ef4d0c62e6a2e694521",
+          "title": "Выписка 01.07.2022 (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6702761f082642ccb0e7eeeaa24ced60?Signature=Fg3sNIsgdprovF7VY4mRqFZrivky62bCp7TvHX0HoT3rgEEIXHnzrZQkHHKRhMVOMEOnS%2BrXkvaIT2IlL7yrBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "3c503728c4c4413786cc427774ef1d54",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f04fa53c0fd5a1fc816e5e8eae580dfa",
+          "title": "Выписка 01.07.2022 (1).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0447f367ea5744c1868306cbd1e06290?Signature=LRpnqeZ6agd%2BGsHQiYL2TWUmV4L2HVgy0iOhd7i5nafhFHXyceHftGbT8miTobnhO68P%2FVQ3v0EsJe2h7NzrAQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "921dabedea4740d99f42528d011c9491",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:fbd25cfc90278b46d54229c5ae27e225",
+          "title": "Гарантійний лист про відсутність засосованих санкцій згідно ст. 236 ГКУ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/54639e40677c48dc9486a7be7f1781e5?Signature=ffQjfDIfvY%2B5lJeQPkjchT0cx%2Bf%2FaCRKrNRpqEzorp8pkavPGPGT%2B9pFmhNWH4eGoMqkM59SnwclSHThhz39Bw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "fbf7737c8bcc4e88a2b14122f6ba1bf4",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:d7f6f10448abe6bd66f5a79fbe3fcd69",
+          "title": "Гарантійний лист про відсутність засосованих санкцій згідно ст. 236 ГКУ.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/df7592c2af054deaa354887b12e7eb65?Signature=LtC0AvA%2FfrRg0tPZ%2BJKN7nUn%2B1ahd0KPT8SYXN84xEQ4Lw3uCXTa5mGEgl%2FJszahHR5Rv3AbtKUvFHDcyfPtCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "2768f2b5d2464bb4b7f433fd9c1ddca1",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:6fe326f76e59fe407cc4193ef7eb18b1",
+          "title": "Гарантійний лист щодо дотримання вимог із захисту довкілля під час виконання договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/ee7286091f784130acff30c4a4a75a15?Signature=rAEly2w2wzEmmsTDZZ43u7KkvlagkCnAvCmJEKtR79CMf6FKl7RaEe26RoIlnyvLYbVjrFc4%2FvMP2ZiXIQ6EDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "9d89aa1b22c3451aaa71eff79ff830a8",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:52c3c9f8acc577e7924a760874f8fd1e",
+          "title": "Гарантійний лист щодо дотримання вимог із захисту довкілля під час виконання договору.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/b2df61e989a44d2faf2eb1b34c0e59f7?Signature=pkj3M59VhY4jIFOqS%2FYf6Pu7r39fPMl1DTW7wSt0hMwPu%2FlzyPG2Xph0cTgbZ5iag1JurPEzK9MVR0kuH6nfDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "a9fa901636af400388d2e2bbc4ade0ca",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:6cc3654b22a7a810c9bfd5142207ccc5",
+          "title": "Гарантійний лист щодо погодження відповідності пропозиції технічним вимогам.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b6502c8597db4950ad17148efbe90579?Signature=E2dXhbkgGUBUqjGNsbrdlvq6q9Y4cUd1Krrf1ig37HnEWr7F7RAWPbDLAFRhOw0MLhDRp1CWbczBiGFXcAABDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "67622aef2e5b436a8feff53764a43dae",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:5488f662347ff87ba3dcd5a59db8ee4c",
+          "title": "Гарантійний лист щодо погодження відповідності пропозиції технічним вимогам.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/86385cec6160421bb6e590b89eb99e4f?Signature=R0tIaMkpOwTjS3WlWtdSXfl0cuHFbXF0Ub4%2Fu1b%2BWHB2g67F5F%2BFA7lz%2BD%2F4U2bS7rdJMZ2qF9jqPzUPTLQVDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "45941fdc4e004409a4a7a87b6942f5df",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:9901f2a04c3aaaa21442971afcd291be",
+          "title": "Гарантійний лист щодо погодження з умовами та проектом договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/cd8e34014f1e486e94ab5a95c615c668?Signature=g73mCZ56emqYOIQoqQhXL%2FL6bFTjujWe7ju3t25CTSrrjAvNPPMvfAMvJQqgpJtHj42DGpGe4M41Wdwyd2bCBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "0aa42ba5db5042019440a6e24c1956b9",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:1005258afb029a1390142cfe3e69a86d",
+          "title": "Гарантійний лист щодо погодження з умовами та проектом договору.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5e7c6e036c5a4724a06103af5d774cf2?Signature=JYrJ5XZnEVL3nkyjOYNVz0bZgtL4UJ4K5b1qj57i9Q8CyTEaJp%2BKNocRnL6Owx1X%2BQaatth8mHKfM9LNCkTfDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "22cbaf1f8a004b2da01a0e39f5bfa0d9",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f2dd126bc8675c99d7def0a6e50f782a",
+          "title": "Гарантійний лист щодо санкцій.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/5b5aac94950d4ef384997f5838b62942?Signature=1h7TheCqVQTbGgYASkvsi98KfmPsBDzXxtITEbECLv%2BlzRmrcMNlJ7g2D8%2FPogQRTmI%2FkyI1XjfBu6CABJ5VCg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "5c376e07dbc04ca08baca50410a86440",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:b8a4802443f7d3fac73ceb366bbe2be9",
+          "title": "Гарантійний лист щодо санкцій.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/cce9fac41a1d4928915f66abbf64d8c6?Signature=AdayfY8JJAVJ%2FV0Gpy61MlTZ0oUcKnM3GHhzArbc2RPzYgvb1SJ0abi1tPV6mBE5elq2kLiwrIuXlBD3DsC%2BCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "51a964aedd96489692ce6713377ded6f",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:532700d2a5441354dbfae1ea2d39d29b",
+          "title": "Довідка АТ КБ Приватбанк про відсутність заборгованості по кредитах від 09.08.2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a5cc28bb317045ecb40238d9104fab0e?Signature=7ggtN7YrC2h%2F2FvQaCNW9Fc1obHiZwu%2BNPHoxEdp2l5DA1oEId4CSzjuEFS0PwJBsINKkgJeZa1iXyyOTR4VDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "14e0f27abff94b90aa460305478d34a4",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:4bf588055c0824f84094214043c826ad",
+          "title": "Довідка АТ КБ Приватбанк про відсутність заборгованості по кредитах від 09.08.2022.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/1d5968bf11de4a0ca932062ea1744838?Signature=U6OOpR0AkcL2B7MVFjAQIml8BAPBrul00d0k6OEfJL0CrIVd543BdihKec1kluUUuJopNgljAiLTwXi%2FSdPNCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "27a49e3dfa5247ff8e955d302d236764",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:247167788bf3a844259f93f7bda25978",
+          "title": "Довідка АТ КБ Приватбанк про поточний стан рахунку від 09.08.2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/eeee1eb4440d4b8fa48cfb86bf4f6bb2?Signature=ApB2I5WBs2vUynsKxkxJ9Ql26HyLenHNFsBURlQSB0pXPL6uClyia5QyW2%2F3Mi%2Bs60XKSJ0IpoWLcMt7sN5FBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "4fa70a29229f4933b8d259c116bf450f",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:0e65c1559ad1c7ab27ec1d9194755f23",
+          "title": "Довідка АТ КБ Приватбанк про поточний стан рахунку від 09.08.2022.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/005b508476c047e08aab01cef7924c3f?Signature=Q4yavzjQBNfM00kd%2BqrnFyCkmavpI28nppP9e9S6JPKZrvZWE95EikOYOeNL93DP53Zef0ZTTAP3p%2FQBc02OAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "f2ad6ea2fd4c4dd79c09b175ee66e0b2",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f45f5d26c377687eae361c2ca9a04826",
+          "title": "Довідка код доступу.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/4417f688845c435eb62ae88ddf0bb71b?Signature=xpgPXojqO5B0SKp%2B6bzIE9eEsMHUNfsHxn53xo9RywzvmjRnq%2Fmt5%2B45lg2IgADBl6RV9q4rhgGL21zJmWl1Cw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "7d603346519b4093afb3d7cdec6f04e6",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:6c29290a68da34a105edf451d5c6d835",
+          "title": "Довідка код доступу.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/4dcf0578d41348e5bd46e1d922a225ee?Signature=F696MEn%2FYxi91Geal3xIZlSD3J8WBViwxbibedjkTsSPFqstpK4606XZQhavFQ6EN9FcZIKN2asnrKV25PQEBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "688c6bd32c424965a22d1a707f656b53",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:998c4438f53dcdf0d6c918f90edd3a35",
+          "title": "Довідка ненадання свідоцтва єдиного податку або витягу.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7250503787dc456f8ce2ec3c53879ae5?Signature=OlO7JM1hSWPgleveY4vDkLYNDTVhCzfDtaSyZ69oSBWNWlxKr5INF5n31Cm5JHLvp0eLsUdNhZ33JlbpSAL%2FCA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "b714bb24879f416fb56122a044a7b9bd",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:263ec2c773feef3ccd5a30e6e22c3a57",
+          "title": "Довідка ненадання свідоцтва єдиного податку або витягу.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/3ab58b8fb01741f699bee65066ce4de3?Signature=ib%2BrlQITIe1MSmxsd94KicCmejH19tGi3N0kSyTOL6tzjTYYCDJmMVWTosR056ygmx3c1CzGytm3WJ9S5tCSDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "ca10b405260848b890fc68e75928eaf1",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f941624e102b1d3e4d996a30cbfa80ad",
+          "title": "Довідка про відкриття рахунку ПУМБ від 09.09.2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/2cd66604b9e344c99087391f240dd99e?Signature=pcXgq6x5EHMDIOLss5qzC6aUU1pmCK4PB%2BVfTDvT3DtytigDwznr0uSaE7pW0RaAirPZNqsXM%2F1HKpLqHu%2BqBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "73b046f55de74a90ab6daa942b63a6cd",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:acde41d9c3c94292a98076e4d1886814",
+          "title": "Довідка про відкриття рахунку ПУМБ від 09.09.2022.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/db155bd640a44923bdccdbd1db2a910a?Signature=UIdFTxXfrlIJ%2FO0erXYExf8UXmhDtse0GnbsrR2RjKCF5LTYl1we53aDX%2ByPxTiVlxzSCyQWjcb9uwJap7tACQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "e0b2fcaa512440efac5f08a010d71e25",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:b991638ae2c6273bfe0e08dd281667c0",
+          "title": "Довідка про дотримання вимог чинного законодавства із захисту довкілля.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/c14a313611e94288b670f71ba58d16c3?Signature=Pox5dsL0jdJkXC4gt6mB8Y%2Fb2Vuv3tEu35G9KWfdAXcvvGustiW2pxb%2BKX6I2%2BUdxcsMforyhZVKeN6IaFQ%2BAg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "256aa171ba3146098176c1c40e1b4288",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:7b9a7ef13391711239936d3cd53d896f",
+          "title": "Довідка про дотримання вимог чинного законодавства із захисту довкілля.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/9f739f8dd2ab4c3f9370268b769178c6?Signature=fPU5h4%2B11owPDSH4Ow1IOvaH%2FPYVd8rVb8kA8OPyRYvOAg3YtXxiDqsDmb712pCzzZRJbSpP4CWDNgj%2BtEp8CA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "088473bd5b6e4646af34d11d4e2aced1",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:2b00535eeb747d2c88654dfa28430131",
+          "title": "Довідка щодо аналогічних договорів.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/a1ffd30f6ec04db081e0cfbd43135010?Signature=B1kVC1mojPPDuTBh7fa%2FP%2BLHlsOQvk6FShpKuDFcdnvdg7WXjBVdZnP6s1aaqmu8tR9KJhJravIXbY3iycDtCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c49566b62ad34750901cf580bd5ef805",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:1e156a586727b4cfaff6c7ee0618c0ab",
+          "title": "Довідка щодо аналогічних договорів.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/137a87aa533d4457ab309e5a345d880b?Signature=obkE0iPsNYjV%2BZejZNOZAOQu9z7%2FK3dV1JBqvHF6FE2yoABPQt2qOiVE72KmKe4B3%2BgZM9Q2tWeU8z6sLzpMDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "20014b2d7c03405ebea91df29309fd8d",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:e57c1495e51ea4fba2a26b14d0313966",
+          "title": "Довідка щодо емітента та зразків талонів (УПЦ).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/47f15e1e26684c40a7344f78efbebdbd?Signature=wksx2MqmqbU4qHEi%2B%2BKg1pI%2FedgHXAu37cb3TOBdf3STVawokoJNCvsGkcV7vCG%2FYgCfRytW48R3g5pNepjgBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "d925a43e4bf64b3a92c754859623e552",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:2468dd384d7ac51f8b32ffea5d5a50d7",
+          "title": "Довідка щодо емітента та зразків талонів (УПЦ).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/22a2acbbf2f54b138dedeec7f0f2d96e?Signature=2e2QTDYqHsBEWeujSznRPbTLBDVt%2BPoixtdE2RCrU8kwEmvJ4nGdNtZvxBukr0AzhDaQPdVRK0cjs3mNVuTLDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "35f187530b8446539af63d16154a2290",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:a3bafb0d10525f6e94d0fa5cfdd8076f",
+          "title": "Довідка щодо неподання документів які не передбачені.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/3e6fb17250644a648171e92fcd0bd143?Signature=Ae6UeX89srDCrPKOZe98xBay3UnOMPQnRHd9RO3NTATHk0B9x7XuYmrOyTbcUsCQIpyQ5x1LEwGx%2FkIuhElrDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "bf37e37d3d064e55982139a3fc206fb5",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:78fa2a16f108f27a50936711c91aa3e9",
+          "title": "Довідка щодо неподання документів які не передбачені.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/1d153e99ac4240da8d124cefd90676ce?Signature=B8H%2F5xDYQIPDTxi0hCixBqohihEMzM2ywl6HDzHTTPg98ZIpDBg20VHEwp8%2Fg8RSlDro4xLUqUm9S0qLUPq2Bw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "0481385b513f4bd291b732d90b91d376",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:1f8b66864ded81d7ffc3e86fb93ee698",
+          "title": "Довідка щодо подання документів пропозиції у формі електронного документа.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/b29eebdc0869492d93e659058ab06cf1?Signature=BEiZgEz8wk0Qft3Ul78NWMdzEBL4LBr0B2E1RT8a%2FUTqswEzCei3QF%2BWrVUdmWywDctFqqzw8aXtxMn0ltJ7Aw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "6e2768d6bfd54e8e99f8b9219f1551b6",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:6d8e426e5d4a598b045885ee1ee838fa",
+          "title": "Довідка щодо подання документів пропозиції у формі електронного документа.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c6e90b73ae5f43a58fec28411b73e47b?Signature=xPXRmp6ssEElEFVSncdZb%2FBNc4dVMu71G2GIwrUjvuBSgWLIa1AVEr9Ap6H%2BlG9KXXZkn8ibNfZZIH9pbLHKBQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "4a967b2421f24ad3a708b8309c5246b5",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:2a735197ad23abb8cad8c789183f38fd",
+          "title": "Договір ВЕСТ КАРД (WOG)_УПЦ (prozorro).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/1e250301966243e2adfd320bb68959ab?Signature=fqXIDyQ9mVeReyQx8diR%2B6BhHJPUNAEhsOEZJUoxnA8WpM89RzdUcfM3bVEqn86hPxEtX%2F4RNOa9%2BFt%2Bu0jmDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "493842fc22dd4d72945a06530df5b8bc",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:e0c03f9eca27a5d3364a6b278f3facc1",
+          "title": "Договір ВЕСТ КАРД (WOG)_УПЦ (prozorro).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/86d81e34c4aa452e9304b72afb2f2aab?Signature=8Lsz2HbbwB0xsNfTtY6LriXa9TZXJhc6Fi22wtz1lKM4AOy68xjeGK3kj6UZtRBMfD61lEU6HzhaJ0ixbO4QCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "8c7dcfe5e4c9403da9d2b6f8b8565de2",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:a9ddae39629fafde0e991015405fc1e9",
+          "title": "Договір ТОВ СНІРО-ОЙЛ_ТОВ УПЦ (prozorro).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/9863d8f6eba64f009d98175e33d6e6fc?Signature=vPnROf3qqDmkNeabdAUQuY8dSM8OHvSEoBdp8iVF%2Bi1o4zjH3pN%2BAnwBi5Sjk%2Bwtkk6GJ9hMpNn5KP9Q%2FqxyAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "104ec50d77a04966afaca7601fee43cb",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:430414ea19356c08fde35c85b180c35d",
+          "title": "Договір ТОВ СНІРО-ОЙЛ_ТОВ УПЦ (prozorro).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/ab4bdbc47586465d9a726b6e1d83f513?Signature=0b83zIcPKx1SqIHi7Hwp2gKszfDtLBZ%2FHEariuRFanO3vw05BiDPqrp09QIOoxQijAsEHKCekBCCLejSdrKEAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "212c5ac6d75d4f24982eb3349583a959",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:70f3e8bc52799388b976e897773491ae",
+          "title": "Зразки талонів УПЦ.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/23b8f3cd345b41888f6d84f7beaf64cb?Signature=Ex30g4coOtNwsWeF1UhimDWSHopgEabmmqcsMtHwlSvZDCn57AP7kSKALEUDsdSWZFbko9u5GSMLu4d5vX6oDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "419a644241a04900821d40a496029202",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:b8b24fde63e598994f2910107c01778d",
+          "title": "Зразки талонів УПЦ.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/297e5751261e49979204dd3c76ef7b9f?Signature=0aq1dqR5bAIuzP8SRTDTrwUfZAwv%2FqEHjnG0fi0mdBtUkymq73u6tjLeVHgS0k%2B36L%2BDbi97tQ0YHoJtwpvnBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1b7f95c796a4404f98f2d8dd49bbf01c",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:60d9d9f9108c3e7756c6122db8397438",
+          "title": "Лист-згода на обробку персональних даних.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/cf0fedf10909423da3f7ca32a448c812?Signature=928VoZtx6QPw2YICLaJjZzXK4U3kCwfyx2xSYMbKdnsEmGnBS32CIhlcE5mFxNAR8VWqytLUhbgXNKYYxY7BCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "07123239c27a49839e3350f66b0d4104",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:c0d9174f116ae72b6f619083538295a0",
+          "title": "Лист-згода на обробку персональних даних.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5358eece6e0644968e5e837cfd8a4638?Signature=HFXhmcl6JOaapdiKGZWzpuJVFKZx47Yt38huwNHEw6F1vyQxVyVOfkfprLXwViAJCjF2F%2FZi89jPagxkbl6UDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "a6860f05d5ce4968bea44e83229610e4",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:ba0c69aa595b94c744aad45068c17b0e",
+          "title": "Ліцензія ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e5821314d1ee451cbab9b8faaa4fda65?Signature=%2B%2B9BOsmuAEUnoVZhZSxSNn%2FCjeQ9CLSMCj3rgnIjij50gg7X3bqXa04hlWyaRdKmX4cDrXEOcXvjCnKnL8K1Dw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "5fdbd69952894c798b57eb1877f28b86",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:5980904f92737f6e67de53ec3e0edaa1",
+          "title": "Ліцензія ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/742061f79d5947f1b735ddf1304d0091?Signature=1s6u8Dt8IuFmVdzP487rx%2FEzk%2BrKte4bngZxXbz7S6UKtY7pHNEPyY7%2FzUNi9A4aPTHNEtqpVZcEXNBn33rvDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "810c2f3b121f4dc5b46ad59818bdf804",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:8cfe3cf87c3930c0e276aafab5b711f2",
+          "title": "Наказ на використання печатки ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8e675b7cfa854f1ebffbeb1dec81e2de?Signature=oML%2BTMaNLd2x%2BoAhkqYugoZ5Prkv1lv2dgy8AwByNS2pOqlI2%2By8rSZa%2B2XTbBZb970oBQLHTizpKIfhHWYpAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "cbcd14f7825b415e8d210523bbb478f7",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:19d021e29d7dfd3c7845c691f0456d9e",
+          "title": "Наказ на використання печатки ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0e6f59d46cea4e85b33a408d8323afc2?Signature=bbrZ9uCZKzqTeSAdLnr%2BE%2FP8NB894o6%2BD47JuzWzpwcUcOx%2FsyMYz0CHP6uTnnUNauEHxLVDv2lBhQ1jzcP9Bw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "d5abe2d1966a4623b096eeaf0ab9959c",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:83c98efc627dae870f0fb6f91de9b4e3",
+          "title": "ОПИС к Уставу 01.07.22 (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/f60c73dc3e6e431f8db3c94e28e7cdae?Signature=p2mZmc7bTlyluiZfeSSlJ2%2FjBRZXUDv531eOwtQ6SFdrCBzrdmntRIem27x7nAm40Xy%2BqKEy3VUQiOUg3scpDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "00e231167613458d9fbd2c9e3ead56c9",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:98b36c547f4846602ec3832a45261b37",
+          "title": "ОПИС к Уставу 01.07.22 (1).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/4df4753f04814ec3b50399d06b5a4f9d?Signature=arHBSDuQBnOG3pS6U3W%2FpHa4ObyIQLaYImtpRtvOJr4NyFXA9t0YRpp2hxlGNdujMnzkNtvDRrnxZAufAThLAw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c973c226e0154143814e7fa20dc9dcf3",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:92941669c84f0682da853a6371704451",
+          "title": "Паспорт, інн Богославець О.В..pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6f132cd44d9548cca91c3758b649c725?Signature=qvzR%2F4YWGCQNLV%2BqyghFD9gAgnax48TBfA6bjYUOU8qt2W6iR1nc27jM6Cz4sqyTy3v70j1Q2ydKP9ubTEQhDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "3145a73f935647eaa24468109473868b",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:0e434c9d9c994bfcf426ca594d0cfcc9",
+          "title": "Паспорт, інн Богославець О.В..pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/90fce9baa32a476787688258978b7c67?Signature=OPZ3fEWbns44Okuq%2BSyCrSqwrB90AkHNt5GG98w2EmjeYmlkXQm7ct1CvMC1h7kkXkqOhf7wWXvqcVkoPzrbCQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "715dddae094947b49b10f3c74b909564",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:dad4c502b7d2a17c13375c036e1c9593",
+          "title": "паспорта сертифікати декларація 95 Дизпаливо (WOG).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/8143286870d64b0f95324642c37aa55d?Signature=FtdV3AqfUVr1lpfkgrghHv0Mm%2F0noHLeHLpMIEijO0S39by5LYYMdhhe0TzzDN2uDXFKmDTMJh2LvzcM%2B6FsDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "5742e048938146e0abc82cbbd2049e56",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:c753e6e635330d02c90b800d2d826042",
+          "title": "паспорта сертифікати декларація 95 Дизпаливо (WOG).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/e4bbdfaa1d89454586b622e58a41a32f?Signature=8sZJBJlD96c31UhFAXbFGxOaDtSWK0z3%2BYjH%2BH%2FwfGmgYMPEpBm9nc2AfVG%2Ft5JgR6W%2F2wohlI0dQ092HZqBCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "677c8325a2a04106acf4f318a7f9c991",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:8bf39900be7d2744b2f6d400b18e74c4",
+          "title": "Перелік АЗС CHIPO та WOG у м. Трускавець.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/fb1223cc6956486c8d2b320b3602b4db?Signature=B8O8Ir6Klqe9pU9AXKEt81Kp2%2FMTfCH6jmgFBJKadr2ZUSKT7cJrVjVS5qZJdyQLznHtHlLg7huIpqLwrIgeBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "df70a075d0d143c2a47832bcc9e62cdf",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:3bc363703bb4bdb3ee58f9fa76209337",
+          "title": "Перелік АЗС CHIPO та WOG у м. Трускавець.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/0d6e6e60385040088d887864ed51a157?Signature=gl8I9DFwf6CH603fcmjbo0UlMrlyxtJ2q7F9t0sCwlY6HFZxChSg62vjeuxKSIFtgkiFb857uddM6Rt6I5NECg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "d3b89207ab9048878be5e6e5c9709cd3",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:9467a4cfe4cbd0b5286b1dbc73a6a89c",
+          "title": "Погоджений проект договору.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/6d4e3a0bdd4045798af5dfd24e11d134?Signature=UAz%2BQPNNCLWjt1q3qfcBuBZ2FL%2BFMKR6MklMeTqSGYzga7y8wSanwp9tZt8IA56kZ8g042qEhIHATBmjSVPgBA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "7e9a0815bfca4221b60414b0b36d4a5d",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:4ec39b05c9ebbf552983893d52f230f4",
+          "title": "Погоджений проект договору.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/c70ffc2cb4d347d9ae66cb6c48f4c63a?Signature=EWnAR6lDdpAe3TSnK4vKlKArT18z7SFeJ7bxHB00eOIpl4VpmV5D1mCpAxEfsT%2B4WgLS8JkEL0ZNlr8Ry3ydAA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "2d9498bdbd7c4323a7831b7c4e87d937",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:7895a31ec0566c29094a5a3d3c6518a9",
+          "title": "Протокол Богославец с 01.07.22 (1).pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/bc525e83b04545db9c9af4a235c00cb6?Signature=WapsmNCVMaOxAI4ZlzKGi3xOH8YhgSs0tzxTEbOAaaqQwmBwZkw5Tw%2BgpTwdnrneLBveRm2VQvdYJDiBK10XCw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "c248203ee4bc499db385604abe88b5d9",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:f98d9c4ae6d39272c551911b6fa27b23",
+          "title": "Протокол Богославец с 01.07.22 (1).pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/5a67f35d588c401696db4f6651e7be63?Signature=FFLksM%2BU256sHiegg9lj9bNqxspNh%2FB9FR9G51i3W9eJb8sjdMwMWagfxWndqr%2Blcdtiu67hJ8t%2BgFFnoU5%2BDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "18c14aebf20c4780956d5e12c83c7ab4",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:90f2316a1f74259845c2fcae9e48c369",
+          "title": "Статут ТОВ Укрпетролцентр.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/7351f84b74234007a78071dd830835a9?Signature=EXMvb4UWpLHDpEePQzobgQxpa0CH1sTtPjd5OLzHA%2FjhNKKt%2ByO4bUqYXmh%2FwzywR7XwwZe9C0t8Dc6SU8HjDw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "82fad12f99954e88b6f083afdb39bcdb",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:35d9d4aec4d31d550d8df63339129131",
+          "title": "Статут ТОВ Укрпетролцентр.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/f5de471c062f44f281d7f859fa7aa178?Signature=K1o%2FJX%2Fv0YV%2FGiC%2FXfyZsOKEN5wzvNCaEQnEAgJNtuRwczU5l6vf7dMW0Y%2FufvD9LjXS1GINk6miQ41EufplDQ%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "1f75ddde50ad44558388415f1c615d5c",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:7aae2553811bd13641e02d1f7762ba28",
+          "title": "Цінова пропозиція.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/e069abf86b164e78b448311c4411c390?Signature=42p7R75BBM3yfhwxNxqzR2pkJYEOxxAZOaBoCRFUqtwcJAaGP7yqQ33JNh%2FssWPxDNH8YyrTD4adP64hRo1wDA%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "documentType": "eligibilityDocuments",
+          "id": "e201a192d5c443c5a43c072a58498966",
+          "datePublished": "2022-10-04T21:30:22.436105+03:00",
+          "hash": "md5:915ba5aecd8e57e36cdc88c370fbce86",
+          "title": "Цінова пропозиція.pdf.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/caf61e8bab0c4436b7de664dbb296797?Signature=2YVnS%2Fyy%2BiQ3RHGLCWU0DcDAgmDYmT7k6%2Bty5nHNMlzKjdUuOaVQubROYgMl9JenxfC%2FKc4W0uaY4viLoBlqBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:22.436105+03:00"
+        },
+        {
+          "id": "13cd9a2a08db406986238d7fd3e2a954",
+          "datePublished": "2022-10-04T21:30:57.188016+03:00",
+          "hash": "md5:dac13c651b8b7e01fe8133dc9243ba24",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/8123e73c7f3a4b239f2a39732a2cf009?Signature=NT8HiT3jdGqa75Go%2BhxDgs%2BMVeiC5R6BYXiu3mOBkF%2BC1hYRY8JCGezgCr%2F21f%2FcY7tGCUCm0lcTnwpOjNQ%2FBg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-04T21:30:57.188016+03:00"
+        }
+      ]
+    }
+  ],
+  "awardPeriod": {
+    "startDate": "2022-10-05T00:01:21.032503+03:00",
+    "endDate": "2022-10-11T18:25:17.822602+03:00"
+  },
+  "awards": [
+    {
+      "id": "5008582a072a406f9fd5e40630dcde6b",
+      "status": "active",
+      "date": "2022-10-11T18:25:17.822602+03:00",
+      "value": {
+        "amount": 401880.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true
+      },
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43699122",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\""
+          },
+          "address": {
+            "streetAddress": "02166, місто Київ, ВУЛИЦЯ КУРЧАТОВА, будинок 23, квартира 90",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02166",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "ukrpetrolcentr.tender@gmail.com",
+            "telephone": "380944401884",
+            "name": "Олег"
+          },
+          "scale": "micro"
+        }
+      ],
+      "bid_id": "95e4c15e1c9d4dd9bc13884c0460cd0f",
+      "documents": [
+        {
+          "id": "36d5f32ddcc24a399ed7d538df34eea3",
+          "datePublished": "2022-10-11T18:24:15.303308+03:00",
+          "hash": "md5:26fc09a7fd623dd7a27c341d6e26d989",
+          "title": "протокол переможця №11-10 від 11.10.2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-docs.prozorro.gov.ua/get/12895063e7a0405f8f979dd177322059?Signature=ZmoMSne5zGa2Ami8f9iiYrjLjeIu5jyK7xBnucBBtOP0AaSSNFE3liOu2DMrxz57lUHVuSYnHivFaeE0HFpwBw%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-11T18:24:15.303308+03:00",
+          "author": "tender_owner"
+        },
+        {
+          "id": "0c463ca6b19c48a89c1ca4b54ab02007",
+          "datePublished": "2022-10-11T18:25:17.173992+03:00",
+          "hash": "md5:1f12c9b28e79e7fa98a45824b9596834",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-docs.prozorro.gov.ua/get/7d710e3b74574951bd7e3d86aa1ae0b6?Signature=n%2Bw6SaRsdLy7sOHm1wcd%2F64HUFNZdWDrpn9ZGX920U4CTuGuQacQK%2BRwPb1T71I8zLaR6G65IfIprbC8HpPVDg%3D%3D&KeyID=52462340",
+          "documentOf": "tender",
+          "dateModified": "2022-10-11T18:25:17.173992+03:00",
+          "author": "tender_owner"
+        }
+      ],
+      "title": "Визнаний переможцем",
+      "description": "пропозиція Учасника ТОВАРИСТВА З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\" відповідає вимогам оголошення про проведення спрощеної закупівлі та вимогам до предмету закупівлі, а також потребам Замовника.Прийнято рішення про намір укласти договір з ТзОВ \"УКРПЕТРОЛЦЕНТР\".",
+      "complaintPeriod": {
+        "startDate": "2022-10-11T18:25:17.822602+03:00",
+        "endDate": "2022-10-14T00:00:00+03:00"
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "5abea6f97f6e4155a183706c9dfd13fb",
+      "awardID": "5008582a072a406f9fd5e40630dcde6b",
+      "contractID": "UA-2022-09-26-011330-a-c1",
+      "contractNumber": "УПЦ-405",
+      "status": "active",
+      "period": {
+        "startDate": "2022-10-12T00:00:00+03:00",
+        "endDate": "2022-11-21T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 401880.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": true,
+        "amountNet": 375588.79
+      },
+      "items": [
+        {
+          "id": "e838cacfcfe140c385783071d0bbc00b",
+          "description": "бензин А-95(ДК 021:2015 \n09130000-9 Нафта і дистиляти)",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 3600.0,
+          "deliveryDate": {
+            "endDate": "2022-11-21T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "82200, Львівська обл., місто Трускавець, ВУЛИЦЯ ГЕРОЇВ УПА, будинок 2",
+            "locality": "Трускавець",
+            "region": "Львівська область",
+            "postalCode": "82200",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "f42e71ce0f4c45588901d7a4ff0bb96f",
+          "description": "Дизельне паливо (ДК 021:2015 09130000-9 Нафта і дистиляти)",
+          "classification": {
+            "description": "Нафта і дистиляти",
+            "scheme": "ДК021",
+            "id": "09130000-9"
+          },
+          "unit": {
+            "name": "літр",
+            "code": "LTR"
+          },
+          "quantity": 4000.0,
+          "deliveryDate": {
+            "endDate": "2022-11-21T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "82200, Львівська обл., місто Трускавець, ВУЛИЦЯ ГЕРОЇВ УПА, будинок 2",
+            "locality": "Трускавець",
+            "region": "Львівська область",
+            "postalCode": "82200",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\"",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "43699122",
+            "legalName": "ТОВАРИСТВО З ОБМЕЖЕНОЮ ВІДПОВІДАЛЬНІСТЮ \"УКРПЕТРОЛЦЕНТР\""
+          },
+          "address": {
+            "streetAddress": "02166, місто Київ, ВУЛИЦЯ КУРЧАТОВА, будинок 23, квартира 90",
+            "locality": "Київ",
+            "region": "Київська область",
+            "postalCode": "02166",
+            "countryName": "Україна"
+          },
+          "contactPoint": {
+            "email": "ukrpetrolcentr.tender@gmail.com",
+            "telephone": "380944401884",
+            "name": "Олег"
+          },
+          "scale": "micro"
+        }
+      ],
+      "date": "2022-10-12T19:19:46.554190+03:00",
+      "documents": [
+        {
+          "documentType": "contractSigned",
+          "id": "84c5899cdd9545199cf56896c201766e",
+          "datePublished": "2022-10-12T19:19:15.064254+03:00",
+          "hash": "md5:1fbc30f2ebffeb3ff4fb2b55b9be238c",
+          "title": "договір №УПЦ-405 від 12.10.2022.pdf",
+          "format": "application/pdf",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/022327d665284dffb1579eb52cdef92a/contracts/5abea6f97f6e4155a183706c9dfd13fb/documents/84c5899cdd9545199cf56896c201766e?download=ccbf032f2c1045c8a1ed6f85c60cfd1f",
+          "documentOf": "tender",
+          "dateModified": "2022-10-12T19:19:15.064254+03:00"
+        },
+        {
+          "id": "aa61295eb7cb4b458a03752dde886cc2",
+          "datePublished": "2022-10-12T19:19:45.925354+03:00",
+          "hash": "md5:1e71431f734eee0a6e22c9a905241db5",
+          "title": "sign.p7s",
+          "format": "application/pkcs7-signature",
+          "url": "https://public-api.prozorro.gov.ua/api/2.5/tenders/022327d665284dffb1579eb52cdef92a/contracts/5abea6f97f6e4155a183706c9dfd13fb/documents/aa61295eb7cb4b458a03752dde886cc2?download=df40229c78a74708a54d6e1f1791c353",
+          "documentOf": "tender",
+          "dateModified": "2022-10-12T19:19:45.925354+03:00"
+        }
+      ],
+      "dateSigned": "2022-10-12T00:00:00+03:00"
+    }
+  ],
+  "id": "022327d665284dffb1579eb52cdef92a"
+}
