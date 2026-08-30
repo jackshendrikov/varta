@@ -30,11 +30,12 @@ MAX_RETRIES: Final[int] = 4
 RETRY_STATUSES: Final[frozenset[int]] = frozenset({429, 500, 502, 503, 504})
 
 SEED: Final[int] = 42
-PER_CELL: Final[int] = 2
-FUEL_QUOTA: Final[int] = 8
+PER_CELL: Final[int] = 3
+FUEL_QUOTA: Final[int] = 12
 FUEL_PREFIX: Final[str] = "0913"
 MONITORINGS_PER_STATUS: Final[int] = 2
 MONITORING_PAGES: Final[int] = 3
+MONITORING_CENSUS_PAGES: Final[int] = 400
 MONITORING_PAGE_SIZE: Final[int] = 1000
 
 REGIMES: Final[tuple[tuple[str, str, str], ...]] = (
@@ -196,9 +197,39 @@ def _fetch_tenders(client: httpx.Client, plan: list[dict[str, str]], out_dir: Pa
     return records
 
 
+def _census_monitorings(client: httpx.Client) -> dict[str, int]:
+    """Рахує розподіл статусів по всій стрічці моніторингів для чисел у документах."""
+    params: dict[str, Any] = {"limit": MONITORING_PAGE_SIZE, "descending": 1, "opt_fields": "status"}
+    counts: dict[str, int] = {}
+    total = 0
+
+    for page in range(MONITORING_CENSUS_PAGES):
+        payload = _request_json(client, f"{AUDIT_URL}/monitorings", params)
+        batch = payload.get("data", []) if payload else []
+        if not batch:
+            break
+
+        for entry in batch:
+            status = entry.get("status", "unknown")
+            counts[status] = counts.get(status, 0) + 1
+        total += len(batch)
+        if page % 20 == 0:
+            print(f"\tперепис: {total:,}")
+
+        next_page = payload.get("next_page", {})
+        if "offset" not in next_page:
+            break
+        params = {**params, "offset": next_page["offset"]}
+
+    print(f"\tперепис завершено: {total:,}")
+    return counts
+
+
 def _fetch_monitorings(client: httpx.Client, out_dir: Path) -> list[str]:
     """Зберігає по кілька моніторингів на кожен наявний статус."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    for stale in out_dir.glob("*.json"):  # склад стрічки змінюється між прогонами
+        stale.unlink()
     params: dict[str, Any] = {
         "limit": MONITORING_PAGE_SIZE,
         "descending": 1,
@@ -242,6 +273,7 @@ def main() -> int:
     """Будує план, завантажує фікстури й записує маніфест."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-monitorings", action="store_true")
+    parser.add_argument("--skip-census", action="store_true")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent.parent
@@ -260,6 +292,7 @@ def main() -> int:
     with httpx.Client(timeout=REQUEST_TIMEOUT, headers=headers) as client:
         records = _fetch_tenders(client, plan, root / TENDERS_DIR)
         monitorings = [] if args.skip_monitorings else _fetch_monitorings(client, root / MONITORINGS_DIR)
+        census: dict[str, int] = {} if args.skip_census else _census_monitorings(client)
 
     missing = sum(1 for record in records if not record["found"])
     (root / MANIFEST_FILE).write_text(
@@ -270,6 +303,7 @@ def main() -> int:
                 "tenders_requested": len(records),
                 "tenders_missing": missing,
                 "monitorings": monitorings,
+                "monitoring_census": census,
                 "items": records,
             },
             ensure_ascii=False,
@@ -280,6 +314,8 @@ def main() -> int:
 
     print(f"\nПроцедур збережено: {len(records) - missing}, недоступних: {missing}")
     print(f"Моніторингів: {len(monitorings)}")
+    if census:
+        print(f"Перепис моніторингів: {sum(census.values()):,}")
     print(f"Маніфест: {MANIFEST_FILE}")
     return 0
 

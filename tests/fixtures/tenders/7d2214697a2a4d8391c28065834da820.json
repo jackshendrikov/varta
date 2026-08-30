@@ -1,0 +1,254 @@
+{
+  "description": "",
+  "plans": [
+    {
+      "id": "ae6d432c4d044d0ab6e1604d77026593"
+    }
+  ],
+  "date": "2023-09-26T14:15:55.995234+03:00",
+  "dateModified": "2023-09-26T14:15:55.995234+03:00",
+  "dateCreated": "2023-09-26T14:15:16.745721+03:00",
+  "tenderID": "UA-2023-09-26-008763-a",
+  "documents": [
+    {
+      "documentType": "notice",
+      "description": "SHA1:f834c6ee5da9f50ba0c1ea98f567e605a2d3cd26;SHA2-384:c6d5aab839d5aff122e890f4ffef146d444f1519bb8f20a60f5a83cdb34ff670338d86fdd64c6ab131294ca7a46db48a;Antivirus: ESET Antivirus",
+      "relatedItem": "7d2214697a2a4d8391c28065834da820",
+      "id": "67d7425e77b449b7ab4c7fe4f200d521",
+      "datePublished": "2023-09-26T14:15:47.783265+03:00",
+      "hash": "md5:7a9caf76f03df589ef62a7298e43bb4a",
+      "title": "sign.p7s",
+      "format": "application/pkcs7-signature",
+      "url": "https://public-docs.prozorro.gov.ua/get/af7f6553145649ae86c7dfb20b0ffdff?Signature=vw%2FDtjaPd2tFZEhF2mtHFsJZMj6hz1N7EFKmq8%2FhJ77c%2FQbvsEP2Y%2FXVSwx0y6ZvqcUSBQV9qo5bTpn%2FvE6IAQ%3D%3D&KeyID=52462340",
+      "documentOf": "tender",
+      "dateModified": "2023-09-26T14:15:47.877522+03:00",
+      "author": "tender_owner",
+      "language": "uk"
+    }
+  ],
+  "owner": "prom.ua",
+  "title": "Чай, какао",
+  "mainProcurementCategory": "goods",
+  "procurementMethodType": "reporting",
+  "procuringEntity": {
+    "name": "ВЕРНИГОРОДОЦЬКИЙ ЛІЦЕЙ ГЛУХОВЕЦЬКОЇ СЕЛИЩНОЇ РАДИ",
+    "identifier": {
+      "scheme": "UA-EDR",
+      "id": "24900915",
+      "legalName": "ВЕРНИГОРОДОЦЬКИЙ ЛІЦЕЙ ГЛУХОВЕЦЬКОЇ СЕЛИЩНОЇ РАДИ"
+    },
+    "address": {
+      "streetAddress": "ВУЛИЦЯ ШКІЛЬНА, будинок 20 Б",
+      "locality": "село Вернигородок",
+      "region": "Вінницька область",
+      "postalCode": "22125",
+      "countryName": "Україна"
+    },
+    "contactPoint": {
+      "email": "vernigorodok2015@ukr.net",
+      "telephone": "+380964420706",
+      "name": "Альона Петрова"
+    },
+    "kind": "general"
+  },
+  "items": [
+    {
+      "id": "dfbc04ac55bd4a03a56e8f02c9c0128b",
+      "description": "Чай",
+      "classification": {
+        "description": "Кава, чай та супутня продукція",
+        "scheme": "ДК021",
+        "id": "15860000-4"
+      },
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 2.0,
+      "deliveryDate": {
+        "startDate": "2023-09-25T00:00:00+03:00",
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Шкільна 20б",
+        "locality": "Вернигородок",
+        "region": "Вінницька область",
+        "postalCode": "22125",
+        "countryName": "Україна"
+      }
+    },
+    {
+      "id": "aae47f71ba5b4d8585ea9a484e9a2774",
+      "description": "Какао",
+      "classification": {
+        "description": "Кава, чай та супутня продукція",
+        "scheme": "ДК021",
+        "id": "15860000-4"
+      },
+      "unit": {
+        "name": "кілограм",
+        "code": "KGM"
+      },
+      "quantity": 1.0,
+      "deliveryDate": {
+        "startDate": "2023-09-25T00:00:00+03:00",
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "deliveryAddress": {
+        "streetAddress": "Шкільна 20б",
+        "locality": "Вернигородок",
+        "region": "Вінницька область",
+        "postalCode": "22125",
+        "countryName": "Україна"
+      }
+    }
+  ],
+  "value": {
+    "amount": 1902.0,
+    "currency": "UAH",
+    "valueAddedTaxIncluded": false
+  },
+  "procurementMethod": "limited",
+  "status": "complete",
+  "awards": [
+    {
+      "id": "2ac69c0fc225425189e9b470ca3a7067",
+      "status": "active",
+      "date": "2023-09-26T14:15:48.192707+03:00",
+      "suppliers": [
+        {
+          "name": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3136504240",
+            "legalName": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ А. ШЕПТИЦЬКОГО будинок 10",
+            "locality": "місто Козятин(пн)",
+            "region": "Вінницька область",
+            "postalCode": "22100",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "8300505",
+            "name": ""
+          }
+        }
+      ],
+      "value": {
+        "amount": 1902.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false
+      },
+      "qualified": true
+    }
+  ],
+  "contracts": [
+    {
+      "id": "38dd023025654ab3ad1d9cf608242302",
+      "awardID": "2ac69c0fc225425189e9b470ca3a7067",
+      "contractID": "UA-2023-09-26-008763-a-c1",
+      "contractNumber": "48",
+      "status": "active",
+      "period": {
+        "startDate": "2023-09-25T00:00:00+03:00",
+        "endDate": "2023-12-31T00:00:00+02:00"
+      },
+      "value": {
+        "amount": 1902.0,
+        "currency": "UAH",
+        "valueAddedTaxIncluded": false,
+        "amountNet": 1902.0
+      },
+      "items": [
+        {
+          "id": "dfbc04ac55bd4a03a56e8f02c9c0128b",
+          "description": "Чай",
+          "classification": {
+            "description": "Кава, чай та супутня продукція",
+            "scheme": "ДК021",
+            "id": "15860000-4"
+          },
+          "unit": {
+            "name": "кілограм",
+            "value": {
+              "amount": 731.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "KGM"
+          },
+          "quantity": 2.0,
+          "deliveryDate": {
+            "startDate": "2023-09-25T00:00:00+03:00",
+            "endDate": "2023-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Шкільна 20б",
+            "locality": "Вернигородок",
+            "region": "Вінницька область",
+            "postalCode": "22125",
+            "countryName": "Україна"
+          }
+        },
+        {
+          "id": "aae47f71ba5b4d8585ea9a484e9a2774",
+          "description": "Какао",
+          "classification": {
+            "description": "Кава, чай та супутня продукція",
+            "scheme": "ДК021",
+            "id": "15860000-4"
+          },
+          "unit": {
+            "name": "кілограм",
+            "value": {
+              "amount": 440.0,
+              "currency": "UAH",
+              "valueAddedTaxIncluded": false
+            },
+            "code": "KGM"
+          },
+          "quantity": 1.0,
+          "deliveryDate": {
+            "startDate": "2023-09-25T00:00:00+03:00",
+            "endDate": "2023-12-31T00:00:00+02:00"
+          },
+          "deliveryAddress": {
+            "streetAddress": "Шкільна 20б",
+            "locality": "Вернигородок",
+            "region": "Вінницька область",
+            "postalCode": "22125",
+            "countryName": "Україна"
+          }
+        }
+      ],
+      "date": "2023-09-26T14:15:55.995234+03:00",
+      "dateSigned": "2023-09-25T14:14:00+03:00",
+      "suppliers": [
+        {
+          "name": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА",
+          "identifier": {
+            "scheme": "UA-EDR",
+            "id": "3136504240",
+            "legalName": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА"
+          },
+          "address": {
+            "streetAddress": "ВУЛИЦЯ А. ШЕПТИЦЬКОГО будинок 10",
+            "locality": "місто Козятин(пн)",
+            "region": "Вінницька область",
+            "postalCode": "22100",
+            "countryName": "Україна"
+          },
+          "scale": "sme",
+          "contactPoint": {
+            "telephone": "8300505",
+            "name": ""
+          }
+        }
+      ]
+    }
+  ],
+  "id": "7d2214697a2a4d8391c28065834da820"
+}
