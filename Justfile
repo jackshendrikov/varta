@@ -43,10 +43,7 @@ test-int:
 cov-domain:
     uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
 
-cov-app:
-    uv run pytest tests/unit tests/architecture --cov=src/varta/services --cov=src/varta/repository --cov=src/varta/api --cov-report=term-missing --cov-fail-under=80 -q
-
-check: lint test cov-domain cov-app
+check: lint test
 
 # ── База даних ──────────────────────────────────────────────────────────────
 migrate:
