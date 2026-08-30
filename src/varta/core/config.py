@@ -1,0 +1,104 @@
+from datetime import date
+from functools import lru_cache
+from pathlib import Path
+from typing import Annotated, Literal
+
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from pydantic_settings.exceptions import SettingsError
+
+from varta.core.exceptions import ConfigError
+
+LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+LogFormat = Literal["json", "console"]
+
+_ENV_FILE = ".env"
+
+
+class _BaseEnvSettings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=_ENV_FILE, extra="ignore")
+
+
+class DbSettings(_BaseEnvSettings):
+    model_config = SettingsConfigDict(env_prefix="POSTGRES_")
+
+    user: str
+    password: SecretStr
+    db: str
+    host: str
+    port: int
+
+
+class ProzorroSettings(_BaseEnvSettings):
+    model_config = SettingsConfigDict(env_prefix="PROZORRO_")
+
+    base_url: str
+    audit_base_url: str
+    rps: int
+    concurrency: int
+    timeout_s: int
+    max_retries: int
+
+
+class PathSettings(_BaseEnvSettings):
+    model_config = SettingsConfigDict(env_prefix="")
+
+    data_dir: Path
+    kaggle_dir: Path
+    raw_api_dir: Path
+    reports_dir: Path
+
+
+class PipelineSettings(_BaseEnvSettings):
+    model_config = SettingsConfigDict(env_prefix="")
+
+    verification_sample_size: int
+    pipeline_seed: int
+    copy_batch_size: int
+    pipeline_train_start: date
+    pipeline_train_end: date
+    pipeline_test_year: int
+
+    @model_validator(mode="after")
+    def _check_windows(self) -> "PipelineSettings":
+        if self.pipeline_train_start >= self.pipeline_train_end:
+            raise ValueError("pipeline_train_start має передувати pipeline_train_end")
+        # Тренувальне вікно не має накривати тестовий рік
+        if self.pipeline_train_end >= date(self.pipeline_test_year, 1, 1):
+            raise ValueError("pipeline_train_end має передувати початку pipeline_test_year")
+        return self
+
+
+class Settings(_BaseEnvSettings):
+    model_config = SettingsConfigDict(env_prefix="")
+
+    db: DbSettings = Field(default_factory=DbSettings)
+    prozorro: ProzorroSettings = Field(default_factory=ProzorroSettings)
+    paths: PathSettings = Field(default_factory=PathSettings)
+    pipeline: PipelineSettings = Field(default_factory=PipelineSettings)
+
+    log_level: LogLevel
+    log_format: LogFormat
+    api_cors_origins: Annotated[list[str], NoDecode]
+
+    @field_validator("api_cors_origins", mode="before")
+    @classmethod
+    def _split_origins(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    try:
+        return Settings()
+    except ValidationError as exc:
+        # У повідомлення йдуть лише імена полів і тексти валідаторів: вміст .env містить чутливі дані
+        parts: list[str] = []
+        for error in exc.errors():
+            loc = ".".join(str(part) for part in error["loc"])
+            parts.append(loc or error["msg"])
+        raise ConfigError(f"некоректна конфігурація: {', '.join(parts)}") from exc
+    except SettingsError as exc:
+        raise ConfigError("некоректна конфігурація: не вдалося розібрати значення секції") from exc
