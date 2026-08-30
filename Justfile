@@ -41,6 +41,12 @@ test-int:
     uv run pytest tests/integration -q -m integration
 
 cov-domain:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "$(find src/varta/domain -name '*.py' ! -name '__init__.py' | head -1)" ]; then
+        echo "cov-domain: no domain modules yet, gate skipped"
+        exit 0
+    fi
     uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
 
 check: lint test cov-domain
