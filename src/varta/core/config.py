@@ -40,6 +40,7 @@ class ProzorroSettings(_BaseEnvSettings):
     timeout_s: int = Field(gt=0)
     connect_timeout_s: int = Field(gt=0)
     max_retries: int = Field(gt=0)
+    census_since: date = date(2022, 1, 1)
 
 
 class PathSettings(_BaseEnvSettings):
@@ -48,6 +49,7 @@ class PathSettings(_BaseEnvSettings):
     data_dir: Path
     kaggle_dir: Path
     raw_api_dir: Path
+    bronze_dir: Path
     reports_dir: Path
 
 
