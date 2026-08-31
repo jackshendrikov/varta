@@ -34,10 +34,12 @@ class ProzorroSettings(_BaseEnvSettings):
 
     base_url: str
     audit_base_url: str
-    rps: int
-    concurrency: int
-    timeout_s: int
-    max_retries: int
+    user_agent: str
+    rps: int = Field(gt=0)
+    concurrency: int = Field(gt=0)
+    timeout_s: int = Field(gt=0)
+    connect_timeout_s: int = Field(gt=0)
+    max_retries: int = Field(gt=0)
 
 
 class PathSettings(_BaseEnvSettings):
