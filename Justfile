@@ -85,6 +85,12 @@ crawl-enrich:
 crawl-status:
     uv run varta crawl status
 
+census:
+    uv run varta crawl census
+
+census-gap frame="data/bronze/tenders.parquet":
+    uv run varta crawl census --frame {{frame}}
+
 # ── Конвеєр ─────────────────────────────────────────────────────────────────
 bronze:
     uv run varta etl bronze

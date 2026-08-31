@@ -24,12 +24,12 @@ _log = structlog.get_logger("varta.prozorro")
 
 
 def _is_retryable_status(status_code: int) -> bool:
-    """Перевіряє, чи потрібно повторити запит для статусу."""
+    """Чи є HTTP-статус підставою для повтору запиту."""
     return status_code == _TOO_MANY_REQUESTS or status_code >= _SERVER_ERROR_MIN
 
 
 class _RetryableStatusError(Exception):
-    """Представляє HTTP-статус, для якого потрібен повтор."""
+    """Виняток для HTTP-статусів, що потребують повтору."""
 
     def __init__(self, status_code: int, retry_after: float | None) -> None:
         super().__init__(f"retryable status {status_code}")
@@ -38,7 +38,7 @@ class _RetryableStatusError(Exception):
 
 
 class _RateLimiter:
-    """Обмежує частоту запитів до заданого значення RPS."""
+    """Обмежує частоту запитів до заданого RPS."""
 
     def __init__(self, rps: int) -> None:
         self._min_interval = 1.0 / rps
@@ -46,19 +46,17 @@ class _RateLimiter:
         self._next_allowed = 0.0
 
     async def acquire(self) -> None:
-        """Очікує дозволу на виконання наступного запиту."""
+        """Очікує дозволу на наступний запит згідно з RPS."""
         async with self._lock:
             now = time.monotonic()
             wait = self._next_allowed - now
             if wait > 0:
                 await asyncio.sleep(wait)
-                self._next_allowed += self._min_interval
-            else:
-                self._next_allowed = now + self._min_interval
+            self._next_allowed = max(now, self._next_allowed) + self._min_interval
 
 
 def _parse_retry_after(value: str | None) -> float | None:
-    """Перетворює Retry-After у невід’ємну кількість секунд."""
+    """Перетворює заголовок Retry-After у секунди очікування."""
     if value is None:
         return None
     try:
@@ -69,7 +67,7 @@ def _parse_retry_after(value: str | None) -> float | None:
 
 
 class ProzorroClient:
-    """Надає асинхронний доступ до Prozorro API з повторами та лімітом."""
+    """Асинхронний клієнт Prozorro API з повторами, лімітом RPS і concurrency."""
 
     def __init__(
         self,
@@ -90,7 +88,7 @@ class ProzorroClient:
         self._backoff = wait_exponential_jitter(initial=_BACKOFF_INITIAL_S, max=_BACKOFF_MAX_S)
 
     async def __aenter__(self) -> Self:
-        """Повертає клієнт для використання в async-контексті."""
+        """Входить у async-контекст клієнта."""
         return self
 
     async def __aexit__(
@@ -99,11 +97,11 @@ class ProzorroClient:
         exc: BaseException | None,
         tb: TracebackType | None,
     ) -> None:
-        """Закриває HTTP-клієнт після завершення контексту."""
+        """Закриває HTTP-клієнт при виході з контексту."""
         await self._http.aclose()
 
     async def get_tender(self, tender_id: str) -> RawTender:
-        """Отримує тендер за ID або повертає результат із NOT_FOUND."""
+        """Отримує тендер за ID або повертає заглушку для NOT_FOUND."""
         try:
             response = await self._request("GET", f"/tenders/{tender_id}")
         except RetryError as exc:
@@ -132,7 +130,28 @@ class ProzorroClient:
             fetched_at=fetched_at,
         )
 
-    async def _request(self, method: str, url: str) -> httpx.Response:
+    async def get_feed_page(self, params: dict[str, str]) -> dict[str, Any]:
+        """Отримує одну сторінку стрічки змін `/tenders`."""
+        try:
+            response = await self._request("GET", "/tenders", params=params)
+        except RetryError as exc:
+            last = exc.last_attempt.exception()
+            cause = f"HTTP {last.status_code}" if isinstance(last, _RetryableStatusError) else type(last).__name__
+            _log.warning("prozorro.feed_failed", attempts=self._max_retries, cause=cause)
+            raise ProzorroRequestError(f"стрічка: спроби вичерпано ({cause})") from exc
+
+        if response.status_code != HTTPStatus.OK:
+            raise ProzorroRequestError(f"стрічка: несподіваний код {response.status_code}")
+
+        try:
+            payload: dict[str, Any] = response.json()
+        except ValueError as exc:
+            raise SchemaError("стрічка: відповідь не є JSON") from exc
+        if "data" not in payload:
+            raise SchemaError("стрічка: у відповіді немає ключа 'data'")
+        return payload
+
+    async def _request(self, method: str, url: str, *, params: dict[str, str] | None = None) -> httpx.Response:
         """Виконує HTTP-запит із повторами та експоненційною затримкою."""
         retrying = AsyncRetrying(
             sleep=self._sleep,
@@ -141,20 +160,19 @@ class ProzorroClient:
             retry=retry_if_exception_type((_RetryableStatusError, httpx.TransportError)),
             reraise=False,
         )
-        return await retrying(self._send, method, url)
+        return await retrying(self._send, method, url, params=params)
 
-    async def _send(self, method: str, url: str) -> httpx.Response:
-        """Відправляє один запит із дотриманням ліміту та concurrency."""
+    async def _send(self, method: str, url: str, params: dict[str, str] | None = None) -> httpx.Response:
+        """Відправляє один запит із дотриманням ліміту RPS і concurrency."""
         async with self._semaphore:
             await self._limiter.acquire()
-            response = await self._http.request(method, url)
-
-        if _is_retryable_status(response.status_code):
-            raise _RetryableStatusError(
-                response.status_code,
-                _parse_retry_after(response.headers.get("Retry-After")),
-            )
-        return response
+            response = await self._http.request(method, url, params=params)
+            if _is_retryable_status(response.status_code):
+                raise _RetryableStatusError(
+                    response.status_code,
+                    _parse_retry_after(response.headers.get("Retry-After")),
+                )
+            return response
 
     def _wait(self, retry_state: RetryCallState) -> float:
         """Обчислює затримку перед наступною спробою запиту."""

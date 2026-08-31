@@ -260,6 +260,38 @@ async def test_get_tender_when_200_but_not_json_then_raises_schema_error() -> No
     assert route.call_count == 1
 
 
+@respx.mock
+async def test_get_feed_page_when_params_given_then_forwarded_as_query() -> None:
+    route = respx.get(f"{_BASE_URL}/tenders").mock(
+        return_value=httpx.Response(200, json={"data": [], "next_page": {"offset": "x"}})
+    )
+
+    async with ProzorroClient(_settings()) as client:
+        await client.get_feed_page({"descending": "1", "limit": "1000", "opt_fields": "tenderID"})
+
+    sent = route.calls.last.request.url
+    assert sent.params["descending"] == "1"
+    assert sent.params["limit"] == "1000"
+    assert sent.params["opt_fields"] == "tenderID"
+
+
+@respx.mock
+async def test_get_feed_page_when_base_url_has_api_prefix_then_no_path_doubling() -> None:
+    base = "https://public-api.prozorro.gov.ua/api/2.5"
+    opaque = "2025-03-14T10:22:31.123456|abc123"
+    route = respx.get(f"{base}/tenders").mock(
+        return_value=httpx.Response(200, json={"data": [], "next_page": {"offset": "y"}})
+    )
+
+    async with ProzorroClient(_settings(base_url=base)) as client:
+        await client.get_feed_page({"descending": "1", "offset": opaque})
+
+    sent = route.calls.last.request.url
+    assert sent.path == "/api/2.5/tenders"
+    assert "/api/2.5/api/2.5/" not in str(sent)
+    assert sent.params["offset"] == opaque
+
+
 async def test_client_when_built_then_timeouts_taken_from_settings() -> None:
     async with ProzorroClient(_settings(timeout_s=30, connect_timeout_s=10)) as client:
         timeout = client._http.timeout
@@ -289,7 +321,7 @@ async def test_client_when_api_recovers_from_slowdown_then_rate_stays_under_rps(
         nonlocal calls
         starts.append(time.monotonic())
         calls += 1
-        # Перші виклики повільні (деградація API), решта — миттєві (відновлення)
+        # Перші виклики повільні (деградація API), решта - миттєві (відновлення)
         await asyncio.sleep(0.5 if calls <= 6 else 0.0)
         return httpx.Response(200, json={"data": {}})
 
