@@ -10,6 +10,10 @@ class IngestError(VartaError):
     """Помилка на етапі завантаження/збору даних."""
 
 
+class ProzorroRequestError(IngestError):
+    """Запит до Prozorro API не вдався після вичерпання спроб."""
+
+
 class SchemaError(VartaError):
     """Помилка валідації структури або типів даних."""
 
