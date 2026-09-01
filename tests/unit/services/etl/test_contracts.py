@@ -1,0 +1,287 @@
+from datetime import UTC, datetime
+
+import polars as pl
+import pytest
+
+from varta.core.exceptions import SchemaError
+from varta.services.etl.bronze import BRONZE_SCHEMA
+from varta.services.etl.contracts import BRONZE_CONTRACT, ColumnRule, LayerContract, validate_layer
+
+_VALID_ROW: dict[str, object] = {
+    "tender_id": "aaaa0000000000000000000000000001",
+    "ocid": "ocds-be6bcu-aaaa0000000000000000000000000001",
+    "published_date": datetime(2023, 5, 15, tzinfo=UTC),
+    "year": 2023,
+    "procurement_method": "open",
+    "main_procurement_category": "goods",
+    "currency": "UAH",
+    "main_cpv_2_digit": "09",
+    "main_cpv_4_digit": "0913",
+    "buyer_id": "12345678",
+    "procuring_entity_id": "12345678",
+    "supplier_id": "0123456789",
+    "tender_value": 5_000_000,
+    "award_value": 4_800_000,
+    "award_value_total": 4_800_000,
+    "award_value_max": 4_800_000,
+    "award_value_min": 4_800_000,
+    "award_value_mean": 4_800_000,
+    "award_value_std": 0,
+}
+
+
+_SCHEMA_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
+    "tender_id": pl.String,
+    "ocid": pl.String,
+    "procurement_method": pl.String,
+    "main_procurement_category": pl.String,
+    "currency": pl.String,
+    "main_cpv_2_digit": pl.String,
+    "main_cpv_4_digit": pl.String,
+    "buyer_id": pl.String,
+    "procuring_entity_id": pl.String,
+    "supplier_id": pl.String,
+    "year": pl.Int64,
+    "tender_value": pl.Int64,
+    "award_value": pl.Int64,
+    "award_value_total": pl.Int64,
+    "award_value_max": pl.Int64,
+    "award_value_min": pl.Int64,
+    "award_value_mean": pl.Int64,
+    "award_value_std": pl.Int64,
+}
+
+
+def _frame(**overrides: object) -> pl.DataFrame:
+    """Один валідний рядок bronze із точковими замінами для перевірки конкретного правила."""
+    row = _VALID_ROW | overrides
+    return pl.DataFrame([row], schema_overrides=_SCHEMA_OVERRIDES)
+
+
+def test_bronze_contract_when_columns_checked_then_subset_of_bronze_schema() -> None:
+    # Assert: контракт не повинен розійтися з реальною схемою bronze (перейменована колонка тут - падає одразу)
+    assert {rule.column for rule in BRONZE_CONTRACT.rules} <= set(BRONZE_SCHEMA) | {"id"}
+
+
+def test_validate_layer_when_all_rules_satisfied_then_no_violations() -> None:
+    # Arrange
+    frame = _frame()
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+    assert report.total_rows == 1
+    assert len(report.rules_checked) > 0
+    assert report.as_metrics()["passed"] is True
+
+
+def test_validate_layer_when_required_column_null_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(tender_id=None)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_id"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_column_missing_then_schema_error() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("nope"),))
+    frame = pl.DataFrame({"tender_value": [1]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="nope"):
+        validate_layer(contract, frame)
+
+
+def test_validate_layer_when_dtype_mismatch_then_schema_error() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("tender_value", dtype=pl.Int64),))
+    frame = pl.DataFrame({"tender_value": [1.5]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_value"):
+        validate_layer(contract, frame)
+
+
+def test_validate_layer_when_cpv2_not_two_digits_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(main_cpv_2_digit="9")
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="main_cpv_2_digit"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_cpv4_non_numeric_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(main_cpv_4_digit="09AB")
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="main_cpv_4_digit"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_cpv_column_null_then_regex_not_checked() -> None:
+    # Arrange
+    frame = _frame(main_cpv_2_digit=None)
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_validate_layer_when_supplier_id_foreign_scheme_then_allowed() -> None:
+    # Arrange: реальні дані містять недокументовані іноземні схеми ("GB-COH ..."), формат не обмежується
+    frame = _frame(buyer_id="GB-COH 26522204", procuring_entity_id="GB-COH 26522204", supplier_id="UA-FIN 3144924")
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_validate_layer_when_tender_value_negative_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(tender_value=-1)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_value"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_tender_value_zero_then_allowed() -> None:
+    # Arrange
+    frame = _frame(tender_value=0)
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_validate_layer_when_published_date_year_below_2022_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(published_date=datetime(2021, 12, 31, tzinfo=UTC))
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="published_date"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_published_date_year_above_2025_then_schema_error() -> None:
+    # Arrange
+    frame = _frame(published_date=datetime(2026, 1, 1, tzinfo=UTC))
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="published_date"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_year_column_diverges_from_published_date_then_range_uses_date() -> None:
+    # Arrange: колонка year і фактична дата можуть розходитись у сирих даних (незалежні поля CSV)
+    frame = _frame(year=2021, published_date=datetime(2023, 5, 15, tzinfo=UTC))
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert: рядок не фатальний саме тому, що діапазон перевіряється по published_date, а не по year
+    assert report.violations == ()
+
+
+def test_validate_layer_when_price_change_amount_negative_then_allowed() -> None:
+    # Arrange: знак ціни delta ("price_change_amount") - легітимна знижка, контрактом не обмежується
+    frame = _frame().with_columns(pl.lit(-2000).alias("price_change_amount"))
+
+    # Act
+    report = validate_layer(BRONZE_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_validate_layer_when_two_rules_violated_then_both_reported() -> None:
+    # Arrange: одночасне порушення двох різних правил має накопичуватись у звіті, а не гасити одне одне
+    frame = _frame(tender_id=None, tender_value=-1)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_id.*tender_value|tender_value.*tender_id"):
+        validate_layer(BRONZE_CONTRACT, frame)
+
+
+def test_validate_layer_when_violation_within_tolerance_then_reported_not_raised() -> None:
+    # Arrange: 1 зіпсований рядок із 10 при допуску 20% - не фатально, але видно у звіті
+    contract = LayerContract(name="test", rules=(ColumnRule("tender_value", min_value=0, max_violation_fraction=0.2),))
+    frame = pl.DataFrame({"tender_value": [1, 2, 3, 4, 5, 6, 7, 8, 9, -1]})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert len(report.violations) == 1
+    assert report.violations[0].count == 1
+    assert report.violations[0].fraction == pytest.approx(0.1)
+    assert report.as_metrics()["passed"] is True
+
+
+def test_validate_layer_when_violation_exceeds_tolerance_then_schema_error() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("tender_value", min_value=0, max_violation_fraction=0.05),))
+    frame = pl.DataFrame({"tender_value": [1, 2, 3, 4, 5, 6, 7, 8, 9, -1]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_value"):
+        validate_layer(contract, frame)
+
+
+def test_validate_layer_when_null_violation_within_tolerance_then_reported_not_raised() -> None:
+    # Arrange
+    contract = LayerContract(
+        name="test", rules=(ColumnRule("tender_value", nullable=False, max_violation_fraction=0.5),)
+    )
+    frame = pl.DataFrame({"tender_value": [1, None, 3, 4]})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert report.violations[0].kind == "null"
+    assert report.as_metrics()["passed"] is True
+
+
+def test_validate_layer_when_regex_violation_within_tolerance_then_reported_not_raised() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("code", regex=r"^\d{2}$", max_violation_fraction=0.5),))
+    frame = pl.DataFrame({"code": ["09", "9", "12", "13"]})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert report.violations[0].kind == "regex"
+    assert report.as_metrics()["passed"] is True
+
+
+def test_column_rule_when_regex_and_range_combined_then_value_error() -> None:
+    # Act / Assert
+    with pytest.raises(ValueError, match="regex"):
+        ColumnRule("x", regex=r"^\d+$", min_value=0)
+
+
+def test_validate_layer_when_empty_frame_then_no_violations() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("tender_value", nullable=False, min_value=0),))
+    frame = pl.DataFrame({"tender_value": pl.Series([], dtype=pl.Int64)})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert report.total_rows == 0
+    assert report.violations == ()
