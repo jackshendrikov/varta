@@ -16,13 +16,14 @@ from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 
 from varta.cli._common import not_implemented
-from varta.core.config import ProzorroSettings, Settings
+from varta.core.config import PipelineSettings, ProzorroSettings, Settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
 from varta.services.prozorro.feed_census import FeedCensus, summarise
 from varta.services.prozorro.progress import ProgressStore
+from varta.services.prozorro.sampling import SamplingPlan, build_verification_plan
 
 app = typer.Typer(no_args_is_help=True, help="Збір даних із Prozorro API")
 
@@ -32,10 +33,46 @@ class Plan(enum.StrEnum):
     enrichment = "enrichment"
 
 
+@pipeline_step("plan-verification")
+def _plan_verification(
+    frame_paths: list[Path], thresholds_path: Path, pipeline: PipelineSettings, plan_path: Path, design_path: Path
+) -> SamplingPlan:
+    """Виконує крок побудови плану стратифікованої вибірки."""
+    return build_verification_plan(frame_paths, thresholds_path, pipeline, plan_path, design_path)
+
+
 @app.command("plan-verification")
-def plan_verification() -> None:
-    """Побудувати план стратифікованої вибірки для верифікації."""
-    not_implemented("crawl plan-verification")
+def plan_verification(
+    ctx: typer.Context,
+    frame_dir: Annotated[
+        Path | None, typer.Option("--frame-dir", help="каталог із tenders_*.csv замість data/raw/kaggle")
+    ] = None,
+) -> None:
+    """Будує план стратифікованої вибірки для верифікації каркаса."""
+    settings: Settings = ctx.obj
+    source_dir = frame_dir if frame_dir is not None else settings.paths.kaggle_dir
+    frame_paths = sorted(source_dir.glob("tenders_*.csv"))
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    plan_path = settings.paths.raw_api_dir / Plan.verification.value / "plan.jsonl"
+    design_path = settings.paths.reports_dir / "tables" / "sampling_design.md"
+
+    if not frame_paths:
+        typer.echo(f"Каркас вибірки не знайдено: {source_dir}/tenders_*.csv", err=True)
+        raise typer.Exit(1)
+
+    try:
+        plan = _plan_verification(frame_paths, thresholds_path, settings.pipeline, plan_path, design_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    typer.echo(
+        f"План верифікації: {len(plan.tender_ids)} процедур у {len(plan.strata)} стратах "
+        f"із каркаса на {plan.frame_rows}; виключено не в гривні {plan.excluded_non_uah} "
+        f"({plan.non_uah_share:.2f} %), з невизначеною вартістю {plan.excluded_invalid_value} "
+        f"({plan.invalid_value_share:.2f} %), повторів {plan.excluded_duplicate_id}, "
+        f"поза довідником порогів {plan.excluded_unknown_period}; {plan_path}, {design_path}"
+    )
 
 
 @app.command("plan-enrichment")
