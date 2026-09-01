@@ -1,18 +1,28 @@
 import asyncio
 import enum
+import hashlib
 import json
+import signal
+import sys
+from collections.abc import Callable
 from datetime import date, datetime
 from pathlib import Path
+from time import perf_counter
+from types import FrameType
 from typing import Annotated, Any
 
 import typer
+from rich.console import Console
+from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 
 from varta.cli._common import not_implemented
 from varta.core.config import ProzorroSettings, Settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.services.prozorro.client import ProzorroClient
+from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
 from varta.services.prozorro.feed_census import FeedCensus, summarise
+from varta.services.prozorro.progress import ProgressStore
 
 app = typer.Typer(no_args_is_help=True, help="Збір даних із Prozorro API")
 
@@ -34,33 +44,166 @@ def plan_enrichment() -> None:
     not_implemented("crawl plan-enrichment")
 
 
-@app.command()
-def run(plan: Annotated[Plan, typer.Option("--plan", help="Який план збирати")]) -> None:
-    """Виконати збір за планом."""
-    not_implemented(f"crawl run --plan {plan.value}")
+def _make_progress(total: int, initial: int, *, enabled: bool) -> tuple[Callable[[], None], Callable[[], None]]:
+    """Створює обробники оновлення та завершення індикатора прогресу."""
+
+    def _noop() -> None: ...
+
+    if not enabled:
+        return _noop, _noop
+
+    progress = Progress(
+        TextColumn("[progress.description]{task.description}"),
+        BarColumn(),
+        MofNCompleteColumn(),
+        TimeElapsedColumn(),
+        TimeRemainingColumn(),
+        console=Console(stderr=True),
+    )
+    task_id = progress.add_task("Збір", total=total, completed=initial)
+    started = perf_counter()
+    done = 0
+    progress.start()
+
+    def _advance() -> None:
+        nonlocal done
+        done += 1
+        elapsed = perf_counter() - started
+        rps = done / elapsed if elapsed > 0 else 0.0
+        progress.update(task_id, advance=1, description=f"Збір ({rps:.1f} rps)")
+
+    return _advance, progress.stop
+
+
+async def _run_crawler(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show_progress: bool) -> CrawlResult:
+    """Запускає краулер і тимчасово встановлює обробник SIGINT."""
+    shutdown = asyncio.Event()
+    loop = asyncio.get_running_loop()
+
+    previous = signal.getsignal(signal.SIGINT)
+
+    def _on_sigint(_signum: int, _frame: FrameType | None) -> None:
+        signal.signal(signal.SIGINT, previous)
+        loop.call_soon_threadsafe(shutdown.set)
+
+    signal.signal(signal.SIGINT, _on_sigint)
+    try:
+        plan_ids = read_plan(plan_dir / "plan.jsonl")
+        with ProgressStore(plan_dir / "progress.db") as store:
+            remaining = len(set(plan_ids) - store.settled_ids())
+        advance, finish = _make_progress(len(plan_ids), len(plan_ids) - remaining, enabled=show_progress)
+        try:
+            async with ProzorroClient(prozorro) as client:
+                crawler = TenderCrawler(client, plan_dir, workers=workers, shutdown=shutdown, on_advance=advance)
+                return await crawler.run()
+        finally:
+            finish()
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
+@pipeline_step("crawl-run")
+def _crawl_run(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show_progress: bool) -> CrawlResult | None:
+    """Виконує крок збору незалежно від подальшого зведення метрик."""
+    try:
+        return asyncio.run(_run_crawler(prozorro, plan_dir, workers, show_progress=show_progress))
+    except KeyboardInterrupt:
+        return None
+
+
+@pipeline_step("crawl-summarise")
+def _crawl_summarise(result: CrawlResult, metrics_path: Path) -> None:
+    """Записує зведені метрики, не змінюючи статус самого збору."""
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(result.as_metrics(), handle, ensure_ascii=False, indent=2)
 
 
 @app.command()
-def status() -> None:
-    """Показати стан збору."""
-    not_implemented("crawl status")
+def run(
+    ctx: typer.Context,
+    plan: Annotated[Plan, typer.Option("--plan", help="Який план збирати")],
+    workers: Annotated[int | None, typer.Option("--workers", min=1, help="Кількість воркерів")] = None,
+) -> None:
+    """Виконує збір за планом із відновленням через `progress.db`."""
+    settings: Settings = ctx.obj
+    plan_dir = settings.paths.raw_api_dir / plan.value
+    worker_count = workers if workers is not None else settings.prozorro.concurrency
+    metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{plan.value}.json"
+    show_progress = sys.stderr.isatty()
+
+    try:
+        result = _crawl_run(settings.prozorro, plan_dir, worker_count, show_progress=show_progress)
+        if result is None:
+            typer.echo("Збір перервано, прогрес збережено", err=True)
+            return
+
+        _crawl_summarise(result, metrics_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    if result.interrupted:
+        completed = result.fetched + result.not_found + result.failed
+        typer.echo(f"Збір перервано: {completed}/{result.total} процедур, прогрес збережено", err=True)
+        return
+
+    typer.echo(
+        f"Збір {plan.value}: {result.fetched} отримано, {result.not_found} відсутні, "
+        f"{result.failed} помилок, {result.skipped} пропущено, {result.duration_s:.1f} c"
+    )
+
+
+@app.command()
+def status(ctx: typer.Context) -> None:
+    """Показує стан збору для кожного наявного плану."""
+    settings: Settings = ctx.obj
+    root = settings.paths.raw_api_dir
+    plan_dirs = sorted(p for p in root.iterdir() if (p / "progress.db").exists()) if root.exists() else []
+
+    if not plan_dirs:
+        typer.echo("немає жодного плану зі станом збору")
+        return
+
+    try:
+        for plan_dir in plan_dirs:
+            with ProgressStore(plan_dir / "progress.db") as store:
+                counts = store.counts()
+                settled = store.settled_ids()
+                recorded_fp = store.plan_fingerprint()
+
+            plan_path = plan_dir / "plan.jsonl"
+            stale = (
+                plan_path.exists()
+                and recorded_fp is not None
+                and recorded_fp != hashlib.sha256(plan_path.read_bytes()).hexdigest()
+            )
+            queued = len(set(read_plan(plan_path)) - settled) if plan_path.exists() else "?"
+            suffix = " (план змінено - лічильники стосуються попередньої вибірки)" if stale else ""
+            typer.echo(
+                f"{plan_dir.name}: {counts.fetched} отримано, {counts.not_found} відсутні, "
+                f"{counts.failed} помилок, {queued} у черзі{suffix}"
+            )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
 
 
 async def _run_census(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
-    """Обхід стрічки в асинхронному контексті HTTP-клієнта."""
+    """Виконує асинхронний обхід стрічки змін."""
     async with ProzorroClient(prozorro) as client:
         await FeedCensus(client, census_path, since).run()
 
 
 @pipeline_step("crawl-census")
 def _crawl_feed(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
-    """Крок обходу стрічки. Провенанс цього кроку не залежить від зведення."""
+    """Виконує крок обходу стрічки змін."""
     asyncio.run(_run_census(prozorro, census_path, since))
 
 
 @pipeline_step("census-summarise")
 def _write_summary(census_path: Path, frame: Path | None, metrics_path: Path) -> dict[str, Any]:
-    """Крок зведення. Помилка тут не позначає обхід як провалений."""
+    """Записує підсумок обходу стрічки та повертає його як словник."""
     result = summarise(census_path, frame)
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     with metrics_path.open("w", encoding="utf-8") as handle:
@@ -73,11 +216,10 @@ def census(
     ctx: typer.Context,
     since: Annotated[datetime | None, typer.Option("--since", help="нижня межа обходу")] = None,
     frame: Annotated[
-        Path | None,
-        typer.Option("--frame", help="bronze-Parquet із колонкою id для оцінки недобору переписом"),
+        Path | None, typer.Option("--frame", help="bronze-Parquet із колонкою id для оцінки недобору переписом")
     ] = None,
 ) -> None:
-    """Суцільний перепис procurementMethodType зі стрічки змін Prozorro."""
+    """Виконує повний перепис procurementMethodType зі стрічки змін Prozorro."""
     settings: Settings = ctx.obj
     census_since = since.date() if since is not None else settings.prozorro.census_since
     census_path = settings.paths.bronze_dir / "census" / "feed_census.parquet"
@@ -91,6 +233,6 @@ def census(
         raise typer.Exit(1) from None
 
     typer.echo(
-        f"перепис: {result['records']} записів, {result['duration_s']:.1f} c, "
+        f"Перепис: {result['records']} записів, {result['duration_s']:.1f} c, "
         f"{result['actual_rps']:.1f} rps сирих елементів, розмір сторінки {result['page_size']}"
     )

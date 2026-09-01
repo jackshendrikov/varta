@@ -59,9 +59,7 @@ def _records(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in lines]
 
 
-def test_pipeline_step_when_step_succeeds_then_journal_has_one_record_with_expected_keys(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_journal_has_one_record_with_expected_keys(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step(rows: int) -> int:
         return rows
@@ -73,9 +71,7 @@ def test_pipeline_step_when_step_succeeds_then_journal_has_one_record_with_expec
     assert set(records[0]) == RECORD_KEYS
 
 
-def test_pipeline_step_when_step_succeeds_then_status_is_ok_and_error_is_none(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_status_is_ok_and_error_is_none(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step() -> None:
         return None
@@ -87,9 +83,7 @@ def test_pipeline_step_when_step_succeeds_then_status_is_ok_and_error_is_none(
     assert record["error"] is None
 
 
-def test_pipeline_step_when_step_succeeds_then_step_name_and_params_are_recorded(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_step_name_and_params_are_recorded(runs_path: Path) -> None:
     @pipeline_step("silver")
     def step(rows: int, mode: str = "full") -> None:
         return None
@@ -113,9 +107,7 @@ def test_pipeline_step_when_step_returns_value_then_value_is_passed_through(
     assert result == 42
 
 
-def test_pipeline_step_when_step_sleeps_then_duration_is_at_least_sleep(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_sleeps_then_duration_is_at_least_sleep(runs_path: Path) -> None:
     @pipeline_step("gold")
     def step() -> None:
         time.sleep(0.05)
@@ -127,9 +119,7 @@ def test_pipeline_step_when_step_sleeps_then_duration_is_at_least_sleep(
     assert duration >= 0.05
 
 
-def test_pipeline_step_when_step_succeeds_then_timestamps_are_timezone_aware(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_timestamps_are_timezone_aware(runs_path: Path) -> None:
     @pipeline_step("gold")
     def step() -> None:
         return None
@@ -141,9 +131,7 @@ def test_pipeline_step_when_step_succeeds_then_timestamps_are_timezone_aware(
     assert datetime.fromisoformat(record["finished_at"]).tzinfo is not None
 
 
-def test_pipeline_step_when_step_succeeds_then_finished_at_is_not_before_started_at(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_finished_at_is_not_before_started_at(runs_path: Path) -> None:
     @pipeline_step("gold")
     def step() -> None:
         return None
@@ -154,9 +142,7 @@ def test_pipeline_step_when_step_succeeds_then_finished_at_is_not_before_started
     assert datetime.fromisoformat(record["finished_at"]) >= datetime.fromisoformat(record["started_at"])
 
 
-def test_pipeline_step_when_step_runs_then_run_id_is_bound_as_correlation_id(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_runs_then_run_id_is_bound_as_correlation_id(runs_path: Path) -> None:
     seen: list[str] = []
 
     @pipeline_step("score")
@@ -180,9 +166,7 @@ def test_pipeline_step_when_step_finished_then_correlation_id_is_cleared(
     assert correlation_id.get() == ""
 
 
-def test_pipeline_step_when_step_succeeds_then_start_and_finish_events_are_logged(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_succeeds_then_start_and_finish_events_are_logged(runs_path: Path) -> None:
     @pipeline_step("load")
     def step() -> None:
         return None
@@ -196,9 +180,7 @@ def test_pipeline_step_when_step_succeeds_then_start_and_finish_events_are_logge
     assert [entry["run_id"] for entry in logs] == [run_id, run_id]
 
 
-def test_pipeline_step_when_called_twice_then_records_are_appended_with_distinct_run_ids(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_called_twice_then_records_are_appended_with_distinct_run_ids(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step() -> None:
         return None
@@ -211,15 +193,9 @@ def test_pipeline_step_when_called_twice_then_records_are_appended_with_distinct
     assert records[0]["run_id"] != records[1]["run_id"]
 
 
-def test_pipeline_step_when_git_available_then_git_sha_matches_repo_head(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_git_available_then_git_sha_matches_repo_head(runs_path: Path) -> None:
     head = subprocess.run(
-        ["git", "rev-parse", "HEAD"],
-        cwd=_REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
+        ["git", "rev-parse", "HEAD"], cwd=_REPO_ROOT, capture_output=True, text=True, check=True
     ).stdout.strip()
 
     @pipeline_step("bronze")
@@ -255,8 +231,7 @@ def test_pipeline_step_when_git_state_is_read_then_commands_run_in_repo_root(
 
 
 def test_pipeline_step_when_working_tree_is_dirty_then_git_dirty_is_true(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _dirty_git(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         stdout = " M src/varta/core/pipeline.py\n" if "status" in args else "a" * 40 + "\n"
@@ -275,8 +250,7 @@ def test_pipeline_step_when_working_tree_is_dirty_then_git_dirty_is_true(
 
 
 def test_pipeline_step_when_working_tree_is_clean_then_git_dirty_is_false(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _clean_git(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
         stdout = "" if "status" in args else "a" * 40 + "\n"
@@ -305,9 +279,7 @@ def test_pipeline_step_when_step_raises_then_same_exception_propagates(
         step()
 
 
-def test_pipeline_step_when_step_raises_then_record_status_is_failed(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_raises_then_record_status_is_failed(runs_path: Path) -> None:
     @pipeline_step("silver")
     def step() -> None:
         raise PipelineError("порожній зріз")
@@ -320,9 +292,7 @@ def test_pipeline_step_when_step_raises_then_record_status_is_failed(
     assert records[0]["status"] == "failed"
 
 
-def test_pipeline_step_when_step_raises_then_error_carries_type_and_message(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_step_raises_then_error_carries_type_and_message(runs_path: Path) -> None:
     @pipeline_step("silver")
     def step() -> None:
         raise PipelineError("порожній зріз")
@@ -361,8 +331,7 @@ def test_pipeline_step_when_step_raises_then_correlation_id_is_cleared(
 
 
 def test_pipeline_step_when_git_is_unavailable_then_git_sha_is_empty(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _no_git(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError("git")
@@ -380,8 +349,7 @@ def test_pipeline_step_when_git_is_unavailable_then_git_sha_is_empty(
 
 
 def test_pipeline_step_when_git_is_unavailable_then_git_dirty_is_false(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _no_git(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         raise FileNotFoundError("git")
@@ -399,8 +367,7 @@ def test_pipeline_step_when_git_is_unavailable_then_git_dirty_is_false(
 
 
 def test_pipeline_step_when_git_process_hangs_then_git_sha_is_empty_and_step_does_not_hang(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _hanging_git(*args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
         raise subprocess.TimeoutExpired(cmd="git", timeout=kwargs.get("timeout", 5.0))
@@ -420,8 +387,7 @@ def test_pipeline_step_when_git_process_hangs_then_git_sha_is_empty_and_step_doe
 
 
 def test_pipeline_step_when_git_binary_is_not_executable_then_git_sha_is_empty(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _permission_denied_git(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         raise PermissionError("git")
@@ -441,8 +407,7 @@ def test_pipeline_step_when_git_binary_is_not_executable_then_git_sha_is_empty(
 
 
 def test_pipeline_step_when_git_exits_nonzero_then_git_sha_is_empty(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _failed_git(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(args=["git"], returncode=128, stdout="", stderr="fatal")
@@ -460,8 +425,7 @@ def test_pipeline_step_when_git_exits_nonzero_then_git_sha_is_empty(
 
 
 def test_pipeline_step_when_git_exits_nonzero_then_git_dirty_is_false(
-    runs_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def _failed_git(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(args=["git"], returncode=128, stdout="", stderr="fatal")
@@ -478,9 +442,7 @@ def test_pipeline_step_when_git_exits_nonzero_then_git_dirty_is_false(
     assert _records(runs_path)[0]["git_dirty"] is False
 
 
-def test_pipeline_step_when_params_contain_path_and_decimal_then_values_are_serialised_as_str(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_params_contain_path_and_decimal_then_values_are_serialised_as_str(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step(source: Path, threshold: Decimal) -> None:
         return None
@@ -491,9 +453,7 @@ def test_pipeline_step_when_params_contain_path_and_decimal_then_values_are_seri
     assert params == {"source": str(Path("data/raw/kaggle/tenders.csv")), "threshold": "50000.00"}
 
 
-def test_pipeline_step_when_param_is_datetime_then_value_is_serialised_as_str(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_param_is_datetime_then_value_is_serialised_as_str(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step(since: datetime) -> None:
         return None
@@ -503,9 +463,7 @@ def test_pipeline_step_when_param_is_datetime_then_value_is_serialised_as_str(
     assert _records(runs_path)[0]["params"] == {"since": "2024-03-01 10:00:00+00:00"}
 
 
-def test_pipeline_step_when_param_is_enum_then_member_value_is_recorded(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_param_is_enum_then_member_value_is_recorded(runs_path: Path) -> None:
     @pipeline_step("bronze")
     def step(mode: Mode) -> None:
         return None
@@ -515,9 +473,7 @@ def test_pipeline_step_when_param_is_enum_then_member_value_is_recorded(
     assert _records(runs_path)[0]["params"] == {"mode": "full"}
 
 
-def test_pipeline_step_when_param_is_non_serialisable_object_then_recorded_as_class_name(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_param_is_non_serialisable_object_then_recorded_as_class_name(runs_path: Path) -> None:
     @pipeline_step("load")
     def step(repo: FakeRepo) -> None:
         return None
@@ -529,9 +485,7 @@ def test_pipeline_step_when_param_is_non_serialisable_object_then_recorded_as_cl
     assert "0x" not in recorded
 
 
-def test_pipeline_step_when_wrapped_is_method_then_self_is_excluded_from_params(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_wrapped_is_method_then_self_is_excluded_from_params(runs_path: Path) -> None:
     class Loader:
         @pipeline_step("load")
         def run(self, batch: int) -> None:
@@ -599,9 +553,7 @@ def test_pipeline_step_when_journal_write_fails_on_success_path_then_os_error_pr
         step()
 
 
-def test_pipeline_step_when_meta_dir_is_missing_then_it_is_created(
-    runs_path: Path,
-) -> None:
+def test_pipeline_step_when_meta_dir_is_missing_then_it_is_created(runs_path: Path) -> None:
     assert not runs_path.parent.exists()
 
     @pipeline_step("bronze")

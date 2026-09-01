@@ -30,19 +30,11 @@ def _is_within_project(file_path: Path) -> bool:
 
 def _format_file(file_path: Path) -> None:
     """Форматує файл за допомогою ruff."""
-    commands = [
-        RUFF_FORMAT_CMD + [str(file_path)],
-        RUFF_CHECK_CMD + [str(file_path)],
-    ]
+    commands = [RUFF_FORMAT_CMD + [str(file_path)], RUFF_CHECK_CMD + [str(file_path)]]
 
     for command in commands:
         try:
-            subprocess.run(
-                command,
-                capture_output=True,
-                timeout=SUBPROCESS_TIMEOUT,
-                check=False,
-            )
+            subprocess.run(command, capture_output=True, timeout=SUBPROCESS_TIMEOUT, check=False)
         except (OSError, subprocess.SubprocessError):
             continue
 

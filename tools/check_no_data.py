@@ -4,26 +4,12 @@ import sys
 from pathlib import Path
 from typing import Final
 
-BLOCKED_DIRS: Final[tuple[str, ...]] = (
-    "data/raw",
-    "data/bronze",
-    "data/silver",
-    "data/gold",
-    "data/backups",
-)
+BLOCKED_DIRS: Final[tuple[str, ...]] = ("data/raw", "data/bronze", "data/silver", "data/gold", "data/backups")
 
-BLOCKED_SUFFIXES: Final[tuple[str, ...]] = (
-    ".parquet",
-    ".zst",
-    ".pgdump",
-)
+BLOCKED_SUFFIXES: Final[tuple[str, ...]] = (".parquet", ".zst", ".pgdump")
 
 ALLOWED_FILES: Final[frozenset[str]] = frozenset(
-    {
-        "data/raw/kaggle/PROVENANCE.md",
-        "data/raw/kaggle/README.md",
-        "data/raw/kaggle/DATA_DICTIONARY.md",
-    }
+    {"data/raw/kaggle/PROVENANCE.md", "data/raw/kaggle/README.md", "data/raw/kaggle/DATA_DICTIONARY.md"}
 )
 
 

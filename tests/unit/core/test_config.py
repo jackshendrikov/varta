@@ -5,14 +5,7 @@ import pytest
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
-from varta.core.config import (
-    DbSettings,
-    PathSettings,
-    PipelineSettings,
-    ProzorroSettings,
-    Settings,
-    get_settings,
-)
+from varta.core.config import DbSettings, PathSettings, PipelineSettings, ProzorroSettings, Settings, get_settings
 from varta.core.exceptions import ConfigError
 
 _COMPOSE_ONLY_KEYS = {"ADMINER_PORT"}
