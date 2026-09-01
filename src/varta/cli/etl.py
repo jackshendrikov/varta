@@ -2,12 +2,17 @@ import json
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
+import polars as pl
 import typer
 
 from varta.cli._common import not_implemented
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.services.etl.bronze import BronzeReport, build_bronze
+from varta.services.etl.contracts import BRONZE_CONTRACT, ContractReport, LayerContract, validate_layer
+
+_LAYER_CONTRACTS: dict[str, LayerContract] = {"bronze": BRONZE_CONTRACT}
+_LAYER_PATHS: dict[str, str] = {"bronze": "tenders.parquet"}
 
 if TYPE_CHECKING:
     from varta.core.config import Settings
@@ -64,6 +69,43 @@ def bronze(
         f"пікова пам'ять {report.peak_memory_bytes / 1024 / 1024:.0f} МБ, "
         f"Parquet {report.parquet_bytes / 1024 / 1024:.1f} МБ проти CSV {report.csv_bytes / 1024 / 1024:.1f} МБ"
     )
+
+
+@pipeline_step("contracts")
+def _validate_layer(layer: str, layer_path: Path) -> ContractReport:
+    """Крок конвеєра: перевірка Parquet шару за контрактом даних."""
+    return validate_layer(_LAYER_CONTRACTS[layer], pl.read_parquet(layer_path))
+
+
+@app.command()
+def contracts(
+    ctx: typer.Context,
+    layer: Annotated[str, typer.Option("--layer", help="назва шару: " + ", ".join(_LAYER_CONTRACTS))] = "bronze",
+) -> None:
+    """Перевіряє Parquet шару за контрактом даних; зіпсовані рядки понад допуск валять крок."""
+    settings: Settings = ctx.obj
+    if layer not in _LAYER_CONTRACTS:
+        typer.echo(f"Невідомий шар: {layer} (доступні: {', '.join(_LAYER_CONTRACTS)})", err=True)
+        raise typer.Exit(1)
+
+    layer_path = settings.paths.bronze_dir / _LAYER_PATHS[layer]
+    if not layer_path.exists():
+        typer.echo(f"Не знайдено Parquet шару: {layer_path}", err=True)
+        raise typer.Exit(1)
+
+    metrics_path = settings.paths.reports_dir / "metrics" / f"contracts_{layer}.json"
+
+    try:
+        report = _validate_layer(layer, layer_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+
+    typer.echo(f"Контракт {layer}: {report.total_rows} рядків, порушень - {len(report.violations)}")
 
 
 @app.command()
