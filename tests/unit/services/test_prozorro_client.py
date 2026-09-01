@@ -123,6 +123,18 @@ async def test_get_tender_when_three_500_and_max_retries_3_then_raises_prozorro_
 
     assert route.call_count == 3
     assert len(sleep.calls) == 2
+    assert client.request_count == 3  # кожна спроба tenacity видима для actual_rps
+
+
+@respx.mock
+async def test_request_count_when_success_after_one_retry_then_counts_both_attempts() -> None:
+    sleep = _SleepRecorder()
+    respx.get(_tender_url("t1")).mock(side_effect=[httpx.Response(503), httpx.Response(200, json=_ok_body("t1"))])
+
+    async with ProzorroClient(_settings(max_retries=3), sleep=sleep) as client:
+        await client.get_tender("t1")
+
+    assert client.request_count == 2
 
 
 @respx.mock

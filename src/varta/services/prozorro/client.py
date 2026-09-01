@@ -86,6 +86,12 @@ class ProzorroClient:
         self._limiter = _RateLimiter(settings.rps)
         self._sleep = sleep
         self._backoff = wait_exponential_jitter(initial=_BACKOFF_INITIAL_S, max=_BACKOFF_MAX_S)
+        self._request_count = 0
+
+    @property
+    def request_count(self) -> int:
+        """Кількість фактично відправлених HTTP-запитів, включно з повторами tenacity."""
+        return self._request_count
 
     async def __aenter__(self) -> Self:
         """Входить у async-контекст клієнта."""
@@ -166,6 +172,7 @@ class ProzorroClient:
         """Відправляє один запит із дотриманням ліміту RPS і concurrency."""
         async with self._semaphore:
             await self._limiter.acquire()
+            self._request_count += 1
             response = await self._http.request(method, url, params=params)
             if _is_retryable_status(response.status_code):
                 raise _RetryableStatusError(

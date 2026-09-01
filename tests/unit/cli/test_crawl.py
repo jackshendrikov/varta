@@ -7,11 +7,13 @@ import polars as pl
 import pytest
 import respx
 import structlog
+import zstandard
 from typer.testing import CliRunner
 
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
+from varta.services.prozorro.crawler import CrawlResult
 
 _BASE_URL = "https://api.test"
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
@@ -235,3 +237,162 @@ def test_crawl_census_when_frame_lacks_id_column_then_only_summarise_step_fails(
     steps = {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
     assert ("crawl-census", "ok") in steps
     assert ("census-summarise", "failed") in steps
+
+
+# ── crawl run / status ─────────────────────────────────────────────────────
+
+_FIXTURES = Path(__file__).resolve().parents[2] / "fixtures" / "tenders"
+
+
+def _fixture_tender() -> tuple[str, dict[str, object]]:
+    path = sorted(_FIXTURES.glob("*.json"))[0]
+    return path.stem, json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write_plan(home: Path, plan: str, tender_ids: list[str]) -> Path:
+    plan_dir = home / "data" / "raw" / "api" / plan
+    plan_dir.mkdir(parents=True, exist_ok=True)
+    lines = "\n".join(json.dumps({"tender_id": tid}) for tid in tender_ids)
+    (plan_dir / "plan.jsonl").write_text(lines + "\n", encoding="utf-8")
+    return plan_dir
+
+
+def _crawl_metrics_path(home: Path, plan: str) -> Path:
+    return home / "reports" / "metrics" / f"crawl_{plan}.json"
+
+
+@respx.mock
+def test_crawl_run_when_plan_collected_then_metrics_and_shard_written(cli_home: Path) -> None:
+    tender_id, body = _fixture_tender()
+    plan_dir = _write_plan(cli_home, "verification", [tender_id])
+    respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(200, json={"data": body}))
+
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"])
+
+    assert result.exit_code == 0, result.output
+    stored = plan_dir / tender_id[:2] / f"{tender_id}.json.zst"
+    assert stored.exists()
+    assert json.loads(zstandard.ZstdDecompressor().decompress(stored.read_bytes())) == body
+    metrics = json.loads(_crawl_metrics_path(cli_home, "verification").read_text(encoding="utf-8"))
+    assert set(metrics) == {
+        "total",
+        "fetched",
+        "not_found",
+        "failed",
+        "duration_s",
+        "actual_rps",
+        "bytes_on_disk",
+        "interrupted",
+    }
+    assert metrics["total"] == 1
+    assert metrics["fetched"] == 1
+    assert metrics["bytes_on_disk"] > 0
+    assert metrics["interrupted"] is False
+
+
+@respx.mock
+def test_crawl_run_when_run_then_both_steps_journaled_ok(cli_home: Path) -> None:
+    tender_id, body = _fixture_tender()
+    _write_plan(cli_home, "verification", [tender_id])
+    respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(200, json={"data": body}))
+
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"])
+
+    assert result.exit_code == 0, result.output
+    steps = {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+    assert ("crawl-run", "ok") in steps
+    assert ("crawl-summarise", "ok") in steps
+
+
+@respx.mock
+def test_crawl_run_when_rerun_after_completion_then_no_requests(cli_home: Path) -> None:
+    tender_id, body = _fixture_tender()
+    _write_plan(cli_home, "verification", [tender_id])
+    route = respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(200, json={"data": body}))
+
+    assert CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"]).exit_code == 0
+    after_first = route.call_count
+
+    assert CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"]).exit_code == 0
+
+    assert route.call_count == after_first
+
+
+@respx.mock
+def test_crawl_status_when_progress_exists_then_counts_printed(cli_home: Path) -> None:
+    tender_id, body = _fixture_tender()
+    missing_id = "f" * 32
+    _write_plan(cli_home, "verification", [tender_id, missing_id])
+    respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(200, json={"data": body}))
+    respx.get(f"{_BASE_URL}/tenders/{missing_id}").mock(return_value=httpx.Response(404))
+
+    assert CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"]).exit_code == 0
+    result = CliRunner().invoke(app, ["crawl", "status"])
+
+    assert result.exit_code == 0, result.output
+    assert "verification" in result.output
+    assert "1 отримано" in result.output
+    assert "1 відсутні" in result.output
+
+
+@respx.mock
+def test_crawl_status_when_plan_regenerated_then_flags_stale_counts(cli_home: Path) -> None:
+    tender_id, body = _fixture_tender()
+    _write_plan(cli_home, "verification", [tender_id])
+    respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(200, json={"data": body}))
+    assert CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"]).exit_code == 0
+
+    _write_plan(cli_home, "verification", [tender_id, "9" * 32])  # інша вибірка в тому самому каталозі
+    result = CliRunner().invoke(app, ["crawl", "status"])
+
+    assert result.exit_code == 0, result.output
+    assert "план змінено" in result.output
+
+
+def test_crawl_status_when_no_plan_then_reports_empty(cli_home: Path) -> None:
+    result = CliRunner().invoke(app, ["crawl", "status"])
+
+    assert result.exit_code == 0
+    assert "немає жодного плану" in result.output
+
+
+@respx.mock
+def test_crawl_run_when_interrupted_then_partial_metrics_written_and_exit_0(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    partial = CrawlResult(
+        total=10,
+        skipped=0,
+        fetched=4,
+        not_found=1,
+        failed=0,
+        duration_s=2.0,
+        actual_rps=2.5,
+        bytes_on_disk=123,
+        interrupted=True,
+    )
+
+    async def _fake_run(*_args: object, **_kwargs: object) -> CrawlResult:
+        return partial
+
+    monkeypatch.setattr("varta.cli.crawl._run_crawler", _fake_run)
+    _write_plan(cli_home, "verification", ["a" * 32])
+
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "verification"])
+
+    assert result.exit_code == 0, result.output
+    assert "перервано" in result.output
+    metrics = json.loads(_crawl_metrics_path(cli_home, "verification").read_text(encoding="utf-8"))
+    assert metrics["interrupted"] is True
+    assert metrics["fetched"] == 4
+    steps = {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+    assert ("crawl-run", "ok") in steps
+    assert ("crawl-summarise", "ok") in steps
+
+
+def test_crawl_run_when_workers_zero_then_rejected(cli_home: Path) -> None:
+    _write_plan(cli_home, "verification", ["a" * 32])
+
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "verification", "--workers", "0"])
+
+    assert result.exit_code != 0
