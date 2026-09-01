@@ -70,10 +70,7 @@ class ProzorroClient:
     """Асинхронний клієнт Prozorro API з повторами, лімітом RPS і concurrency."""
 
     def __init__(
-        self,
-        settings: ProzorroSettings,
-        *,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        self, settings: ProzorroSettings, *, sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
     ) -> None:
         self._max_retries = settings.max_retries
         self._http = httpx.AsyncClient(
@@ -98,10 +95,7 @@ class ProzorroClient:
         return self
 
     async def __aexit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc: BaseException | None,
-        tb: TracebackType | None,
+        self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
     ) -> None:
         """Закриває HTTP-клієнт при виході з контексту."""
         await self._http.aclose()
@@ -129,12 +123,7 @@ class ProzorroClient:
         if "data" not in payload:
             raise SchemaError(f"процедура {tender_id}: у відповіді немає ключа 'data'")
 
-        return RawTender(
-            id=tender_id,
-            status_code=HTTPStatus.OK,
-            body=payload["data"],
-            fetched_at=fetched_at,
-        )
+        return RawTender(id=tender_id, status_code=HTTPStatus.OK, body=payload["data"], fetched_at=fetched_at)
 
     async def get_feed_page(self, params: dict[str, str]) -> dict[str, Any]:
         """Отримує одну сторінку стрічки змін `/tenders`."""
@@ -176,8 +165,7 @@ class ProzorroClient:
             response = await self._http.request(method, url, params=params)
             if _is_retryable_status(response.status_code):
                 raise _RetryableStatusError(
-                    response.status_code,
-                    _parse_retry_after(response.headers.get("Retry-After")),
+                    response.status_code, _parse_retry_after(response.headers.get("Retry-After"))
                 )
             return response
 

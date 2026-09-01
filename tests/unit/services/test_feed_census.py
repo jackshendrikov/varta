@@ -93,11 +93,7 @@ async def test_census_when_element_has_full_opt_fields_then_values_preserved(tmp
     respx.get(_START_URL).mock(
         side_effect=[
             httpx.Response(
-                200,
-                json=_page(
-                    [_element("a", pmt="reporting", tender_id="UA-2023-09-09-000777")],
-                    offset="OFF2",
-                ),
+                200, json=_page([_element("a", pmt="reporting", tender_id="UA-2023-09-09-000777")], offset="OFF2")
             ),
             httpx.Response(200, json=_page([], offset="OFF3")),
         ]
@@ -127,10 +123,7 @@ async def test_census_when_id_repeats_on_later_page_then_freshest_kept(tmp_path)
             httpx.Response(
                 200,
                 json=_page(
-                    [
-                        _element("x", pmt="belowThreshold", date_modified="2024-03-01T00:00:00+02:00"),
-                        _element("y"),
-                    ],
+                    [_element("x", pmt="belowThreshold", date_modified="2024-03-01T00:00:00+02:00"), _element("y")],
                     offset="OFF3",
                 ),
             ),
@@ -249,8 +242,7 @@ async def test_census_when_unknown_pmt_value_then_recorded_as_is_and_crawl_compl
             httpx.Response(
                 200,
                 json=_page(
-                    [_element("a", pmt="aboveThreshold"), _element("b", pmt="somethingBrandNew")],
-                    offset="OFF2",
+                    [_element("a", pmt="aboveThreshold"), _element("b", pmt="somethingBrandNew")], offset="OFF2"
                 ),
             ),
             httpx.Response(200, json=_page([], offset="OFF3")),
@@ -505,7 +497,7 @@ async def test_census_when_last_element_older_than_since_then_walk_stops_after_f
                     ],
                     offset="OFF2",
                 ),
-            ),
+            )
         ]
     )
     census_path = tmp_path / "feed_census.parquet"
@@ -601,7 +593,7 @@ async def test_census_when_resumed_from_checkpoint_without_since_then_compatible
 
     respx.get(_START_URL).mock(
         side_effect=[
-            httpx.Response(200, json=_page([_element("b", date_modified="2021-12-01T00:00:00+02:00")], offset="OFF3")),
+            httpx.Response(200, json=_page([_element("b", date_modified="2021-12-01T00:00:00+02:00")], offset="OFF3"))
         ]
     )
 

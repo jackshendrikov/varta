@@ -8,12 +8,7 @@ import pytest
 import structlog
 
 from varta.core.config import get_settings
-from varta.core.logger import (
-    HANDLER_NAME,
-    bind_correlation_id,
-    clear_correlation_id,
-    configure_logging,
-)
+from varta.core.logger import HANDLER_NAME, bind_correlation_id, clear_correlation_id, configure_logging
 
 
 def _reset_logging() -> None:

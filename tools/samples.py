@@ -58,13 +58,7 @@ def find_source_files(directory: Path) -> list[Path]:
     )
 
 
-def process_file(
-    source_path: Path,
-    samples_dir: Path,
-    fixtures_dir: Path,
-    sample_rows: int,
-    fixture_rows: int,
-) -> None:
+def process_file(source_path: Path, samples_dir: Path, fixtures_dir: Path, sample_rows: int, fixture_rows: int) -> None:
     """Обробляє один файл: створює зріз для розробки і, за потреби, для тестів."""
     sample_rows_count = slice_csv_file(source_path, samples_dir / source_path.name, sample_rows)
     print(f"{source_path.name:<24} -> data/samples/{source_path.name}  {sample_rows_count:,} рядків")

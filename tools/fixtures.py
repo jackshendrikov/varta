@@ -230,11 +230,7 @@ def _fetch_monitorings(client: httpx.Client, out_dir: Path) -> list[str]:
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in out_dir.glob("*.json"):  # склад стрічки змінюється між прогонами
         stale.unlink()
-    params: dict[str, Any] = {
-        "limit": MONITORING_PAGE_SIZE,
-        "descending": 1,
-        "opt_fields": "tender_id,status",
-    }
+    params: dict[str, Any] = {"limit": MONITORING_PAGE_SIZE, "descending": 1, "opt_fields": "tender_id,status"}
     taken: dict[str, int] = {}
     saved: list[str] = []
 

@@ -39,12 +39,7 @@ def test_to_kopiyky_when_third_decimal_place_then_half_up(hryvnia: Decimal, expe
 
 
 @pytest.mark.parametrize(
-    ("hryvnia", "expected"),
-    [
-        (Decimal("-0.004"), 0),
-        (Decimal("-0.005"), -1),
-        (Decimal("-1.005"), -101),
-    ],
+    ("hryvnia", "expected"), [(Decimal("-0.004"), 0), (Decimal("-0.005"), -1), (Decimal("-1.005"), -101)]
 )
 def test_to_kopiyky_when_negative_tie_then_rounds_away_from_zero(hryvnia: Decimal, expected: int) -> None:
     result = to_kopiyky(hryvnia)
@@ -131,16 +126,7 @@ def test_parse_amount_when_plain_string_then_kopiyky(raw: str, expected: int) ->
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        " 1 234,56 ",
-        "1\xa0234,56",
-        "1\u202f234,56",
-        "1\u2009234,56",
-        "\t1234,56\n",
-    ],
-)
+@pytest.mark.parametrize("raw", [" 1 234,56 ", "1\xa0234,56", "1\u202f234,56", "1\u2009234,56", "\t1234,56\n"])
 def test_parse_amount_when_string_has_separators_then_kopiyky(raw: str) -> None:
     result = parse_amount(raw)
 
@@ -148,12 +134,7 @@ def test_parse_amount_when_string_has_separators_then_kopiyky(raw: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("value", "expected"),
-    [
-        (Decimal("1234.56"), 123456),
-        (Decimal("0"), 0),
-        (Decimal("0.005"), 1),
-    ],
+    ("value", "expected"), [(Decimal("1234.56"), 123456), (Decimal("0"), 0), (Decimal("0.005"), 1)]
 )
 def test_parse_amount_when_decimal_input_then_kopiyky(value: Decimal, expected: int) -> None:
     result = parse_amount(value)
@@ -161,14 +142,7 @@ def test_parse_amount_when_decimal_input_then_kopiyky(value: Decimal, expected: 
     assert result == expected
 
 
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [
-        (1234.56, 123456),
-        (0.0, 0),
-        (-1234.56, -123456),
-    ],
-)
+@pytest.mark.parametrize(("value", "expected"), [(1234.56, 123456), (0.0, 0), (-1234.56, -123456)])
 def test_parse_amount_when_float_input_then_kopiyky_without_binary_drift(value: float, expected: int) -> None:
     result = parse_amount(value)
 
@@ -184,68 +158,31 @@ def test_parse_amount_when_float_is_not_representable_then_decimal_form_of_liter
     assert result == 112
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        "",
-        "   ",
-        "\xa0",
-    ],
-)
+@pytest.mark.parametrize("raw", ["", "   ", "\xa0"])
 def test_parse_amount_when_string_is_empty_then_schema_error(raw: str) -> None:
     with pytest.raises(SchemaError):
         parse_amount(raw)
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        "abc",
-        "12,34,56",
-        "1.2.3",
-        "12 грн",
-        "--1",
-    ],
-)
+@pytest.mark.parametrize("raw", ["abc", "12,34,56", "1.2.3", "12 грн", "--1"])
 def test_parse_amount_when_string_is_not_a_number_then_schema_error(raw: str) -> None:
     with pytest.raises(SchemaError):
         parse_amount(raw)
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        "NaN",
-        "Infinity",
-        "-Infinity",
-    ],
-)
+@pytest.mark.parametrize("raw", ["NaN", "Infinity", "-Infinity"])
 def test_parse_amount_when_string_is_not_finite_then_schema_error(raw: str) -> None:
     with pytest.raises(SchemaError):
         parse_amount(raw)
 
 
-@pytest.mark.parametrize(
-    "value",
-    [
-        float("nan"),
-        float("inf"),
-        float("-inf"),
-    ],
-)
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_parse_amount_when_float_is_not_finite_then_schema_error(value: float) -> None:
     with pytest.raises(SchemaError):
         parse_amount(value)
 
 
-@pytest.mark.parametrize(
-    "value",
-    [
-        Decimal("NaN"),
-        Decimal("Infinity"),
-        Decimal("-Infinity"),
-    ],
-)
+@pytest.mark.parametrize("value", [Decimal("NaN"), Decimal("Infinity"), Decimal("-Infinity")])
 def test_parse_amount_when_decimal_is_not_finite_then_schema_error(value: Decimal) -> None:
     with pytest.raises(SchemaError):
         parse_amount(value)
@@ -258,27 +195,13 @@ def test_to_kopiyky_when_value_is_not_finite_then_schema_error() -> None:
         to_kopiyky(value)
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        "1e30",
-        "1E999",
-    ],
-)
+@pytest.mark.parametrize("raw", ["1e30", "1E999"])
 def test_parse_amount_when_value_exceeds_context_precision_then_schema_error(raw: str) -> None:
     with pytest.raises(SchemaError):
         parse_amount(raw)
 
 
-@pytest.mark.parametrize(
-    "raw",
-    [
-        "1,500",
-        "12,345",
-        "-1,500",
-        "123,456",
-    ],
-)
+@pytest.mark.parametrize("raw", ["1,500", "12,345", "-1,500", "123,456"])
 def test_parse_amount_when_comma_is_followed_by_three_trailing_digits_then_schema_error(raw: str) -> None:
     with pytest.raises(SchemaError):
         parse_amount(raw)
@@ -286,14 +209,7 @@ def test_parse_amount_when_comma_is_followed_by_three_trailing_digits_then_schem
 
 @pytest.mark.parametrize(
     ("raw", "expected"),
-    [
-        ("1,5", 150),
-        ("1,50", 150),
-        ("1 234,56", 123456),
-        ("1,5000", 150),
-        (" 1 234,500 ", 123450),
-        ("1234,500", 123450),
-    ],
+    [("1,5", 150), ("1,50", 150), ("1 234,56", 123456), ("1,5000", 150), (" 1 234,500 ", 123450), ("1234,500", 123450)],
 )
 def test_parse_amount_when_comma_is_unambiguous_separator_then_kopiyky(raw: str, expected: int) -> None:
     result = parse_amount(raw)

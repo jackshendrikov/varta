@@ -93,12 +93,7 @@ async def test_client_when_used_as_context_manager_then_http_client_closed_on_ex
 @respx.mock
 async def test_get_tender_when_429_then_retries_and_returns_success() -> None:
     sleep = _SleepRecorder()
-    respx.get(_tender_url("t1")).mock(
-        side_effect=[
-            httpx.Response(429),
-            httpx.Response(200, json=_ok_body("t1")),
-        ]
-    )
+    respx.get(_tender_url("t1")).mock(side_effect=[httpx.Response(429), httpx.Response(200, json=_ok_body("t1"))])
 
     async with ProzorroClient(_settings(), sleep=sleep) as client:
         result = await client.get_tender("t1")
@@ -200,10 +195,7 @@ async def test_get_tender_when_404_then_makes_exactly_one_request() -> None:
 async def test_get_tender_when_retry_after_header_present_then_waits_exactly_that_many_seconds() -> None:
     sleep = _SleepRecorder()
     respx.get(_tender_url("t1")).mock(
-        side_effect=[
-            httpx.Response(429, headers={"Retry-After": "7"}),
-            httpx.Response(200, json=_ok_body("t1")),
-        ]
+        side_effect=[httpx.Response(429, headers={"Retry-After": "7"}), httpx.Response(200, json=_ok_body("t1"))]
     )
 
     async with ProzorroClient(_settings(), sleep=sleep) as client:
@@ -234,10 +226,7 @@ async def test_get_tender_when_retry_after_is_http_date_then_falls_back_to_backo
 async def test_get_tender_when_retry_after_exceeds_backoff_max_then_capped() -> None:
     sleep = _SleepRecorder()
     respx.get(_tender_url("t1")).mock(
-        side_effect=[
-            httpx.Response(429, headers={"Retry-After": "3600"}),
-            httpx.Response(200, json=_ok_body("t1")),
-        ]
+        side_effect=[httpx.Response(429, headers={"Retry-After": "3600"}), httpx.Response(200, json=_ok_body("t1"))]
     )
 
     async with ProzorroClient(_settings(), sleep=sleep) as client:

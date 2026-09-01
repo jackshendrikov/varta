@@ -5,12 +5,7 @@ import sys
 from pathlib import Path
 from typing import Final
 
-FORBIDDEN_MODULES: Final[tuple[str, ...]] = (
-    "varta.db",
-    "varta.api",
-    "varta.services",
-    "varta.repository",
-)
+FORBIDDEN_MODULES: Final[tuple[str, ...]] = ("varta.db", "varta.api", "varta.services", "varta.repository")
 
 DOMAIN_PATH: Final[Path] = Path("src/varta/domain")
 

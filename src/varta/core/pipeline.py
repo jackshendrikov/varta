@@ -75,11 +75,7 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     return decorator
 
 
-def _params(
-    signature: inspect.Signature,
-    args: tuple[object, ...],
-    kwargs: dict[str, object],
-) -> dict[str, object]:
+def _params(signature: inspect.Signature, args: tuple[object, ...], kwargs: dict[str, object]) -> dict[str, object]:
     """Повертає параметри виклику функції як словник без self/cls."""
     bound = signature.bind(*args, **kwargs)
     bound.apply_defaults()
@@ -158,10 +154,5 @@ def _git_state() -> tuple[str, bool]:
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     """Виконує git-команду в корені репозиторію з тайм-аутом."""
     return subprocess.run(
-        ["git", *args],
-        cwd=_REPO_ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=_GIT_TIMEOUT_S,
+        ["git", *args], cwd=_REPO_ROOT, capture_output=True, text=True, check=False, timeout=_GIT_TIMEOUT_S
     )

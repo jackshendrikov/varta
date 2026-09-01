@@ -129,10 +129,7 @@ class TenderCrawler:
                         for _ in range(self._workers):
                             group.create_task(self._worker(queue, store))
             finally:
-                store.add_session(
-                    perf_counter() - started,
-                    self._client.request_count - requests_before,
-                )
+                store.add_session(perf_counter() - started, self._client.request_count - requests_before)
 
             counts = store.counts()
             active_seconds = store.active_seconds
@@ -151,11 +148,7 @@ class TenderCrawler:
             interrupted=self._shutdown.is_set(),
         )
 
-    async def _worker(
-        self,
-        queue: asyncio.Queue[str],
-        store: ProgressStore,
-    ) -> None:
+    async def _worker(self, queue: asyncio.Queue[str], store: ProgressStore) -> None:
         """Обробляє елементи черги до її спорожнення або завершення роботи."""
         while not self._shutdown.is_set():
             try:

@@ -36,10 +36,7 @@ def configure_logging() -> None:
     formatter = structlog.stdlib.ProcessorFormatter(
         # Чужі записи (httpx, sqlalchemy, alembic) проходять той самий хвіст процесорів
         foreign_pre_chain=[structlog.stdlib.ExtraAdder(), *shared],
-        processors=[
-            structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-            _renderer(settings.log_format),
-        ],
+        processors=[structlog.stdlib.ProcessorFormatter.remove_processors_meta, _renderer(settings.log_format)],
     )
     root = logging.getLogger()
     installed = logging.getHandlerByName(HANDLER_NAME)

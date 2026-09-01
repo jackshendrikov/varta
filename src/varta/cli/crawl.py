@@ -13,14 +13,7 @@ from typing import Annotated, Any
 
 import typer
 from rich.console import Console
-from rich.progress import (
-    BarColumn,
-    MofNCompleteColumn,
-    Progress,
-    TextColumn,
-    TimeElapsedColumn,
-    TimeRemainingColumn,
-)
+from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 
 from varta.cli._common import not_implemented
 from varta.core.config import ProzorroSettings, Settings
@@ -152,10 +145,7 @@ def run(
 
     if result.interrupted:
         completed = result.fetched + result.not_found + result.failed
-        typer.echo(
-            f"Збір перервано: {completed}/{result.total} процедур, прогрес збережено",
-            err=True,
-        )
+        typer.echo(f"Збір перервано: {completed}/{result.total} процедур, прогрес збережено", err=True)
         return
 
     typer.echo(
@@ -199,32 +189,20 @@ def status(ctx: typer.Context) -> None:
         raise typer.Exit(1) from None
 
 
-async def _run_census(
-    prozorro: ProzorroSettings,
-    census_path: Path,
-    since: date,
-) -> None:
+async def _run_census(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
     """Виконує асинхронний обхід стрічки змін."""
     async with ProzorroClient(prozorro) as client:
         await FeedCensus(client, census_path, since).run()
 
 
 @pipeline_step("crawl-census")
-def _crawl_feed(
-    prozorro: ProzorroSettings,
-    census_path: Path,
-    since: date,
-) -> None:
+def _crawl_feed(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
     """Виконує крок обходу стрічки змін."""
     asyncio.run(_run_census(prozorro, census_path, since))
 
 
 @pipeline_step("census-summarise")
-def _write_summary(
-    census_path: Path,
-    frame: Path | None,
-    metrics_path: Path,
-) -> dict[str, Any]:
+def _write_summary(census_path: Path, frame: Path | None, metrics_path: Path) -> dict[str, Any]:
     """Записує підсумок обходу стрічки та повертає його як словник."""
     result = summarise(census_path, frame)
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,8 +216,7 @@ def census(
     ctx: typer.Context,
     since: Annotated[datetime | None, typer.Option("--since", help="нижня межа обходу")] = None,
     frame: Annotated[
-        Path | None,
-        typer.Option("--frame", help="bronze-Parquet із колонкою id для оцінки недобору переписом"),
+        Path | None, typer.Option("--frame", help="bronze-Parquet із колонкою id для оцінки недобору переписом")
     ] = None,
 ) -> None:
     """Виконує повний перепис procurementMethodType зі стрічки змін Prozorro."""

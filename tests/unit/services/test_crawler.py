@@ -237,9 +237,7 @@ async def test_crawler_when_retries_exhausted_then_row_marked_failed_and_run_sur
 
 
 @respx.mock
-async def test_crawler_when_retries_exhausted_then_session_requests_count_real_http_attempts(
-    tmp_path: Path,
-) -> None:
+async def test_crawler_when_retries_exhausted_then_session_requests_count_real_http_attempts(tmp_path: Path) -> None:
     tender_id = "c" * 32
     _write_plan(tmp_path, [tender_id])
     respx.get(f"{_BASE_URL}/tenders/{tender_id}").mock(return_value=httpx.Response(503))
