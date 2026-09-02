@@ -75,6 +75,11 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     return decorator
 
 
+def git_state() -> tuple[str, bool]:
+    """Стан репозиторію (git_sha, git_dirty) для кроків, що пишуть власні файли метрик."""
+    return _git_state()
+
+
 def _params(signature: inspect.Signature, args: tuple[object, ...], kwargs: dict[str, object]) -> dict[str, object]:
     """Повертає параметри виклику функції як словник без self/cls."""
     bound = signature.bind(*args, **kwargs)

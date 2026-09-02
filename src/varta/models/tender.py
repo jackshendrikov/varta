@@ -44,6 +44,18 @@ class SupplierRef(_ApiModel):
     region: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("address", "region"), "region"))
 
 
+class TendererRef(_ApiModel):
+    """Учасник, що подав пропозицію. Ідентифікатор потрібен для підрахунку унікальних учасників."""
+
+    id: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "id"), "id"))
+
+
+class Bid(_ApiModel):
+    """Пропозиція учасника. У консорціумі tenderers має кілька записів; замаскована пропозиція - без identifier.id."""
+
+    tenderers: list[TendererRef] = Field(default_factory=list)
+
+
 class Award(_ApiModel):
     """Рішення про намір укласти договір."""
 
@@ -136,6 +148,7 @@ class TenderRaw(_ApiModel):
         default=None, validation_alias=AliasChoices("procuringEntity", "procuring_entity")
     )
     items: list[Item] = Field(default_factory=list)
+    bids: list[Bid] = Field(default_factory=list)
     awards: list[Award] = Field(default_factory=list)
     contracts: list[Contract] = Field(default_factory=list)
     # Поля cause і causeDescription застаріли й не читаються. Якщо causeDetails відсутній,

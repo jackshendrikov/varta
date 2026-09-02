@@ -308,6 +308,59 @@ def test_parse_when_raw_awards_scanned_then_full_supplier_record_count_is_ninety
     assert total == 97
 
 
+# ── Пропозиції та учасники ──────────────────────────────────────────────────
+
+
+def test_parse_when_fixtures_parsed_then_thirty_eight_procedures_carry_bids(parsed):
+    tenders, _ = parsed
+
+    with_bids = [row for row in tenders if row.n_bids > 0]
+
+    assert len(with_bids) == 38
+    assert sum(1 for row in tenders if row.n_bids == 0) == 46
+
+
+def test_parse_when_bids_present_then_counts_match_primary_source(parsed):
+    tenders, _ = parsed
+    by_id = {row.id: row for row in tenders}
+
+    def counts(tender_id: str) -> tuple[int, int]:
+        return by_id[tender_id].n_bids, by_id[tender_id].n_tenderers
+
+    # Три процедури з відомим числом пропозицій; у фікстурах кожна пропозиція - від окремого учасника
+    assert counts("314b2c3b0f94408aa11b7d8834a46300") == (11, 11)
+    assert counts("1686362bf3f34635ac138858aa663d0f") == (7, 7)
+    assert counts(_LOTTED_ID) == (3, 3)
+
+
+def test_parse_when_bids_counted_then_tenderers_do_not_exceed_bids_on_this_set(parsed):
+    tenders, _ = parsed
+
+    # Емпірично для набору фікстур: жодна пропозиція не консорціумна, тож n_tenderers <= n_bids.
+    # Для консорціумної пропозиції (кілька identifier.id в одному bid) інваріант не гарантований.
+    assert all(row.n_tenderers <= row.n_bids for row in tenders)
+
+
+def test_run_when_fixtures_parsed_then_bid_report_totals_match(report):
+    assert report.bids_total == 76
+    assert report.tenders_with_bids == 38
+    assert report.bids_without_identifier == 0
+
+
+def test_run_when_parquet_written_then_bid_columns_are_int64(frames):
+    tenders, _ = frames
+
+    assert tenders.schema["n_bids"] == pl.Int64
+    assert tenders.schema["n_tenderers"] == pl.Int64
+
+
+def test_run_when_parquet_written_then_schema_version_is_two(frames):
+    tenders, items = frames
+
+    assert tenders["schema_version"].unique().to_list() == [2]
+    assert items["schema_version"].unique().to_list() == [2]
+
+
 # ── Підстава ────────────────────────────────────────────────────────────────
 
 
