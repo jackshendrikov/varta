@@ -18,7 +18,7 @@ from varta.core.exceptions import IngestError, SchemaError
 from varta.models.tender import Item, RawAmount, TenderRaw
 
 # Версія схеми обох таблиць; зростає щоразу, коли змінюється набір або тип колонок.
-SCHEMA_VERSION: Final = 1
+SCHEMA_VERSION: Final = 2
 
 _KYIV_TZ_NAME: Final = "Europe/Kyiv"
 _KYIV_TZ: Final = ZoneInfo(_KYIV_TZ_NAME)
@@ -88,6 +88,8 @@ TENDER_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "procuring_entity_region": _STRING,
     "procuring_entity_kind": _STRING,
     "n_items": _INT,
+    "n_bids": _INT,
+    "n_tenderers": _INT,
     "n_awards": _INT,
     "award_statuses": _STRINGS,
     "award_amount_kop": _INT,
@@ -150,6 +152,9 @@ class TenderRow:
     procuring_entity_region: str | None = None
     procuring_entity_kind: str | None = None
     n_items: int = 0
+    n_bids: int = 0
+    n_tenderers: int = 0
+    n_bids_without_identifier: int = 0
     n_awards: int = 0
     award_statuses: tuple[str | None, ...] = ()
     award_amount_kop: int | None = None
@@ -206,6 +211,9 @@ class ParseReport:
     supplier_scales: dict[str, int] = field(default_factory=dict)
     currencies: dict[str, int] = field(default_factory=dict)
     tenders_with_items: int = 0
+    tenders_with_bids: int = 0
+    bids_total: int = 0
+    bids_without_identifier: int = 0
     tenders_with_cause: int = 0
     tenders_with_lots: int = 0
     items_with_quantity: int = 0
@@ -236,6 +244,10 @@ class ParseReport:
             "currencies": self.currencies,
             "tenders_with_items": self.tenders_with_items,
             "share_tenders_with_items": _share(self.tenders_with_items, self.tenders),
+            "tenders_with_bids": self.tenders_with_bids,
+            "share_tenders_with_bids": _share(self.tenders_with_bids, self.tenders),
+            "bids_total": self.bids_total,
+            "bids_without_identifier": self.bids_without_identifier,
             "tenders_with_cause": self.tenders_with_cause,
             "share_tenders_with_cause": _share(self.tenders_with_cause, self.tenders),
             "tenders_with_lots": self.tenders_with_lots,
@@ -280,6 +292,15 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
     signed = [contract.date_signed for contract in active_contracts if contract.date_signed is not None]
     entity = raw.procuring_entity
 
+    # number_of_tenderers каркаса - кількість організацій із поданою пропозицією: унікальні непорожні identifier.id.
+    tenderer_ids = {
+        code for bid in raw.bids for tenderer in bid.tenderers if (code := _clean_code(tenderer.id)) is not None
+    }
+    # Замаскована пропозиція (без розпізнаваного identifier.id) не додає учасника, але лишається в number_of_bids.
+    bids_without_identifier = sum(
+        1 for bid in raw.bids if not any(_clean_code(tenderer.id) for tenderer in bid.tenderers)
+    )
+
     row = TenderRow(
         schema_version=SCHEMA_VERSION,
         id=raw.id,
@@ -305,6 +326,9 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
         procuring_entity_region=entity.region if entity is not None else None,
         procuring_entity_kind=entity.kind if entity is not None else None,
         n_items=len(raw.items),
+        n_bids=len(raw.bids),
+        n_tenderers=len(tenderer_ids),
+        n_bids_without_identifier=bids_without_identifier,
         n_awards=len(raw.awards),
         award_statuses=tuple(award.status for award in raw.awards),
         award_amount_kop=_sum_kopiyky(award.value_amount for award in active_awards),
@@ -537,6 +561,9 @@ def _build_report(
         supplier_scales=supplier_scales,
         currencies=_counts(row.value_currency for row in tender_rows),
         tenders_with_items=sum(1 for row in tender_rows if row.n_items),
+        tenders_with_bids=sum(1 for row in tender_rows if row.n_bids),
+        bids_total=sum(row.n_bids for row in tender_rows),
+        bids_without_identifier=sum(row.n_bids_without_identifier for row in tender_rows),
         tenders_with_cause=sum(1 for row in tender_rows if row.cause_code is not None),
         tenders_with_lots=sum(1 for row in tender_rows if row.n_lots),
         items_with_quantity=sum(1 for item in item_rows if item.quantity is not None),
