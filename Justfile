@@ -35,7 +35,7 @@ lint:
     uv run mypy src
 
 test:
-    uv run pytest tests/unit tests/architecture -q
+    uv run pytest tests/unit tests/architecture tests/contract -q
 
 test-int:
     uv run pytest tests/integration -q -m integration
@@ -94,6 +94,9 @@ census-gap frame="data/bronze/tenders.parquet":
 # ── Конвеєр ─────────────────────────────────────────────────────────────────
 bronze:
     uv run varta etl bronze
+
+parse:
+    uv run varta etl parse
 
 silver:
     uv run varta etl silver
