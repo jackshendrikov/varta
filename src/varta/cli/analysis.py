@@ -10,7 +10,16 @@ import typer
 from varta.cli._common import not_implemented
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
+from varta.services.analysis.population import (
+    PopulationReport,
+    estimate_population,
+    load_census_counts,
+    load_disclosure_bands,
+    load_segment_map,
+)
+from varta.services.analysis.population import render_markdown as render_population_markdown
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
+from varta.services.prozorro.sampling import read_regimes
 
 if TYPE_CHECKING:
     from varta.core.config import Settings
@@ -138,6 +147,107 @@ def _write_tables(base_path: Path, report: VerificationReport) -> None:
     table = report.as_agreement_table()
     base_path.parent.mkdir(parents=True, exist_ok=True)
     base_path.with_suffix(".md").write_text(render_markdown(table), encoding="utf-8")
+    table.write_csv(base_path.with_suffix(".csv"))
+    base_path.with_suffix(".tex").write_text(render_latex(table), encoding="utf-8")
+
+
+@pipeline_step("population")
+def _population(
+    frame_path: Path, api_path: Path, items_path: Path, segments_path: Path, thresholds_path: Path, census_path: Path
+) -> tuple[PopulationReport, int]:
+    """Рахує стратифіковані популяційні оцінки з вагами страт каркаса."""
+    frame = pl.scan_parquet(frame_path)
+    report = estimate_population(
+        frame=frame,
+        api=pl.read_parquet(api_path),
+        items=pl.read_parquet(items_path),
+        segment_map=load_segment_map(segments_path),
+        regimes=read_regimes(thresholds_path),
+        bands=load_disclosure_bands(thresholds_path),
+        census=load_census_counts(census_path),
+    )
+    return report, int(frame.select(pl.len()).collect().item())
+
+
+@app.command()
+def population(
+    ctx: typer.Context,
+    plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+) -> None:
+    """Рахує популяційні оцінки з довірчими інтервалами й записує JSON, Markdown, CSV і LaTeX."""
+    settings: Settings = ctx.obj
+    frame_path = settings.paths.bronze_dir / "tenders.parquet"
+    api_dir = settings.paths.bronze_dir / "api" / plan
+    api_path = api_dir / "tenders.parquet"
+    items_path = api_dir / "items.parquet"
+    segments_path = settings.paths.data_dir / "external" / "procurement_segments.csv"
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    census_path = settings.paths.reports_dir / "metrics" / "feed_census.json"
+    metrics_path = settings.paths.reports_dir / "metrics" / "population_estimates.json"
+    table_path = settings.paths.reports_dir / "tables" / "population_estimates"
+
+    inputs = (frame_path, api_path, items_path, segments_path, thresholds_path, census_path)
+    missing = [path for path in inputs if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        report, frame_rows = _population(frame_path, api_path, items_path, segments_path, thresholds_path, census_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "plan": plan,
+        "frame": str(frame_path),
+        "api": str(api_path),
+        "items": str(items_path),
+        "segments": str(segments_path),
+        "thresholds": str(thresholds_path),
+        "census": str(census_path),
+        "seed": settings.pipeline.pipeline_seed,
+    }
+    _write_population_metrics(metrics_path, report, params, frame_rows, time.perf_counter() - started)
+    _write_population_tables(table_path, report)
+
+    mandatory = next((domain for domain in report.domains if domain.domain == "mandatory"), None)
+    headline = mandatory.by_value[0] if mandatory else report.completeness[0]
+    typer.echo(
+        f"Population [{plan}]: {report.design.sample_procedures} процедур у {report.design.strata} стратах, "
+        f"{headline.label} = {headline.point * 100:.2f} % "
+        f"[{headline.ci_low * 100:.2f}; {headline.ci_high * 100:.2f}], "
+        f"метрики у {metrics_path}, таблиця у {table_path.with_suffix('.md')}"
+    )
+
+
+def _write_population_metrics(
+    path: Path, report: PopulationReport, params: dict[str, Any], input_rows: int, duration_s: float
+) -> None:
+    """Записує популяційні оцінки, параметри запуску та стан Git."""
+    sha, dirty = git_state()
+    payload: dict[str, Any] = {
+        "step": "population",
+        "git_sha": sha,
+        "git_dirty": dirty,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "params": params,
+        "input_rows": input_rows,
+        "output_rows": report.design.sample_procedures,
+        "duration_s": duration_s,
+        **report.as_metrics(),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+
+
+def _write_population_tables(base_path: Path, report: PopulationReport) -> None:
+    """Експортує оцінки у Markdown для перегляду, CSV для перевірки й LaTeX для вставки."""
+    table = report.as_table()
+    base_path.parent.mkdir(parents=True, exist_ok=True)
+    base_path.with_suffix(".md").write_text(render_population_markdown(report), encoding="utf-8")
     table.write_csv(base_path.with_suffix(".csv"))
     base_path.with_suffix(".tex").write_text(render_latex(table), encoding="utf-8")
 

@@ -119,6 +119,9 @@ profile:
 verify:
     uv run varta analysis verify
 
+population:
+    uv run varta analysis population
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 
