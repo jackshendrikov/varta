@@ -43,7 +43,7 @@ test-int:
 cov-domain:
     uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
 
-check: lint test
+check: lint test cov-domain
 
 # ── База даних ──────────────────────────────────────────────────────────────
 migrate:
@@ -118,6 +118,9 @@ profile:
 
 verify:
     uv run varta analysis verify
+
+coverage:
+    uv run varta analysis coverage
 
 benchmark:
     uv run varta analysis benchmark --rows 1000000

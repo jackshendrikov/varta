@@ -194,6 +194,46 @@ def test_ambiguous_window_when_queried_then_salient_defined_but_resolve_refuses(
     assert result == ((5_000_000, 20_000_000, 150_000_000), None)
 
 
+# ── floor_disclosure ───────────────────────────────────────────────────────
+
+
+def test_floor_disclosure_when_last_day_of_law_922_then_mandatory(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 2, 27)) == "mandatory"
+
+
+def test_floor_disclosure_when_resolution_169_takes_effect_then_deferred(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 2, 28)) == "deferred"
+
+
+def test_floor_disclosure_when_last_day_of_resolution_169_then_deferred(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 6, 28)) == "deferred"
+
+
+def test_floor_disclosure_when_resolution_723_takes_effect_then_still_deferred(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 6, 29)) == "deferred"
+
+
+def test_floor_disclosure_when_last_day_of_resolution_723_then_deferred(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 10, 18)) == "deferred"
+
+
+def test_floor_disclosure_when_resolution_1178_takes_effect_then_voluntary(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2022, 10, 19)) == "voluntary"
+
+
+def test_floor_disclosure_when_inside_ambiguous_window_then_mandatory_not_none(resolver: ThresholdResolver) -> None:
+    # resolve() у цьому вікні відмовляє, а disclosure підлоги однозначний
+    result = [
+        resolver.floor_disclosure(on_date) for on_date in (date(2022, 1, 1), date(2022, 1, 15), date(2022, 2, 27))
+    ]
+
+    assert result == ["mandatory", "mandatory", "mandatory"]
+
+
+def test_floor_disclosure_when_date_outside_coverage_then_none(resolver: ThresholdResolver) -> None:
+    assert resolver.floor_disclosure(date(2021, 12, 31)) is None
+
+
 # ── resolve: період 19.10.2022 - 31.08.2026 ─────────────────────────────────
 
 

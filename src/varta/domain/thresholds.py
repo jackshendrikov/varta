@@ -62,6 +62,13 @@ class ThresholdResolver:
         }
         return tuple(sorted(amounts))
 
+    def floor_disclosure(self, on_date: date) -> str | None:
+        """Режим розкриття смуги-підлоги (all/general) на дату; None поза покриттям довідника."""
+        for row in self._rows:
+            if row.category == _FLOOR_CATEGORY and row.buyer_kind == _GENERAL_BUYER and _covers(row, on_date):
+                return row.disclosure
+        return None
+
     def resolve(self, on_date: date, category: str, amount_kop: int) -> Threshold | None:
         """Повертає смугу для суми або None, якщо поріг незастосовний до цієї дати."""
         if category not in _RESOLVABLE_CATEGORIES:

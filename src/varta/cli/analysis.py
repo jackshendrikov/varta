@@ -10,7 +10,26 @@ import typer
 from varta.cli._common import not_implemented
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
+from varta.domain.identifiers import IdentifierClassifier
+from varta.domain.thresholds import ThresholdResolver
+from varta.services.analysis.profiling import (
+    COVERAGE_COLUMNS,
+    PROFILE_COLUMNS,
+    CoverageReport,
+    ProfileReport,
+    QualityReport,
+    profile_coverage,
+    profile_quality,
+    profile_references,
+    render_quality_markdown,
+)
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
+from varta.services.etl.external import (
+    load_cpv_category_map,
+    load_edrpou_placeholders,
+    load_edrpou_validation_rows,
+    load_threshold_rows,
+)
 
 if TYPE_CHECKING:
     from varta.core.config import Settings
@@ -18,10 +37,95 @@ if TYPE_CHECKING:
 app = typer.Typer(no_args_is_help=True, help="Аналіз і артефакти дисертації")
 
 
+@pipeline_step("profile")
+def _profile(
+    frame_path: Path,
+    thresholds_path: Path,
+    cpv_map_path: Path,
+    validation_path: Path,
+    placeholders_path: Path,
+    layer: str,
+) -> tuple[QualityReport, ProfileReport]:
+    """Крок конвеєра: профіль якості шару і покриття довідників."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    classifier = IdentifierClassifier(load_edrpou_validation_rows(validation_path))
+    cpv_map = load_cpv_category_map(cpv_map_path)
+    placeholders = load_edrpou_placeholders(placeholders_path)
+
+    scan = pl.scan_parquet(frame_path)
+    present = set(scan.collect_schema().names())
+    missing = [name for name in PROFILE_COLUMNS if name not in present]
+    if missing:
+        raise SchemaError(f"profile: у каркасі {frame_path.name} бракує колонок {', '.join(missing)}")
+
+    frame = scan.collect()
+    return profile_quality(frame, layer), profile_references(frame, resolver, cpv_map, classifier, placeholders)
+
+
 @app.command()
-def profile() -> None:
-    """Профілювання зрізу даних."""
-    not_implemented("analysis profile")
+def profile(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/bronze/tenders.parquet")
+    ] = None,
+    layer: Annotated[str, typer.Option("--layer", help="назва шару (доступний лише bronze)")] = "bronze",
+) -> None:
+    """Профіль якості шару й покриття довідників."""
+    settings: Settings = ctx.obj
+    if layer != "bronze":
+        typer.echo(f"profile: підтримується лише шар bronze, отримано '{layer}'", err=True)
+        raise typer.Exit(1)
+
+    frame_path = frame if frame is not None else settings.paths.bronze_dir / "tenders.parquet"
+    external = settings.paths.data_dir / "external"
+    thresholds_path = external / "thresholds.csv"
+    cpv_map_path = external / "cpv_category_map.csv"
+    validation_path = external / "edrpou_validation.csv"
+    placeholders_path = external / "edrpou_placeholders.csv"
+
+    inputs = (frame_path, thresholds_path, cpv_map_path, validation_path, placeholders_path)
+    absent = [path for path in inputs if not path.exists()]
+    if absent:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in absent), err=True)
+        raise typer.Exit(1)
+
+    quality_path = settings.paths.reports_dir / "metrics" / f"quality_{layer}.json"
+    profile_path = settings.paths.reports_dir / "metrics" / "profile.json"
+    table_path = settings.paths.reports_dir / "tables" / f"data_quality_{layer}.md"
+
+    started = time.perf_counter()
+    try:
+        quality, references = _profile(
+            frame_path, thresholds_path, cpv_map_path, validation_path, placeholders_path, layer
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    duration_s = time.perf_counter() - started
+    params = {
+        "layer": layer,
+        "frame": str(frame_path),
+        "thresholds": str(thresholds_path),
+        "cpv_map": str(cpv_map_path),
+        "edrpou_validation": str(validation_path),
+        "edrpou_placeholders": str(placeholders_path),
+    }
+    _write_metrics(quality_path, "profile", params, quality.n_rows, quality.n_rows, duration_s, quality.as_metrics())
+    _write_metrics(
+        profile_path, "profile", params, references.n_rows, references.n_rows, duration_s, references.as_metrics()
+    )
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    table_path.write_text(render_quality_markdown(quality), encoding="utf-8")
+
+    excluded = sum(1 for finding in references.placeholders if finding.decision == "exclude")
+    typer.echo(
+        f"Profile [{layer}]: {quality.n_rows} рядків, дублікатів tender_id {quality.duplicate_tender_id}; "
+        f"thresholds_coverage {references.thresholds.salient.share:.4f}, "
+        f"CPV без категорії {references.cpv_unmapped.share:.4f}, "
+        f"deferred {references.disclosure_dropped.share:.4f}; заглушок підтверджено {excluded}. "
+        f"Метрики у {quality_path}, {profile_path} і {table_path}"
+    )
 
 
 def _decree1178_start(thresholds_path: Path) -> date:
@@ -101,7 +205,15 @@ def verify(
         "cpv_map": str(cpv_map_path),
         "thresholds": str(thresholds_path),
     }
-    _write_metrics(metrics_path, report, params, frame_rows, time.perf_counter() - started)
+    _write_metrics(
+        metrics_path,
+        "verify",
+        params,
+        frame_rows,
+        report.matched_rows,
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
     _write_tables(table_path, report)
 
     values = next(item for item in report.fields if item.field == "tender_value")
@@ -113,20 +225,26 @@ def verify(
 
 
 def _write_metrics(
-    path: Path, report: VerificationReport, params: dict[str, Any], input_rows: int, duration_s: float
+    path: Path,
+    step: str,
+    params: dict[str, Any],
+    input_rows: int,
+    output_rows: int,
+    duration_s: float,
+    body: dict[str, Any],
 ) -> None:
     """Записує метрики, параметри запуску та стан Git."""
     sha, dirty = git_state()
     payload: dict[str, Any] = {
-        "step": "verify",
+        "step": step,
         "git_sha": sha,
         "git_dirty": dirty,
         "generated_at": datetime.now(UTC).isoformat(),
         "params": params,
         "input_rows": input_rows,
-        "output_rows": report.matched_rows,
+        "output_rows": output_rows,
         "duration_s": duration_s,
-        **report.as_metrics(),
+        **body,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as handle:
@@ -140,6 +258,70 @@ def _write_tables(base_path: Path, report: VerificationReport) -> None:
     base_path.with_suffix(".md").write_text(render_markdown(table), encoding="utf-8")
     table.write_csv(base_path.with_suffix(".csv"))
     base_path.with_suffix(".tex").write_text(render_latex(table), encoding="utf-8")
+
+
+@pipeline_step("coverage")
+def _coverage(frame_path: Path, thresholds_path: Path, focus_year: int, baseline_year: int) -> CoverageReport:
+    """Рахує помісячне покриття каркаса з позначкою режиму розкриття."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    scan = pl.scan_parquet(frame_path)
+    missing = [name for name in COVERAGE_COLUMNS if name not in scan.collect_schema().names()]
+    if missing:
+        raise SchemaError(f"coverage: у каркасі {frame_path.name} бракує колонок {', '.join(missing)}")
+    frame = scan.select(COVERAGE_COLUMNS).collect()
+    return profile_coverage(frame, resolver, focus_year, baseline_year)
+
+
+@app.command()
+def coverage(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/bronze/tenders.parquet")
+    ] = None,
+    layer: Annotated[str, typer.Option("--layer", help="назва шару, з якого взято каркас")] = "bronze",
+    focus_year: Annotated[int, typer.Option("--focus-year", help="рік, який перевіряє правило рішення")] = 2022,
+    baseline_year: Annotated[int, typer.Option("--baseline-year", help="рік, що задає рівень порівняння")] = 2023,
+) -> None:
+    """Помісячна кількість процедур із позначкою режиму розкриття - ворота карти режимів."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.bronze_dir / "tenders.parquet"
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "coverage_by_month.json"
+
+    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        report = _coverage(frame_path, thresholds_path, focus_year, baseline_year)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "layer": layer,
+        "frame": str(frame_path),
+        "thresholds": str(thresholds_path),
+        "focus_year": focus_year,
+        "baseline_year": baseline_year,
+    }
+    _write_metrics(
+        metrics_path,
+        "coverage",
+        params,
+        report.total_rows,
+        len(report.months),
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
+
+    typer.echo(
+        f"Coverage [{layer}]: {len(report.months)} місяців, {report.total_rows} процедур; "
+        f"вердикт '{report.hypothesis.verdict}' - {report.hypothesis.verdict_note} "
+        f"Метрики у {metrics_path}"
+    )
 
 
 @app.command()

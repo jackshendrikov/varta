@@ -7,6 +7,8 @@ from typing import Any, Final
 import polars as pl
 
 from varta.core.exceptions import SchemaError
+from varta.domain.identifiers import ValidationRule
+from varta.domain.thresholds import ThresholdRow
 
 _POLARS_READ_ERRORS: Final = (
     pl.exceptions.ColumnNotFoundError,
@@ -104,6 +106,16 @@ _REFERENCE_SCHEMAS: Final[dict[str, dict[str, pl.DataType | type[pl.DataType]]]]
 
 
 @dataclass(slots=True, frozen=True)
+class PlaceholderRule:
+    """Рядок edrpou_placeholders.csv: відома технічна заглушка коду організації."""
+
+    value: str
+    kind: str
+    action: str
+    description: str
+
+
+@dataclass(slots=True, frozen=True)
 class ReferenceReport:
     """Підсумок завантаження одного довідника."""
 
@@ -139,6 +151,54 @@ def load_external_references(external_dir: Path, out_dir: Path) -> ExternalRepor
         references.append(ReferenceReport(name=name, rows=frame.height))
 
     return ExternalReport(references=tuple(references))
+
+
+def load_threshold_rows(path: Path) -> list[ThresholdRow]:
+    """Читає thresholds.csv у рядки для ThresholdResolver; порожній valid_to означає відкритий період."""
+    frame = _read_csv(path, _THRESHOLDS_SCHEMA)
+    _validate_thresholds(frame)
+    return [
+        ThresholdRow(
+            valid_from=row["valid_from"],
+            valid_to=row["valid_to"],
+            category=row["category"],
+            buyer_kind=row["buyer_kind"],
+            threshold_uah=row["threshold_uah"],
+            obligation=row["obligation"],
+            disclosure=row["disclosure"],
+            legal_source=row["legal_source"],
+        )
+        for row in frame.to_dicts()
+    ]
+
+
+def load_edrpou_validation_rows(path: Path) -> list[ValidationRule]:
+    """Читає edrpou_validation.csv у правила класифікації форми ідентифікатора."""
+    frame = _read_csv(path, _EDRPOU_VALIDATION_SCHEMA)
+    return [
+        ValidationRule(
+            rule_id=row["rule_id"],
+            kind=row["kind"],
+            pattern_or_rule=row["pattern_or_rule"],
+            applies_to=row["applies_to"],
+        )
+        for row in frame.to_dicts()
+    ]
+
+
+def load_edrpou_placeholders(path: Path) -> list[PlaceholderRule]:
+    """Читає edrpou_placeholders.csv у рядки відомих технічних заглушок кодів організацій."""
+    frame = _read_csv(path, _EDRPOU_PLACEHOLDERS_SCHEMA)
+    return [
+        PlaceholderRule(value=row["value"], kind=row["kind"], action=row["action"], description=row["description"])
+        for row in frame.to_dicts()
+    ]
+
+
+def load_cpv_category_map(path: Path) -> dict[str, str]:
+    """Читає cpv_category_map.csv у відображення дивізіону CPV (2 символи) на категорію предмета."""
+    frame = _read_csv(path, _CPV_CATEGORY_SCHEMA)
+    return {str(row["cpv_division"]).zfill(2): row["category"] for row in frame.to_dicts()}
 
 
 def _read_csv(path: Path, schema: dict[str, pl.DataType | type[pl.DataType]]) -> pl.DataFrame:

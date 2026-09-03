@@ -7,7 +7,16 @@ import pytest
 import structlog
 from typer.testing import CliRunner
 
-from tests.unit.analysis.tables import api_table, cpv_map_table, frame_table, items_table
+from tests.unit.analysis.tables import (
+    api_table,
+    coverage_row,
+    coverage_table,
+    cpv_map_table,
+    frame_table,
+    items_table,
+    profile_row,
+    profile_table,
+)
 from varta.cli.analysis import _decree1178_start
 from varta.cli.main import app
 from varta.core.config import get_settings
@@ -15,7 +24,8 @@ from varta.core.exceptions import SchemaError
 from varta.core.pipeline import _git_state
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
-_REAL_THRESHOLDS = Path(__file__).resolve().parents[3] / "data" / "external" / "thresholds.csv"
+_REAL_EXTERNAL = Path(__file__).resolve().parents[3] / "data" / "external"
+_REAL_THRESHOLDS = _REAL_EXTERNAL / "thresholds.csv"
 
 _THRESHOLDS_HEADER = (
     "valid_from,valid_to,category,buyer_kind,threshold_uah,obligation,disclosure,legal_source,legal_article,note"
@@ -113,3 +123,114 @@ def test_verify_when_key_intersection_is_empty_then_exits_without_writing(cli_ho
     assert result.exit_code == 1
     assert not (cli_home / "reports" / "metrics" / "verification.json").exists()
     assert not (cli_home / "reports" / "tables" / "verification_agreement.md").exists()
+
+
+def _write_coverage_inputs(root: Path) -> None:
+    """Готує каркас у колонках кроку coverage і реальний довідник порогів."""
+    bronze = root / "data" / "bronze"
+    bronze.mkdir(parents=True, exist_ok=True)
+    (root / "data" / "external").mkdir(parents=True, exist_ok=True)
+
+    rows = [coverage_row(year, month) for year in (2022, 2023) for month in range(1, 13)]
+    coverage_table(rows).write_parquet(bronze / "tenders.parquet")
+    (root / "data" / "external" / "thresholds.csv").write_text(
+        _REAL_THRESHOLDS.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+
+
+def test_coverage_when_frame_exists_then_writes_metrics_with_months(cli_home: Path) -> None:
+    _write_coverage_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["analysis", "coverage"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "coverage_by_month.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "coverage"
+    assert metrics["params"]["layer"] == "bronze"
+    assert len(metrics["months"]) == 24
+    assert metrics["months"][0]["month"] == "2022-01"
+    assert metrics["input_rows"] == 24
+    assert metrics["output_rows"] == 24
+
+
+def test_coverage_when_frame_file_is_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_coverage_inputs(cli_home)
+    missing = cli_home / "data" / "bronze" / "silver.parquet"
+
+    result = CliRunner().invoke(app, ["analysis", "coverage", "--frame", str(missing)])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "coverage_by_month.json").exists()
+
+
+def test_coverage_when_frame_lacks_required_column_then_exits_without_writing(cli_home: Path) -> None:
+    _write_coverage_inputs(cli_home)
+    thin = cli_home / "data" / "bronze" / "thin.parquet"
+    rows = [coverage_row(2022, month) for month in range(1, 13)]
+    coverage_table(rows).drop("is_competitive").write_parquet(thin)
+
+    result = CliRunner().invoke(app, ["analysis", "coverage", "--frame", str(thin)])
+
+    assert result.exit_code == 1
+    assert "is_competitive" in result.stderr
+    assert not (cli_home / "reports" / "metrics" / "coverage_by_month.json").exists()
+
+
+def _write_profile_inputs(root: Path) -> None:
+    """Готує каркас у колонках кроку profile і реальні довідники data/external/."""
+    bronze = root / "data" / "bronze"
+    bronze.mkdir(parents=True, exist_ok=True)
+    external = root / "data" / "external"
+    external.mkdir(parents=True, exist_ok=True)
+
+    rows = [profile_row(tender_id=f"UA-2023-{i:04d}", year=2023, month=(i % 12) + 1) for i in range(24)]
+    profile_table(rows).write_parquet(bronze / "tenders.parquet")
+    for name in ("thresholds", "cpv_category_map", "edrpou_validation", "edrpou_placeholders"):
+        (external / f"{name}.csv").write_text(
+            (_REAL_EXTERNAL / f"{name}.csv").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+
+
+def test_profile_when_inputs_present_then_writes_three_artifacts(cli_home: Path) -> None:
+    _write_profile_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["analysis", "profile"])
+
+    assert result.exit_code == 0, result.output
+    quality = json.loads((cli_home / "reports" / "metrics" / "quality_bronze.json").read_text(encoding="utf-8"))
+    profile = json.loads((cli_home / "reports" / "metrics" / "profile.json").read_text(encoding="utf-8"))
+    assert quality["step"] == "profile"
+    assert quality["n_rows"] == 24
+    assert profile["thresholds_coverage"]["n_eligible"] == 24
+    assert (cli_home / "reports" / "tables" / "data_quality_bronze.md").exists()
+
+
+def test_profile_when_frame_file_is_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_profile_inputs(cli_home)
+    missing = cli_home / "data" / "bronze" / "silver.parquet"
+
+    result = CliRunner().invoke(app, ["analysis", "profile", "--frame", str(missing)])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "profile.json").exists()
+
+
+def test_profile_when_frame_lacks_required_column_then_exits_without_writing(cli_home: Path) -> None:
+    _write_profile_inputs(cli_home)
+    thin = cli_home / "data" / "bronze" / "thin.parquet"
+    profile_table([profile_row(tender_id="x", year=2023, month=5)]).drop("number_of_awards").write_parquet(thin)
+
+    result = CliRunner().invoke(app, ["analysis", "profile", "--frame", str(thin)])
+
+    assert result.exit_code == 1
+    assert "number_of_awards" in result.stderr
+    assert not (cli_home / "reports" / "metrics" / "profile.json").exists()
+
+
+def test_profile_when_layer_is_not_bronze_then_exits(cli_home: Path) -> None:
+    _write_profile_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["analysis", "profile", "--layer", "silver"])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "profile.json").exists()

@@ -66,6 +66,10 @@ jobs:
         if: steps.have.outputs.unit == 'yes'
         run: uv run pytest tests/unit tests/architecture -q
 
+      - name: Enforce domain coverage gate (90%)
+        if: steps.have.outputs.unit == 'yes'
+        run: uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
+
       - name: Enforce project coverage gate (75%)
         if: steps.have.outputs.unit == 'yes'
         run: uv run pytest tests/unit tests/architecture --cov=src/varta --cov-report=term-missing --cov-fail-under=75 -q
