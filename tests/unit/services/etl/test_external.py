@@ -12,6 +12,7 @@ from varta.services.etl.external import (
     _validate_ecatalog_rules,
     _validate_edrpou_cross_check,
     _validate_enrichment_basket,
+    _validate_procurement_segments,
     _validate_thresholds,
     load_external_references,
 )
@@ -42,7 +43,7 @@ def _cpi_months(n: int) -> list[tuple[int, int]]:
     return [(2022 + i // 12, i % 12 + 1) for i in range(n)]
 
 
-def test_load_external_references_when_real_data_then_all_seven_loaded(tmp_path: Path) -> None:
+def test_load_external_references_when_real_data_then_all_eight_loaded(tmp_path: Path) -> None:
     # Act
     report = load_external_references(_EXTERNAL_DIR, tmp_path)
 
@@ -56,7 +57,9 @@ def test_load_external_references_when_real_data_then_all_seven_loaded(tmp_path:
         "enrichment_basket",
         "edrpou_validation",
         "edrpou_placeholders",
+        "procurement_segments",
     }
+    assert len(report.references) == 8
     assert all(ref.rows > 0 for ref in report.references)
     metrics = report.as_metrics()["references"]
     for ref in report.references:
@@ -319,3 +322,39 @@ def test_validate_edrpou_cross_check_when_candidate_matches_validation_pattern_t
 
     # Act
     _validate_edrpou_cross_check(placeholders, validation)  # не піднімає виняток
+
+
+def test_validate_procurement_segments_when_segment_letter_unknown_then_schema_error() -> None:
+    # Arrange
+    frame = pl.DataFrame(
+        {"procurement_method_type": ["reporting"], "segment": ["D"], "title_uk": ["Звіт про договір"], "note": ["-"]}
+    )
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="segment"):
+        _validate_procurement_segments(frame)
+
+
+def test_validate_procurement_segments_when_method_type_repeats_then_schema_error() -> None:
+    # Arrange
+    frame = pl.DataFrame(
+        {
+            "procurement_method_type": ["reporting", "reporting"],
+            "segment": ["A", "B"],
+            "title_uk": ["Звіт", "Звіт"],
+            "note": ["-", "-"],
+        }
+    )
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="reporting"):
+        _validate_procurement_segments(frame)
+
+
+def test_validate_procurement_segments_when_method_type_blank_then_schema_error() -> None:
+    # Arrange
+    frame = pl.DataFrame({"procurement_method_type": [""], "segment": ["A"], "title_uk": ["Порожній"], "note": ["-"]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="procurement_method_type"):
+        _validate_procurement_segments(frame)

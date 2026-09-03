@@ -28,6 +28,8 @@ _PLACEHOLDER_KINDS: Final = frozenset({"pattern", "literal"})
 _VALIDATION_KINDS: Final = frozenset({"pattern", "rule"})
 _VALIDATION_APPLIES_TO: Final = frozenset({"legal_entity", "natural_person", "non_resident"})
 
+_SEGMENTS: Final = frozenset({"A", "B", "C", "X"})
+
 _ECATALOG_OBLIGATION: Final = "ecatalog"
 
 _CPI_TOLERANCE: Final = Decimal("0.5")
@@ -92,6 +94,13 @@ _EDRPOU_PLACEHOLDERS_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] =
     "description": pl.String,
 }
 
+_PROCUREMENT_SEGMENTS_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
+    "procurement_method_type": pl.String,
+    "segment": pl.String,
+    "title_uk": pl.String,
+    "note": pl.String,
+}
+
 _REFERENCE_SCHEMAS: Final[dict[str, dict[str, pl.DataType | type[pl.DataType]]]] = {
     "thresholds": _THRESHOLDS_SCHEMA,
     "ecatalog_rules": _ECATALOG_SCHEMA,
@@ -100,6 +109,7 @@ _REFERENCE_SCHEMAS: Final[dict[str, dict[str, pl.DataType | type[pl.DataType]]]]
     "enrichment_basket": _ENRICHMENT_SCHEMA,
     "edrpou_validation": _EDRPOU_VALIDATION_SCHEMA,
     "edrpou_placeholders": _EDRPOU_PLACEHOLDERS_SCHEMA,
+    "procurement_segments": _PROCUREMENT_SEGMENTS_SCHEMA,
 }
 
 
@@ -122,7 +132,7 @@ class ExternalReport:
 
 
 def load_external_references(external_dir: Path, out_dir: Path) -> ExternalReport:
-    """Читає сім довідників data/external/, валідує їх і перекладає в Parquet."""
+    """Читає вісім довідників data/external/, валідує їх і перекладає в Parquet."""
     frames = {name: _read_csv(external_dir / f"{name}.csv", schema) for name, schema in _REFERENCE_SCHEMAS.items()}
 
     _validate_thresholds(frames["thresholds"])
@@ -131,6 +141,7 @@ def load_external_references(external_dir: Path, out_dir: Path) -> ExternalRepor
     _validate_cpv_category_map(frames["cpv_category_map"])
     _validate_enrichment_basket(frames["enrichment_basket"])
     _validate_edrpou_cross_check(frames["edrpou_placeholders"], frames["edrpou_validation"])
+    _validate_procurement_segments(frames["procurement_segments"])
 
     out_dir.mkdir(parents=True, exist_ok=True)
     references = []
@@ -310,6 +321,21 @@ def _validate_enrichment_basket(frame: pl.DataFrame) -> None:
     bad = frame.filter(~pl.col("cpv_code").str.starts_with("0913"))
     if bad.height:
         raise SchemaError(f"enrichment_basket: код поза префіксом 0913 - {bad['cpv_code'].to_list()}")
+
+
+def _validate_procurement_segments(frame: pl.DataFrame) -> None:
+    """Перелік типів процедур закритий: повтор або незнана літера сегмента ламає поділ на A/B/C/X."""
+    _check_allowed(frame, "segment", _SEGMENTS, "procurement_segments")
+    _check_not_blank(frame, "procurement_method_type", "procurement_segments")
+
+    if frame.height != frame.select("procurement_method_type").unique().height:
+        duplicated = (
+            frame.group_by("procurement_method_type")
+            .len()
+            .filter(pl.col("len") > 1)
+            .get_column("procurement_method_type")
+        )
+        raise SchemaError(f"procurement_segments: 'procurement_method_type' повторюється - {sorted(duplicated)}")
 
 
 def _validate_edrpou_cross_check(placeholders: pl.DataFrame, validation: pl.DataFrame) -> None:
