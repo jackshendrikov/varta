@@ -15,7 +15,10 @@ from varta.services.etl.external import (
     _validate_procurement_segments,
     _validate_thresholds,
     load_external_references,
+    load_threshold_rows,
 )
+
+_THRESHOLDS_CSV = Path(__file__).resolve().parents[4] / "data" / "external" / "thresholds.csv"
 
 _ROOT = Path(__file__).resolve().parents[4]
 _EXTERNAL_DIR = _ROOT / "data" / "external"
@@ -65,6 +68,24 @@ def test_load_external_references_when_real_data_then_all_eight_loaded(tmp_path:
     for ref in report.references:
         assert metrics[ref.name]["rows"] == ref.rows
         assert (tmp_path / f"{ref.name}.parquet").exists()
+
+
+def test_load_threshold_rows_when_real_data_then_rows_parsed_with_open_period() -> None:
+    rows = load_threshold_rows(_THRESHOLDS_CSV)
+
+    assert len(rows) > 0
+    assert any(row.valid_to is None for row in rows)
+    assert {row.disclosure for row in rows} <= {"mandatory", "voluntary", "deferred"}
+
+
+def test_load_threshold_rows_when_periods_overlap_then_schema_error(tmp_path: Path) -> None:
+    # інваріант неперетинності (all, general) має ловитися вже на завантаженні, не пізніше
+    broken = _THRESHOLDS_CSV.read_text(encoding="utf-8").replace("2022-02-27,all,general", "2022-06-30,all,general", 1)
+    path = tmp_path / "thresholds.csv"
+    path.write_text(broken, encoding="utf-8")
+
+    with pytest.raises(SchemaError):
+        load_threshold_rows(path)
 
 
 def test_validate_thresholds_when_category_not_allowed_then_schema_error() -> None:

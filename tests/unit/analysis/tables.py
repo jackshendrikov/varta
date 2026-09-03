@@ -58,6 +58,17 @@ ITEMS_SCHEMA: dict[str, Any] = {
 
 CPV_MAP_SCHEMA: dict[str, Any] = {"cpv_division": pl.String, "category": pl.String}
 
+COVERAGE_SCHEMA: dict[str, Any] = {
+    "published_date": pl.Datetime("us", "Europe/Kyiv"),
+    "year": pl.Int64,
+    "procurement_method": pl.String,
+    "currency": pl.String,
+    "tender_value": pl.Int64,
+    "award_value": pl.Int64,
+    "is_competitive": pl.Int64,
+    "is_single_bidder": pl.Int64,
+}
+
 FRAME_ROW: dict[str, Any] = {
     "id": "aaaa0000000000000000000000000001",
     "published_date": datetime(2024, 5, 15, 10, 0, tzinfo=KYIV),
@@ -131,3 +142,73 @@ def cpv_map_table(*pairs: tuple[str, str]) -> pl.DataFrame:
     """Довідник відповідності дивізіону CPV і категорії предмета закупівлі."""
     rows = pairs or (("09", "goods"),)
     return pl.DataFrame([{"cpv_division": d, "category": c} for d, c in rows], schema=CPV_MAP_SCHEMA)
+
+
+def coverage_row(year: int, month: int, day: int = 15, **overrides: Any) -> dict[str, Any]:
+    """Рядок каркаса в наборі колонок, який читає крок coverage."""
+    row: dict[str, Any] = {
+        "published_date": datetime(year, month, day, 12, 0, tzinfo=KYIV),
+        "year": year,
+        "procurement_method": "limited",
+        "currency": "UAH",
+        "tender_value": 100_000,
+        "award_value": 90_000,
+        "is_competitive": 0,
+        "is_single_bidder": 1,
+    }
+    return row | overrides
+
+
+def coverage_table(rows: list[dict[str, Any]]) -> pl.DataFrame:
+    """Каркас у колонках кроку coverage."""
+    return pl.DataFrame(rows, schema=COVERAGE_SCHEMA)
+
+
+_MONEY_INT = pl.Int64
+
+PROFILE_SCHEMA: dict[str, Any] = {
+    "tender_id": pl.String,
+    "published_date": pl.Datetime("us", "Europe/Kyiv"),
+    "main_procurement_category": pl.String,
+    "main_cpv_2_digit": pl.String,
+    "currency": pl.String,
+    "tender_value": _MONEY_INT,
+    "award_value": _MONEY_INT,
+    "award_value_total": _MONEY_INT,
+    "award_value_max": _MONEY_INT,
+    "award_value_min": _MONEY_INT,
+    "award_value_mean": _MONEY_INT,
+    "award_value_std": _MONEY_INT,
+    "number_of_awards": pl.Int64,
+    "buyer_id": pl.String,
+    "procuring_entity_id": pl.String,
+    "supplier_id": pl.String,
+}
+
+
+def profile_row(year: int = 2023, month: int = 5, day: int = 15, **overrides: Any) -> dict[str, Any]:
+    """Рядок каркаса в наборі колонок, який читає крок profile."""
+    row: dict[str, Any] = {
+        "tender_id": "UA-2023-05-15-000001-a",
+        "published_date": datetime(year, month, day, 12, 0, tzinfo=KYIV),
+        "main_procurement_category": "goods",
+        "main_cpv_2_digit": "09",
+        "currency": "UAH",
+        "tender_value": 100_000,
+        "award_value": 90_000,
+        "award_value_total": 90_000,
+        "award_value_max": 90_000,
+        "award_value_min": 90_000,
+        "award_value_mean": 90_000,
+        "award_value_std": 0,
+        "number_of_awards": 1,
+        "buyer_id": "32855961",
+        "procuring_entity_id": "32855961",
+        "supplier_id": "87654321",
+    }
+    return row | overrides
+
+
+def profile_table(rows: list[dict[str, Any]]) -> pl.DataFrame:
+    """Каркас у колонках кроку profile."""
+    return pl.DataFrame(rows, schema=PROFILE_SCHEMA)
