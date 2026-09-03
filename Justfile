@@ -122,6 +122,9 @@ verify:
 coverage:
     uv run varta analysis coverage
 
+population:
+    uv run varta analysis population
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 

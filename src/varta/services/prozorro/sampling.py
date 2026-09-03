@@ -31,7 +31,7 @@ _FRAME_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
 }
 # Режим розкриття (`disclosure`) не входить у ключ страти: страти зливаються за фактичною межею й підписом
 # інтервалу. Часові порівняння з фільтром `disclosure` резолвлять його за записом напряму з thresholds.csv.
-_STRATUM_KEYS: Final = ["year", "procurement_method", "price_bin_floor", "price_bin"]
+STRATUM_KEYS: Final = ["year", "procurement_method", "price_bin_floor", "price_bin"]
 _REQUIRED_KEYS: Final = ("tender_id", "year", "procurement_method")
 
 _FRAME_CURRENCY: Final = "UAH"
@@ -55,7 +55,7 @@ _ThresholdRow = tuple[date, date | None, int]
 
 
 @dataclass(slots=True, frozen=True)
-class _Regime:
+class Regime:
     """Відрізок часу з незмінною множиною значущих порогів; цінова шкала похідна від неї."""
 
     start: date
@@ -140,7 +140,7 @@ def build_verification_plan(
     design_report_path: Path,
 ) -> SamplingPlan:
     """Будує стратифікований план верифікаційної вибірки й пише plan.jsonl та звіт про дизайн."""
-    regimes = _read_regimes(thresholds_path)
+    regimes = read_regimes(thresholds_path)
     frame, counts = _read_frame(frame_paths, regimes)
     if frame.height == 0:
         raise IngestError(
@@ -151,7 +151,7 @@ def build_verification_plan(
 
     # Заявлений обсяг не може перевищити каркас: інакше сума за стратами не зійдеться
     target = min(settings.verification_sample_size, frame.height)
-    sizes = frame.group_by(_STRATUM_KEYS).len(name="population").sort(_STRATUM_KEYS)
+    sizes = frame.group_by(STRATUM_KEYS).len(name="population").sort(STRATUM_KEYS)
     populations: list[int] = sizes["population"].to_list()
     allocation = _allocate(populations, target, MIN_STRATUM_SIZE)
     sizes = sizes.with_columns(pl.Series("allocated", allocation, dtype=pl.Int64))
@@ -198,13 +198,13 @@ def _read_thresholds(thresholds_path: Path) -> tuple[_ThresholdRow, ...]:
     return tuple((row["valid_from"], row["valid_to"], int(row["threshold_uah"])) for row in table.iter_rows(named=True))
 
 
-def _read_regimes(thresholds_path: Path) -> tuple[_Regime, ...]:
+def read_regimes(thresholds_path: Path) -> tuple[Regime, ...]:
     """Розбиває довідник на відрізки з незмінною множиною значущих порогів (DISTINCT threshold_uah > 0)."""
     rows = _read_thresholds(thresholds_path)
     # Множина чинних рядків змінюється лише в дати початку і в день після кінця дії
     changes = sorted({row[0] for row in rows} | {row[1] + _ONE_DAY for row in rows if row[1] is not None})
 
-    regimes: list[_Regime] = []
+    regimes: list[Regime] = []
     for index, start in enumerate(changes):
         end = changes[index + 1] - _ONE_DAY if index + 1 < len(changes) else None
         covering = [row for row in rows if row[0] <= start and (row[1] is None or start <= row[1])]
@@ -212,11 +212,11 @@ def _read_regimes(thresholds_path: Path) -> tuple[_Regime, ...]:
         if not covering:
             continue
         thresholds = tuple(sorted({row[2] for row in covering if row[2] > 0}))
-        regimes.append(_Regime(start=start, end=end, thresholds_uah=thresholds))
+        regimes.append(Regime(start=start, end=end, thresholds_uah=thresholds))
     return tuple(regimes)
 
 
-def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[_Regime]) -> tuple[pl.DataFrame, _FrameCounts]:
+def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[Regime]) -> tuple[pl.DataFrame, _FrameCounts]:
     """Читає каркас із сирих CSV і виключає повтори, валюту не в гривні, порожні суми й дати поза довідником."""
     if not frame_paths:
         raise IngestError("Каркас вибірки: не задано жодного файлу")
@@ -252,9 +252,9 @@ def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[_Regime]) -> tupl
     except (pl.exceptions.ComputeError, pl.exceptions.InvalidOperationError) as exc:
         raise SchemaError(f"Каркас вибірки: вартість не переводиться в копійки ({_brief(exc)})") from exc
     valued = in_uah.filter(pl.col("value_kop").is_not_null() & (pl.col("value_kop") > 0))
-    binned = valued.with_columns(_price_bin_columns(regimes)).filter(pl.col("price_bin").is_not_null())
+    binned = valued.with_columns(price_bin_columns(regimes)).filter(pl.col("price_bin").is_not_null())
 
-    frame = binned.select("tender_id", *_STRATUM_KEYS)
+    frame = binned.select("tender_id", *STRATUM_KEYS)
     _require_complete_keys(frame)
     counts = _FrameCounts(
         source_rows=source.height,
@@ -271,7 +271,7 @@ def _value_kopiykas() -> pl.Expr:
     return (pl.col("tender_value") * _KOPIYKAS_PER_UAH).round(0).cast(pl.Int64).alias("value_kop")
 
 
-def _price_bin_columns(regimes: Sequence[_Regime]) -> tuple[pl.Expr, pl.Expr]:
+def price_bin_columns(regimes: Sequence[Regime]) -> tuple[pl.Expr, pl.Expr]:
     """Підпис і нижня межа цінового інтервалу: шкала залежить від дати, бо множина порогів змінювалася."""
     value = pl.col("value_kop")
     published = pl.col("published_day")
@@ -372,10 +372,10 @@ def _strata(sizes: pl.DataFrame) -> tuple[Stratum, ...]:
 def _select(frame: pl.DataFrame, sizes: pl.DataFrame, seed: int) -> tuple[str, ...]:
     """Відбирає процедури всередині страт за детермінованим псевдовипадковим рангом."""
     # Хеш tender_id із seed дає ту саму перестановку на кожному прогоні; Polars вимагає невід'ємний seed
-    draw_rank = pl.col("tender_id").hash(seed=seed & _U64_MASK).rank("ordinal").over(_STRATUM_KEYS)
+    draw_rank = pl.col("tender_id").hash(seed=seed & _U64_MASK).rank("ordinal").over(STRATUM_KEYS)
     selected = (
         frame.with_columns(draw_rank.alias("draw_rank"))
-        .join(sizes.select([*_STRATUM_KEYS, "allocated"]), on=_STRATUM_KEYS, how="inner")
+        .join(sizes.select([*STRATUM_KEYS, "allocated"]), on=STRATUM_KEYS, how="inner")
         .filter(pl.col("draw_rank") <= pl.col("allocated"))
         # Сортування за ідентифікатором, а не за стратою: перерваний збір лишається розкиданим по всіх стратах
         .select("tender_id")
@@ -410,7 +410,7 @@ def _write_design_report(
     report_path: Path,
     frame_paths: Sequence[Path],
     thresholds_path: Path,
-    regimes: Sequence[_Regime],
+    regimes: Sequence[Regime],
     settings: PipelineSettings,
     plan: SamplingPlan,
 ) -> None:

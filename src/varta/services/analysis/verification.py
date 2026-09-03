@@ -39,7 +39,7 @@ _ORG_CODE_WIDTH: Final = 8
 _PERSON_CODE_WIDTH: Final = 10
 _CPV_DIVISION_WIDTH: Final = 2
 _CPV_GROUP_WIDTH: Final = 4
-_Z_95: Final = 1.959963984540054
+Z_95: Final = 1.959963984540054
 _CLASS_PREFIX: Final = "cls__"
 _DIMENSIONS: Final = ("procurement_method", "procurement_method_type")
 _TENDER_ID_YEAR: Final = r"^UA-(\d{4})-"
@@ -354,8 +354,8 @@ class _FieldSpec:
     expr: pl.Expr
 
 
-def wilson_interval(successes: int, total: int, z: float = _Z_95) -> tuple[float, float]:
-    """Обчислює двобічний 95-відсотковий інтервал Вілсона."""
+def wilson_interval(successes: float, total: float, z: float = Z_95) -> tuple[float, float]:
+    """Обчислює двобічний 95-відсотковий інтервал Вілсона; дробові аргументи - ефективний обсяг стратифікації."""
     if total <= 0:
         return 0.0, 0.0
     p = successes / total
