@@ -8,6 +8,7 @@ import polars as pl
 
 from varta.core.exceptions import SchemaError
 from varta.domain.identifiers import ValidationRule
+from varta.domain.segments import Segment, SegmentMap
 from varta.domain.thresholds import ThresholdRow
 
 _POLARS_READ_ERRORS: Final = (
@@ -210,6 +211,13 @@ def load_cpv_category_map(path: Path) -> dict[str, str]:
     """Читає cpv_category_map.csv у відображення дивізіону CPV (2 символи) на категорію предмета."""
     frame = _read_csv(path, _CPV_CATEGORY_SCHEMA)
     return {str(row["cpv_division"]).zfill(2): row["category"] for row in frame.to_dicts()}
+
+
+def load_segment_map(path: Path) -> SegmentMap:
+    """Читає procurement_segments.csv у закриту відповідність типу процедури сегменту A/B/C/X."""
+    frame = _read_csv(path, _PROCUREMENT_SEGMENTS_SCHEMA)
+    _validate_procurement_segments(frame)
+    return SegmentMap(mapping={row["procurement_method_type"]: Segment(row["segment"]) for row in frame.to_dicts()})
 
 
 def _read_csv(path: Path, schema: dict[str, pl.DataType | type[pl.DataType]]) -> pl.DataFrame:

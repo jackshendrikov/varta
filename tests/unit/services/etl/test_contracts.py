@@ -1,11 +1,11 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import polars as pl
 import pytest
 
 from varta.core.exceptions import SchemaError
 from varta.services.etl.bronze import BRONZE_SCHEMA
-from varta.services.etl.contracts import BRONZE_CONTRACT, ColumnRule, LayerContract, validate_layer
+from varta.services.etl.contracts import BRONZE_CONTRACT, SILVER_CONTRACT, ColumnRule, LayerContract, validate_layer
 
 _VALID_ROW: dict[str, object] = {
     "tender_id": "aaaa0000000000000000000000000001",
@@ -272,6 +272,82 @@ def test_column_rule_when_regex_and_range_combined_then_value_error() -> None:
     # Act / Assert
     with pytest.raises(ValueError, match="regex"):
         ColumnRule("x", regex=r"^\d+$", min_value=0)
+
+
+_VALID_SILVER: dict[str, object] = {
+    "id": "a" * 32,
+    "cpv5": "09134",
+    "cpv2": "09",
+    "cpv4": "0913",
+    "segment": "B",
+    "tender_value_kop": 5_000_000,
+    "threshold_applied_kop": 5_000_000,
+    "is_above_salient_threshold": True,
+    "threshold_applicable": True,
+    "regime_date": date(2023, 6, 1),
+}
+
+_SILVER_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
+    "id": pl.String,
+    "cpv5": pl.String,
+    "cpv2": pl.String,
+    "cpv4": pl.String,
+    "segment": pl.String,
+    "tender_value_kop": pl.Int64,
+    "threshold_applied_kop": pl.Int64,
+    "is_above_salient_threshold": pl.Boolean,
+    "threshold_applicable": pl.Boolean,
+    "regime_date": pl.Date,
+}
+
+
+def _silver_frame(**overrides: object) -> pl.DataFrame:
+    """Один валідний рядок silver із точковими замінами."""
+    return pl.DataFrame([_VALID_SILVER | overrides], schema_overrides=_SILVER_OVERRIDES)
+
+
+def test_validate_layer_when_silver_row_valid_then_passes() -> None:
+    # Act
+    report = validate_layer(SILVER_CONTRACT, _silver_frame())
+
+    # Assert
+    assert report.violations == ()
+    assert report.as_metrics()["passed"] is True
+
+
+def test_validate_layer_when_cpv5_not_five_digits_then_schema_error() -> None:
+    # Act / Assert
+    with pytest.raises(SchemaError, match="cpv5"):
+        validate_layer(SILVER_CONTRACT, _silver_frame(cpv5="123"))
+
+
+def test_validate_layer_when_segment_outside_letters_then_schema_error() -> None:
+    # Act / Assert
+    with pytest.raises(SchemaError, match="segment"):
+        validate_layer(SILVER_CONTRACT, _silver_frame(segment="Z"))
+
+
+def test_validate_layer_when_threshold_applicable_but_applied_null_then_schema_error() -> None:
+    # Act / Assert
+    with pytest.raises(SchemaError, match="threshold_applied_kop"):
+        validate_layer(SILVER_CONTRACT, _silver_frame(threshold_applied_kop=None))
+
+
+def test_validate_layer_when_threshold_not_applicable_and_applied_null_then_allowed() -> None:
+    # Arrange: поза застосовністю порогові колонки навмисно порожні
+    frame = _silver_frame(threshold_applicable=False, threshold_applied_kop=None, is_above_salient_threshold=None)
+
+    # Act
+    report = validate_layer(SILVER_CONTRACT, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_column_rule_when_allowed_and_regex_combined_then_value_error() -> None:
+    # Act / Assert
+    with pytest.raises(ValueError, match="allowed"):
+        ColumnRule("x", allowed=frozenset({"A"}), regex=r"^A$")
 
 
 def test_validate_layer_when_empty_frame_then_no_violations() -> None:

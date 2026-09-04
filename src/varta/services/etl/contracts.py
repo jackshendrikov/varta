@@ -8,6 +8,9 @@ from varta.core.exceptions import SchemaError
 # Фіксована ширина CPV-префіксу
 _CPV2_RE: Final = r"^\d{2}$"
 _CPV4_RE: Final = r"^\d{4}$"
+_CPV5_RE: Final = r"^\d{5}$"
+
+_SEGMENT_LETTERS: Final = frozenset({"A", "B", "C", "X"})
 
 # award_value_* - завжди невід'ємні агрегати; price_change_amount навмисно відсутній - це знакова дельта ціни
 _NON_NEGATIVE_MONEY_COLUMNS: Final = (
@@ -38,6 +41,8 @@ class ColumnRule:
     min_value: int | None = None
     max_value: int | None = None
     date_year_range: tuple[int, int] | None = None
+    allowed: frozenset[str] | None = None
+    not_null_when: str | None = None
     max_violation_fraction: float = 0.0
 
     def __post_init__(self) -> None:
@@ -45,6 +50,13 @@ class ColumnRule:
             raise ValueError(f"{self.column}: regex і числовий діапазон в одному правилі не поєднуються")
         if self.date_year_range is not None and (self.min_value is not None or self.max_value is not None):
             raise ValueError(f"{self.column}: date_year_range і min/max в одному правилі не поєднуються")
+        if self.allowed is not None and (
+            self.regex is not None
+            or self.min_value is not None
+            or self.max_value is not None
+            or self.date_year_range is not None
+        ):
+            raise ValueError(f"{self.column}: allowed і regex/діапазон в одному правилі не поєднуються")
 
 
 @dataclass(slots=True, frozen=True)
@@ -124,6 +136,22 @@ BRONZE_CONTRACT: Final = LayerContract(
 )
 
 
+SILVER_CONTRACT: Final = LayerContract(
+    name="silver",
+    rules=(
+        ColumnRule("id", nullable=False, dtype=pl.String),
+        ColumnRule("cpv5", dtype=pl.String, regex=_CPV5_RE),
+        ColumnRule("cpv2", dtype=pl.String, regex=_CPV2_RE),
+        ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
+        ColumnRule("segment", nullable=False, dtype=pl.String, allowed=_SEGMENT_LETTERS),
+        ColumnRule("tender_value_kop", dtype=pl.Int64, min_value=0),
+        ColumnRule("threshold_applied_kop", dtype=pl.Int64, not_null_when="threshold_applicable"),
+        ColumnRule("is_above_salient_threshold", dtype=pl.Boolean, not_null_when="threshold_applicable"),
+        ColumnRule("regime_date", nullable=False, dtype=pl.Date),
+    ),
+)
+
+
 def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractReport:
     """Перевіряє frame за контрактом шару; порушення понад допустиму частку зупиняє крок SchemaError."""
     total_rows = frame.height
@@ -182,6 +210,13 @@ def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
 
     if rule.regex is not None:
         exprs.append(("regex", col.is_not_null() & ~col.cast(pl.String).str.contains(rule.regex)))
+
+    if rule.allowed is not None:
+        exprs.append(("not_allowed", col.is_not_null() & ~col.is_in(rule.allowed)))
+
+    if rule.not_null_when is not None:
+        # Порушення: службовий предикат каже "поріг застосовний", а значення відсутнє
+        exprs.append(("conditional_null", pl.col(rule.not_null_when) & col.is_null()))
 
     range_expr = _range_violation_expr(col, rule)
     if range_expr is not None:
