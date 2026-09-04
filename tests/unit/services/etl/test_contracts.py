@@ -1,11 +1,19 @@
 from datetime import UTC, date, datetime
+from decimal import Decimal
 
 import polars as pl
 import pytest
 
 from varta.core.exceptions import SchemaError
 from varta.services.etl.bronze import BRONZE_SCHEMA
-from varta.services.etl.contracts import BRONZE_CONTRACT, SILVER_CONTRACT, ColumnRule, LayerContract, validate_layer
+from varta.services.etl.contracts import (
+    BRONZE_CONTRACT,
+    GOLD_CONTRACT,
+    SILVER_CONTRACT,
+    ColumnRule,
+    LayerContract,
+    validate_layer,
+)
 
 _VALID_ROW: dict[str, object] = {
     "tender_id": "aaaa0000000000000000000000000001",
@@ -361,3 +369,164 @@ def test_validate_layer_when_empty_frame_then_no_violations() -> None:
     # Assert
     assert report.total_rows == 0
     assert report.violations == ()
+
+
+def test_column_rule_when_unique_and_regex_combined_then_value_error() -> None:
+    # Act / Assert
+    with pytest.raises(ValueError, match="unique"):
+        ColumnRule("x", unique=True, regex=r"^\d+$")
+
+
+def test_validate_layer_when_unique_column_has_duplicate_then_schema_error() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("id", nullable=False, unique=True),))
+    frame = pl.DataFrame({"id": ["a", "b", "a"]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="id"):
+        validate_layer(contract, frame)
+
+
+def test_validate_layer_when_unique_column_all_distinct_then_no_violations() -> None:
+    # Arrange
+    contract = LayerContract(name="test", rules=(ColumnRule("id", nullable=False, unique=True),))
+    frame = pl.DataFrame({"id": ["a", "b", "c"]})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_validate_layer_when_unique_column_has_null_then_null_not_counted_as_duplicate() -> None:
+    # Arrange: null перевіряється окремим правилом nullable, не duplicate
+    contract = LayerContract(name="test", rules=(ColumnRule("id", unique=True),))
+    frame = pl.DataFrame({"id": [None, None, "a"]}, schema={"id": pl.String})
+
+    # Act
+    report = validate_layer(contract, frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+_VALID_MART_TENDER: dict[str, object] = {
+    "tender_id": "a" * 32,
+    "tender_code": "UA-2023-06-01-000001",
+    "year": 2023,
+    "regime_date": date(2023, 6, 1),
+    "procurement_method_type": "reporting",
+    "segment": "A",
+    "cpv2": "09",
+    "cpv4": "0913",
+    "cpv5": "09134",
+    "enriched": True,
+    "score_final": None,
+    "indicators": "{}",
+    "tender_value": Decimal("5000000.00"),
+    "award_value": Decimal("4800000.00"),
+    "contract_amount_net": Decimal("4000000.00"),
+    "threshold_applied": Decimal("200000.00"),
+    "disclosure": "mandatory",
+}
+
+_MART_TENDER_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
+    "tender_id": pl.String,
+    "tender_code": pl.String,
+    "year": pl.Int64,
+    "regime_date": pl.Date,
+    "procurement_method_type": pl.String,
+    "segment": pl.String,
+    "cpv2": pl.String,
+    "cpv4": pl.String,
+    "cpv5": pl.String,
+    "enriched": pl.Boolean,
+    "score_final": pl.Float64,
+    "indicators": pl.String,
+    "tender_value": pl.Decimal(18, 2),
+    "award_value": pl.Decimal(18, 2),
+    "contract_amount_net": pl.Decimal(18, 2),
+    "threshold_applied": pl.Decimal(18, 2),
+    "disclosure": pl.String,
+}
+
+
+def _mart_tender_frame(**overrides: object) -> pl.DataFrame:
+    """Два валідні рядки mart_tender (для перевірки unique потрібно мінімум два) з точковими замінами."""
+    first = _VALID_MART_TENDER | overrides
+    second = _VALID_MART_TENDER | {"tender_id": "b" * 32} | overrides
+    return pl.DataFrame([first, second], schema_overrides=_MART_TENDER_OVERRIDES)
+
+
+def test_gold_contract_when_mart_tender_valid_then_no_violations() -> None:
+    # Act
+    report = validate_layer(GOLD_CONTRACT["mart_tender"], _mart_tender_frame())
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_gold_contract_when_mart_tender_id_duplicated_then_schema_error() -> None:
+    # Arrange
+    frame = _mart_tender_frame(tender_id="a" * 32)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_id"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_score_final_above_max_then_schema_error() -> None:
+    # Arrange
+    frame = _mart_tender_frame(score_final=1000.0)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="score_final"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_tender_value_is_int64_kopecks_then_schema_error() -> None:
+    # Arrange: silver-копійки (Int64) замість gold-Decimal(18,2) - тихе завищення суми в 100 разів при COPY
+    frame = _mart_tender_frame().with_columns(pl.lit(500_000_000).cast(pl.Int64).alias("tender_value"))
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="tender_value"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_award_value_is_float64_then_schema_error() -> None:
+    # Arrange: Float64 замість Decimal(18,2) - заборонений тип для грошей (CLAUDE.md §4)
+    frame = _mart_tender_frame().with_columns(pl.lit(4_800_000.0).cast(pl.Float64).alias("award_value"))
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="award_value"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_disclosure_outside_allowed_then_schema_error() -> None:
+    # Arrange
+    frame = _mart_tender_frame(disclosure="unknown")
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="disclosure"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_dim_cpv_valid_then_no_violations() -> None:
+    # Arrange
+    frame = pl.DataFrame({"cpv5": ["09134", "03111"], "cpv4": ["0913", "0311"], "cpv2": ["09", "03"]})
+
+    # Act
+    report = validate_layer(GOLD_CONTRACT["dim_cpv"], frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_gold_contract_when_dim_region_duplicated_then_schema_error() -> None:
+    # Arrange
+    frame = pl.DataFrame({"region": ["м. Київ", "м. Київ"], "name_uk": ["Київ", "Київ"]})
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="region"):
+        validate_layer(GOLD_CONTRACT["dim_region"], frame)

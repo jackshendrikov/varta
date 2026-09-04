@@ -1,4 +1,5 @@
 import json
+import shutil
 from collections.abc import Iterator
 from datetime import datetime
 from pathlib import Path
@@ -217,3 +218,119 @@ def test_contracts_when_layer_silver_then_validates_written_layer(cli_home: Path
 
     assert result.exit_code == 0, result.output
     assert (cli_home / "reports" / "metrics" / "contracts_silver.json").exists()
+
+
+_REPO_GOLD_FIXTURES = Path(__file__).resolve().parents[3] / "tests" / "fixtures" / "gold"
+_GOLD_FILES = ("mart_tender.parquet", "dim_cpv.parquet", "dim_region.parquet")
+
+
+def _seed_gold(home: Path, *, files: tuple[str, ...] = _GOLD_FILES) -> Path:
+    """Копіює комітовані синтетичні gold-фікстури (CORE-7) у data/gold каркаса CLI."""
+    gold_dir = home / "data" / "gold"
+    gold_dir.mkdir(parents=True, exist_ok=True)
+    for name in files:
+        shutil.copy(_REPO_GOLD_FIXTURES / name, gold_dir / name)
+    return gold_dir
+
+
+def test_contracts_when_layer_gold_then_validates_three_files(cli_home: Path):
+    _seed_gold(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "contracts", "--layer", "gold"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "contracts_gold.json").read_text(encoding="utf-8"))
+    assert set(metrics) == set(_GOLD_FILES) | {"gold_dir"}
+    assert all(payload["passed"] for name, payload in metrics.items() if name in _GOLD_FILES)
+
+
+def test_contracts_when_layer_gold_and_file_missing_then_exit_code_is_one(cli_home: Path):
+    _seed_gold(cli_home, files=("dim_cpv.parquet", "dim_region.parquet"))
+
+    result = CliRunner().invoke(app, ["etl", "contracts", "--layer", "gold"])
+
+    assert result.exit_code == 1
+
+
+def test_contracts_when_layer_gold_and_mart_tender_corrupted_then_exit_code_is_one(cli_home: Path):
+    gold_dir = _seed_gold(cli_home)
+    mart = pl.read_parquet(gold_dir / "mart_tender.parquet")
+    duplicated_id = mart[0, "tender_id"]
+    corrupted = mart.with_columns(
+        pl.when(pl.int_range(pl.len()) == 1)
+        .then(pl.lit(duplicated_id))
+        .otherwise(pl.col("tender_id"))
+        .alias("tender_id")
+    )
+    corrupted.write_parquet(gold_dir / "mart_tender.parquet")
+
+    result = CliRunner().invoke(app, ["etl", "contracts", "--layer", "gold"])
+
+    assert result.exit_code == 1
+
+
+def test_load_when_gold_dir_missing_then_exit_code_is_one(cli_home: Path):
+    result = CliRunner().invoke(app, ["etl", "load"])
+
+    assert result.exit_code == 1
+
+
+def test_load_when_gold_contract_fails_then_exit_code_is_one_before_db_access(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Провал контракту стається до будь-якого звернення до БД - тест не потребує живого Postgres,
+    # і доводить це прямо: bulk_copy_gold замінено на функцію, що падає при виклику
+    def _fail_if_called(*args: object, **kwargs: object) -> None:
+        raise AssertionError("bulk_copy_gold не має викликатись - контракт провалився раніше")
+
+    monkeypatch.setattr("varta.cli.etl.bulk_copy_gold", _fail_if_called)
+
+    gold_dir = _seed_gold(cli_home)
+    mart = pl.read_parquet(gold_dir / "mart_tender.parquet")
+    duplicated_id = mart[0, "tender_id"]
+    corrupted = mart.with_columns(
+        pl.when(pl.int_range(pl.len()) == 1)
+        .then(pl.lit(duplicated_id))
+        .otherwise(pl.col("tender_id"))
+        .alias("tender_id")
+    )
+    corrupted.write_parquet(gold_dir / "mart_tender.parquet")
+
+    result = CliRunner().invoke(app, ["etl", "load"])
+
+    assert result.exit_code == 1
+    assert "tender_id" in result.output
+
+
+def test_load_when_gold_contract_metrics_written_then_gold_dir_recorded(cli_home: Path):
+    # Arrange: --gold-dir підміняє джерело - contracts_gold.json має зберігати, звідки взято дані
+    gold_dir = _seed_gold(cli_home)
+
+    CliRunner().invoke(app, ["etl", "contracts", "--layer", "gold"])
+
+    metrics = json.loads((cli_home / "reports" / "metrics" / "contracts_gold.json").read_text(encoding="utf-8"))
+    assert metrics["gold_dir"] == str(gold_dir)
+
+
+def test_load_when_step_fails_then_journal_does_not_contain_db_password(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # Arrange: pipeline_step біндить усі аргументи _load у журнал - conninfo/пароль не має бути
+    # серед них навіть на провальному прогоні
+    def _boom(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("з'єднання з Postgres недоступне")
+
+    monkeypatch.setattr("varta.cli.etl.bulk_copy_gold", _boom)
+    _seed_gold(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "load"])
+
+    assert result.exit_code == 1
+    journal_path = cli_home / "data" / "meta" / "pipeline_runs.jsonl"
+    lines = journal_path.read_text(encoding="utf-8").splitlines()
+    load_records = [json.loads(line) for line in lines if json.loads(line)["step"] == "load"]
+    assert load_records
+    record = load_records[-1]
+    assert record["status"] == "failed"
+    assert "conninfo" not in record["params"]
+    assert "change_me" not in json.dumps(record)

@@ -1,21 +1,38 @@
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Final
+from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import polars as pl
 import typer
+from alembic.config import Config
 
 from varta.cli._common import not_implemented
+from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
+from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.services.etl.bronze import BronzeReport, build_bronze
-from varta.services.etl.contracts import BRONZE_CONTRACT, SILVER_CONTRACT, ContractReport, LayerContract, validate_layer
+from varta.services.etl.contracts import (
+    BRONZE_CONTRACT,
+    GOLD_CONTRACT,
+    SILVER_CONTRACT,
+    ContractReport,
+    LayerContract,
+    validate_layer,
+)
 from varta.services.etl.silver import SilverReport, build_silver
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
 _LAYER_CONTRACTS: dict[str, LayerContract] = {"bronze": BRONZE_CONTRACT, "silver": SILVER_CONTRACT}
+# Назва gold-файлу для кожного контракту з GOLD_CONTRACT; порядок - порядок перевірки й запису метрик
+_GOLD_FILES: Final[dict[str, str]] = {
+    "mart_tender": "mart_tender.parquet",
+    "dim_cpv": "dim_cpv.parquet",
+    "dim_region": "dim_region.parquet",
+}
 _SILVER_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "silver_tenders.sql"
 _ENRICHED_DRIFT_TOLERANCE: Final = 0.001
+_REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -147,15 +164,74 @@ def _validate_layer(layer: str, layer_path: Path) -> ContractReport:
     return validate_layer(contract, frame)
 
 
+def _gold_dir(settings: "Settings") -> Path:
+    """Каталог трьох gold-файлів: data_dir/gold."""
+    return settings.paths.data_dir / "gold"
+
+
+@pipeline_step("contracts")
+def _validate_gold(gold_dir: Path) -> dict[str, ContractReport]:
+    """Крок конвеєра: перевірка трьох gold-файлів (mart_tender, dim_cpv, dim_region) за GOLD_CONTRACT.
+
+    Не для gold/indicators.parquet - ind_tender з IND-5 вектор ознак моделі, не джерело вітрини.
+    """
+    return {
+        name: validate_layer(GOLD_CONTRACT[name], pl.read_parquet(gold_dir / filename))
+        for name, filename in _GOLD_FILES.items()
+    }
+
+
+def _write_gold_contract_metrics(metrics_path: Path, reports: dict[str, ContractReport], *, gold_dir: Path) -> None:
+    """Пише один reports/metrics/contracts_gold.json - три ContractReport під ключами файлів.
+
+    `gold_dir` завжди пишеться поруч: `--gold-dir` підміняє джерело даних без сліду в артефакті
+    інакше зробив би метрику непридатною для відтворення прогону.
+    """
+    payload: dict[str, Any] = {"gold_dir": str(gold_dir)}
+    payload.update({_GOLD_FILES[name]: report.as_metrics() for name, report in reports.items()})
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
+
+
+def _run_gold_contracts(settings: "Settings") -> dict[str, ContractReport]:
+    """Перевіряє всі три gold-файли за GOLD_CONTRACT і записує об'єднаний звіт метрик."""
+    gold_dir = _gold_dir(settings)
+    missing = [filename for filename in _GOLD_FILES.values() if not (gold_dir / filename).exists()]
+    if missing:
+        typer.echo(f"Не знайдено Parquet gold: {', '.join(str(gold_dir / name) for name in missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        reports = _validate_gold(gold_dir)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path = settings.paths.reports_dir / "metrics" / "contracts_gold.json"
+    _write_gold_contract_metrics(metrics_path, reports, gold_dir=gold_dir)
+    return reports
+
+
 @app.command()
 def contracts(
     ctx: typer.Context,
-    layer: Annotated[str, typer.Option("--layer", help="назва шару: " + ", ".join(_LAYER_CONTRACTS))] = "bronze",
+    layer: Annotated[
+        str, typer.Option("--layer", help="назва шару: " + ", ".join((*_LAYER_CONTRACTS, "gold")))
+    ] = "bronze",
 ) -> None:
     """Перевіряє Parquet шару за контрактом даних; зіпсовані рядки понад допуск валять крок."""
     settings: Settings = ctx.obj
+
+    if layer == "gold":
+        reports = _run_gold_contracts(settings)
+        summary = ", ".join(f"{name} {report.total_rows} рядків" for name, report in reports.items())
+        violations = sum(len(report.violations) for report in reports.values())
+        typer.echo(f"Контракт gold: {summary}, порушень - {violations}")
+        return
+
     if layer not in _LAYER_CONTRACTS:
-        typer.echo(f"Невідомий шар: {layer} (доступні: {', '.join(_LAYER_CONTRACTS)})", err=True)
+        typer.echo(f"Невідомий шар: {layer} (доступні: {', '.join((*_LAYER_CONTRACTS, 'gold'))})", err=True)
         raise typer.Exit(1)
 
     layer_path = _layer_path(settings, layer)
@@ -271,7 +347,55 @@ def score() -> None:
     not_implemented("etl score")
 
 
+def _alembic_config() -> Config:
+    """Конфіг Alembic, націлений на пакетний каталог міграцій; URL будує env.py із налаштувань."""
+    cfg = Config(str(_REPO_ROOT / "alembic.ini"))
+    cfg.set_main_option("script_location", str(_REPO_ROOT / "alembic"))
+    return cfg
+
+
+@pipeline_step("load")
+def _load(gold_dir: Path, alembic_cfg: Config, batch_size: int) -> BulkCopyReport:
+    """Крок конвеєра: gold -> Postgres (TRUNCATE -> COPY -> індекси 0002 -> ANALYZE).
+
+    conninfo будується тут, а не приймається аргументом: pipeline_step біндить усі аргументи
+    функції в журнал (data/meta/pipeline_runs.jsonl, meta_pipeline_run.params) - пароль БД
+    не має туди потрапляти навіть на провальних прогонах.
+    """
+    conninfo = build_conninfo(get_settings().db)
+    return bulk_copy_gold(conninfo, gold_dir, alembic_cfg, batch_size=batch_size)
+
+
 @app.command()
-def load() -> None:
+def load(
+    ctx: typer.Context,
+    gold_dir: Annotated[Path | None, typer.Option("--gold-dir", help="каталог gold Parquet замість data/gold")] = None,
+) -> None:
     """gold -> PostgreSQL (COPY)."""
-    not_implemented("etl load")
+    settings: Settings = ctx.obj
+    directory = gold_dir if gold_dir is not None else _gold_dir(settings)
+
+    missing = [filename for filename in _GOLD_FILES.values() if not (directory / filename).exists()]
+    if missing:
+        typer.echo(f"Не знайдено Parquet gold: {', '.join(str(directory / name) for name in missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        reports = _validate_gold(directory)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path = settings.paths.reports_dir / "metrics" / "contracts_gold.json"
+    _write_gold_contract_metrics(metrics_path, reports, gold_dir=directory)
+
+    try:
+        report = _load(directory, _alembic_config(), settings.pipeline.copy_batch_size)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    typer.echo(
+        f"Load: fact_tender {report.fact_tender_rows} рядків, dim_cpv {report.dim_cpv_rows} рядків, "
+        f"dim_region {report.dim_region_rows} рядків"
+    )
