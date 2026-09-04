@@ -70,11 +70,15 @@ class ProzorroClient:
     """Асинхронний клієнт Prozorro API з повторами, лімітом RPS і concurrency."""
 
     def __init__(
-        self, settings: ProzorroSettings, *, sleep: Callable[[float], Awaitable[None]] = asyncio.sleep
+        self,
+        settings: ProzorroSettings,
+        *,
+        base_url: str | None = None,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ) -> None:
         self._max_retries = settings.max_retries
         self._http = httpx.AsyncClient(
-            base_url=settings.base_url,
+            base_url=base_url or settings.base_url,
             http2=True,
             headers={"User-Agent": settings.user_agent},
             timeout=httpx.Timeout(settings.timeout_s, connect=settings.connect_timeout_s),
@@ -125,10 +129,10 @@ class ProzorroClient:
 
         return RawTender(id=tender_id, status_code=HTTPStatus.OK, body=payload["data"], fetched_at=fetched_at)
 
-    async def get_feed_page(self, params: dict[str, str]) -> dict[str, Any]:
-        """Отримує одну сторінку стрічки змін `/tenders`."""
+    async def get_feed_page(self, params: dict[str, str], path: str = "/tenders") -> dict[str, Any]:
+        """Отримує одну сторінку стрічки змін за вказаним шляхом (усталено `/tenders`)."""
         try:
-            response = await self._request("GET", "/tenders", params=params)
+            response = await self._request("GET", path, params=params)
         except RetryError as exc:
             last = exc.last_attempt.exception()
             cause = f"HTTP {last.status_code}" if isinstance(last, _RetryableStatusError) else type(last).__name__

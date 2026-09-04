@@ -91,6 +91,9 @@ census:
 census-gap frame="data/bronze/tenders.parquet":
     uv run varta crawl census --frame {{frame}}
 
+audit:
+    uv run varta crawl audit
+
 # ── Конвеєр ─────────────────────────────────────────────────────────────────
 bronze:
     uv run varta etl bronze
