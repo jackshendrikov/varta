@@ -5,6 +5,7 @@ import polars as pl
 import pytest
 
 from varta.core.exceptions import SchemaError
+from varta.domain.segments import Segment, SegmentMap
 from varta.services.etl.external import (
     _read_csv,
     _validate_cpi_deflator,
@@ -15,6 +16,7 @@ from varta.services.etl.external import (
     _validate_procurement_segments,
     _validate_thresholds,
     load_external_references,
+    load_segment_map,
     load_threshold_rows,
 )
 
@@ -343,6 +345,27 @@ def test_validate_edrpou_cross_check_when_candidate_matches_validation_pattern_t
 
     # Act
     _validate_edrpou_cross_check(placeholders, validation)  # не піднімає виняток
+
+
+def test_load_segment_map_when_real_data_then_segment_map_with_known_mapping() -> None:
+    # Act
+    result = load_segment_map(_EXTERNAL_DIR / "procurement_segments.csv")
+
+    # Assert
+    assert isinstance(result, SegmentMap)
+    assert result.of("reporting") == Segment.A
+    assert result.of("aboveThreshold") == Segment.C
+    assert result.of("complexAsset.arma") == Segment.X
+
+
+def test_load_segment_map_when_segment_letter_unknown_then_schema_error(tmp_path: Path) -> None:
+    # Arrange
+    path = tmp_path / "procurement_segments.csv"
+    path.write_text("procurement_method_type,segment,title_uk,note\nreporting,Z,Звіт про договір,-\n", encoding="utf-8")
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="segment"):
+        load_segment_map(path)
 
 
 def test_validate_procurement_segments_when_segment_letter_unknown_then_schema_error() -> None:

@@ -1,7 +1,9 @@
 import json
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import polars as pl
 import pytest
@@ -113,3 +115,105 @@ def test_parse_when_raw_plan_directory_missing_then_exit_code_is_one(cli_home: P
     result = CliRunner().invoke(app, ["etl", "parse", "--plan", "absent"])
 
     assert result.exit_code == 1
+
+
+_KYIV = ZoneInfo("Europe/Kyiv")
+_REPO_EXTERNAL = Path(__file__).resolve().parents[3] / "data" / "external"
+
+_BRONZE_SILVER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
+    "id": pl.String,
+    "main_cpv_code": pl.String,
+    "main_cpv_2_digit": pl.String,
+    "main_cpv_4_digit": pl.String,
+    "published_date": pl.Datetime("us", "Europe/Kyiv"),
+    "main_procurement_category": pl.String,
+    "tender_value": pl.Int64,
+    "award_value": pl.Int64,
+    "currency": pl.String,
+    "supplier_id": pl.String,
+    "year": pl.Int64,
+    "buyer_id": pl.String,
+    "procuring_entity_id": pl.String,
+}
+
+_API_SILVER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
+    "id": pl.String,
+    "date_created": pl.Datetime("us", "Europe/Kyiv"),
+    "main_procurement_category": pl.String,
+    "procuring_entity_region": pl.String,
+    "procuring_entity_kind": pl.String,
+    "procuring_entity_scheme": pl.String,
+    "value_vat_included": pl.Boolean,
+    "value_source": pl.String,
+    "n_lots": pl.Int64,
+    "contract_amount_net_kop": pl.Int64,
+    "value_amount_kop": pl.Int64,
+    "supplier_ids": pl.List(pl.String),
+    "cause_code": pl.String,
+    "cause_scheme": pl.String,
+    "cause_title": pl.String,
+}
+
+
+def _seed_silver_inputs(home: Path) -> None:
+    bronze_dir = home / "data" / "bronze"
+    (bronze_dir / "census").mkdir(parents=True, exist_ok=True)
+    (bronze_dir / "api" / "verification").mkdir(parents=True, exist_ok=True)
+
+    bronze = [
+        {
+            "id": f"t{i}",
+            "main_cpv_code": "09134000-7",
+            "main_cpv_2_digit": "09",
+            "main_cpv_4_digit": "0913",
+            "published_date": datetime(2023, 6, 1, 12, tzinfo=_KYIV),
+            "main_procurement_category": "goods",
+            "tender_value": 9_900_000,
+            "award_value": 9_800_000,
+            "currency": "UAH",
+            "supplier_id": "12345678",
+            "year": 2023,
+            "buyer_id": "00012345",
+            "procuring_entity_id": "00012345",
+        }
+        for i in range(2)
+    ]
+    pl.DataFrame(bronze, schema=_BRONZE_SILVER_SCHEMA).write_parquet(bronze_dir / "tenders.parquet")
+    pl.DataFrame(
+        [{"id": f"t{i}", "procurement_method_type": "aboveThreshold"} for i in range(2)],
+        schema={"id": pl.String, "procurement_method_type": pl.String},
+    ).write_parquet(bronze_dir / "census" / "feed_census.parquet")
+    pl.DataFrame([], schema=_API_SILVER_SCHEMA).write_parquet(bronze_dir / "api" / "verification" / "tenders.parquet")
+
+    external = home / "data" / "external"
+    external.mkdir(parents=True, exist_ok=True)
+    for name in ("thresholds.csv", "procurement_segments.csv", "cpv_category_map.csv"):
+        (external / name).write_text((_REPO_EXTERNAL / name).read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def test_silver_when_inputs_present_then_writes_layer_and_metrics(cli_home: Path):
+    _seed_silver_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "silver"])
+
+    assert result.exit_code == 0, result.output
+    assert (cli_home / "data" / "silver" / "tenders.parquet").exists()
+    metrics = json.loads((cli_home / "reports" / "metrics" / "silver.json").read_text(encoding="utf-8"))
+    assert metrics["total_rows"] == 2
+    assert metrics["bronze_rows"] == 2
+
+
+def test_silver_when_bronze_missing_then_exit_code_is_one(cli_home: Path):
+    result = CliRunner().invoke(app, ["etl", "silver"])
+
+    assert result.exit_code == 1
+
+
+def test_contracts_when_layer_silver_then_validates_written_layer(cli_home: Path):
+    _seed_silver_inputs(cli_home)
+    CliRunner().invoke(app, ["etl", "silver"])
+
+    result = CliRunner().invoke(app, ["etl", "contracts", "--layer", "silver"])
+
+    assert result.exit_code == 0, result.output
+    assert (cli_home / "reports" / "metrics" / "contracts_silver.json").exists()
