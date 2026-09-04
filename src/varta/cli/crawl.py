@@ -19,6 +19,7 @@ from varta.cli._common import not_implemented
 from varta.core.config import PipelineSettings, ProzorroSettings, Settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
+from varta.services.prozorro.audit_client import AuditClient, MonitoringIndex, audit_coverage
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
 from varta.services.prozorro.feed_census import FeedCensus, summarise
@@ -272,4 +273,68 @@ def census(
     typer.echo(
         f"Перепис: {result['records']} записів, {result['duration_s']:.1f} c, "
         f"{result['actual_rps']:.1f} rps сирих елементів, розмір сторінки {result['page_size']}"
+    )
+
+
+# Перепис стрічки станом на 2026-08; фактичне число лише зростає.
+_MONITORING_CENSUS_FLOOR = 82_486
+
+
+async def _run_audit_index(prozorro: ProzorroSettings, index_path: Path) -> None:
+    """Виконує асинхронний обхід стрічки моніторингів ДАСУ."""
+    async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
+        await MonitoringIndex(AuditClient(client), index_path).run()
+
+
+@pipeline_step("crawl-audit")
+def _crawl_audit(prozorro: ProzorroSettings, index_path: Path) -> None:
+    """Виконує крок обходу стрічки моніторингів ДАСУ."""
+    asyncio.run(_run_audit_index(prozorro, index_path))
+
+
+@pipeline_step("audit-coverage")
+def _audit_coverage(index_path: Path, frame_path: Path, metrics_path: Path) -> dict[str, Any]:
+    """Зводить покриття моніторингами проти каркаса й пише артефакт метрик."""
+    result = audit_coverage(index_path, frame_path)
+    result["suspected_truncation"] = result["monitorings_total"] < _MONITORING_CENSUS_FLOOR
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(result, handle, ensure_ascii=False, indent=2)
+    return result
+
+
+@app.command()
+def audit(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None,
+        typer.Option("--frame", help="перепис стрічки Parquet з колонками id, tender_code, procurement_method_type"),
+    ] = None,
+) -> None:
+    """Будує індекс моніторингів ДАСУ і зводить покриття неконкурентного сегмента (ворота ING-7)."""
+    settings: Settings = ctx.obj
+    index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    frame_path = frame if frame is not None else settings.paths.bronze_dir / "census" / "feed_census.parquet"
+    metrics_path = settings.paths.reports_dir / "metrics" / "audit_coverage.json"
+
+    try:
+        _crawl_audit(settings.prozorro, index_path)
+        result = _audit_coverage(index_path, frame_path, metrics_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    if result["suspected_truncation"]:
+        typer.echo(
+            f"УВАГА: зібрано {result['monitorings_total']} < очікуваних >={_MONITORING_CENSUS_FLOOR}, "
+            "імовірний обрив; видали *.checkpoint.jsonl і повтори",
+            err=True,
+        )
+
+    nc = result["noncompetitive"]
+    typer.echo(
+        f"Моніторинги: {result['monitorings_total']} на {result['procedures_total']} процедур, "
+        f"зіставлено {result['matched']}, поза переписом {result['unmatched']}; неконкурентний сегмент "
+        f"{nc['total']} (addressed {nc['addressed']}, declined {nc['declined']}, completed {nc['completed']}, "
+        f"closed {nc['closed']}, інші {nc['other']}); пар для навчання {result['binary_label_pairs']}"
     )
