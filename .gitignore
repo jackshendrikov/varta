@@ -17,7 +17,8 @@ CLAUDE.md
 todo.md
 
 # ── Згенеровані артефакти ───────────────────────────────────────────────────
-reports/figures/
+reports/figures/*
+!reports/figures/er_diagram.mmd
 reports/tables/
 reports/metrics/
 !reports/.gitkeep

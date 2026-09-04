@@ -55,6 +55,9 @@ migration name:
 db-dump:
     uv run varta db dump
 
+er:
+    uv run varta db er-diagram
+
 # ── Вхідні дані ─────────────────────────────────────────────────────────────
 
 provenance:

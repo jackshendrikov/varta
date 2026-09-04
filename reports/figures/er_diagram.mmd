@@ -1,0 +1,61 @@
+erDiagram
+  dim_cpv {
+    TEXT cpv5 PK
+    TEXT cpv4
+    TEXT cpv2
+    TEXT name_uk
+    TEXT category
+  }
+  dim_region {
+    TEXT region PK
+    TEXT name_uk
+  }
+  fact_tender {
+    VARCHAR_32 tender_id PK
+    TEXT tender_code
+    SMALLINT year
+    TIMESTAMP_WITH_TIME_ZONE published_date
+    DATE regime_date
+    TEXT procurement_method_type
+    CHAR_1 segment
+    TEXT cpv2
+    TEXT cpv4
+    TEXT cpv5
+    TEXT category
+    TEXT buyer_id
+    TEXT buyer_name
+    TEXT procuring_entity_id
+    TEXT procuring_entity_kind
+    TEXT region
+    TEXT supplier_id_hash
+    TEXT supplier_name
+    NUMERIC_18_2 tender_value
+    NUMERIC_18_2 award_value
+    NUMERIC_18_2 contract_amount_net
+    TEXT currency
+    BOOLEAN value_vat_included
+    SMALLINT n_lots
+    TEXT cause_code
+    TEXT cause_title
+    NUMERIC_18_2 threshold_applied
+    BOOLEAN is_above_salient_threshold
+    BOOLEAN is_above_open_tender
+    TEXT disclosure
+    BOOLEAN enriched
+    NUMERIC_6_3 score_final
+    JSONB indicators
+    TSVECTOR search_tsv
+  }
+  meta_pipeline_run {
+    BIGINT id PK
+    UUID run_id
+    TEXT step
+    TIMESTAMP_WITH_TIME_ZONE started_at
+    TIMESTAMP_WITH_TIME_ZONE finished_at
+    FLOAT duration_s
+    TEXT status
+    TEXT git_sha
+    BOOLEAN git_dirty
+    JSONB params
+    TEXT error
+  }
