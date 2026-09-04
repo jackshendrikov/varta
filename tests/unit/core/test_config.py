@@ -79,6 +79,35 @@ def test_db_settings_when_repr_rendered_then_password_value_is_absent(
     assert settings.db.password.get_secret_value() == "s3cret-value"
 
 
+def test_db_settings_dsn_when_simple_password_then_expected_url(
+    env_from_example: dict[str, str],  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("POSTGRES_USER", "varta")
+    monkeypatch.setenv("POSTGRES_PASSWORD", "secret")
+    monkeypatch.setenv("POSTGRES_HOST", "localhost")
+    monkeypatch.setenv("POSTGRES_PORT", "5432")
+    monkeypatch.setenv("POSTGRES_DB", "varta")
+
+    dsn = DbSettings().dsn
+
+    assert dsn == "postgresql+psycopg://varta:secret@localhost:5432/varta"
+
+
+def test_db_settings_dsn_when_password_has_special_chars_then_percent_encoded(
+    env_from_example: dict[str, str],  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("POSTGRES_PASSWORD", "p@ss/w:rd")
+
+    dsn = DbSettings().dsn
+
+    assert "p@ss/w:rd" not in dsn
+    assert "%40" in dsn
+    assert "%2F" in dsn
+    assert "%3A" in dsn
+
+
 def test_pipeline_settings_when_train_window_is_ordered_then_no_error(
     env_from_example: dict[str, str],  # noqa: ARG001
 ) -> None:

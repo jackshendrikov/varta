@@ -2,6 +2,7 @@ from datetime import date
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import quote
 
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -27,6 +28,12 @@ class DbSettings(_BaseEnvSettings):
     db: str
     host: str
     port: int
+
+    @property
+    def dsn(self) -> str:
+        user = quote(self.user, safe="")
+        password = quote(self.password.get_secret_value(), safe="")
+        return f"postgresql+psycopg://{user}:{password}@{self.host}:{self.port}/{self.db}"
 
 
 class ProzorroSettings(_BaseEnvSettings):
