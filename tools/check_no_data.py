@@ -21,7 +21,7 @@ def _is_blocked_file(file_path: str) -> bool:
     if file_path.startswith(BLOCKED_DIRS):
         return True
 
-    return bool(file_path.endswith(BLOCKED_SUFFIXES))
+    return bool(file_path.endswith(BLOCKED_SUFFIXES) and "tests/" not in file_path)
 
 
 def main(argv: list[str]) -> int:

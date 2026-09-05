@@ -9,8 +9,15 @@ from varta.core.exceptions import SchemaError
 _CPV2_RE: Final = r"^\d{2}$"
 _CPV4_RE: Final = r"^\d{4}$"
 _CPV5_RE: Final = r"^\d{5}$"
+# Формат id тендера Prozorro - 32-символьний рядковий ідентифікатор (як у BRONZE, tests/fixtures)
+_TENDER_ID_RE: Final = r"^[0-9a-f]{32}$"
 
 _SEGMENT_LETTERS: Final = frozenset({"A", "B", "C", "X"})
+_DISCLOSURE_REGIMES: Final = frozenset({"mandatory", "voluntary", "deferred"})
+
+# Межа score_final з NUMERIC(6,3): docs/DATA_DICTIONARY.md
+_SCORE_MIN: Final = -999.999
+_SCORE_MAX: Final = 999.999
 
 # award_value_* - завжди невід'ємні агрегати; price_change_amount навмисно відсутній - це знакова дельта ціни
 _NON_NEGATIVE_MONEY_COLUMNS: Final = (
@@ -38,11 +45,12 @@ class ColumnRule:
     nullable: bool = True
     dtype: pl.DataType | type[pl.DataType] | None = None
     regex: str | None = None
-    min_value: int | None = None
-    max_value: int | None = None
+    min_value: int | float | None = None
+    max_value: int | float | None = None
     date_year_range: tuple[int, int] | None = None
     allowed: frozenset[str] | None = None
     not_null_when: str | None = None
+    unique: bool = False
     max_violation_fraction: float = 0.0
 
     def __post_init__(self) -> None:
@@ -57,6 +65,15 @@ class ColumnRule:
             or self.date_year_range is not None
         ):
             raise ValueError(f"{self.column}: allowed і regex/діапазон в одному правилі не поєднуються")
+        if self.unique and (
+            self.regex is not None
+            or self.min_value is not None
+            or self.max_value is not None
+            or self.date_year_range is not None
+            or self.allowed is not None
+            or self.not_null_when is not None
+        ):
+            raise ValueError(f"{self.column}: unique і перевірка значення в одному правилі не поєднуються")
 
 
 @dataclass(slots=True, frozen=True)
@@ -152,6 +169,53 @@ SILVER_CONTRACT: Final = LayerContract(
 )
 
 
+_MART_TENDER_CONTRACT: Final = LayerContract(
+    name="mart_tender",
+    rules=(
+        ColumnRule("tender_id", nullable=False, dtype=pl.String, regex=_TENDER_ID_RE),
+        ColumnRule("tender_id", nullable=False, unique=True),
+        ColumnRule("tender_code", nullable=False, dtype=pl.String),
+        ColumnRule("year", nullable=False, dtype=pl.Int64),
+        ColumnRule("regime_date", nullable=False, dtype=pl.Date),
+        ColumnRule("procurement_method_type", nullable=False, dtype=pl.String),
+        ColumnRule("segment", nullable=False, dtype=pl.String, allowed=_SEGMENT_LETTERS),
+        ColumnRule("cpv2", dtype=pl.String, regex=_CPV2_RE),
+        ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
+        ColumnRule("cpv5", dtype=pl.String, regex=_CPV5_RE),
+        ColumnRule("enriched", nullable=False, dtype=pl.Boolean),
+        ColumnRule("score_final", dtype=pl.Float64, min_value=_SCORE_MIN, max_value=_SCORE_MAX),
+        ColumnRule("indicators", nullable=False, dtype=pl.String),
+        ColumnRule("tender_value", dtype=pl.Decimal(18, 2)),
+        ColumnRule("award_value", dtype=pl.Decimal(18, 2)),
+        ColumnRule("contract_amount_net", dtype=pl.Decimal(18, 2)),
+        ColumnRule("threshold_applied", dtype=pl.Decimal(18, 2)),
+        ColumnRule("disclosure", dtype=pl.String, allowed=_DISCLOSURE_REGIMES),
+    ),
+)
+
+_DIM_CPV_CONTRACT: Final = LayerContract(
+    name="dim_cpv",
+    rules=(
+        ColumnRule("cpv5", nullable=False, dtype=pl.String, regex=_CPV5_RE),
+        ColumnRule("cpv5", nullable=False, unique=True),
+        ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
+        ColumnRule("cpv2", dtype=pl.String, regex=_CPV2_RE),
+    ),
+)
+
+_DIM_REGION_CONTRACT: Final = LayerContract(
+    name="dim_region",
+    rules=(ColumnRule("region", nullable=False, dtype=pl.String), ColumnRule("region", nullable=False, unique=True)),
+)
+
+# Три gold-фікстури об'єднуються під одним ключем "gold" на боці CLI (по файлу на кожен LayerContract)
+GOLD_CONTRACT: Final[dict[str, LayerContract]] = {
+    "mart_tender": _MART_TENDER_CONTRACT,
+    "dim_cpv": _DIM_CPV_CONTRACT,
+    "dim_region": _DIM_REGION_CONTRACT,
+}
+
+
 def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractReport:
     """Перевіряє frame за контрактом шару; порушення понад допустиму частку зупиняє крок SchemaError."""
     total_rows = frame.height
@@ -217,6 +281,9 @@ def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
     if rule.not_null_when is not None:
         # Порушення: службовий предикат каже "поріг застосовний", а значення відсутнє
         exprs.append(("conditional_null", pl.col(rule.not_null_when) & col.is_null()))
+
+    if rule.unique:
+        exprs.append(("duplicate", col.is_not_null() & col.is_duplicated()))
 
     range_expr = _range_violation_expr(col, rule)
     if range_expr is not None:
