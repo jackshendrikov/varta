@@ -167,7 +167,7 @@ def build_verification_plan(
         excluded_unknown_period=counts.unknown_period,
         requested_size=settings.verification_sample_size,
     )
-    _write_plan(plan_path, plan.tender_ids)
+    write_plan(plan_path, plan.tender_ids)
     _write_design_report(design_report_path, frame_paths, thresholds_path, regimes, settings, plan)
     return plan
 
@@ -384,7 +384,7 @@ def _select(frame: pl.DataFrame, sizes: pl.DataFrame, seed: int) -> tuple[str, .
     return tuple(selected["tender_id"].to_list())
 
 
-def _write_plan(plan_path: Path, tender_ids: Sequence[str]) -> None:
+def write_plan(plan_path: Path, tender_ids: Sequence[str]) -> None:
     """Пише план рядками {"tender_id": "..."}; підміна атомарна, щоб перерваний запис не лишив обрізаний файл."""
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = plan_path.with_name(plan_path.name + ".tmp")

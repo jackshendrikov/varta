@@ -5,20 +5,27 @@ import json
 import signal
 import sys
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from time import perf_counter
 from types import FrameType
 from typing import Annotated, Any
 
+import polars as pl
 import typer
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 
-from varta.cli._common import not_implemented
 from varta.core.config import PipelineSettings, ProzorroSettings, Settings
-from varta.core.exceptions import VartaError
-from varta.core.pipeline import pipeline_step
+from varta.core.exceptions import SchemaError, VartaError
+from varta.core.pipeline import git_state, pipeline_step
+from varta.services.analysis.scope import (
+    NIGHT_BUDGET_HOURS,
+    ScopeReport,
+    build_enrichment_plan,
+    compute_scope,
+    render_markdown,
+)
 from varta.services.prozorro.audit_client import AuditClient, MonitoringIndex, audit_coverage
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
@@ -76,10 +83,109 @@ def plan_verification(
     )
 
 
+def _read_procedures_per_second(metrics_path: Path) -> float:
+    """Темп збору ярусу 1 у процедурах/с: `fetched / duration_s`, а не поле `actual_rps`."""
+    if not metrics_path.exists():
+        raise SchemaError(f"Метрики збору верифікації не знайдено: {metrics_path}")
+    try:
+        payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SchemaError(f"{metrics_path.name}: не читається як JSON ({exc})") from exc
+
+    fetched = payload.get("fetched") if isinstance(payload, dict) else None
+    duration = payload.get("duration_s") if isinstance(payload, dict) else None
+    if isinstance(fetched, bool) or not isinstance(fetched, int | float):
+        raise SchemaError(f"{metrics_path.name}: немає числового поля 'fetched'")
+    if isinstance(duration, bool) or not isinstance(duration, int | float) or duration <= 0:
+        raise SchemaError(f"{metrics_path.name}: 'duration_s' має бути додатним числом")
+    return float(fetched) / float(duration)
+
+
+@pipeline_step("plan-enrichment")
+def _plan_enrichment(
+    silver_path: Path, items_path: Path, actual_rps: float, plan_path: Path
+) -> tuple[ScopeReport, int, int]:
+    """Виконує крок воріт обсягу: кошик CPV, оцінка часу і план ярусу 2."""
+    report = compute_scope(silver_path, items_path, actual_rps)
+    planned = build_enrichment_plan(silver_path, report.chosen_cpv5, plan_path)
+    return report, int(pl.scan_parquet(silver_path).select(pl.len()).collect().item()), planned
+
+
 @app.command("plan-enrichment")
-def plan_enrichment() -> None:
-    """Оцінити обсяг ярусу збагачення аналітичної сукупності."""
-    not_implemented("crawl plan-enrichment")
+def plan_enrichment(ctx: typer.Context) -> None:
+    """Оцінює обсяг ярусу збагачення, фіксує кошик CPV і будує план збору."""
+    settings: Settings = ctx.obj
+    silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
+    items_path = settings.paths.bronze_dir / "api" / Plan.verification.value / "items.parquet"
+    crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{Plan.verification.value}.json"
+    metrics_path = settings.paths.reports_dir / "metrics" / "scope.json"
+    table_path = settings.paths.reports_dir / "tables" / "enrichment_scope.md"
+    plan_path = settings.paths.raw_api_dir / Plan.enrichment.value / "plan.jsonl"
+
+    started = perf_counter()
+    try:
+        actual_rps = _read_procedures_per_second(crawl_metrics_path)
+        report, silver_rows, planned = _plan_enrichment(silver_path, items_path, actual_rps, plan_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "silver": str(silver_path),
+        "items": str(items_path),
+        "crawl_metrics": str(crawl_metrics_path),
+        "plan": str(plan_path),
+        "actual_rps": actual_rps,
+        "night_budget_hours": NIGHT_BUDGET_HOURS,
+    }
+    _write_metrics(
+        metrics_path, "plan-enrichment", params, silver_rows, planned, perf_counter() - started, report.as_metrics()
+    )
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    table_path.write_text(render_markdown(report), encoding="utf-8")
+
+    chosen = report.chosen_candidate()
+    steps = report.candidates[: report.candidates.index(chosen) + 1]
+    if not chosen.fits_budget:
+        typer.echo(
+            f"УВАГА: {chosen.estimated_hours:.1f} год перевищує бюджет {NIGHT_BUDGET_HOURS:.0f} год - "
+            "це стартовий кандидат, звужувати кошик нікуди; рішення про додаткові ночі збору за людиною",
+            err=True,
+        )
+
+    typer.echo(
+        f"Ворота обсягу: кошик {' '.join(candidate.step for candidate in steps)} "
+        f"({len(report.chosen_cpv5)} кодів cpv5), {planned} процедур у плані, "
+        f"оцінка {chosen.estimated_hours:.2f} год при {actual_rps:.2f} процедури/с; "
+        f"{plan_path}, {metrics_path}, {table_path}"
+    )
+
+
+def _write_metrics(
+    path: Path,
+    step: str,
+    params: dict[str, Any],
+    input_rows: int,
+    output_rows: int,
+    duration_s: float,
+    body: dict[str, Any],
+) -> None:
+    """Записує метрики, параметри запуску та стан Git."""
+    sha, dirty = git_state()
+    payload: dict[str, Any] = {
+        "step": step,
+        "git_sha": sha,
+        "git_dirty": dirty,
+        "generated_at": datetime.now(UTC).isoformat(),
+        "params": params,
+        "input_rows": input_rows,
+        "output_rows": output_rows,
+        "duration_s": duration_s,
+        **body,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as handle:
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
 
 
 def _make_progress(total: int, initial: int, *, enabled: bool) -> tuple[Callable[[], None], Callable[[], None]]:
