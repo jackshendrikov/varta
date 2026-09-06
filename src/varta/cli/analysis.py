@@ -2,7 +2,7 @@ import json
 import time
 from datetime import UTC, date, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any
+from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import polars as pl
 import typer
@@ -33,6 +33,7 @@ from varta.services.analysis.profiling import (
     profile_references,
     render_quality_markdown,
 )
+from varta.services.analysis.splitting import SplittingArtifact, compute_splitting
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
 from varta.services.etl.external import (
     load_cpv_category_map,
@@ -41,6 +42,8 @@ from varta.services.etl.external import (
     load_threshold_rows,
 )
 from varta.services.prozorro.sampling import read_regimes
+
+_SPLITTING_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "indicators_splitting.sql"
 
 if TYPE_CHECKING:
     from varta.core.config import Settings
@@ -516,6 +519,59 @@ def _ratio(cell: DensityCell) -> str | None:
     if cell.density_ratio is None or interval is None:
         return None
     return f"{cell.density_ratio:.3f} [{interval[0]:.3f}; {interval[1]:.3f}]"
+
+
+@pipeline_step("splitting")
+def _splitting(frame_path: Path, thresholds_path: Path, placeholders_path: Path) -> SplittingArtifact:
+    """Крок конвеєра: серії дроблення в 30-денному вікні."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    placeholders = load_edrpou_placeholders(placeholders_path)
+    return compute_splitting(frame_path, resolver, _SPLITTING_SQL, placeholders)
+
+
+@app.command()
+def splitting(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Серії дроблення (buyer, supplier, cpv5) у ковзному 30-денному вікні."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    placeholders_path = settings.paths.data_dir / "external" / "edrpou_placeholders.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "splitting.json"
+
+    missing = [path for path in (frame_path, thresholds_path, placeholders_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _splitting(frame_path, thresholds_path, placeholders_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    report = artifact.report
+    params = {"frame": str(frame_path), "thresholds": str(thresholds_path), "placeholders": str(placeholders_path)}
+    _write_metrics(
+        metrics_path,
+        "splitting",
+        params,
+        report.input_rows,
+        report.retained_rows,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    typer.echo(
+        f"Splitting: {report.retained_rows} із {report.input_rows} рядків утримано "
+        f"({report.excluded_rows} виключено); груп із 3+ договорами у серії: "
+        f"{report.groups_3plus} із {report.groups_total}. Метрики у {metrics_path}"
+    )
 
 
 @app.command()
