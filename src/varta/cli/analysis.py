@@ -11,7 +11,9 @@ from varta.cli._common import not_implemented
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.domain.identifiers import IdentifierClassifier
+from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
+from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -432,6 +434,88 @@ def _write_population_tables(base_path: Path, report: PopulationReport) -> None:
     base_path.with_suffix(".md").write_text(render_population_markdown(report), encoding="utf-8")
     table.write_csv(base_path.with_suffix(".csv"))
     base_path.with_suffix(".tex").write_text(render_latex(table), encoding="utf-8")
+
+
+@pipeline_step("bunching")
+def _bunching(frame_path: Path, thresholds_path: Path) -> BunchingArtifact:
+    """Крок конвеєра: щільність сум під і над чинними на дату порогами."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    return compute_bunching(frame_path, resolver)
+
+
+@app.command()
+def bunching(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Скупчення сум біля вартісних порогів: щільність під і над порогом із довірчим інтервалом."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "bunching.json"
+
+    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _bunching(frame_path, thresholds_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    report = artifact.report
+    params = {"frame": str(frame_path), "thresholds": str(thresholds_path)}
+    _write_metrics(
+        metrics_path,
+        "bunching",
+        params,
+        report.input_rows,
+        report.retained_rows,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    typer.echo(
+        f"Bunching: {report.retained_rows} із {report.input_rows} процедур після виключень "
+        f"({report.excluded_rows} виключено: {_exclusion_summary(report)}); "
+        f"{_headline(report)} Метрики у {metrics_path}"
+    )
+
+
+def _exclusion_summary(report: BunchingReport) -> str:
+    """Перелік виключень із виміряними частками для рядка підсумку."""
+    return ", ".join(f"{item.reason} {item.n_rows} ({item.share * 100:.2f} %)" for item in report.exclusions)
+
+
+def _headline(report: BunchingReport) -> str:
+    """Найнаповненіша клітинка основного блоку й найбільше відношення серед пулованих контрольних значень."""
+    # Лише пуловані клітинки (year is None): річні мають значно ширші довірчі інтервали через менший
+    # n, і максимум серед них систематично завищує базовий рівень округлення - невдалий заголовок.
+    pooled_ratios = [item.density_ratio for item in report.controls if item.year is None]
+    ratios = [ratio for ratio in pooled_ratios if ratio is not None]
+    control = f"{max(ratios):.2f}" if ratios else "—"
+    scored = [(cell, text) for cell in report.salient if (text := _ratio(cell)) is not None]
+    if not scored:
+        return f"жодна смуга не має спостережень з обох боків порога; максимум на контрольних значеннях {control}."
+    cell, text = max(scored, key=lambda item: item[0].n_below + item[0].n_above)
+    return (
+        f"поріг {cell.threshold_kop // 100} грн, {cell.year}: нижче {cell.n_below}, вище {cell.n_above}, "
+        f"відношення {text}{' (нижня оцінка)' if cell.lower_bound_estimate else ''}; "
+        f"максимум на контрольних значеннях {control}."
+    )
+
+
+def _ratio(cell: DensityCell) -> str | None:
+    """Відношення щільностей із довірчим інтервалом; None, якщо одна зі смуг порожня."""
+    interval = cell.confidence_interval
+    if cell.density_ratio is None or interval is None:
+        return None
+    return f"{cell.density_ratio:.3f} [{interval[0]:.3f}; {interval[1]:.3f}]"
 
 
 @app.command()

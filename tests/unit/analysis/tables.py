@@ -1,6 +1,6 @@
 """Синтетичні таблиці каркаса, API і позицій для тестів звірки VER-1."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -212,3 +212,41 @@ def profile_row(year: int = 2023, month: int = 5, day: int = 15, **overrides: An
 def profile_table(rows: list[dict[str, Any]]) -> pl.DataFrame:
     """Каркас у колонках кроку profile."""
     return pl.DataFrame(rows, schema=PROFILE_SCHEMA)
+
+
+BUNCHING_SCHEMA: dict[str, Any] = {
+    "regime_date": pl.Date,
+    "tender_value_kop": _MONEY_INT,
+    "currency": pl.String,
+    "cpv2": pl.String,
+    "category": pl.String,
+    "year": pl.Int64,
+    "value_source": pl.String,
+    "n_lots": pl.Int64,
+    "value_vat_included": pl.Boolean,
+    "threshold_ambiguous": pl.Boolean,
+}
+
+_AMBIGUOUS_WINDOW = (date(2022, 1, 1), date(2022, 2, 27))
+
+
+def bunching_row(value_kop: int, regime_date: date | None = date(2023, 6, 1), **overrides: Any) -> dict[str, Any]:
+    """Рядок silver у наборі колонок, який читає крок bunching; типовий режим - постанова № 1178."""
+    row: dict[str, Any] = {
+        "regime_date": regime_date,
+        "tender_value_kop": value_kop,
+        "currency": "UAH",
+        "cpv2": "09",
+        "category": "goods",
+        "year": None if regime_date is None else regime_date.year,
+        "value_source": None,
+        "n_lots": None,
+        "value_vat_included": None,
+        "threshold_ambiguous": regime_date is not None and _AMBIGUOUS_WINDOW[0] <= regime_date <= _AMBIGUOUS_WINDOW[1],
+    }
+    return row | overrides
+
+
+def bunching_table(rows: list[dict[str, Any]]) -> pl.DataFrame:
+    """Зріз silver у колонках кроку bunching."""
+    return pl.DataFrame(rows, schema=BUNCHING_SCHEMA)

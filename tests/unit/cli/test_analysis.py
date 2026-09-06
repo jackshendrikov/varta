@@ -2,6 +2,7 @@ import json
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import pytest
 import structlog
@@ -9,6 +10,8 @@ from typer.testing import CliRunner
 
 from tests.unit.analysis.tables import (
     api_table,
+    bunching_row,
+    bunching_table,
     coverage_row,
     coverage_table,
     cpv_map_table,
@@ -234,3 +237,65 @@ def test_profile_when_layer_is_not_bronze_then_exits(cli_home: Path) -> None:
 
     assert result.exit_code == 1
     assert not (cli_home / "reports" / "metrics" / "profile.json").exists()
+
+
+def _write_bunching_inputs(root: Path, rows: list[dict[str, Any]]) -> Path:
+    """Готує зріз silver у колонках кроку bunching і реальний довідник порогів."""
+    silver = root / "data" / "silver"
+    silver.mkdir(parents=True, exist_ok=True)
+    (root / "data" / "external").mkdir(parents=True, exist_ok=True)
+
+    path = silver / "tenders.parquet"
+    bunching_table(rows).write_parquet(path)
+    (root / "data" / "external" / "thresholds.csv").write_text(
+        _REAL_THRESHOLDS.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    return path
+
+
+def test_bunching_when_silver_exists_then_writes_metrics_with_density_cells(cli_home: Path) -> None:
+    rows = [bunching_row(4_950_000) for _ in range(6)] + [bunching_row(5_050_000) for _ in range(2)]
+    _write_bunching_inputs(cli_home, rows)
+
+    result = CliRunner().invoke(app, ["analysis", "bunching"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "bunching.json").read_text(encoding="utf-8"))
+    cell = next(item for item in metrics["salient"] if item["threshold_kop"] == 5_000_000)
+    assert metrics["step"] == "bunching"
+    assert (metrics["input_rows"], metrics["output_rows"]) == (8, 8)
+    assert (cell["n_below"], cell["n_above"], cell["density_ratio"]) == (6, 2, 3.0)
+    # 6 контрольних значень x (1 рік + пул за всі роки) = 12 клітинок
+    assert len(metrics["controls"]) == 12
+
+
+def test_bunching_when_no_band_has_both_sides_then_summary_reports_it(cli_home: Path) -> None:
+    _write_bunching_inputs(cli_home, [bunching_row(4_950_000) for _ in range(3)])
+
+    result = CliRunner().invoke(app, ["analysis", "bunching"])
+
+    assert result.exit_code == 0, result.output
+    assert "жодна смуга" in result.output
+    assert (cli_home / "reports" / "metrics" / "bunching.json").exists()
+
+
+def test_bunching_when_frame_file_is_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_bunching_inputs(cli_home, [bunching_row(4_950_000)])
+    missing = cli_home / "data" / "silver" / "absent.parquet"
+
+    result = CliRunner().invoke(app, ["analysis", "bunching", "--frame", str(missing)])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "bunching.json").exists()
+
+
+def test_bunching_when_frame_lacks_required_column_then_exits_without_writing(cli_home: Path) -> None:
+    _write_bunching_inputs(cli_home, [bunching_row(4_950_000)])
+    thin = cli_home / "data" / "silver" / "thin.parquet"
+    bunching_table([bunching_row(4_950_000)]).drop("value_vat_included").write_parquet(thin)
+
+    result = CliRunner().invoke(app, ["analysis", "bunching", "--frame", str(thin)])
+
+    assert result.exit_code == 1
+    assert "value_vat_included" in result.stderr
+    assert not (cli_home / "reports" / "metrics" / "bunching.json").exists()
