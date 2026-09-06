@@ -6,7 +6,7 @@ from typing import Final
 from varta.core.exceptions import SchemaError
 
 _FLOOR_CATEGORY: Final = "all"
-_RESOLVABLE_CATEGORIES: Final = frozenset({"goods", "services", "works", "current_repair"})
+RESOLVABLE_CATEGORIES: Final = frozenset({"goods", "services", "works", "current_repair"})
 _GENERAL_BUYER: Final = "general"
 _KOPIYKY_PER_UAH: Final = 100
 
@@ -71,9 +71,9 @@ class ThresholdResolver:
 
     def resolve(self, on_date: date, category: str, amount_kop: int) -> Threshold | None:
         """Повертає смугу для суми або None, якщо поріг незастосовний до цієї дати."""
-        if category not in _RESOLVABLE_CATEGORIES:
+        if category not in RESOLVABLE_CATEGORIES:
             raise SchemaError(
-                f"thresholds: невідома категорія '{category}' - очікується {sorted(_RESOLVABLE_CATEGORIES)}"
+                f"thresholds: невідома категорія '{category}' - очікується {sorted(RESOLVABLE_CATEGORIES)}"
             )
         if amount_kop < 0:
             raise SchemaError(f"thresholds: сума в копійках має бути невід'ємною, отримано {amount_kop}")
