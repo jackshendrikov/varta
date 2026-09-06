@@ -13,7 +13,7 @@ from typer.testing import CliRunner
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
-from varta.services.prozorro.crawler import CrawlResult
+from varta.services.prozorro.crawler import CrawlResult, read_plan
 
 _BASE_URL = "https://api.test"
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
@@ -396,3 +396,103 @@ def test_crawl_run_when_workers_zero_then_rejected(cli_home: Path) -> None:
     result = CliRunner().invoke(app, ["crawl", "run", "--plan", "verification", "--workers", "0"])
 
     assert result.exit_code != 0
+
+
+# ── crawl plan-enrichment ──────────────────────────────────────────────────
+
+_SCOPE_SILVER_SCHEMA: dict[str, object] = {
+    "id": pl.String,
+    "cpv5": pl.String,
+    "segment": pl.String,
+    "is_above_salient_threshold": pl.Boolean,
+    "currency": pl.String,
+    "threshold_ambiguous": pl.Boolean,
+}
+_SCOPE_ITEMS_SCHEMA: dict[str, object] = {"id": pl.String, "quantity": pl.Float64, "unit_code": pl.String}
+
+
+def _write_scope_inputs(home: Path, groups: list[tuple[str, str, int, int]], actual_rps: float) -> list[str]:
+    """Готує silver, позиції ярусу 1 і метрики збору; повертає id аналітичної сукупності."""
+    rows = [
+        {
+            "id": f"{cpv5}-{segment}-{index:04d}",
+            "cpv5": cpv5,
+            "segment": segment,
+            "is_above_salient_threshold": index < above,
+            "currency": "UAH",
+            "threshold_ambiguous": False,
+        }
+        for cpv5, segment, total, above in groups
+        for index in range(total)
+    ]
+    silver_dir = home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame(rows, schema=_SCOPE_SILVER_SCHEMA).write_parquet(silver_dir / "tenders.parquet")
+
+    items_dir = home / "data" / "bronze" / "api" / "verification"
+    items_dir.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame(
+        [{"id": rows[0]["id"], "quantity": 1.0, "unit_code": "LTR"}], schema=_SCOPE_ITEMS_SCHEMA
+    ).write_parquet(items_dir / "items.parquet")
+
+    metrics_dir = home / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    fetched = 40000
+    (metrics_dir / "crawl_verification.json").write_text(
+        json.dumps({"total": fetched, "fetched": fetched, "duration_s": fetched / actual_rps}), encoding="utf-8"
+    )
+    return sorted(str(row["id"]) for row in rows if row["segment"] == "A" and row["is_above_salient_threshold"])
+
+
+def test_crawl_plan_enrichment_when_inputs_ready_then_metrics_table_and_plan_written(cli_home: Path) -> None:
+    expected = _write_scope_inputs(
+        cli_home, [("09130", "A", 5, 4), ("09130", "B", 2, 2), ("09310", "A", 1, 1)], actual_rps=100.0
+    )
+
+    result = CliRunner().invoke(app, ["crawl", "plan-enrichment"])
+
+    assert result.exit_code == 0, result.output
+    plan_path = cli_home / "data" / "raw" / "api" / "enrichment" / "plan.jsonl"
+    assert read_plan(plan_path) == expected
+    metrics = json.loads((cli_home / "reports" / "metrics" / "scope.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "plan-enrichment"
+    assert set(metrics) >= {"git_sha", "params", "input_rows", "output_rows", "duration_s", "candidates"}
+    assert metrics["input_rows"] == 8
+    assert metrics["output_rows"] == len(expected)
+    assert metrics["actual_rps"] == 100.0
+    assert metrics["chosen"]["cpv5"] == ["09130", "09310"]
+    table = (cli_home / "reports" / "tables" / "enrichment_scope.md").read_text(encoding="utf-8")
+    assert "Ворота обсягу збагачення" in table
+    assert ("plan-enrichment", "ok") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+
+
+def test_crawl_plan_enrichment_when_basket_over_budget_then_warning_printed(cli_home: Path) -> None:
+    # 100 процедур при 0,001 запиту/с - 27,8 год проти бюджету 16 год
+    _write_scope_inputs(cli_home, [("09130", "A", 100, 100)], actual_rps=0.001)
+
+    result = CliRunner().invoke(app, ["crawl", "plan-enrichment"])
+
+    assert result.exit_code == 0, result.output
+    assert "перевищує бюджет" in result.output
+
+
+def test_crawl_plan_enrichment_when_crawl_metrics_absent_then_exit_1(cli_home: Path) -> None:
+    _write_scope_inputs(cli_home, [("09130", "A", 2, 2)], actual_rps=10.0)
+    (cli_home / "reports" / "metrics" / "crawl_verification.json").unlink()
+
+    result = CliRunner().invoke(app, ["crawl", "plan-enrichment"])
+
+    assert result.exit_code == 1
+    assert "Traceback" not in result.output
+    assert not (cli_home / "reports" / "metrics" / "scope.json").exists()
+
+
+def test_crawl_plan_enrichment_when_silver_absent_then_exit_1_and_step_failed(cli_home: Path) -> None:
+    _write_scope_inputs(cli_home, [("09130", "A", 2, 2)], actual_rps=10.0)
+    (cli_home / "data" / "silver" / "tenders.parquet").unlink()
+
+    result = CliRunner().invoke(app, ["crawl", "plan-enrichment"])
+
+    assert result.exit_code == 1
+    assert "Traceback" not in result.output
+    assert ("plan-enrichment", "failed") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
