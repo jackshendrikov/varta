@@ -4,6 +4,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+import polars as pl
 import pytest
 import structlog
 from typer.testing import CliRunner
@@ -29,6 +30,7 @@ from varta.core.pipeline import _git_state
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 _REAL_EXTERNAL = Path(__file__).resolve().parents[3] / "data" / "external"
 _REAL_THRESHOLDS = _REAL_EXTERNAL / "thresholds.csv"
+_REAL_PLACEHOLDERS = _REAL_EXTERNAL / "edrpou_placeholders.csv"
 
 _THRESHOLDS_HEADER = (
     "valid_from,valid_to,category,buyer_kind,threshold_uah,obligation,disclosure,legal_source,legal_article,note"
@@ -299,3 +301,112 @@ def test_bunching_when_frame_lacks_required_column_then_exits_without_writing(cl
     assert result.exit_code == 1
     assert "value_vat_included" in result.stderr
     assert not (cli_home / "reports" / "metrics" / "bunching.json").exists()
+
+
+_CONCENTRATION_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
+    "buyer_id": pl.String,
+    "supplier_id": pl.String,
+    "cpv5": pl.String,
+    "currency": pl.String,
+    "award_value_kop": pl.Int64,
+    "regime_date": pl.Date,
+}
+
+
+def _write_concentration_inputs(root: Path, rows: list[dict[str, Any]]) -> Path:
+    """Готує зріз silver у колонках кроку concentration і реальні довідники (пороги, валідність, заглушки)."""
+    silver = root / "data" / "silver"
+    silver.mkdir(parents=True, exist_ok=True)
+    external = root / "data" / "external"
+    external.mkdir(parents=True, exist_ok=True)
+
+    path = silver / "tenders.parquet"
+    pl.DataFrame(rows, schema=_CONCENTRATION_SCHEMA).write_parquet(path)
+    for name, source in (
+        ("edrpou_placeholders.csv", _REAL_PLACEHOLDERS),
+        ("edrpou_validation.csv", _REAL_EXTERNAL / "edrpou_validation.csv"),
+        ("thresholds.csv", _REAL_THRESHOLDS),
+    ):
+        (external / name).write_text(source.read_text(encoding="utf-8"), encoding="utf-8")
+    return path
+
+
+def _concentration_row(buyer_id: str, supplier_id: str, value_kop: int) -> dict[str, Any]:
+    # buyer_id/supplier_id - валідні 8-значні форми legal_entity (IdentifierClassifier), інакше
+    # рядок виключається як no_buyer/supplier_unknown ще до того, як тест перевірить те, що хотів
+    return {
+        "buyer_id": buyer_id,
+        "supplier_id": supplier_id,
+        "cpv5": "45000",
+        "currency": "UAH",
+        "award_value_kop": value_kop,
+        "regime_date": date(2023, 1, 1),
+    }
+
+
+def test_concentration_when_silver_exists_then_writes_metrics_with_hhi(cli_home: Path) -> None:
+    rows = [
+        _concentration_row("10000001", "20000001", 600_00),
+        _concentration_row("10000001", "20000002", 300_00),
+        _concentration_row("10000001", "20000003", 100_00),
+    ]
+    _write_concentration_inputs(cli_home, rows)
+
+    result = CliRunner().invoke(app, ["analysis", "concentration"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "concentration.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "concentration"
+    assert (metrics["input_rows"], metrics["output_rows"]) == (3, 3)
+    portfolio = next(item for item in metrics["by_buyer"] if item["buyer_id"] == "10000001")
+    assert portfolio["hhi"] == pytest.approx(0.46)
+    assert metrics["summary"]["n_buyers"] == 1
+
+
+def test_concentration_when_supplier_is_confirmed_placeholder_then_excluded_from_metrics(cli_home: Path) -> None:
+    _write_concentration_inputs(cli_home, [_concentration_row("10000002", "88888888", 400_000)])
+
+    result = CliRunner().invoke(app, ["analysis", "concentration"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "concentration.json").read_text(encoding="utf-8"))
+    assert (metrics["input_rows"], metrics["output_rows"]) == (1, 0)
+    assert metrics["by_buyer"] == []
+
+
+def test_concentration_when_regime_date_is_deferred_then_excluded_from_metrics(cli_home: Path) -> None:
+    row = _concentration_row("10000003", "20000004", 400_000)
+    row["regime_date"] = date(2022, 5, 1)
+    _write_concentration_inputs(cli_home, [row])
+
+    result = CliRunner().invoke(app, ["analysis", "concentration"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "concentration.json").read_text(encoding="utf-8"))
+    assert (metrics["input_rows"], metrics["output_rows"]) == (1, 0)
+    reason = next(item for item in metrics["exclusions"] if item["reason"] == "deferred_disclosure")
+    assert reason["n_rows"] == 1
+
+
+def test_concentration_when_frame_file_is_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_concentration_inputs(cli_home, [_concentration_row("10000004", "20000005", 400_000)])
+    missing = cli_home / "data" / "silver" / "absent.parquet"
+
+    result = CliRunner().invoke(app, ["analysis", "concentration", "--frame", str(missing)])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "concentration.json").exists()
+
+
+def test_concentration_when_frame_lacks_required_column_then_exits_without_writing(cli_home: Path) -> None:
+    _write_concentration_inputs(cli_home, [_concentration_row("10000005", "20000006", 400_000)])
+    thin = cli_home / "data" / "silver" / "thin.parquet"
+    pl.DataFrame([_concentration_row("10000005", "20000006", 400_000)], schema=_CONCENTRATION_SCHEMA).drop(
+        "cpv5"
+    ).write_parquet(thin)
+
+    result = CliRunner().invoke(app, ["analysis", "concentration", "--frame", str(thin)])
+
+    assert result.exit_code == 1
+    assert "cpv5" in result.stderr
+    assert not (cli_home / "reports" / "metrics" / "concentration.json").exists()
