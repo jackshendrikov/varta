@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import threading
 import time
 from dataclasses import dataclass
@@ -9,14 +10,20 @@ from typing import Any, Final
 import duckdb
 import polars as pl
 import psutil
+from pydantic import SecretStr
 
 from varta.core.exceptions import IngestError, SchemaError
+from varta.domain.identifiers import IdentifierClassifier, IdentifierForm
 from varta.domain.segments import SegmentMap
 from varta.domain.thresholds import TIER0_AMBIGUOUS_WINDOW, ThresholdResolver
-from varta.services.etl.external import load_cpv_category_map, load_segment_map, load_threshold_rows
+from varta.services.etl.external import (
+    load_cpv_category_map,
+    load_edrpou_validation_rows,
+    load_segment_map,
+    load_threshold_rows,
+)
 
 _UAH: Final = "UAH"
-_PERSON_CODE_WIDTH: Final = 10
 _CATEGORIES: Final = ("goods", "services", "works")
 _OPEN_TENDER: Final = "open_tender"
 _STAGE_NAME: Final = "_stage_tenders.parquet"
@@ -148,6 +155,7 @@ def build_silver(
     sql_path: Path,
     *,
     expected_enriched: int,
+    pii_hash_pepper: SecretStr,
 ) -> SilverReport:
     """bronze + перепис + збагачення API -> silver: сегмент, категорія предмета, вартісні пороги, знеособлення."""
     inputs = {"bronze": bronze_path, "census": census_path, "api_tenders": api_tenders_path, "sql": sql_path}
@@ -162,6 +170,7 @@ def build_silver(
     resolver = ThresholdResolver(load_threshold_rows(external_dir / "thresholds.csv"))
     segment_map = load_segment_map(external_dir / "procurement_segments.csv")
     cpv_map = load_cpv_category_map(external_dir / "cpv_category_map.csv")
+    classifier = IdentifierClassifier(load_edrpou_validation_rows(external_dir / "edrpou_validation.csv"))
 
     sampler = _MemorySampler()
     started = time.perf_counter()
@@ -183,7 +192,7 @@ def build_silver(
         lookup, ladder_values = _threshold_lookup(lf, resolver)
         lf = _with_thresholds(lf, lookup, ladder_values)
         lf = _with_value_net(lf)
-        lf = _with_pii(lf)
+        lf = _with_pii(lf, classifier, pii_hash_pepper.get_secret_value())
         lf.select(_SILVER_COLUMNS).sink_parquet(tmp_path, compression="zstd")
 
         duration_s = time.perf_counter() - started
@@ -395,30 +404,30 @@ def _with_value_net(lf: pl.LazyFrame) -> pl.LazyFrame:
     )
 
 
-def _with_pii(lf: pl.LazyFrame) -> pl.LazyFrame:
-    """Знеособлює коди фізосіб (РНОКПП, 10 символів) детермінованим sha256 без солі - щоб хеш join-ився у вітрині."""
-    # distinct коди постачальників-фізосіб - обмежена множина коротких рядків
-    scalar_codes = (
-        lf.select("supplier_id")
-        .filter(pl.col("supplier_id").str.len_chars() == _PERSON_CODE_WIDTH)
-        .unique()
-        .collect()
-        .get_column("supplier_id")
-        .to_list()
-    )
+def _with_pii(lf: pl.LazyFrame, classifier: IdentifierClassifier, pepper: str) -> pl.LazyFrame:
+    """Знеособлює будь-який код постачальника, що не підтверджено формою юрособи (ING-6b + рев'ю CORE-4/CORE-5)."""
+    # distinct коди постачальників - обмежена множина коротких рядків, класифікація в Python дешева
+    scalar_codes = lf.select("supplier_id").unique().collect().get_column("supplier_id").to_list()
     list_codes = (
         lf.select("supplier_ids")
         .explode("supplier_ids", empty_as_null=True)
-        .filter(pl.col("supplier_ids").str.len_chars() == _PERSON_CODE_WIDTH)
         .unique()
         .collect()
         .get_column("supplier_ids")
         .to_list()
     )
-    code_map = {code: hashlib.sha256(code.encode()).hexdigest() for code in {*scalar_codes, *list_codes} if code}
+    forms = {code: classifier.form(code) for code in {*scalar_codes, *list_codes} if code}
+    _person_forms = {IdentifierForm.NATURAL_PERSON, IdentifierForm.PASSPORT}
+    is_natural_person = {code: form in _person_forms for code, form in forms.items()}
+    # Маскується все, що не підтверджено формою юрособи - вільний текст (`ІПН 2067003230`, ПІБ) теж
+    # проходить через `edrpou_validation.csv` як `OTHER`, а не як розпізнана персональна форма
+    code_map = {
+        code: _hash_code(code, pepper) for code, form in forms.items() if form is not IdentifierForm.LEGAL_ENTITY
+    }
 
     lf = lf.with_columns(
-        (pl.col("supplier_id").str.len_chars() == _PERSON_CODE_WIDTH)
+        pl.col("supplier_id")
+        .replace_strict(is_natural_person, default=False, return_dtype=pl.Boolean)
         .fill_null(value=False)
         .alias("supplier_is_natural_person")
     )
@@ -511,6 +520,11 @@ def _build_report(
         duration_s=duration_s,
         peak_memory_bytes=peak_memory_bytes,
     )
+
+
+def _hash_code(code: str, pepper: str) -> str:
+    """HMAC-SHA256 із ключем із конфігу - на відміну від голого sha256, не оборотний перебором 10^10 РНОКПП."""
+    return hmac.new(pepper.encode(), code.encode(), hashlib.sha256).hexdigest()
 
 
 def _segment_key(value: str | None) -> str:

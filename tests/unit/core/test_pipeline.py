@@ -119,6 +119,47 @@ def test_pipeline_step_when_step_sleeps_then_duration_is_at_least_sleep(runs_pat
     assert duration >= 0.05
 
 
+def test_pipeline_step_when_git_state_is_slow_then_duration_excludes_it(
+    runs_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Регресія: git_state рахувався до фіксації duration_s, тому підпроцес git накручував тривалість кроку
+    def _slow_git(args: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[str]:
+        time.sleep(0.2)
+        stdout = "" if "status" in args else "a" * 40 + "\n"
+        return subprocess.CompletedProcess(args=args, returncode=0, stdout=stdout, stderr="")
+
+    monkeypatch.setattr("varta.core.pipeline.subprocess.run", _slow_git)
+    _git_state.cache_clear()
+
+    @pipeline_step("bronze")
+    def step() -> None:
+        time.sleep(0.02)
+
+    step()
+
+    duration = _records(runs_path)[0]["duration_s"]
+    assert duration < 0.1
+
+
+def test_pipeline_step_when_journal_write_fails_with_non_os_error_then_step_exception_propagates(
+    runs_path: Path,  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Регресія: guard ловив лише OSError, тому TypeError (напр. з json.dumps на нестандартному ключі
+    # params) підміняв доменний виняток кроку замість того, щоб лишитись лише в логах
+    def _broken_append(_record: dict[str, Any]) -> None:
+        raise TypeError("keys must be str")
+
+    monkeypatch.setattr("varta.core.pipeline._append_run", _broken_append)
+
+    @pipeline_step("silver")
+    def step() -> None:
+        raise PipelineError("порожній зріз")
+
+    with pytest.raises(PipelineError, match="порожній зріз"):
+        step()
+
+
 def test_pipeline_step_when_step_succeeds_then_timestamps_are_timezone_aware(runs_path: Path) -> None:
     @pipeline_step("gold")
     def step() -> None:
