@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Final
 import polars as pl
 import typer
 from alembic.config import Config
+from pydantic import SecretStr
 
 from varta.cli._common import not_implemented
 from varta.core.config import get_settings
@@ -263,6 +264,7 @@ def _silver(
     out_path: Path,
     sql_path: Path,
     expected_enriched: int,
+    pii_hash_pepper: SecretStr,
 ) -> SilverReport:
     """Крок конвеєра: bronze + перепис + збагачення API -> silver."""
     return build_silver(
@@ -273,6 +275,7 @@ def _silver(
         out_path,
         sql_path,
         expected_enriched=expected_enriched,
+        pii_hash_pepper=pii_hash_pepper,
     )
 
 
@@ -287,6 +290,15 @@ def _expected_enriched(settings: "Settings", api_tenders_path: Path) -> int:
     if api_tenders_path.exists():
         return int(pl.scan_parquet(api_tenders_path).select(pl.len()).collect().item())
     return 0
+
+
+def _bronze_used_partial_frame(settings: "Settings") -> bool:
+    """bronze.json:expected_mismatch непорожній лише коли bronze збудовано з --frame-dir, не з повного каркаса."""
+    bronze_metrics_path = settings.paths.reports_dir / "metrics" / "bronze.json"
+    if not bronze_metrics_path.exists():
+        return False
+    payload = json.loads(bronze_metrics_path.read_text(encoding="utf-8"))
+    return bool(payload.get("expected_mismatch"))
 
 
 @app.command()
@@ -307,7 +319,14 @@ def silver(
 
     try:
         report = _silver(
-            bronze_path, census_path, api_tenders_path, external_dir, out_path, _SILVER_SQL, expected_enriched
+            bronze_path,
+            census_path,
+            api_tenders_path,
+            external_dir,
+            out_path,
+            _SILVER_SQL,
+            expected_enriched,
+            settings.pipeline.pii_hash_pepper,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
@@ -321,11 +340,20 @@ def silver(
         expected_share = report.expected_enriched_rows / report.total_rows
         drift = abs(report.enriched_share - expected_share)
         if drift > _ENRICHED_DRIFT_TOLERANCE:
+            # expected_enriched_rows зважений на повний каркас (verification.json:matched_rows);
+            # bronze із --frame-dir (частковий каркас) робить цю частку структурно непорівнянною,
+            # а не хибною - у такому разі bronze.json:expected_mismatch непорожній (записано bronze)
+            partial_frame = _bronze_used_partial_frame(settings)
             typer.echo(
                 f"Silver: частка збагачених {report.enriched_share:.4f} відхиляється від очікуваної "
-                f"{expected_share:.4f} на {drift:.4f}",
+                f"{expected_share:.4f} на {drift:.4f}"
+                + (" (bronze збудовано з --frame-dir - очікування непорівнянне)" if partial_frame else ""),
                 err=True,
             )
+            if not partial_frame:
+                # Метрики вже записані (постмортем), але «Готово, коли: частка enriched збігається з
+                # очікуваним» - це ворота, а не порада; попередження без зупинки ховало б реальний розрив
+                raise typer.Exit(1)
 
     typer.echo(
         f"Silver: {report.total_rows} рядків, сегменти {report.rows_by_segment}, "

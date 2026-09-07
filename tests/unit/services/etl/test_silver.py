@@ -1,10 +1,12 @@
 import hashlib
+import hmac
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import polars as pl
 import pytest
+from pydantic import SecretStr
 
 from varta.core.exceptions import IngestError, SchemaError
 from varta.services.etl.silver import SilverReport, build_silver
@@ -13,6 +15,12 @@ _KYIV = ZoneInfo("Europe/Kyiv")
 _ROOT = Path(__file__).resolve().parents[4]
 _EXTERNAL = _ROOT / "data" / "external"
 _SQL = _ROOT / "sql" / "silver_tenders.sql"
+_TEST_PEPPER = "test-pepper"
+
+
+def _expected_hash(code: str) -> str:
+    return hmac.new(_TEST_PEPPER.encode(), code.encode(), hashlib.sha256).hexdigest()
+
 
 _BRONZE_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "id": pl.String,
@@ -114,7 +122,14 @@ def _build(
     bronze_path, census_path, api_path = _write_inputs(tmp_path, bronze, census, api)
     out_path = tmp_path / "silver" / "tenders.parquet"
     report = build_silver(
-        bronze_path, census_path, api_path, _EXTERNAL, out_path, _SQL, expected_enriched=expected_enriched
+        bronze_path,
+        census_path,
+        api_path,
+        _EXTERNAL,
+        out_path,
+        _SQL,
+        expected_enriched=expected_enriched,
+        pii_hash_pepper=SecretStr(_TEST_PEPPER),
     )
     return report, pl.read_parquet(out_path)
 
@@ -416,10 +431,39 @@ def test_build_silver_when_supplier_is_person_code_then_hashed_and_flagged(tmp_p
 
     # Assert
     rows = {row["id"]: row for row in silver.iter_rows(named=True)}
-    assert rows["p"]["supplier_id"] == hashlib.sha256(b"1234567890").hexdigest()
+    assert rows["p"]["supplier_id"] == _expected_hash("1234567890")
     assert rows["p"]["supplier_is_natural_person"] is True
     assert rows["c"]["supplier_id"] == "12345678"
     assert rows["c"]["supplier_is_natural_person"] is False
+
+
+def test_build_silver_when_supplier_is_passport_code_then_hashed_and_flagged(tmp_path: Path) -> None:
+    # Arrange
+    bronze = [_bronze_row(id="pp", supplier_id="123456789")]
+    census = [{"id": "pp", "procurement_method_type": "reporting"}]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, [])
+
+    # Assert
+    row = silver.row(0, named=True)
+    assert row["supplier_id"] == _expected_hash("123456789")
+    assert row["supplier_is_natural_person"] is True
+
+
+def test_build_silver_when_supplier_id_is_free_text_pii_then_hashed_but_not_flagged_as_person(tmp_path: Path) -> None:
+    # Arrange
+    bronze = [_bronze_row(id="ft", supplier_id="ІПН 2067003230")]
+    census = [{"id": "ft", "procurement_method_type": "reporting"}]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, [])
+
+    # Assert
+    row = silver.row(0, named=True)
+    assert row["supplier_id"] == _expected_hash("ІПН 2067003230")
+    # OTHER - не підтверджена форма фізособи, тому прапорець лишається консервативним
+    assert row["supplier_is_natural_person"] is False
 
 
 # ── негативні / граничні ────────────────────────────────────────────────────
@@ -488,7 +532,16 @@ def test_build_silver_when_census_duplicates_id_then_schema_error_and_no_output(
 
     # Act / Assert
     with pytest.raises(SchemaError, match="bronze"):
-        build_silver(bronze_path, census_path, api_path, _EXTERNAL, out_path, _SQL, expected_enriched=0)
+        build_silver(
+            bronze_path,
+            census_path,
+            api_path,
+            _EXTERNAL,
+            out_path,
+            _SQL,
+            expected_enriched=0,
+            pii_hash_pepper=SecretStr(_TEST_PEPPER),
+        )
 
     assert not out_path.exists()
     assert not (out_path.parent / "_stage_tenders.parquet").exists()
@@ -506,4 +559,5 @@ def test_build_silver_when_bronze_missing_then_ingest_error(tmp_path: Path) -> N
             tmp_path / "out.parquet",
             _SQL,
             expected_enriched=0,
+            pii_hash_pepper=SecretStr(_TEST_PEPPER),
         )

@@ -197,7 +197,7 @@ def test_build_bronze_when_cpv_digits_then_left_padded(tmp_path: Path) -> None:
     assert frame["main_cpv_4_digit"].to_list() == ["0913"]
 
 
-def test_build_bronze_when_supplier_id_nine_digits_then_padded_to_ten(tmp_path: Path) -> None:
+def test_build_bronze_when_supplier_id_nine_digits_then_unchanged(tmp_path: Path) -> None:
     # Arrange
     rows = [_row(supplier_id="123456789")]
 
@@ -205,7 +205,18 @@ def test_build_bronze_when_supplier_id_nine_digits_then_padded_to_ten(tmp_path: 
     frame = _run(tmp_path, rows)
 
     # Assert
-    assert frame["supplier_id"].to_list() == ["0123456789"]
+    assert frame["supplier_id"].to_list() == ["123456789"]
+
+
+def test_build_bronze_when_supplier_id_ten_digits_then_unchanged(tmp_path: Path) -> None:
+    # Arrange
+    rows = [_row(supplier_id="1234567890")]
+
+    # Act
+    frame = _run(tmp_path, rows)
+
+    # Assert
+    assert frame["supplier_id"].to_list() == ["1234567890"]
 
 
 def test_build_bronze_when_supplier_id_eight_digits_then_unchanged(tmp_path: Path) -> None:

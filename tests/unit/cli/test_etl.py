@@ -188,7 +188,7 @@ def _seed_silver_inputs(home: Path) -> None:
 
     external = home / "data" / "external"
     external.mkdir(parents=True, exist_ok=True)
-    for name in ("thresholds.csv", "procurement_segments.csv", "cpv_category_map.csv"):
+    for name in ("thresholds.csv", "procurement_segments.csv", "cpv_category_map.csv", "edrpou_validation.csv"):
         (external / name).write_text((_REPO_EXTERNAL / name).read_text(encoding="utf-8"), encoding="utf-8")
 
 
@@ -202,6 +202,35 @@ def test_silver_when_inputs_present_then_writes_layer_and_metrics(cli_home: Path
     metrics = json.loads((cli_home / "reports" / "metrics" / "silver.json").read_text(encoding="utf-8"))
     assert metrics["total_rows"] == 2
     assert metrics["bronze_rows"] == 2
+
+
+def test_silver_when_enriched_share_drifts_from_expected_then_exit_code_is_one(cli_home: Path):
+    _seed_silver_inputs(cli_home)
+    metrics_dir = cli_home / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "verification.json").write_text(json.dumps({"matched_rows": 2}), encoding="utf-8")
+
+    result = CliRunner().invoke(app, ["etl", "silver"])
+
+    assert result.exit_code == 1
+    assert "відхиляється" in result.output
+
+
+def test_silver_when_enriched_share_drifts_but_bronze_used_frame_dir_then_exit_code_is_zero(cli_home: Path):
+    # Регресія: --frame-dir дає частковий каркас, для якого matched_rows (з повного каркаса)
+    # структурно непорівнянний із total_rows - розрив тут очікуваний, не дефект даних
+    _seed_silver_inputs(cli_home)
+    metrics_dir = cli_home / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "verification.json").write_text(json.dumps({"matched_rows": 2}), encoding="utf-8")
+    (metrics_dir / "bronze.json").write_text(
+        json.dumps({"expected_mismatch": {"tenders_2023.csv": [3491748, 2]}}), encoding="utf-8"
+    )
+
+    result = CliRunner().invoke(app, ["etl", "silver"])
+
+    assert result.exit_code == 0, result.output
+    assert "--frame-dir" in result.output
 
 
 def test_silver_when_bronze_missing_then_exit_code_is_one(cli_home: Path):

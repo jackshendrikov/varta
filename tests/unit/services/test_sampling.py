@@ -38,6 +38,7 @@ def _pipeline(**overrides: object) -> PipelineSettings:
         "verification_sample_size": 2000,
         "verification_margin_of_error": 0.003,
         "pipeline_seed": 42,
+        "pii_hash_pepper": "test-pepper",
         "copy_batch_size": 100000,
         "pipeline_train_start": date(2022, 10, 19),
         "pipeline_train_end": date(2024, 12, 31),

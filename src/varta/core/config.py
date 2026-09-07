@@ -66,6 +66,7 @@ class PipelineSettings(_BaseEnvSettings):
     verification_sample_size: int
     verification_margin_of_error: float = Field(gt=0, lt=1)
     pipeline_seed: int
+    pii_hash_pepper: SecretStr
     copy_batch_size: int
     pipeline_train_start: date
     pipeline_train_end: date

@@ -48,8 +48,9 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                     result = func(*args, **kwargs)
                 # Провалений крок теж лишає рядок у журналі, тому виняток перехоплюється і прокидається далі
                 except Exception as exc:
+                    duration_s = time.perf_counter() - started_ticks
                     error = {"type": type(exc).__name__, "message": str(exc)}
-                    record = _record(run_id, name, started_at, started_ticks, "failed", params, error)
+                    record = _record(run_id, name, started_at, duration_s, "failed", params, error)
                     log.error(
                         "pipeline_step.failed",
                         step=name,
@@ -57,13 +58,14 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                         error_type=error["type"],
                         duration_s=record["duration_s"],
                     )
-                    # Збій запису журналу не має підміняти доменний виняток кроку
+                    # Збій запису журналу (будь-якого типу, не лише OSError) не має підміняти доменний виняток кроку
                     try:
                         _append_run(record)
-                    except OSError:
+                    except Exception:
                         log.error("pipeline_step.journal_write_failed", step=name, run_id=run_id)
                     raise
-                record = _record(run_id, name, started_at, started_ticks, "ok", params, None)
+                duration_s = time.perf_counter() - started_ticks
+                record = _record(run_id, name, started_at, duration_s, "ok", params, None)
                 log.info("pipeline_step.finish", step=name, run_id=run_id, duration_s=record["duration_s"])
                 _append_run(record)
             finally:
@@ -95,7 +97,7 @@ def _record(
     run_id: str,
     step: str,
     started_at: datetime,
-    started_ticks: float,
+    duration_s: float,
     status: Status,
     params: dict[str, object],
     error: dict[str, str] | None,
@@ -107,7 +109,7 @@ def _record(
         "step": step,
         "started_at": started_at.isoformat(),
         "finished_at": datetime.now(UTC).isoformat(),
-        "duration_s": time.perf_counter() - started_ticks,
+        "duration_s": duration_s,
         "status": status,
         "git_sha": git_sha,
         "git_dirty": git_dirty,

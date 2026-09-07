@@ -85,7 +85,7 @@ BRONZE_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "active_awards_count": _INT,
 }
 
-_ORG_ID_COLUMNS: Final = ("buyer_id", "procuring_entity_id")
+_ORG_ID_COLUMNS: Final = ("buyer_id", "procuring_entity_id", "supplier_id")
 _DATE_COLUMNS: Final = (
     "published_date",
     "tender_start_date",
@@ -202,7 +202,6 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
             # Дубль ключа: feed_census._summarise джойнить каркас по колонці 'id'
             pl.col("tender_id").alias("id"),
             *(_org_id_expr(column) for column in _ORG_ID_COLUMNS),
-            _supplier_id_expr(),
             _cpv_expr("main_cpv_2_digit", 2),
             _cpv_expr("main_cpv_4_digit", 4),
             *(_money_expr(column) for column in _MONEY_COLUMNS),
@@ -240,16 +239,9 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
 
 
 def _org_id_expr(column: str) -> pl.Expr:
-    """ЄДРПОУ організації - завжди 8 символів; провідний нуль, втрачений при читанні як integer, повертаємо назад."""
+    """Відновлює провідний нуль ≤8-значного коду, втрачений при читанні як integer; довші коди не займає."""
     col = pl.col(column)
     return pl.when(col.is_null() | (col == "")).then(None).otherwise(col.str.zfill(8)).alias(column)
-
-
-def _supplier_id_expr() -> pl.Expr:
-    """supplier_id: ЄДРПОУ (8 символів) для юросіб або РНОКПП (10) для фізосіб - розрядність визначає довжина коду."""
-    col = pl.col("supplier_id")
-    padded = pl.when(col.str.len_chars() > 8).then(col.str.zfill(10)).otherwise(col.str.zfill(8))
-    return pl.when(col.is_null() | (col == "")).then(None).otherwise(padded).alias("supplier_id")
 
 
 def _cpv_expr(column: str, width: int) -> pl.Expr:
