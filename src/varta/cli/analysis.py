@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import polars as pl
 import typer
+from pydantic import SecretStr
 
 from varta.cli._common import not_implemented
 from varta.core.exceptions import SchemaError, VartaError
@@ -14,6 +15,7 @@ from varta.domain.identifiers import IdentifierClassifier
 from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
+from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -571,6 +573,71 @@ def splitting(
         f"Splitting: {report.retained_rows} із {report.input_rows} рядків утримано "
         f"({report.excluded_rows} виключено); груп із 3+ договорами у серії: "
         f"{report.groups_3plus} із {report.groups_total}. Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("concentration")
+def _concentration(
+    frame_path: Path, thresholds_path: Path, validation_path: Path, placeholders_path: Path, pii_hash_pepper: SecretStr
+) -> ConcentrationArtifact:
+    """Крок конвеєра: частка постачальника й HHI у портфелі замовника."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    classifier = IdentifierClassifier(load_edrpou_validation_rows(validation_path))
+    placeholders = load_edrpou_placeholders(placeholders_path)
+    return compute_concentration(frame_path, resolver, classifier, pii_hash_pepper, placeholders)
+
+
+@app.command()
+def concentration(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Частка постачальника в портфелі замовника за сумою та HHI замовника, загалом і в межах CPV5."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    external = settings.paths.data_dir / "external"
+    thresholds_path = external / "thresholds.csv"
+    validation_path = external / "edrpou_validation.csv"
+    placeholders_path = external / "edrpou_placeholders.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "concentration.json"
+
+    missing = [path for path in (frame_path, thresholds_path, validation_path, placeholders_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _concentration(
+            frame_path, thresholds_path, validation_path, placeholders_path, settings.pipeline.pii_hash_pepper
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    report = artifact.report
+    params = {
+        "frame": str(frame_path),
+        "thresholds": str(thresholds_path),
+        "edrpou_validation": str(validation_path),
+        "placeholders": str(placeholders_path),
+    }
+    _write_metrics(
+        metrics_path,
+        "concentration",
+        params,
+        report.input_rows,
+        report.retained_rows,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    typer.echo(
+        f"Concentration: {report.retained_rows} із {report.input_rows} рядків утримано "
+        f"({report.excluded_rows} виключено); замовників у звіті: {len(report.by_buyer)}. "
+        f"Метрики у {metrics_path}"
     )
 
 
