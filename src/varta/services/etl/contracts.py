@@ -165,6 +165,10 @@ SILVER_CONTRACT: Final = LayerContract(
         ColumnRule("threshold_applied_kop", dtype=pl.Int64, not_null_when="threshold_applicable"),
         ColumnRule("is_above_salient_threshold", dtype=pl.Boolean, not_null_when="threshold_applicable"),
         ColumnRule("regime_date", nullable=False, dtype=pl.Date),
+        # Дата підпису зрідка несе рік поза періодом (дефектні дати Prozorro); мізерну частку толеруємо,
+        # стрибок вище 0.1% - сигнал зламу джерела або join, як у main_procurement_category BRONZE_CONTRACT
+        ColumnRule("contract_date_signed", dtype=pl.Date, date_year_range=(2022, 2025), max_violation_fraction=0.001),
+        ColumnRule("supplier_region", dtype=pl.String),
     ),
 )
 

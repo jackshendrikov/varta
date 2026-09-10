@@ -293,6 +293,8 @@ _VALID_SILVER: dict[str, object] = {
     "is_above_salient_threshold": True,
     "threshold_applicable": True,
     "regime_date": date(2023, 6, 1),
+    "contract_date_signed": date(2023, 6, 1),
+    "supplier_region": "Київська область",
 }
 
 _SILVER_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
@@ -306,6 +308,8 @@ _SILVER_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
     "is_above_salient_threshold": pl.Boolean,
     "threshold_applicable": pl.Boolean,
     "regime_date": pl.Date,
+    "contract_date_signed": pl.Date,
+    "supplier_region": pl.String,
 }
 
 
@@ -350,6 +354,26 @@ def test_validate_layer_when_threshold_not_applicable_and_applied_null_then_allo
 
     # Assert
     assert report.violations == ()
+
+
+def test_validate_layer_when_silver_contract_date_and_region_null_then_allowed() -> None:
+    # Arrange: обидві нові колонки nullable - незбагачені рядки проходять без fatal
+    frame = _silver_frame(contract_date_signed=None, supplier_region=None)
+
+    # Act
+    report = validate_layer(SILVER_CONTRACT, frame)
+
+    # Assert
+    assert not report.fatal
+
+
+def test_validate_layer_when_contract_date_year_outside_period_then_fatal() -> None:
+    # Arrange: рік поза 2022-2025 у єдиному рядку - частка 100% далеко за толерантністю 0.1%
+    frame = _silver_frame(contract_date_signed=date(2019, 1, 1))
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="contract_date_signed"):
+        validate_layer(SILVER_CONTRACT, frame)
 
 
 def test_column_rule_when_allowed_and_regex_combined_then_value_error() -> None:

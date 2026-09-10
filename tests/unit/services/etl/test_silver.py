@@ -1,6 +1,6 @@
 import hashlib
 import hmac
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -56,6 +56,8 @@ _API_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "cause_code": pl.String,
     "cause_scheme": pl.String,
     "cause_title": pl.String,
+    "contract_date_signed": pl.Datetime("us", "Europe/Kyiv"),
+    "supplier_regions": pl.List(pl.String),
 }
 
 
@@ -95,6 +97,8 @@ def _api_row(**overrides: object) -> dict[str, object]:
         "cause_code": None,
         "cause_scheme": None,
         "cause_title": None,
+        "contract_date_signed": None,
+        "supplier_regions": ["Львівська область"],
     }
     return base | overrides
 
@@ -374,6 +378,88 @@ def test_build_silver_when_row_enriched_then_flag_and_share_reported(tmp_path: P
     assert rows["n"]["enriched"] is False
     assert report.enriched_rows == 1
     assert report.enriched_share == pytest.approx(0.5)
+
+
+def test_build_silver_when_award_active_then_contract_date_and_region_projected(tmp_path: Path) -> None:
+    # Arrange
+    bronze = [_bronze_row()]
+    census = [{"id": "t1", "procurement_method_type": "aboveThreshold"}]
+    api = [
+        _api_row(contract_date_signed=datetime(2023, 10, 6, 11, tzinfo=_KYIV), supplier_regions=["Львівська область"])
+    ]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, api)
+
+    # Assert
+    row = silver.row(0, named=True)
+    assert row["contract_date_signed"] == date(2023, 10, 6)
+    assert row["supplier_region"] == "Львівська область"
+    assert silver.schema["contract_date_signed"] == pl.Date
+    assert silver.schema["supplier_region"] == pl.String
+
+
+def test_build_silver_when_contract_signed_after_midnight_kyiv_then_date_is_kyiv_civil(tmp_path: Path) -> None:
+    # Arrange: 00:30 за київським 6 жовтня = 21:30 UTC 5 жовтня; бюджетний рік локальний, дата має бути київська
+    bronze = [_bronze_row()]
+    census = [{"id": "t1", "procurement_method_type": "aboveThreshold"}]
+    api = [_api_row(contract_date_signed=datetime(2023, 10, 6, 0, 30, tzinfo=_KYIV))]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, api)
+
+    # Assert
+    assert silver.row(0, named=True)["contract_date_signed"] == date(2023, 10, 6)
+
+
+def test_build_silver_when_row_not_enriched_then_contract_date_and_region_null(tmp_path: Path) -> None:
+    # Arrange
+    bronze = [_bronze_row()]
+    census = [{"id": "t1", "procurement_method_type": "aboveThreshold"}]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, [])
+
+    # Assert
+    row = silver.row(0, named=True)
+    assert row["contract_date_signed"] is None
+    assert row["supplier_region"] is None
+
+
+def test_build_silver_when_first_supplier_region_null_then_first_non_empty_kept(tmp_path: Path) -> None:
+    # Arrange
+    bronze = [_bronze_row()]
+    census = [{"id": "t1", "procurement_method_type": "aboveThreshold"}]
+    api = [_api_row(supplier_regions=[None, "Одеська область"])]
+
+    # Act
+    _, silver = _build(tmp_path, bronze, census, api)
+
+    # Assert
+    assert silver.row(0, named=True)["supplier_region"] == "Одеська область"
+
+
+def test_build_silver_when_awards_active_then_report_shares_reflect_coverage(tmp_path: Path) -> None:
+    # Arrange: два збагачені рядки з активним award; в одного дата підпису є, в іншого - ні
+    bronze = [_bronze_row(id="a"), _bronze_row(id="b")]
+    census = [
+        {"id": "a", "procurement_method_type": "aboveThreshold"},
+        {"id": "b", "procurement_method_type": "aboveThreshold"},
+    ]
+    api = [
+        _api_row(
+            id="a", contract_date_signed=datetime(2023, 10, 6, 11, tzinfo=_KYIV), supplier_regions=["Львівська область"]
+        ),
+        _api_row(id="b", contract_date_signed=None, supplier_regions=["Одеська область"]),
+    ]
+
+    # Act
+    report, _ = _build(tmp_path, bronze, census, api)
+
+    # Assert
+    assert report.active_award_rows == 2
+    assert report.contract_date_signed_share == pytest.approx(0.5)
+    assert report.supplier_region_share == pytest.approx(1.0)
 
 
 def test_build_silver_when_contract_net_present_then_value_net_uses_it(tmp_path: Path) -> None:
