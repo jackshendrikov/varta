@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
@@ -21,6 +22,7 @@ from varta.services.etl.contracts import (
     LayerContract,
     validate_layer,
 )
+from varta.services.etl.indicators import IndicatorsReport, build_ind_tender
 from varta.services.etl.silver import SilverReport, build_silver
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
@@ -31,9 +33,12 @@ _GOLD_FILES: Final[dict[str, str]] = {
     "dim_cpv": "dim_cpv.parquet",
     "dim_region": "dim_region.parquet",
 }
-_SILVER_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "silver_tenders.sql"
-_ENRICHED_DRIFT_TOLERANCE: Final = 0.001
 _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
+_SILVER_SQL: Final = _REPO_ROOT / "sql" / "silver_tenders.sql"
+_SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
+_CONCENTRATION_SQL: Final = _REPO_ROOT / "sql" / "indicators_concentration.sql"
+_MODELS_DIR: Final = _REPO_ROOT / "models"
+_ENRICHED_DRIFT_TOLERANCE: Final = 0.001
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -363,10 +368,82 @@ def silver(
     )
 
 
+@pipeline_step("indicators")
+def _indicators(
+    silver_path: Path,
+    external_dir: Path,
+    splitting_sql: Path,
+    concentration_sql: Path,
+    out_path: Path,
+    scaler_path: Path,
+    registry_path: Path,
+    train_start: date,
+    train_end: date,
+    concentration_window_days: int,
+    scaler_version: str,
+    pii_hash_pepper: SecretStr,
+) -> IndicatorsReport:
+    """Крок конвеєра: silver -> вектор ознак ind_tender + робастний scaler навчального вікна."""
+    return build_ind_tender(
+        silver_path,
+        external_dir,
+        splitting_sql,
+        concentration_sql,
+        out_path,
+        scaler_path,
+        registry_path,
+        train_start=train_start,
+        train_end=train_end,
+        concentration_window_days=concentration_window_days,
+        scaler_version=scaler_version,
+        pii_hash_pepper=pii_hash_pepper,
+    )
+
+
 @app.command()
-def indicators() -> None:
-    """silver -> індикатори ризику."""
-    not_implemented("etl indicators")
+def indicators(ctx: typer.Context) -> None:
+    """silver -> вектор ознак ind_tender (gold/indicators.parquet), scaler і реєстр ознак; вітрини не торкається."""
+    settings: Settings = ctx.obj
+    silver_path = _layer_path(settings, "silver")
+    external_dir = settings.paths.data_dir / "external"
+    out_path = _gold_dir(settings) / "indicators.parquet"
+    scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
+    registry_path = settings.paths.reports_dir / "tables" / "feature_registry.md"
+    metrics_path = settings.paths.reports_dir / "metrics" / "indicators.json"
+
+    if not silver_path.exists():
+        typer.echo(f"Не знайдено Parquet silver: {silver_path}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        report = _indicators(
+            silver_path,
+            external_dir,
+            _SPLITTING_SQL,
+            _CONCENTRATION_SQL,
+            out_path,
+            scaler_path,
+            registry_path,
+            settings.pipeline.pipeline_train_start,
+            settings.pipeline.pipeline_train_end,
+            settings.pipeline.concentration_window_days,
+            settings.pipeline.scaler_version,
+            settings.pipeline.pii_hash_pepper,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+
+    typer.echo(
+        f"Indicators: {report.total_rows} рядків ind_tender, навчальне вікно {report.train_window_rows}; "
+        f"концентрація ліво-цензурована у {report.concentration_left_censored_share:.1%}; "
+        f"scaler на {report.scaler_n_fit_rows} рядках -> {scaler_path.name}; "
+        f"пікова пам'ять {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. Метрики у {metrics_path}"
+    )
 
 
 @app.command()

@@ -45,11 +45,15 @@ def resolver() -> ThresholdResolver:
     return ThresholdResolver(rows)
 
 
+_ROW_SEQ = iter(range(1, 1_000_000))
+
+
 def _row(
     buyer_id: str, supplier_id: str, regime_date: date | None, value_kop: int | None, **overrides: Any
 ) -> dict[str, Any]:
     """Мінімальний рядок silver, потрібний для SQL серій дроблення."""
     base: dict[str, Any] = {
+        "id": f"t{next(_ROW_SEQ)}",
         "buyer_id": buyer_id,
         "supplier_id": supplier_id,
         "cpv5": _CPV5,
@@ -68,6 +72,7 @@ def _write(tmp_path: Path, *rows: dict[str, Any]) -> Path:
     frame = pl.DataFrame(
         rows,
         schema={
+            "id": pl.String,
             "buyer_id": pl.String,
             "supplier_id": pl.String,
             "cpv5": pl.String,
