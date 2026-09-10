@@ -31,6 +31,11 @@ _STAGE_NAME: Final = "_stage_tenders.parquet"
 _STAGE_ERRORS: Final[tuple[type[Exception], ...]] = (pl.exceptions.PolarsError, duckdb.Error)
 
 # Колонки silver.parquet у фіксованому порядку; службові порогові величини лишаються поза виходом.
+# IND-5: contract_date_signed -> TemporalRecord.award_date, supplier_region -> TemporalRecord.supplier_region,
+# procuring_entity_region -> TemporalRecord.buyer_region. Два наслідки мапінгу, які IND-5 має врахувати:
+# для reporting (сегмент A) дата підпису передує regime_date, тому days_to_award там від'ємний за побудовою,
+# а не як дефект дат; contract_date_signed зрідка несе рік поза 2022-2025 (брудні дати Prozorro), що зсуває
+# first_seen постачальника - потрібен нижній поріг у розрахунку supplier_age_days.
 _SILVER_COLUMNS: Final = (
     "id",
     "cpv2",
@@ -57,6 +62,8 @@ _SILVER_COLUMNS: Final = (
     "currency",
     "year",
     "published_date",
+    "contract_date_signed",
+    "supplier_region",
     "buyer_id",
     "procuring_entity_id",
     "supplier_id",
@@ -76,10 +83,13 @@ _SILVER_COLUMNS: Final = (
 
 @dataclass(slots=True, frozen=True)
 class SilverReport:
-    """Підсумок побудови silver: обсяг, поділ на сегменти, покриття порогів, ресурси прогону."""
+    """Підсумок побудови silver: обсяг, сегменти, покриття порогів, вхід IND-5, ресурси прогону."""
 
     total_rows: int
     bronze_rows: int
+    active_award_rows: int
+    contract_date_signed_share: float
+    supplier_region_share: float
     rows_by_segment: dict[str, int]
     value_by_segment: dict[str, int]
     x_rows: int
@@ -100,6 +110,9 @@ class SilverReport:
         return {
             "total_rows": self.total_rows,
             "bronze_rows": self.bronze_rows,
+            "active_award_rows": self.active_award_rows,
+            "contract_date_signed_share": self.contract_date_signed_share,
+            "supplier_region_share": self.supplier_region_share,
             "rows_by_segment": self.rows_by_segment,
             "value_by_segment": self.value_by_segment,
             "value_by_segment_currency": _UAH,
@@ -444,6 +457,8 @@ def _build_report(
     """Збирає метрики окремими агрегатними проходами по silver.parquet; кожен агрегат малий."""
     silver = pl.scan_parquet(out_path)
 
+    active_award = pl.col("supplier_ids").list.len().fill_null(0) > 0
+
     summary = (
         silver.select(
             pl.len().alias("total"),
@@ -454,6 +469,9 @@ def _build_report(
             pl.col("threshold_ambiguous").sum().alias("ambiguous"),
             pl.col("value_net_kop").is_null().mean().alias("net_null_share"),
             (pl.col("segment") == "X").sum().alias("x_rows"),
+            active_award.sum().alias("active_award"),
+            (pl.col("contract_date_signed").is_not_null() & active_award).sum().alias("contract_date_signed_ok"),
+            (pl.col("supplier_region").is_not_null() & active_award).sum().alias("supplier_region_ok"),
         )
         .collect()
         .row(0, named=True)
@@ -502,9 +520,15 @@ def _build_report(
     )
 
     enriched_rows = int(summary["enriched"])
+    active_award_rows = int(summary["active_award"])
     return SilverReport(
         total_rows=total,
         bronze_rows=bronze_rows,
+        active_award_rows=active_award_rows,
+        contract_date_signed_share=(
+            int(summary["contract_date_signed_ok"]) / active_award_rows if active_award_rows else 0.0
+        ),
+        supplier_region_share=int(summary["supplier_region_ok"]) / active_award_rows if active_award_rows else 0.0,
         rows_by_segment=dict(sorted(rows_by_segment.items())),
         value_by_segment=dict(sorted(value_by_segment.items())),
         x_rows=int(summary["x_rows"]),

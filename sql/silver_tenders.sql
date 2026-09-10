@@ -13,6 +13,8 @@ COPY (
         a.procuring_entity_region AS procuring_entity_region,
         a.procuring_entity_kind AS procuring_entity_kind,
         a.procuring_entity_scheme AS procuring_entity_scheme,
+        CAST(a.contract_date_signed AS DATE) AS contract_date_signed,
+        list_extract(list_filter(a.supplier_regions, x -> x IS NOT NULL AND x <> ''), 1) AS supplier_region,
         a.value_vat_included AS value_vat_included,
         a.value_source AS value_source,
         a.n_lots AS n_lots,

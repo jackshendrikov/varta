@@ -153,6 +153,8 @@ _API_SILVER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "cause_code": pl.String,
     "cause_scheme": pl.String,
     "cause_title": pl.String,
+    "contract_date_signed": pl.Datetime("us", "Europe/Kyiv"),
+    "supplier_regions": pl.List(pl.String),
 }
 
 
@@ -202,6 +204,9 @@ def test_silver_when_inputs_present_then_writes_layer_and_metrics(cli_home: Path
     metrics = json.loads((cli_home / "reports" / "metrics" / "silver.json").read_text(encoding="utf-8"))
     assert metrics["total_rows"] == 2
     assert metrics["bronze_rows"] == 2
+    assert "active_award_rows" in metrics
+    assert "contract_date_signed_share" in metrics
+    assert "supplier_region_share" in metrics
 
 
 def test_silver_when_enriched_share_drifts_from_expected_then_exit_code_is_one(cli_home: Path):
