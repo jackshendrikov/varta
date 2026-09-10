@@ -48,9 +48,14 @@ def _year(
     ]
 
 
-def _weights(records: list[TemporalRecord]) -> dict[str, tuple[float | None, float | None]]:
+def _weights(
+    records: list[TemporalRecord], *, blackout_months: set[tuple[int, int]] | None = None
+) -> dict[str, tuple[float | None, float | None]]:
     """Індекс tender_id -> (december_weight, q4_weight) для перевірки конкретного рядка набору."""
-    return {item.tender_id: (item.december_weight, item.q4_weight) for item in features(records)}
+    return {
+        item.tender_id: (item.december_weight, item.q4_weight)
+        for item in features(records, blackout_months=blackout_months)
+    }
 
 
 def _one(record: TemporalRecord) -> TemporalFeatures:
@@ -280,6 +285,97 @@ def test_weights_when_row_is_inside_deferred_window_then_both_are_none() -> None
     result = _weights(records)
 
     assert result[f"{_BUYER}-2022-10-0"] == (None, None)
+
+
+# ── місяці вікна deferred, названі сервісом ─────────────────────────────────
+
+
+def test_weights_when_deferred_window_month_is_invisible_then_service_blackout_excludes_it_from_baseline() -> None:
+    # Замовник у 2022 не має жодного рядка в лютому-жовтні: у вікні 28.02-18.10.2022 прямі договори
+    # не оприлюднювалися, тож ці місяці невидимі, а не порожні. Сервіс називає їх у blackout_months,
+    # і база стає [1 (січень), 0 (листопад)], медіана 3 значень із груднем (6) = 1, вага
+    # (6 - 1) / (1 + 1) = 2,5. Замовник 2023 року з тією самою видимою картиною, де місяці 2-10
+    # виключені наявними deferred-рядками, дає те саме число: невидимий місяць вікна і місяць із
+    # deferred-рядком - одна подія. Без blackout_months база першого була б [1, 0*10] з медіаною 0
+    # і вагою (6 - 0) / (0 + 1) = 6,0 - завищений сплеск
+    invisible = _year({1: 1, 12: 6}, year=2022)
+    deferred_twin = [
+        *_year({1: 1, 12: 6}, year=2023, buyer_id=_OTHER_BUYER),
+        *_year(dict.fromkeys(range(2, 11), 1), year=2023, buyer_id=_OTHER_BUYER, disclosure="deferred"),
+    ]
+
+    result = _weights(invisible + deferred_twin, blackout_months={(2022, month) for month in range(2, 11)})
+
+    assert result[f"{_BUYER}-2022-12-0"] == (pytest.approx(2.5), pytest.approx(2.5))
+    assert result[f"{_OTHER_BUYER}-2023-12-0"] == (pytest.approx(2.5), pytest.approx(2.5))
+
+
+def test_weights_when_blackout_month_has_visible_rows_still_excluded_like_deferred_row() -> None:
+    # Набір той самий, що й у змішаному березні вище, але жодного deferred-рядка немає: місяць названо
+    # ззовні. Три видимі розкриті рядки березня його не рятують - смуга-підлога вікна накриває місяць
+    # цілком (реалістичний аналог - жовтень 2022, deferred до 18-го, voluntary з 19-го). База без
+    # березня - [3,3,3,3,1,1,1,1,1,1] + грудень 6: медіана 11 значень = 1, вага (6-1)/(1+1) = 2,5;
+    # із березнем у базі медіана піднялася б до 2, а вага впала б до (6-2)/(2+1) = 4/3
+    records = _year({1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 12: 6}, year=2022)
+
+    result = _weights(records, blackout_months={(2022, 3)})
+
+    assert result[f"{_BUYER}-2022-12-0"] == (pytest.approx(2.5), pytest.approx(2.5))
+
+
+def test_weights_when_blackout_months_empty_then_behaviour_is_unchanged() -> None:
+    # Набір із test_december_weight_when_buyer_spikes_in_december_...: база [2]*8 + [0,0,0], медіана 2,
+    # вага (10 - 2) / (2 + 1) = 8/3. Порожня множина і відсутній аргумент мають давати одне число
+    records = _year(dict.fromkeys(range(1, 9), 2) | {12: 10})
+
+    result = (
+        _weights(records, blackout_months=set())[f"{_BUYER}-2023-12-0"][0],
+        _weights(records)[f"{_BUYER}-2023-12-0"][0],
+    )
+
+    assert result == (pytest.approx(8 / 3), pytest.approx(8 / 3))
+
+
+def test_weights_when_buyer_active_outside_2022_window_then_blackout_does_not_touch_it() -> None:
+    # Замовник цілком у 2023: місяці вікна 2022 року до його бази не належать. База [2, 2, 0*9] +
+    # грудень 6: медіана 0, вага (6 - 0) / (0 + 1) = 6,0 - те саме число, що й без blackout_months
+    records = _year({1: 2, 2: 2, 12: 6})
+
+    result = _weights(records, blackout_months={(2022, month) for month in range(2, 11)})
+
+    assert result[f"{_BUYER}-2023-12-0"] == (pytest.approx(6.0), pytest.approx(6.0))
+
+
+def test_weights_when_non_blackout_2022_months_stay_genuine_zeros() -> None:
+    # Листопад 2022 лежить поза вікном 28.02-18.10, тому його порожнеча виміряна й входить у базу
+    # нулем. База [2 (січень), 0 (листопад)] + грудень 6: медіана 2, вага (6 - 2) / (2 + 1) = 4/3.
+    # Якби blackout накрив і листопад, база звузилась би до [2, 6], медіана 4, вага (6-4)/(4+1) = 0,4
+    records = _year({1: 2, 12: 6}, year=2022)
+
+    result = _weights(records, blackout_months={(2022, month) for month in range(2, 11)})
+
+    assert result[f"{_BUYER}-2022-12-0"] == (pytest.approx(4 / 3), pytest.approx(4 / 3))
+
+
+def test_weights_when_row_month_is_named_by_blackout_then_both_are_none() -> None:
+    # Розкритий "хвіст" жовтня 2022 (voluntary з 19-го) при deferred до 18-го: 18 днів місяця в даних
+    # відсутні, тому q4_weight, порахований на видимих 13 днях, читався б як повноцінний Q4-сплеск.
+    # Місяць названо в blackout_months, тож ваги невизначені - як і для рядка всередині вікна вище.
+    # Без цього рядок відкриває навчальне вікно (train_start=19.10.2022) і псує fit scaler-а
+    records = [
+        *_year({1: 2}, year=2022),
+        _record(
+            tender_id="oct-tail",
+            buyer_id=_BUYER,
+            regime_date=date(2022, 10, 25),
+            award_date=None,
+            floor_disclosure="voluntary",
+        ),
+    ]
+
+    result = _weights(records, blackout_months={(2022, month) for month in range(2, 11)})
+
+    assert result["oct-tail"] == (None, None)
 
 
 # ── інтервал публікація -> award ────────────────────────────────────────────

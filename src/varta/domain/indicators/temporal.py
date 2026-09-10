@@ -59,15 +59,21 @@ def anomaly_weight(monthly_counts: Sequence[int]) -> float:
     return max(0.0, (current - baseline) / (baseline + 1))
 
 
-def features(records: Iterable[TemporalRecord]) -> list[TemporalFeatures]:
+def features(
+    records: Iterable[TemporalRecord], *, blackout_months: set[tuple[int, int]] | None = None
+) -> list[TemporalFeatures]:
     """Ознаки на кожен вхідний рядок у порядку входу; групові статистики рахуються з усього набору.
 
     Аномальність місяця й вік постачальника рахуються відносно історії, наявної саме в цьому виклику:
     виклик на неповному зрізі (за рік, за партію) звужує базу для медіани й може обнулити вік
     постачальника, що вже мав історію поза зрізом. Для коректних значень виклик має отримувати повну
     релевантну історію замовника й постачальника, а не довільну партію.
+
+    blackout_months - календарні (рік, місяць), що їх накриває смуга disclosure=deferred: місяць без
+    жодного рядка в такому вікні не є виміряним нулем, а домен дат вікна не знає, тому їх називає сервіс.
     """
     rows = list(records)
+    blackout = frozenset(blackout_months or ())
     monthly: dict[tuple[str, int, int], list[date]] = {}
     # Місяці, де трапився хоч один рядок deferred: у вікні 28.02-18.10.2022 прямі договори не
     # оприлюднювалися, тому їх кількість описує дію закону, а не активність замовника.
@@ -98,18 +104,19 @@ def features(records: Iterable[TemporalRecord]) -> list[TemporalFeatures]:
                 first_seen[row.supplier_id] = row.award_date
     for dates in monthly.values():
         dates.sort()
-    return [_row_features(row, monthly, deferred_months, buyer_first_seen, first_seen) for row in rows]
+    return [_row_features(row, monthly, deferred_months, blackout, buyer_first_seen, first_seen) for row in rows]
 
 
 def _row_features(
     row: TemporalRecord,
     monthly: Mapping[tuple[str, int, int], Sequence[date]],
     deferred_months: set[tuple[str, int, int]],
+    blackout_months: frozenset[tuple[int, int]],
     buyer_first_seen: Mapping[str, date],
     first_seen: Mapping[str, date],
 ) -> TemporalFeatures:
     """Ознаки одного рядка на вже порахованих групових статистиках."""
-    december_weight, q4_weight = _month_weights(row, monthly, deferred_months, buyer_first_seen)
+    december_weight, q4_weight = _month_weights(row, monthly, deferred_months, blackout_months, buyer_first_seen)
     return TemporalFeatures(
         tender_id=row.tender_id,
         december_weight=december_weight,
@@ -131,19 +138,27 @@ def _month_weights(
     row: TemporalRecord,
     monthly: Mapping[tuple[str, int, int], Sequence[date]],
     deferred_months: set[tuple[str, int, int]],
+    blackout_months: frozenset[tuple[int, int]],
     buyer_first_seen: Mapping[str, date],
 ) -> tuple[float | None, float | None]:
-    """Ваги грудня і Q4; None - код замовника невідомий, або рядок у вікні deferred (активність не оприлюднена)."""
+    """Ваги грудня і Q4; None - код замовника невідомий або рядок у місяці вікна deferred (місяць видно неповністю)."""
     if not row.buyer_id or row.floor_disclosure == _DEFERRED:
         return None, None
     year, month = row.regime_date.year, row.regime_date.month
+    # Календарний місяць рядка накритий смугою deferred (напр. розкритий "хвіст" жовтня 2022 після
+    # 18-го чи 01-27.02.2022): решта місяця фізично відсутня в даних, тому й аномальність цього
+    # місяця не оцінити - те саме None, що й для рядка з floor_disclosure=deferred. CLAUDE.md:
+    # вікно 28.02-18.10.2022 виключається з усіх часових порівнянь.
+    if (year, month) in blackout_months:
+        return None, None
     first_seen = buyer_first_seen[row.buyer_id]
     # Вікно місяців 1..M цього ж року, без решти року: медіана з майбутніх місяців внесла б у ознаку
     # рядка інформацію, недоступну на дату процедури (заборона витоку - todo.md IND-5).
     counts = [
         count
         for index in range(1, month)
-        if (count := _baseline(row.buyer_id, year, index, monthly, deferred_months, first_seen)) is not None
+        if (count := _baseline(row.buyer_id, year, index, monthly, deferred_months, blackout_months, first_seen))
+        is not None
     ]
     # Поточний місяць обрізається датою рядка включно: процедури, оприлюднені пізніше того ж місяця,
     # на цю дату ще не існували, тому в базу для порівняння не входять.
@@ -158,23 +173,24 @@ def _baseline(
     month: int,
     monthly: Mapping[tuple[str, int, int], Sequence[date]],
     deferred_months: set[tuple[str, int, int]],
+    blackout_months: frozenset[tuple[int, int]],
     buyer_first_seen: date,
 ) -> int | None:
     """Внесок завершеного місяця в базу медіани; None - місяць випадає з бази, а не зараховується нулем.
 
-    Нуль тут означає справжню відсутність активності. Випадають три випадки, які нулем не є: місяць,
+    Нуль тут означає справжню відсутність активності. Випадають випадки, які нулем не є: місяць,
     де трапився хоча б один deferred-рядок (чистий або змішаний з mandatory/voluntary на межі режиму,
     наприклад жовтень 2022 - deferred до 18-го, voluntary з 19-го: видимий залишок місяця описує
     закон, а не поведінку замовника, і рахувати його як повний місяць не можна); і місяць до першої
-    появи замовника в цьому наборі (замовника ще немає в даних, а не немає активності). Місяць без
-    жодного рядка вже після першої появи замовника домен не може відрізнити від невидимого
-    deferred-місяця: для цього потрібні дати вікна з thresholds.csv, а домен не робить I/O й не
-    хардкодить дат - це задокументована межа ознаки.
+    появи замовника в цьому наборі (замовника ще немає в даних, а не немає активності). Місяць вікна
+    deferred випадає й тоді, коли рядків у ньому немає зовсім, - але лише якщо сервіс назвав його в
+    blackout_months, бо дат вікна домен не знає. Залишкова межа ознаки - тихі помісячні пропуски
+    конкретного замовника поза вікном deferred: їх домен так само не відрізнить від виміряного нуля.
     """
     if date(year, month, 1) < buyer_first_seen.replace(day=1):
         return None
     key = (buyer_id, year, month)
-    if key in deferred_months:
+    if key in deferred_months or (year, month) in blackout_months:
         return None
     dates = monthly.get(key)
     return len(dates) if dates else 0
