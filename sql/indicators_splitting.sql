@@ -2,6 +2,7 @@ SET TimeZone='Europe/Kyiv';
 
 COPY (
     SELECT
+        id,
         buyer_id,
         supplier_id,
         cpv5,
@@ -22,6 +23,7 @@ COPY (
     )
     UNION ALL
     SELECT
+        id,
         buyer_id,
         supplier_id,
         cpv5,

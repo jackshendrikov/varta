@@ -71,6 +71,10 @@ class PipelineSettings(_BaseEnvSettings):
     pipeline_train_start: date
     pipeline_train_end: date
     pipeline_test_year: int
+    # Ковзне вікно портфеля замовника для віконних ознак концентрації
+    concentration_window_days: int = 365
+    # Версія робастного нормалізатора; йде в імʼя models/scaler_<version>.json і не перезаписується
+    scaler_version: str = "v1"
 
     @model_validator(mode="after")
     def _check_windows(self) -> "PipelineSettings":
