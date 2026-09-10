@@ -4,6 +4,7 @@ import json
 import re
 import threading
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -34,13 +35,16 @@ from varta.domain.indicators.splitting import crosses_threshold as splitting_cro
 from varta.domain.indicators.splitting import exclusions as splitting_exclusions
 from varta.domain.indicators.temporal import TemporalRecord
 from varta.domain.indicators.temporal import features as temporal_features
-from varta.domain.thresholds import ThresholdResolver
+from varta.domain.thresholds import ThresholdResolver, ThresholdRow
 from varta.services.analysis.splitting import _records as splitting_records
 from varta.services.analysis.splitting import _stage_frame as splitting_stage_frame
 from varta.services.etl.external import PlaceholderRule, load_edrpou_placeholders, load_threshold_rows
 
 _UAH: Final = "UAH"
 _DEFERRED: Final = "deferred"
+# Смуга-підлога довідника - категорія "all" загального замовника (звірено з varta.domain.thresholds)
+_FLOOR_CATEGORY: Final = "all"
+_GENERAL_BUYER: Final = "general"
 _LOT_VALUE_SOURCE: Final = "lot"
 _ZERO_NATURAL_PERSON: Final = "0" * 10
 _EXCLUDE_ACTION: Final = "exclude"
@@ -208,7 +212,11 @@ def build_ind_tender(
     if missing:
         raise IngestError(f"Indicators: не знайдено вхідних файлів: {', '.join(missing)}")
 
-    resolver = ThresholdResolver(load_threshold_rows(thresholds_csv))
+    threshold_rows = load_threshold_rows(thresholds_csv)
+    resolver = ThresholdResolver(threshold_rows)
+    # Місяці вікна deferred беруться з довідника: без них невидимий місяць 2022 року зарахувався б
+    # у базу медіани виміряним нулем і завищив december_weight/q4_weight (домен дат не хардкодить)
+    blackout_months = _deferred_calendar_months(threshold_rows)
     placeholders = load_edrpou_placeholders(placeholders_csv)
     hashed_zero = _hash_code(_ZERO_NATURAL_PERSON, pii_hash_pepper.get_secret_value())
     # Єдиний набір заглушкових кодів постачальника для SQL-фільтра концентрації і для серій дроблення
@@ -252,7 +260,7 @@ def build_ind_tender(
             {tid: values[0] for tid, values in conc_map.items()},
         )
 
-        temporal_map, out_of_span_rows, signed_rows = _temporal_features(silver, floors)
+        temporal_map, out_of_span_rows, signed_rows = _temporal_features(silver, floors, blackout_months)
 
         rows_out: list[dict[str, Any]] = []
         train_input: list[dict[str, float | None]] = []
@@ -577,12 +585,15 @@ def _correlation_or_marker(x: list[float], y: list[float], *, method: Literal["l
         return "constant_series"
 
 
-def _temporal_features(silver: pl.DataFrame, floors: dict[date, str | None]) -> tuple[dict[str, Any], int, int]:
+def _temporal_features(
+    silver: pl.DataFrame, floors: dict[date, str | None], blackout_months: set[tuple[int, int]]
+) -> tuple[dict[str, Any], int, int]:
     """Часові й контрагентські ознаки одним викликом temporal.features() на повній історії набору.
 
     Рядок без regime_date у розрахунок не входить (ознаки лишаться NULL). contract_date_signed із роком
     поза 2022-2025 трактується як None: брудні стрічні дати Prozorro роздули б supplier_age_days і
-    зсунули б first_seen (silver.py:34-38). Повертає (map за tender_id, к-сть таких дат, к-сть заповнених дат).
+    зсунули б first_seen (silver.py:34-38). blackout_months - місяці вікна deferred із довідника, які
+    домен виключає з бази медіани. Повертає (map за tender_id, к-сть таких дат, к-сть заповнених дат).
     """
     records: list[TemporalRecord] = []
     out_of_span = 0
@@ -609,7 +620,35 @@ def _temporal_features(silver: pl.DataFrame, floors: dict[date, str | None]) -> 
                 supplier_region=row["supplier_region"],
             )
         )
-    return {item.tender_id: item for item in temporal_features(records)}, out_of_span, signed
+    features = temporal_features(records, blackout_months=blackout_months)
+    return {item.tender_id: item for item in features}, out_of_span, signed
+
+
+def _deferred_calendar_months(rows: Sequence[ThresholdRow]) -> set[tuple[int, int]]:
+    """Календарні (рік, місяць), які накриває смуга-підлога disclosure=deferred (постанова КМУ 169).
+
+    У цьому вікні прямі договори не оприлюднювалися, тому місяць без жодного рядка замовника описує
+    дію закону, а не відсутність активності. Відкрите вікно deferred - дефект довідника: без valid_to
+    множина місяців нескінченна, і мовчазна межа тут була б вигаданою.
+    """
+    months: set[tuple[int, int]] = set()
+    for row in rows:
+        if row.category != _FLOOR_CATEGORY or row.buyer_kind != _GENERAL_BUYER or row.disclosure != _DEFERRED:
+            continue
+        if row.valid_to is None:
+            raise SchemaError("thresholds: рядок disclosure=deferred без valid_to - межу вікна не визначено")
+        months |= _months_between(row.valid_from, row.valid_to)
+    return months
+
+
+def _months_between(start: date, end: date) -> set[tuple[int, int]]:
+    """Усі (рік, місяць) від start до end включно; місяць із частковим покриттям входить цілком."""
+    months: set[tuple[int, int]] = set()
+    year, month = start.year, start.month
+    while (year, month) <= (end.year, end.month):
+        months.add((year, month))
+        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
+    return months
 
 
 def _post_scaling_medians(

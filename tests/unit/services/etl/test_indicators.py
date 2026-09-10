@@ -8,9 +8,11 @@ import polars as pl
 import pytest
 from pydantic import SecretStr
 
-from varta.core.exceptions import IngestError
+from varta.core.exceptions import IngestError, SchemaError
 from varta.domain.features import FEATURES, FeatureSource
-from varta.services.etl.indicators import _EMITTED, build_ind_tender
+from varta.domain.thresholds import ThresholdRow
+from varta.services.etl.external import load_threshold_rows
+from varta.services.etl.indicators import _EMITTED, _deferred_calendar_months, build_ind_tender
 
 _PEPPER_TEXT = "test-pepper"
 _HASHED_ZERO = hmac.new(_PEPPER_TEXT.encode(), (b"0" * 10), hashlib.sha256).hexdigest()
@@ -329,6 +331,99 @@ def test_dating_shift_when_no_signed_rows_then_slice_empty_and_insufficient_n_ma
     # #11: явний маркер замість None - розрізняє «мало точок» і «сталий ряд»
     assert shift["buyer_hhi_window_dating_agreement"]["pearson"] == "insufficient_n"
     assert shift["buyer_hhi_window_dating_agreement"]["spearman"] == "insufficient_n"
+
+
+def test_deferred_calendar_months_when_real_reference_book_then_february_to_october_2022() -> None:
+    # Arrange: дві смуги-підлоги deferred у thresholds.csv - 28.02-28.06.2022 і 29.06-18.10.2022;
+    # місяць із частковим покриттям (лютий, жовтень) входить цілком
+    rows = load_threshold_rows(_EXTERNAL / "thresholds.csv")
+
+    # Act
+    result = _deferred_calendar_months(rows)
+
+    # Assert
+    assert result == {(2022, month) for month in range(2, 11)}
+
+
+def test_deferred_calendar_months_when_window_row_has_no_valid_to_then_schema_error() -> None:
+    # Arrange: відкрите вікно deferred - дефект довідника: множина місяців нескінченна
+    rows = [
+        ThresholdRow(
+            valid_from=date(2022, 2, 28),
+            valid_to=None,
+            category="all",
+            buyer_kind="general",
+            threshold_uah=0,
+            obligation="report",
+            disclosure="deferred",
+            legal_source="Постанова КМУ від 28.02.2022 № 169",
+        )
+    ]
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="valid_to"):
+        _deferred_calendar_months(rows)
+
+
+def test_december_weight_when_buyer_empty_across_deferred_window_then_matches_deferred_row_twin(tmp_path: Path) -> None:
+    # Arrange: BA не має жодного рядка в лютому-жовтні 2022 - у вікні постанови 169 прямі договори
+    # не оприлюднювалися, тому цих місяців у даних немає. BD має там рядки, видимі як deferred.
+    # Видима картина в обох однакова: січень (1) + грудень (3), листопад порожній.
+    # Рядки 2022-01 лежать поза навчальним вікном, але ознака рахується для всіх рядків
+    rows = [
+        _row(id="ba-jan", buyer_id="BA", regime_date=date(2022, 1, 15)),
+        *(_row(id=f"ba-dec-{i}", buyer_id="BA", regime_date=date(2022, 12, 5)) for i in range(3)),
+        _row(id="bd-jan", buyer_id="BD", regime_date=date(2022, 1, 15)),
+        *(_row(id=f"bd-{month}", buyer_id="BD", regime_date=date(2022, month, 5)) for month in range(3, 11)),
+        *(_row(id=f"bd-dec-{i}", buyer_id="BD", regime_date=date(2022, 12, 5)) for i in range(3)),
+    ]
+
+    # Act
+    _, frame, _, _ = _build(tmp_path, rows)
+
+    # Assert: база обох - [1 (січень), 0 (листопад)] + грудень 3, медіана 1, вага (3-1)/(1+1) = 1,0
+    by_id = _by_id(frame)
+    assert by_id["ba-dec-0"]["december_weight"] == pytest.approx(1.0)
+    assert by_id["ba-dec-0"]["december_weight"] == by_id["bd-dec-0"]["december_weight"]
+
+
+def test_december_weight_when_empty_months_lie_outside_deferred_window_then_they_stay_measured_zeros(
+    tmp_path: Path,
+) -> None:
+    # Arrange: BE - та сама видима картина, але цілком у 2023, де порожні місяці справді виміряні
+    rows = [
+        _row(id="ba-jan", buyer_id="BA", regime_date=date(2022, 1, 15)),
+        *(_row(id=f"ba-dec-{i}", buyer_id="BA", regime_date=date(2022, 12, 5)) for i in range(3)),
+        _row(id="be-jan", buyer_id="BE", regime_date=date(2023, 1, 15)),
+        *(_row(id=f"be-dec-{i}", buyer_id="BE", regime_date=date(2023, 12, 5)) for i in range(3)),
+    ]
+
+    # Act
+    _, frame, _, _ = _build(tmp_path, rows)
+
+    # Assert: у BE база [1, 0*10] має медіану 0 і дає (3-0)/(0+1) = 3,0; у BA невидимі місяці вікна
+    # з бази виключені, тому 1,0 - різницю саме цих двох чисел і ховав дефект
+    by_id = _by_id(frame)
+    assert by_id["be-dec-0"]["december_weight"] == pytest.approx(3.0)
+    assert by_id["ba-dec-0"]["december_weight"] == pytest.approx(1.0)
+
+
+def test_q4_weight_when_row_in_disclosed_tail_of_october_2022_then_null(tmp_path: Path) -> None:
+    # Arrange: жовтень 2022 - deferred до 18-го, voluntary з 19-го (резолвер). Рядок 25.10 розкритий,
+    # але 18 днів місяця в даних відсутні. Раніше q4_weight рахувався на видимому "хвості" й відкривав
+    # навчальне вікно (train_start=19.10.2022); тепер місяць у blackout, тому ваги NULL
+    rows = [
+        _row(id="jan", buyer_id="BT", regime_date=date(2022, 1, 15)),
+        _row(id="oct-tail", buyer_id="BT", regime_date=date(2022, 10, 25)),
+    ]
+
+    # Act
+    _, frame, _, _ = _build(tmp_path, rows)
+
+    # Assert
+    row = _by_id(frame)["oct-tail"]
+    assert row["q4_weight"] is None
+    assert row["december_weight"] is None
 
 
 # ── негативні / граничні ────────────────────────────────────────────────────
