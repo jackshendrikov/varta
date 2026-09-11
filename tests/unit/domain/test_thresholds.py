@@ -234,6 +234,99 @@ def test_floor_disclosure_when_date_outside_coverage_then_none(resolver: Thresho
     assert resolver.floor_disclosure(date(2021, 12, 31)) is None
 
 
+# ── band_disclosure ────────────────────────────────────────────────────────
+
+
+def test_band_disclosure_when_inside_ambiguous_window_then_mandatory_while_resolve_refuses(
+    resolver: ThresholdResolver,
+) -> None:
+    # 100 000 грн у смузі 50-200 тис. Закону 922: вибір ладдера general/utility невизначений,
+    # але режим розкриття цієї смуги для general-замовника однозначний
+    on_date = date(2022, 2, 15)
+
+    result = (resolver.band_disclosure(on_date, "goods", 10_000_000), resolver.resolve(on_date, "goods", 10_000_000))
+
+    assert result == ("mandatory", None)
+
+
+def test_band_disclosure_when_after_reform_then_mandatory(resolver: ThresholdResolver) -> None:
+    on_date = date(2022, 11, 1)
+
+    result = resolver.band_disclosure(on_date, "goods", 10_000_000)
+
+    assert result == "mandatory"
+
+
+def test_band_disclosure_when_below_fifty_thousand_after_reform_then_voluntary(resolver: ThresholdResolver) -> None:
+    on_date = date(2022, 11, 1)
+
+    result = resolver.band_disclosure(on_date, "goods", 3_000_000)
+
+    assert result == "voluntary"
+
+
+def test_band_disclosure_when_inside_resolution_169_window_then_deferred(resolver: ThresholdResolver) -> None:
+    on_date = date(2022, 4, 15)
+
+    result = resolver.band_disclosure(on_date, "goods", 10_000_000)
+
+    assert result == "deferred"
+
+
+def test_band_disclosure_when_categorical_row_is_mandatory_inside_deferred_window_then_deferred(
+    resolver: ThresholdResolver,
+) -> None:
+    # 01.08.2022: рядок goods/50000 має disclosure = mandatory, але підлога вікна 169 - deferred,
+    # і вікно 28.02-18.10.2022 виключається з часових порівнянь цілком
+    on_date = date(2022, 8, 1)
+
+    result = resolver.band_disclosure(on_date, "goods", 9_000_000)
+
+    assert result == "deferred"
+
+
+def test_band_disclosure_when_date_outside_coverage_then_none(resolver: ThresholdResolver) -> None:
+    on_date = date(2021, 12, 31)
+
+    result = resolver.band_disclosure(on_date, "goods", 10_000_000)
+
+    assert result is None
+
+
+# ── regime_boundaries ──────────────────────────────────────────────────────
+
+
+def test_regime_boundaries_when_reference_loaded_then_change_dates_without_earliest(
+    resolver: ThresholdResolver,
+) -> None:
+    result = resolver.regime_boundaries()
+
+    # 2022-01-01 - початок покриття, а не зміна режиму, тому в перелік не входить
+    assert result == (date(2022, 2, 28), date(2022, 6, 29), date(2022, 10, 19), date(2026, 9, 1))
+
+
+def test_regime_boundaries_when_single_period_then_empty() -> None:
+    single = ThresholdResolver([ThresholdRow(date(2023, 1, 1), None, "all", "general", 0, "report", "voluntary", "x")])
+
+    result = single.regime_boundaries()
+
+    assert result == ()
+
+
+def test_band_disclosure_when_category_unknown_then_schema_error(resolver: ThresholdResolver) -> None:
+    on_date = date(2023, 6, 1)
+
+    with pytest.raises(SchemaError):
+        resolver.band_disclosure(on_date, "не-категорія", 10_000_000)
+
+
+def test_band_disclosure_when_amount_is_negative_then_schema_error(resolver: ThresholdResolver) -> None:
+    on_date = date(2023, 6, 1)
+
+    with pytest.raises(SchemaError):
+        resolver.band_disclosure(on_date, "goods", -1)
+
+
 # ── resolve: період 19.10.2022 - 31.08.2026 ─────────────────────────────────
 
 

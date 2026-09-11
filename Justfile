@@ -131,6 +131,9 @@ coverage:
 population:
     uv run varta analysis population
 
+regime-break:
+    uv run varta analysis regime-break
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 

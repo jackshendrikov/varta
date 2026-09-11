@@ -24,7 +24,7 @@ _ABOVE_BAND_NUMERATOR: Final = 11
 _TIGHT_NUMERATOR: Final = 99
 _TIGHT_DENOMINATOR: Final = 100
 
-_Z_95: Final = 1.96
+Z_95: Final = 1.96
 
 # Негативний контроль: суми, що не є порогом у жодному режимі довідника (легальні - 50k, 100k,
 # 200k, 1M, 1,5M, 5M грн), але оточують той самий діапазон - сигнал на них є артефактом округлення.
@@ -165,13 +165,19 @@ class DensityCell:
         return self.n_below / self.n_above
 
     @property
+    def se_ln(self) -> float | None:
+        """Стандартна похибка логарифма відношення; None там, де саме відношення невизначене."""
+        if self.density_ratio is None:
+            return None
+        return sqrt(1 / self.n_below + 1 / self.n_above)
+
+    @property
     def confidence_interval(self) -> tuple[float, float] | None:
         """95 % інтервал відношення на логарифмічній шкалі: se_ln = sqrt(1/n_below + 1/n_above)."""
-        ratio = self.density_ratio
-        if ratio is None:
+        ratio, se_ln = self.density_ratio, self.se_ln
+        if ratio is None or se_ln is None:
             return None
-        se_ln = sqrt(1 / self.n_below + 1 / self.n_above)
-        return ratio * exp(-_Z_95 * se_ln), ratio * exp(_Z_95 * se_ln)
+        return ratio * exp(-Z_95 * se_ln), ratio * exp(Z_95 * se_ln)
 
     @property
     def lower_bound_estimate(self) -> bool:
@@ -285,6 +291,15 @@ def proximity(value_kop: int, ladder: Sequence[int]) -> ThresholdProximity:
         # Піввідкритий інтервал [0,99T, T): сам поріг належить уже смузі над ним
         in_band_1pct=threshold * _TIGHT_NUMERATOR <= value_kop * _TIGHT_DENOMINATOR < threshold * _TIGHT_DENOMINATOR,
     )
+
+
+def band_bounds(threshold_kop: int) -> tuple[int, int]:
+    """Крайні суми смуг навколо порога: найменша у [0,9T, T) і найбільша у [T, 1,1T)."""
+    # Стеля для нижнього краю і остання ціла копійка під 1,1T - щоб обидва краї лишалися
+    # всередині смуг за будь-якого порога, не кратного десяти копійкам.
+    low = -(-threshold_kop * _BAND_NUMERATOR // _BAND_DENOMINATOR)
+    high = (threshold_kop * _ABOVE_BAND_NUMERATOR - 1) // _BAND_DENOMINATOR
+    return low, high
 
 
 def is_below_band(value_kop: int, threshold_kop: int) -> bool:
