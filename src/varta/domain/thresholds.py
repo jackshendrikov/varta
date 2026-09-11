@@ -8,6 +8,7 @@ from varta.core.exceptions import SchemaError
 _FLOOR_CATEGORY: Final = "all"
 RESOLVABLE_CATEGORIES: Final = frozenset({"goods", "services", "works", "current_repair"})
 _GENERAL_BUYER: Final = "general"
+_DEFERRED: Final = "deferred"
 _KOPIYKY_PER_UAH: Final = 100
 
 # Вікно 01.01-27.02.2022: у довіднику є рядки buyer_kind=utility з іншим ладдером порогів,
@@ -69,8 +70,46 @@ class ThresholdResolver:
                 return row.disclosure
         return None
 
+    def regime_boundaries(self) -> tuple[date, ...]:
+        """Дати зміни режиму (valid_from рядків довідника) без найранішої: та відкриває покриття, а не змінює режим."""
+        starts = sorted({row.valid_from for row in self._rows})
+        return tuple(starts[1:])
+
+    def band_disclosure(self, on_date: date, category: str, amount_kop: int) -> str | None:
+        """Режим розкриття смуги, у яку падає сума на дату; None поза покриттям довідника.
+
+        Вікно TIER0_AMBIGUOUS_WINDOW тут не блокує відповідь, на відміну від resolve():
+        невизначений тип замовника міняє ладдер порогів, а не режим розкриття смуги.
+
+        Відкладене розкриття підлоги перекриває смугове правило: у вікні 28.02-18.10.2022 категорійні
+        рядки позначені mandatory, але вікно виключається з часових порівнянь цілком (ADR-006).
+        """
+        self._validate(category, amount_kop)
+        if self.floor_disclosure(on_date) == _DEFERRED:
+            return _DEFERRED
+        winner = self._band_row(on_date, category, amount_kop)
+        return None if winner is None else winner.disclosure
+
     def resolve(self, on_date: date, category: str, amount_kop: int) -> Threshold | None:
         """Повертає смугу для суми або None, якщо поріг незастосовний до цієї дати."""
+        self._validate(category, amount_kop)
+        if TIER0_AMBIGUOUS_WINDOW[0] <= on_date <= TIER0_AMBIGUOUS_WINDOW[1]:
+            return None
+
+        winner = self._band_row(on_date, category, amount_kop)
+        if winner is None:
+            return None
+        return Threshold(
+            amount_kop=winner.threshold_uah * _KOPIYKY_PER_UAH,
+            obligation=winner.obligation,
+            valid_from=winner.valid_from,
+            valid_to=winner.valid_to,
+            legal_source=winner.legal_source,
+            disclosure=winner.disclosure,
+        )
+
+    def _validate(self, category: str, amount_kop: int) -> None:
+        """Вхід резолвера: категорія з довідника і невід'ємна сума в копійках."""
         if category not in RESOLVABLE_CATEGORIES:
             raise SchemaError(
                 f"thresholds: невідома категорія '{category}' - очікується {sorted(RESOLVABLE_CATEGORIES)}"
@@ -78,9 +117,9 @@ class ThresholdResolver:
         if amount_kop < 0:
             raise SchemaError(f"thresholds: сума в копійках має бути невід'ємною, отримано {amount_kop}")
 
+    def _band_row(self, on_date: date, category: str, amount_kop: int) -> ThresholdRow | None:
+        """Рядок смуги, у яку падає сума: найвищий поріг <= суми, категорійний рядок перекриває all."""
         if not self._is_covered(on_date):
-            return None
-        if TIER0_AMBIGUOUS_WINDOW[0] <= on_date <= TIER0_AMBIGUOUS_WINDOW[1]:
             return None
 
         # Конкретна категорія перекриває "all"; якщо категорійних рядків немає
@@ -100,16 +139,7 @@ class ThresholdResolver:
                 f"thresholds: на {on_date} немає застосовної смуги для суми {amount_kop} копійок - "
                 "у довіднику немає підлоги all/general із нульовим порогом"
             )
-
-        winner = max(acceptable, key=lambda row: (row.threshold_uah, row.category != _FLOOR_CATEGORY))
-        return Threshold(
-            amount_kop=winner.threshold_uah * _KOPIYKY_PER_UAH,
-            obligation=winner.obligation,
-            valid_from=winner.valid_from,
-            valid_to=winner.valid_to,
-            legal_source=winner.legal_source,
-            disclosure=winner.disclosure,
-        )
+        return max(acceptable, key=lambda row: (row.threshold_uah, row.category != _FLOOR_CATEGORY))
 
     def _is_covered(self, on_date: date) -> bool:
         """Покриття задають рядки all/general; валідатор довідника гарантує їх суцільність."""

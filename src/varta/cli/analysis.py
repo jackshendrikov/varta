@@ -35,6 +35,7 @@ from varta.services.analysis.profiling import (
     profile_references,
     render_quality_markdown,
 )
+from varta.services.analysis.regime_break import RegimeBreakArtifact, compute_regime_break
 from varta.services.analysis.splitting import SplittingArtifact, compute_splitting
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
 from varta.services.etl.external import (
@@ -637,6 +638,59 @@ def concentration(
     typer.echo(
         f"Concentration: {report.retained_rows} із {report.input_rows} рядків утримано "
         f"({report.excluded_rows} виключено); замовників у звіті: {len(report.by_buyer)}. "
+        f"Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("regime_break")
+def _regime_break(frame_path: Path, thresholds_path: Path) -> RegimeBreakArtifact:
+    """Крок конвеєра: щільність смуг біля порога 100 тис. до й після 19.10.2022."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    return compute_regime_break(frame_path, resolver)
+
+
+@app.command("regime-break")
+def regime_break(
+    ctx: typer.Context,
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Розрив у регулюванні: щільність сум навколо порога 100 тис. до й після його запровадження."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "regime_break.json"
+
+    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _regime_break(frame_path, thresholds_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {"frame": str(frame_path), "thresholds": str(thresholds_path)}
+    _write_metrics(
+        metrics_path,
+        "regime_break",
+        params,
+        artifact.input_rows,
+        artifact.retained_rows,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    verdict = artifact.verdict
+    typer.echo(
+        f"Regime break: {artifact.retained_rows} із {artifact.input_rows} процедур у сукупності; "
+        f"сигнал на {verdict['primary_signals']} із {verdict['primary_pairs']} справжніх пар, "
+        f"значущих плацебо {verdict['placebo_significant']} із {verdict['placebo_pairs']}; "
+        f"природний експеримент {'підтверджено' if verdict['natural_experiment_supported'] else 'не підтверджено'}. "
         f"Метрики у {metrics_path}"
     )
 

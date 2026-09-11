@@ -11,6 +11,7 @@ from varta.domain.indicators.bunching import (
     DensityCell,
     Exclusion,
     TenderRecord,
+    band_bounds,
     exclusions,
     in_voluntary_floor,
     is_above_band,
@@ -820,6 +821,64 @@ def test_summarise_when_control_years_present_then_pooled_cell_also_reported() -
 
     pooled = _cell(report.controls, 1_000_000, year=None)
     assert pooled.n_below == 10
+
+
+# ── se_ln і band_bounds ───────────────────────────────────────────────────────
+
+
+def test_se_ln_when_both_bands_are_filled_then_matches_binomial_formula() -> None:
+    cell = DensityCell(
+        threshold_kop=10_000_000,
+        n_total=80,
+        n_below=40,
+        n_above=40,
+        n_below_voluntary=0,
+        n_above_voluntary=0,
+        floor_disclosures=(),
+    )
+
+    result = cell.se_ln
+
+    # sqrt(1/40 + 1/40) = sqrt(0,05)
+    assert result == pytest.approx(0.2236068, abs=1e-7)
+
+
+def test_se_ln_when_upper_band_is_empty_then_none() -> None:
+    cell = DensityCell(
+        threshold_kop=10_000_000,
+        n_total=40,
+        n_below=40,
+        n_above=0,
+        n_below_voluntary=0,
+        n_above_voluntary=0,
+        floor_disclosures=(),
+    )
+
+    result = cell.se_ln
+
+    assert result is None
+
+
+def test_band_bounds_when_threshold_is_round_then_edges_belong_to_bands() -> None:
+    low, high = band_bounds(10_000_000)
+
+    result = (low, high, is_below_band(low, 10_000_000), is_above_band(high, 10_000_000))
+
+    assert result == (9_000_000, 10_999_999, True, True)
+
+
+def test_band_bounds_when_threshold_is_not_divisible_then_edges_stay_inside_bands() -> None:
+    threshold = 3_333_333
+
+    low, high = band_bounds(threshold)
+
+    result = (
+        is_below_band(low, threshold),
+        is_below_band(low - 1, threshold),
+        is_above_band(high, threshold),
+        is_above_band(high + 1, threshold),
+    )
+    assert result == (True, False, True, False)
 
 
 # ── leave_one_out_ratio ───────────────────────────────────────────────────────

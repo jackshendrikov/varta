@@ -20,3 +20,7 @@ class SchemaError(VartaError):
 
 class PipelineError(VartaError):
     """Помилка виконання кроку пайплайну."""
+
+
+class RegimeBreakError(VartaError):
+    """Аналіз розриву в регулюванні неможливий: у діапазон потрапив період із disclosure != mandatory."""
