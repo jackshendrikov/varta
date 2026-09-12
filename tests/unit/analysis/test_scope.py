@@ -8,6 +8,7 @@ from varta.core.exceptions import SchemaError
 from varta.services.analysis.scope import (
     NIGHT_BUDGET_HOURS,
     ScopeReport,
+    build_benchmark_plan,
     build_enrichment_plan,
     compute_scope,
     render_markdown,
@@ -213,6 +214,20 @@ def test_build_enrichment_plan_when_basket_given_then_plan_holds_matching_ids(tm
     assert read_plan(plan_path) == ["09130-A-0000", "09130-A-0001", "09310-A-0000"]
 
 
+def test_build_benchmark_plan_when_basket_given_then_plan_holds_competitive_ids_matching_cpv5(tmp_path: Path) -> None:
+    # Arrange: у план ідуть лише конкурентні процедури з кодів кошика, незалежно від порогу
+    silver = _silver(("09130", "C", 3, 2), ("09130", "A", 2, 2), ("09310", "C", 1, 1), ("09320", "C", 4, 4))
+    silver_path, _ = _write(tmp_path, silver, _items(("09130-C-0000", "LTR")))
+    plan_path = tmp_path / "benchmark" / "plan.jsonl"
+
+    # Act
+    planned = build_benchmark_plan(silver_path, ("09130", "09310"), plan_path)
+
+    # Assert
+    assert planned == 4
+    assert read_plan(plan_path) == ["09130-C-0000", "09130-C-0001", "09130-C-0002", "09310-C-0000"]
+
+
 def test_build_enrichment_plan_when_run_twice_then_plan_is_identical(tmp_path: Path) -> None:
     # Arrange
     silver = _silver(("09130", "A", 4, 4))
@@ -310,6 +325,53 @@ def test_build_enrichment_plan_when_basket_empty_then_plan_empty(tmp_path: Path)
 
     # Act
     planned = build_enrichment_plan(silver_path, (), plan_path)
+
+    # Assert
+    assert planned == 0
+    assert plan_path.read_text(encoding="utf-8") == ""
+
+
+def test_build_benchmark_plan_when_threshold_null_or_false_then_procedure_still_included(tmp_path: Path) -> None:
+    # Arrange: на відміну від build_enrichment_plan, конкурентна процедура не фільтрується порогом -
+    # тип процедури вже гарантує вихід за поріг, тому None/False у is_above_salient_threshold не виключає рядок.
+    rows = [
+        {
+            "id": "09130-C-below",
+            "cpv5": "09130",
+            "segment": "C",
+            "is_above_salient_threshold": False,
+            "tender_value_kop": 1_000_000,
+            "currency": "UAH",
+            "threshold_ambiguous": False,
+        },
+        {
+            "id": "09130-C-null",
+            "cpv5": "09130",
+            "segment": "C",
+            "is_above_salient_threshold": None,
+            "tender_value_kop": 1_000_000,
+            "currency": "UAH",
+            "threshold_ambiguous": False,
+        },
+    ]
+    silver_path, _ = _write(tmp_path, pl.DataFrame(rows, schema=_SILVER_SCHEMA), _items(("09130-C-below", "LTR")))
+    plan_path = tmp_path / "benchmark" / "plan.jsonl"
+
+    # Act
+    planned = build_benchmark_plan(silver_path, ("09130",), plan_path)
+
+    # Assert
+    assert planned == 2
+    assert read_plan(plan_path) == ["09130-C-below", "09130-C-null"]
+
+
+def test_build_benchmark_plan_when_basket_empty_then_plan_empty(tmp_path: Path) -> None:
+    # Arrange
+    silver_path, _ = _write(tmp_path, _silver(("09130", "C", 2, 2)), _items(("09130-C-0000", "LTR")))
+    plan_path = tmp_path / "benchmark" / "plan.jsonl"
+
+    # Act
+    planned = build_benchmark_plan(silver_path, (), plan_path)
 
     # Assert
     assert planned == 0

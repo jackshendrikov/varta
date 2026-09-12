@@ -442,10 +442,25 @@ def _write_price_feasibility_inputs(root: Path, **plans: tuple[str, ...]) -> Non
     (external / "unit_comparability.csv").write_text(_REAL_COMPARABILITY.read_text(encoding="utf-8"), encoding="utf-8")
 
 
-def _price_metrics(root: Path) -> dict[str, Any]:
-    """Читає reports/metrics/price_feasibility.json тестового прогону."""
-    payload: dict[str, Any] = json.loads((root / "reports" / "metrics" / "price_feasibility.json").read_text("utf-8"))
+def _price_metrics_path(root: Path, plan: str = "verification") -> Path:
+    """Шлях до файлу метрик воріт для плану - кожен план, крім verification, має власний файл."""
+    filename = "price_feasibility.json" if plan == "verification" else f"price_feasibility_{plan}.json"
+    return root / "reports" / "metrics" / filename
+
+
+def _price_metrics(root: Path, plan: str = "verification") -> dict[str, Any]:
+    """Читає reports/metrics/price_feasibility[_<plan>].json тестового прогону."""
+    payload: dict[str, Any] = json.loads(_price_metrics_path(root, plan).read_text("utf-8"))
     return payload
+
+
+def _write_crawl_metrics(root: Path, plan: str, *, total: int = 2, failed: int = 0, interrupted: bool = False) -> None:
+    """Мінімальний crawl_<plan>.json - лише поля, які читає ворота повноти збору перед прямим рахунком."""
+    metrics_dir = root / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / f"crawl_{plan}.json").write_text(
+        json.dumps({"total": total, "failed": failed, "interrupted": interrupted}), encoding="utf-8"
+    )
 
 
 def _focus_group(metrics: dict[str, Any]) -> dict[str, Any]:
@@ -467,30 +482,56 @@ def test_price_feasibility_when_inputs_present_then_writes_metrics_with_gate(cli
     assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (1, 2)
 
 
-def test_price_feasibility_when_metrics_belong_to_other_plan_then_exits_without_overwriting(cli_home: Path) -> None:
-    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
+def test_price_feasibility_when_metrics_file_belongs_to_stale_plan_then_exits_without_overwriting(
+    cli_home: Path,
+) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"))
     runner = CliRunner()
     assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
-    before = (cli_home / "reports" / "metrics" / "price_feasibility.json").read_text(encoding="utf-8")
+    path = _price_metrics_path(cli_home)
+    stale = json.loads(path.read_text(encoding="utf-8"))
+    stale["params"]["plan"] = "old-run"
+    path.write_text(json.dumps(stale), encoding="utf-8")
+    before = path.read_text(encoding="utf-8")
 
-    result = runner.invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+    result = runner.invoke(app, ["analysis", "price-feasibility"])
 
     assert result.exit_code == 1
     assert "--force" in result.stderr
-    assert (cli_home / "reports" / "metrics" / "price_feasibility.json").read_text(encoding="utf-8") == before
+    assert path.read_text(encoding="utf-8") == before
 
 
-def test_price_feasibility_when_other_plan_forced_then_metrics_replaced(cli_home: Path) -> None:
-    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
+def test_price_feasibility_when_stale_plan_forced_then_metrics_replaced(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"))
     runner = CliRunner()
     assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
+    path = _price_metrics_path(cli_home)
+    stale = json.loads(path.read_text(encoding="utf-8"))
+    stale["params"]["plan"] = "old-run"
+    path.write_text(json.dumps(stale), encoding="utf-8")
 
-    result = runner.invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark", "--force"])
+    result = runner.invoke(app, ["analysis", "price-feasibility", "--force"])
 
     assert result.exit_code == 0, result.output
     metrics = _price_metrics(cli_home)
-    assert metrics["params"]["plan"] == "benchmark"
-    assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (0, 1)
+    assert metrics["params"]["plan"] == "verification"
+
+
+def test_price_feasibility_when_plan_is_benchmark_then_verification_metrics_untouched(cli_home: Path) -> None:
+    """Кожен план пише у власний файл (ADR-023/ING-5c): прямий прогін не чіпає вже процитовані числа ML-0."""
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
+    _write_crawl_metrics(cli_home, "benchmark", total=1, failed=0)
+    runner = CliRunner()
+    assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
+    before = _price_metrics_path(cli_home).read_text(encoding="utf-8")
+
+    result = runner.invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 0, result.output
+    assert _price_metrics_path(cli_home).read_text(encoding="utf-8") == before
+    benchmark_metrics = _price_metrics(cli_home, "benchmark")
+    assert benchmark_metrics["params"]["plan"] == "benchmark"
+    assert (_focus_group(benchmark_metrics)["n_dimensional"], _focus_group(benchmark_metrics)["n_countable"]) == (0, 1)
 
 
 def test_price_feasibility_when_same_plan_repeated_then_metrics_overwritten(cli_home: Path) -> None:
@@ -507,10 +548,77 @@ def test_price_feasibility_when_same_plan_repeated_then_metrics_overwritten(cli_
     assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (2, 3)
 
 
+def test_price_feasibility_when_plan_is_benchmark_then_gate_is_direct_and_message_final(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, benchmark=("LTR", "H87"))
+    _write_crawl_metrics(cli_home, "benchmark", total=2, failed=0)
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 0, result.output
+    metrics = _price_metrics(cli_home, "benchmark")
+    assert metrics["params"]["direct"] is True
+    assert metrics["gate"]["basis"] == "direct_count"
+    assert metrics["gate"]["provisional"] is False
+    assert metrics["gate"]["observed"] == 1.0
+    assert "ING-5c" in metrics["base_note"]
+    assert "ING-5c" in metrics["groups"][0]["rule"]
+    assert "остаточне" in result.stdout
+    assert "попереднє" not in result.stdout
+
+
+def test_price_feasibility_when_plan_is_benchmark_and_crawl_metrics_missing_then_exits_without_writing(
+    cli_home: Path,
+) -> None:
+    _write_price_feasibility_inputs(cli_home, benchmark=("LTR", "H87"))
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 1
+    assert "crawl-benchmark" in result.stderr
+    assert not _price_metrics_path(cli_home, "benchmark").exists()
+
+
+def test_price_feasibility_when_crawl_interrupted_then_exits_without_writing(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, benchmark=("LTR", "H87"))
+    _write_crawl_metrics(cli_home, "benchmark", total=2, failed=0, interrupted=True)
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 1
+    assert "перервано" in result.stderr
+    assert not _price_metrics_path(cli_home, "benchmark").exists()
+
+
+def test_price_feasibility_when_crawl_failed_share_exceeds_tolerance_then_exits_without_writing(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, benchmark=("LTR", "H87"))
+    _write_crawl_metrics(cli_home, "benchmark", total=100, failed=10)
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 1
+    assert "10.00 %" in result.stderr
+    assert not _price_metrics_path(cli_home, "benchmark").exists()
+
+
+def test_price_feasibility_when_plan_is_verification_then_gate_stays_extrapolated_and_provisional(
+    cli_home: Path,
+) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "H87"))
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility"])
+
+    assert result.exit_code == 0, result.output
+    metrics = _price_metrics(cli_home)
+    assert metrics["params"]["direct"] is False
+    assert metrics["gate"]["basis"] == "extrapolated_lower_bound"
+    assert metrics["gate"]["provisional"] is True
+    assert "попереднє" in result.stdout
+
+
 def test_price_feasibility_when_items_of_plan_are_absent_then_exits_without_writing(cli_home: Path) -> None:
     _write_price_feasibility_inputs(cli_home, verification=("LTR",))
 
     result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
 
     assert result.exit_code == 1
-    assert not (cli_home / "reports" / "metrics" / "price_feasibility.json").exists()
+    assert not _price_metrics_path(cli_home, "benchmark").exists()

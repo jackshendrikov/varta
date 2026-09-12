@@ -58,11 +58,16 @@ def _write(tmp_path: Path, silver: pl.DataFrame, items: pl.DataFrame) -> tuple[P
 
 
 def _compute(
-    tmp_path: Path, silver: pl.DataFrame, items: pl.DataFrame, comparability: dict[str, str] | None = None
+    tmp_path: Path,
+    silver: pl.DataFrame,
+    items: pl.DataFrame,
+    comparability: dict[str, str] | None = None,
+    *,
+    direct: bool = False,
 ) -> PriceFeasibilityArtifact:
     """Прогін воріт на синтетичних таблицях."""
     silver_path, items_path = _write(tmp_path, silver, items)
-    return compute_price_feasibility(silver_path, items_path, comparability or _COMPARABILITY)
+    return compute_price_feasibility(silver_path, items_path, comparability or _COMPARABILITY, direct=direct)
 
 
 def _one(tmp_path: Path, unit_code: str | None, quantity: str | None) -> PriceFeasibilityArtifact:
@@ -301,6 +306,112 @@ def test_compute_when_threshold_holds_only_on_countable_then_epic_cancelled_and_
     assert artifact.gate.epic_e4_continues is False
     assert artifact.gate.holds_on_countable_only is True
     assert artifact.gate.basis == "extrapolated_lower_bound"
+
+
+def test_gate_when_direct_and_raw_count_meets_threshold_then_final_and_epic_continues(tmp_path: Path) -> None:
+    # Arrange - зібрано всю клітинку, тому екстрапольована нижня межа (2996) поріг НЕ перетинає, а сира - так
+    silver = _focus_population(3_000)
+    items = _sampled_items(("LTR", 3_000))
+
+    # Act
+    artifact = _compute(tmp_path, silver, items, direct=True)
+
+    # Assert
+    assert artifact.focus.n_dimensional == 3_000
+    assert artifact.gate.observed == 3_000.0
+    assert artifact.gate.raw_n_dimensional == 3_000
+    assert artifact.gate.basis == "direct_count"
+    assert artifact.gate.provisional is False
+    assert artifact.gate.epic_e4_continues is True
+    assert artifact.estimate.extrapolated_low == pytest.approx(2996.16, abs=0.01)
+
+
+def test_gate_when_direct_and_raw_count_below_threshold_then_epic_cancelled(tmp_path: Path) -> None:
+    # Arrange - екстрапольована нижня межа (7547) поріг перетинає, сирий рахунок (30) - ні
+    silver = _focus_population(20_000)
+    items = _sampled_items(("LTR", 30), ("E48", 30))
+
+    # Act
+    artifact = _compute(tmp_path, silver, items, direct=True)
+
+    # Assert
+    assert artifact.estimate.extrapolated_low == pytest.approx(7547.0, abs=1.0)
+    assert artifact.gate.observed == 30.0
+    assert artifact.gate.basis == "direct_count"
+    assert artifact.gate.provisional is False
+    assert artifact.gate.epic_e4_continues is False
+    assert artifact.gate.holds_on_countable_only is False
+
+
+def test_gate_when_direct_and_only_countable_meets_threshold_then_epic_cancelled_and_flagged(tmp_path: Path) -> None:
+    # Arrange
+    silver = _focus_population(3_000)
+    items = _sampled_items(("H87", 3_000))
+
+    # Act
+    artifact = _compute(tmp_path, silver, items, direct=True)
+
+    # Assert
+    assert (artifact.focus.n_dimensional, artifact.focus.n_countable) == (0, 3_000)
+    assert artifact.gate.observed == 0.0
+    assert artifact.gate.epic_e4_continues is False
+    assert artifact.gate.holds_on_countable_only is True
+    assert artifact.gate.provisional is False
+
+
+def test_gate_when_not_direct_then_matches_existing_provisional_behaviour(tmp_path: Path) -> None:
+    # Arrange
+    silver = _focus_population(20_000)
+    items = _sampled_items(("LTR", 30), ("E48", 30))
+
+    # Act
+    artifact = _compute(tmp_path, silver, items, direct=False)
+
+    # Assert
+    assert artifact.gate.observed == pytest.approx(7547.0, abs=1.0)
+    assert artifact.gate.raw_n_dimensional == 30
+    assert artifact.gate.basis == "extrapolated_lower_bound"
+    assert artifact.gate.provisional is True
+    assert artifact.gate.epic_e4_continues is True
+
+
+def test_compute_price_feasibility_when_direct_true_then_population_estimate_still_present(tmp_path: Path) -> None:
+    # Arrange
+    silver = _focus_population(20_000)
+    items = _sampled_items(("LTR", 30), ("E48", 30))
+
+    # Act
+    metrics = _compute(tmp_path, silver, items, direct=True).as_metrics()
+
+    # Assert
+    estimate = metrics["population_estimate"]
+    assert (estimate["numerator"], estimate["population_total"]) == ("n_dimensional", 20_000)
+    assert (estimate["observed"], estimate["n_max_possible"]) == (30, 60)
+    assert estimate["share"] == 0.5
+    assert estimate["extrapolated_point"] == 10_000.0
+    assert estimate["extrapolated_low"] == pytest.approx(7547.0, abs=1.0)
+    assert metrics["countable_estimate"]["numerator"] == "n_countable"
+    assert metrics["countable_estimate"]["observed"] == 30
+    assert "прям" in metrics["basis_note"]
+
+
+def test_compute_price_feasibility_when_direct_true_then_overall_group_covers_full_basket(tmp_path: Path) -> None:
+    """Група (a) в прямому режимі - весь кошик CPV ING-5c, не лише префікс 0913 групи (b)."""
+    # Arrange: t1/t2 у фокусі (0913), t3 - інший код кошика (15890), теж сегмент C
+    silver = _silver(
+        ("t1", _FOCUS_CPV, _FOCUS_SEGMENT), ("t2", _FOCUS_CPV, _FOCUS_SEGMENT), ("t3", "15890", _FOCUS_SEGMENT)
+    )
+    items = _items(("t1", "LTR", "4"), ("t2", "LTR", "4"), ("t3", "LTR", "4"))
+
+    # Act
+    metrics = _compute(tmp_path, silver, items, direct=True).as_metrics()
+
+    # Assert
+    overall, focus = metrics["groups"][0], metrics["groups"][1]
+    assert (overall["group"], focus["group"]) == ("all", "focus")
+    assert (overall["n_all"], focus["n_all"]) == (3, 2)
+    assert "ING-5c" in overall["rule"]
+    assert "ING-5c" in metrics["base_note"]
 
 
 def test_compute_when_mixed_sample_then_counts_and_unit_distribution_are_exact(tmp_path: Path) -> None:

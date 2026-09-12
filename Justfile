@@ -85,6 +85,12 @@ scope:
 crawl-enrich:
     uv run varta crawl run --plan enrichment
 
+plan-benchmark:
+    uv run varta crawl plan-benchmark
+
+crawl-benchmark:
+    uv run varta crawl run --plan benchmark
+
 crawl-status:
     uv run varta crawl status
 
@@ -103,6 +109,9 @@ bronze:
 
 parse:
     uv run varta etl parse
+
+parse-benchmark:
+    uv run varta etl parse --plan benchmark
 
 silver:
     uv run varta etl silver
@@ -136,6 +145,9 @@ regime-break:
 
 price-feasibility:
     uv run varta analysis price-feasibility
+
+price-feasibility-benchmark:
+    uv run varta analysis price-feasibility --plan benchmark
 
 benchmark:
     uv run varta analysis benchmark --rows 1000000
