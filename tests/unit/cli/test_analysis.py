@@ -1,6 +1,7 @@
 import json
 from collections.abc import Iterator
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +32,7 @@ _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 _REAL_EXTERNAL = Path(__file__).resolve().parents[3] / "data" / "external"
 _REAL_THRESHOLDS = _REAL_EXTERNAL / "thresholds.csv"
 _REAL_PLACEHOLDERS = _REAL_EXTERNAL / "edrpou_placeholders.csv"
+_REAL_COMPARABILITY = _REAL_EXTERNAL / "unit_comparability.csv"
 
 _THRESHOLDS_HEADER = (
     "valid_from,valid_to,category,buyer_kind,threshold_uah,obligation,disclosure,legal_source,legal_article,note"
@@ -410,3 +412,105 @@ def test_concentration_when_frame_lacks_required_column_then_exits_without_writi
     assert result.exit_code == 1
     assert "cpv5" in result.stderr
     assert not (cli_home / "reports" / "metrics" / "concentration.json").exists()
+
+
+_PRICE_SILVER_SCHEMA: dict[str, Any] = {"id": pl.String, "cpv5": pl.String, "segment": pl.String}
+_PRICE_ITEMS_SCHEMA: dict[str, Any] = {"id": pl.String, "unit_code": pl.String, "quantity": pl.Decimal(38, 10)}
+
+
+def _write_price_feasibility_inputs(root: Path, **plans: tuple[str, ...]) -> None:
+    """Каркас silver, позиції кожного названого плану (по одній на процедуру) і реальний довідник одиниць."""
+    silver = root / "data" / "silver"
+    silver.mkdir(parents=True, exist_ok=True)
+    external = root / "data" / "external"
+    external.mkdir(parents=True, exist_ok=True)
+
+    ids = tuple(f"t{index}" for index in range(max(len(units) for units in plans.values())))
+    pl.DataFrame(
+        [{"id": tender_id, "cpv5": "09132", "segment": "C"} for tender_id in ids], schema=_PRICE_SILVER_SCHEMA
+    ).write_parquet(silver / "tenders.parquet")
+    for plan, units in plans.items():
+        api = root / "data" / "bronze" / "api" / plan
+        api.mkdir(parents=True, exist_ok=True)
+        pl.DataFrame(
+            [
+                {"id": tender_id, "unit_code": unit, "quantity": Decimal(10)}
+                for tender_id, unit in zip(ids, units, strict=False)
+            ],
+            schema=_PRICE_ITEMS_SCHEMA,
+        ).write_parquet(api / "items.parquet")
+    (external / "unit_comparability.csv").write_text(_REAL_COMPARABILITY.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def _price_metrics(root: Path) -> dict[str, Any]:
+    """Читає reports/metrics/price_feasibility.json тестового прогону."""
+    payload: dict[str, Any] = json.loads((root / "reports" / "metrics" / "price_feasibility.json").read_text("utf-8"))
+    return payload
+
+
+def _focus_group(metrics: dict[str, Any]) -> dict[str, Any]:
+    """Числа групи (b) - сегмент C у CPV 0913."""
+    group: dict[str, Any] = next(item for item in metrics["groups"] if item["group"] == "focus")
+    return group
+
+
+def test_price_feasibility_when_inputs_present_then_writes_metrics_with_gate(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "H87"))
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility"])
+
+    assert result.exit_code == 0, result.output
+    metrics = _price_metrics(cli_home)
+    assert metrics["step"] == "price_feasibility"
+    assert metrics["params"]["plan"] == "verification"
+    assert metrics["gate"]["basis"] == "extrapolated_lower_bound"
+    assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (1, 2)
+
+
+def test_price_feasibility_when_metrics_belong_to_other_plan_then_exits_without_overwriting(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
+    runner = CliRunner()
+    assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
+    before = (cli_home / "reports" / "metrics" / "price_feasibility.json").read_text(encoding="utf-8")
+
+    result = runner.invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 1
+    assert "--force" in result.stderr
+    assert (cli_home / "reports" / "metrics" / "price_feasibility.json").read_text(encoding="utf-8") == before
+
+
+def test_price_feasibility_when_other_plan_forced_then_metrics_replaced(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
+    runner = CliRunner()
+    assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
+
+    result = runner.invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark", "--force"])
+
+    assert result.exit_code == 0, result.output
+    metrics = _price_metrics(cli_home)
+    assert metrics["params"]["plan"] == "benchmark"
+    assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (0, 1)
+
+
+def test_price_feasibility_when_same_plan_repeated_then_metrics_overwritten(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR",))
+    runner = CliRunner()
+    assert runner.invoke(app, ["analysis", "price-feasibility"]).exit_code == 0
+    _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR", "H87"))
+
+    result = runner.invoke(app, ["analysis", "price-feasibility"])
+
+    assert result.exit_code == 0, result.output
+    metrics = _price_metrics(cli_home)
+    assert metrics["params"]["plan"] == "verification"
+    assert (_focus_group(metrics)["n_dimensional"], _focus_group(metrics)["n_countable"]) == (2, 3)
+
+
+def test_price_feasibility_when_items_of_plan_are_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_price_feasibility_inputs(cli_home, verification=("LTR",))
+
+    result = CliRunner().invoke(app, ["analysis", "price-feasibility", "--plan", "benchmark"])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "price_feasibility.json").exists()

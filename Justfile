@@ -134,6 +134,9 @@ population:
 regime-break:
     uv run varta analysis regime-break
 
+price-feasibility:
+    uv run varta analysis price-feasibility
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 
