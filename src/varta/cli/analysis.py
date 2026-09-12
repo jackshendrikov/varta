@@ -24,6 +24,14 @@ from varta.services.analysis.population import (
     load_segment_map,
 )
 from varta.services.analysis.population import render_markdown as render_population_markdown
+from varta.services.analysis.price_feasibility import (
+    FOCUS_CPV_PREFIX,
+    FOCUS_SEGMENT,
+    GATE_MIN_PROCEDURES,
+    PriceFeasibilityArtifact,
+    compute_price_feasibility,
+    load_unit_comparability,
+)
 from varta.services.analysis.profiling import (
     COVERAGE_COLUMNS,
     PROFILE_COLUMNS,
@@ -692,6 +700,97 @@ def regime_break(
         f"значущих плацебо {verdict['placebo_significant']} із {verdict['placebo_pairs']}; "
         f"природний експеримент {'підтверджено' if verdict['natural_experiment_supported'] else 'не підтверджено'}. "
         f"Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("price_feasibility")
+def _price_feasibility(frame_path: Path, items_path: Path, comparability_path: Path) -> PriceFeasibilityArtifact:
+    """Крок конвеєра: ворота цінового шару на вибірці ярусу 1."""
+    return compute_price_feasibility(frame_path, items_path, load_unit_comparability(comparability_path))
+
+
+def _metrics_plan(path: Path) -> str | None:
+    """Назва плану, якій належить наявний файл метрик; None, якщо файла немає або поле нечитабельне."""
+    if not path.exists():
+        return None
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    params = payload.get("params") if isinstance(payload, dict) else None
+    plan = params.get("plan") if isinstance(params, dict) else None
+    return plan if isinstance(plan, str) else None
+
+
+@app.command("price-feasibility")
+def price_feasibility(
+    ctx: typer.Context,
+    plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+    force: Annotated[
+        bool, typer.Option("--force", help="перезаписати метрики, що належать іншому плану збору")
+    ] = False,
+) -> None:
+    """Ворота цінового шару: скільки процедур мають обчислювану одиничну ціну при порівнянній одиниці виміру."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
+    comparability_path = settings.paths.data_dir / "external" / "unit_comparability.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "price_feasibility.json"
+
+    missing = [path for path in (frame_path, items_path, comparability_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    # reports/ поза git: мовчазний перезапис числами іншого плану збору незворотний
+    owner = _metrics_plan(metrics_path)
+    if owner is not None and owner != plan and not force:
+        typer.echo(
+            f"Price feasibility: {metrics_path} належить плану '{owner}', а запуск іде з планом '{plan}'; "
+            "перезапис заблоковано, повторіть із --force",
+            err=True,
+        )
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _price_feasibility(frame_path, items_path, comparability_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "plan": plan,
+        "frame": str(frame_path),
+        "items": str(items_path),
+        "unit_comparability": str(comparability_path),
+        "gate_min_procedures": GATE_MIN_PROCEDURES,
+        "focus_segment": FOCUS_SEGMENT,
+        "focus_cpv_prefix": FOCUS_CPV_PREFIX,
+    }
+    _write_metrics(
+        metrics_path,
+        "price_feasibility",
+        params,
+        artifact.input_rows,
+        artifact.overall.n_all,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    focus, estimate = artifact.focus, artifact.estimate
+    typer.echo(
+        f"Price feasibility [{plan}]: сегмент {FOCUS_SEGMENT} у CPV {FOCUS_CPV_PREFIX}* - сирі числа вибірки "
+        f"n_dimensional {focus.n_dimensional}, n_countable {focus.n_countable}, n_all {focus.n_all} "
+        f"із {focus.tenders_with_items}; сукупність клітинки {estimate.population_total}, оцінка "
+        f"{estimate.extrapolated_point:.0f} [{estimate.extrapolated_low:.0f}; {estimate.extrapolated_high:.0f}]. "
+        f"Ворота за нижньою межею проти {GATE_MIN_PROCEDURES}: епік E4 "
+        f"{'продовжується' if artifact.gate.epic_e4_continues else 'скасовано'}"
+        f"{' (поріг тримається лише на n_countable)' if artifact.gate.holds_on_countable_only else ''}, "
+        f"рішення попереднє до ING-5c. Метрики у {metrics_path}"
     )
 
 
