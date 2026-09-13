@@ -4,7 +4,7 @@ import hashlib
 import json
 import signal
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 from pathlib import Path
 from time import perf_counter
@@ -22,6 +22,7 @@ from varta.core.pipeline import git_state, pipeline_step
 from varta.services.analysis.scope import (
     NIGHT_BUDGET_HOURS,
     ScopeReport,
+    build_benchmark_plan,
     build_enrichment_plan,
     compute_scope,
     render_markdown,
@@ -39,6 +40,7 @@ app = typer.Typer(no_args_is_help=True, help="Збір даних із Prozorro 
 class Plan(enum.StrEnum):
     verification = "verification"
     enrichment = "enrichment"
+    benchmark = "benchmark"
 
 
 @pipeline_step("plan-verification")
@@ -159,6 +161,46 @@ def plan_enrichment(ctx: typer.Context) -> None:
         f"оцінка {chosen.estimated_hours:.2f} год при {actual_rps:.2f} процедури/с; "
         f"{plan_path}, {metrics_path}, {table_path}"
     )
+
+
+def _read_chosen_cpv5(scope_metrics_path: Path) -> list[str]:
+    """Кошик CPV зафіксований воротами обсягу (ING-5) - тут лише читається, не перераховується."""
+    if not scope_metrics_path.exists():
+        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ING-5)")
+    try:
+        payload = json.loads(scope_metrics_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SchemaError(f"{scope_metrics_path.name}: не читається як JSON ({exc})") from exc
+
+    chosen = payload.get("chosen") if isinstance(payload, dict) else None
+    cpv5 = chosen.get("cpv5") if isinstance(chosen, dict) else None
+    if not isinstance(cpv5, list) or not all(isinstance(code, str) for code in cpv5):
+        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ING-5)")
+    return list(cpv5)
+
+
+@pipeline_step("plan-benchmark")
+def _plan_benchmark(silver_path: Path, chosen_cpv5: Sequence[str], plan_path: Path) -> int:
+    """Виконує крок побудови плану бенчмарку над уже зафіксованим кошиком CPV."""
+    return build_benchmark_plan(silver_path, chosen_cpv5, plan_path)
+
+
+@app.command("plan-benchmark")
+def plan_benchmark(ctx: typer.Context) -> None:
+    """Будує план збору конкурентного сегмента C над кошиком CPV, зафіксованим ING-5."""
+    settings: Settings = ctx.obj
+    silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
+    scope_metrics_path = settings.paths.reports_dir / "metrics" / "scope.json"
+    plan_path = settings.paths.raw_api_dir / Plan.benchmark.value / "plan.jsonl"
+
+    try:
+        chosen_cpv5 = _read_chosen_cpv5(scope_metrics_path)
+        planned = _plan_benchmark(silver_path, chosen_cpv5, plan_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    typer.echo(f"План бенчмарку: {planned} процедур сегмента C у {len(chosen_cpv5)} кодах cpv5; {plan_path}")
 
 
 def _write_metrics(

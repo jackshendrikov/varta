@@ -19,6 +19,7 @@ COMPARABILITY_GRADES: Final = frozenset({"dimensional", "countable", "none"})
 _DIMENSIONAL: Final = "dimensional"
 _COMPARABLE: Final = ("dimensional", "countable")
 _GATE_BASIS: Final = "extrapolated_lower_bound"
+_DIRECT_BASIS: Final = "direct_count"
 
 _REFERENCE_COLUMNS: Final = ("unit_code", "comparability", "title_uk", "note")
 _SILVER_COLUMNS: Final = ("id", "cpv5", "segment")
@@ -30,7 +31,9 @@ _REFERENCE_SOURCE: Final = "unit_comparability.csv"
 
 _ALL_GROUP: Final = "all"
 _FOCUS_GROUP: Final = "focus"
-_ALL_RULE: Final = "уся верифікаційна вибірка ярусу 1"
+_ALL_RULE_SAMPLE: Final = "уся верифікаційна вибірка ярусу 1"
+# Пряма вибірка (ING-5c) несе весь кошик CPV сегмента C, а не лише префікс 0913, - група (a) тут ширша за (b)
+_ALL_RULE_BENCHMARK: Final = "увесь суцільний збір сегмента C у кошику CPV (ярус 2, ING-5c)"
 _FOCUS_RULE: Final = f"segment = {FOCUS_SEGMENT} і cpv5 з префіксом {FOCUS_CPV_PREFIX}"
 
 _SCOPE_NOTE: Final = (
@@ -45,9 +48,15 @@ _DEGENERATE_NOTE: Final = (
     "саме кількість вироджених."
 )
 
-_BASE_NOTE: Final = (
+_BASE_NOTE_SAMPLE: Final = (
     "База часток - `tenders_with_items`, тобто процедури групи, для яких у вибірці ярусу 1 є хоча б одна позиція, "
     "а не вся сукупність: одинична ціна визначена лише там, де позиції зібрані. Інтервали - Вілсона, 95 %."
+)
+
+_BASE_NOTE_BENCHMARK: Final = (
+    "База часток - `tenders_with_items`, тобто процедури групи, для яких у суцільному зборі ING-5c є хоча б одна "
+    "позиція, а не вся сукупність клітинки: одинична ціна визначена лише там, де позиції зібрані. Інтервали - "
+    "Вілсона, 95 %."
 )
 
 _COMPARABILITY_NOTE: Final = (
@@ -63,11 +72,20 @@ _BASIS_NOTE: Final = (
     "поруч як прозорість обчислення й у рішенні участі не беруть."
 )
 
+_DIRECT_BASIS_NOTE: Final = (
+    "База рішення - прямий рахунок `n_dimensional` на суцільному зборі сегмента C у CPV 0913 (ING-5c), не "
+    "екстраполяція. Поле `population_estimate` тут пораховане за тією самою формулою (ADR-023), але на цих же "
+    "(майже повних) даних - це НЕ число ML-0: воно окремо лежить у `reports/metrics/price_feasibility.json` "
+    "(план 'verification') і в `docs/journal/ML-0.md`. Поріг застосовується лише до `n_dimensional`."
+)
+
 _PROVISIONAL_NOTE: Final = (
     "Рішення попереднє: воно спирається на екстрапольовану, а не пряму оцінку. Дані сегмента C у CPV 0913 ще "
     "не зібрані (ING-5c); прямий рахунок `n_dimensional` на них замінює екстраполяцію, а не доповнює її. Якщо "
     "прямий рахунок виявиться нижчим за поріг, епік E4 скасовується попри пройдені ворота ML-0."
 )
+
+_FINAL_NOTE: Final = "Рішення остаточне: пряма вибірка сегмента C ∩ CPV 0913 (ING-5c), а не екстраполяція ML-0."
 
 
 @dataclass(slots=True, frozen=True)
@@ -207,9 +225,10 @@ class PriceFeasibilityArtifact:
             "joined_rows": self.joined_rows,
             "scope_note": _SCOPE_NOTE,
             "degenerate_note": _DEGENERATE_NOTE,
-            "base_note": _BASE_NOTE,
             "comparability_note": _COMPARABILITY_NOTE,
-            "basis_note": _BASIS_NOTE,
+            # Обидва тексти йдуть за тим числом, що дало рішення, інакше JSON суперечив би полю `gate.basis`
+            "base_note": _BASE_NOTE_BENCHMARK if self.gate.basis == _DIRECT_BASIS else _BASE_NOTE_SAMPLE,
+            "basis_note": _DIRECT_BASIS_NOTE if self.gate.basis == _DIRECT_BASIS else _BASIS_NOTE,
             "groups": [self.overall.as_dict(), self.focus.as_dict()],
             "focus_unit_codes": [row.as_dict() for row in self.focus_unit_codes],
             "population_estimate": self.estimate.as_dict(),
@@ -264,7 +283,7 @@ def _shown_grade(value: str | None) -> str:
 
 
 def compute_price_feasibility(
-    silver_path: Path, items_path: Path, comparability: Mapping[str, str]
+    silver_path: Path, items_path: Path, comparability: Mapping[str, str], *, direct: bool = False
 ) -> PriceFeasibilityArtifact:
     """Ворота цінового шару: скільки процедур мають обчислювану одиничну ціну при порівнянній одиниці виміру."""
     if not comparability:
@@ -282,15 +301,16 @@ def compute_price_feasibility(
     estimate = _estimate("n_dimensional", focus_counts.n_dimensional, focus_counts, population_total)
     countable = _estimate("n_countable", focus_counts.n_countable, focus_counts, population_total)
 
+    all_rule = _ALL_RULE_BENCHMARK if direct else _ALL_RULE_SAMPLE
     return PriceFeasibilityArtifact(
         input_rows=items.height,
         joined_rows=classified.height,
-        overall=_counts(classified, _ALL_GROUP, _ALL_RULE),
+        overall=_counts(classified, _ALL_GROUP, all_rule),
         focus=focus_counts,
         focus_unit_codes=_unit_codes(focus),
         estimate=estimate,
         countable_estimate=countable,
-        gate=_gate(estimate, countable),
+        gate=_gate(estimate, countable, direct=direct),
     )
 
 
@@ -416,8 +436,10 @@ def _estimate(numerator: str, observed: int, focus: GroupCounts, population_tota
     )
 
 
-def _gate(estimate: PopulationEstimate, countable: PopulationEstimate) -> GateDecision:
-    """Рішення воріт за нижньою межею екстрапольованої оцінки `n_dimensional` (ADR-023)."""
+def _gate(estimate: PopulationEstimate, countable: PopulationEstimate, *, direct: bool = False) -> GateDecision:
+    """Рішення воріт за нижньою межею екстрапольованої оцінки `n_dimensional` (ADR-023) або прямим рахунком."""
+    if direct:
+        return _gate_direct(estimate, countable)
     continues = estimate.extrapolated_low >= GATE_MIN_PROCEDURES
     # Прапорець рахується на тій самій базі, що й рішення: інакше він порівнював би різні величини
     countable_only = not continues and countable.extrapolated_low >= GATE_MIN_PROCEDURES
@@ -431,6 +453,24 @@ def _gate(estimate: PopulationEstimate, countable: PopulationEstimate) -> GateDe
         provisional=True,
         note=_gate_note(estimate, countable, continues=continues, countable_only=countable_only),
         provisional_note=_PROVISIONAL_NOTE,
+    )
+
+
+def _gate_direct(estimate: PopulationEstimate, countable: PopulationEstimate) -> GateDecision:
+    """Рішення воріт на прямій вибірці ING-5c: поріг застосовується до сирого `n_dimensional`."""
+    continues = estimate.observed >= GATE_MIN_PROCEDURES
+    countable_only = not continues and countable.observed >= GATE_MIN_PROCEDURES
+    return GateDecision(
+        min_procedures=GATE_MIN_PROCEDURES,
+        basis=_DIRECT_BASIS,
+        # `observed` - сирий рахунок, а не екстраполяція: саме він дав рішення, тому дублює raw_n_dimensional
+        observed=float(estimate.observed),
+        raw_n_dimensional=estimate.observed,
+        epic_e4_continues=continues,
+        holds_on_countable_only=countable_only,
+        provisional=False,
+        note=_gate_note_direct(estimate, countable, continues=continues, countable_only=countable_only),
+        provisional_note=_FINAL_NOTE,
     )
 
 
@@ -460,6 +500,40 @@ def _gate_note(
         f"{observed}: ціновий еталон не має статистичної бази, епік E4 скасовано. Ширше число порогу теж не "
         f"перетинає: нижня межа для n_countable = {countable.extrapolated_low:.0f}."
     )
+
+
+def _gate_note_direct(
+    estimate: PopulationEstimate, countable: PopulationEstimate, *, continues: bool, countable_only: bool
+) -> str:
+    """Формулювання рішення на прямій вибірці разом із покриттям збору - для тексту дисертації."""
+    observed = (
+        f"прямий рахунок n_dimensional = {estimate.observed} проти порогу {GATE_MIN_PROCEDURES} "
+        f"(покриття збору {estimate.n_max_possible} процедур із {estimate.population_total} у сукупності "
+        f"клітинки, {_coverage(estimate):.2f} %)"
+    )
+    replaces = "Це остаточне число ING-5c: воно замінює екстрапольовану оцінку ML-0 в рішенні, а не доповнює її."
+    if continues:
+        return (
+            f"{observed}: поріг пройдено на кількості процедур із обчислюваною одиничною ціною при вимірній "
+            f"одиниці, тому епік E4 продовжується. {replaces}"
+        )
+    if countable_only:
+        return (
+            f"{observed}: поріг не пройдено. Прямий рахунок n_countable = {countable.observed} його перетинає, "
+            "але це одиниці, чия порівнянність не гарантована самим кодом (ADR-022) і перевіряється лише виміром "
+            f"однорідності всередині cpv5; розширювати критерій після заміру не можна, тому епік E4 скасовано. "
+            f"{replaces}"
+        )
+    return (
+        f"{observed}: ціновий еталон не має статистичної бази, епік E4 скасовано попри пройдені ворота ML-0. "
+        f"Ширше число порогу теж не перетинає: прямий рахунок n_countable = {countable.observed}. {replaces}"
+    )
+
+
+def _coverage(estimate: PopulationEstimate) -> float:
+    """Частка сукупності клітинки, для якої зібрано позиції, у відсотках; порожня сукупність дає 0."""
+    total = estimate.population_total
+    return 100.0 * estimate.n_max_possible / total if total else 0.0
 
 
 def _proportion(successes: int, total: int) -> dict[str, Any]:

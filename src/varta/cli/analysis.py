@@ -56,6 +56,9 @@ from varta.services.prozorro.sampling import read_regimes
 
 _SPLITTING_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "indicators_splitting.sql"
 
+_DIRECT_PLAN: Final = "benchmark"
+_MAX_FAILED_SHARE: Final = 0.03
+
 if TYPE_CHECKING:
     from varta.core.config import Settings
 
@@ -704,9 +707,11 @@ def regime_break(
 
 
 @pipeline_step("price_feasibility")
-def _price_feasibility(frame_path: Path, items_path: Path, comparability_path: Path) -> PriceFeasibilityArtifact:
+def _price_feasibility(
+    frame_path: Path, items_path: Path, comparability_path: Path, *, direct: bool
+) -> PriceFeasibilityArtifact:
     """Крок конвеєра: ворота цінового шару на вибірці ярусу 1."""
-    return compute_price_feasibility(frame_path, items_path, load_unit_comparability(comparability_path))
+    return compute_price_feasibility(frame_path, items_path, load_unit_comparability(comparability_path), direct=direct)
 
 
 def _metrics_plan(path: Path) -> str | None:
@@ -720,6 +725,33 @@ def _metrics_plan(path: Path) -> str | None:
     params = payload.get("params") if isinstance(payload, dict) else None
     plan = params.get("plan") if isinstance(params, dict) else None
     return plan if isinstance(plan, str) else None
+
+
+def _check_crawl_complete(path: Path, plan: str) -> None:
+    """Пряме рішення довіряє лише завершеному збору - перерваний чи проваленого понад допуск не стає 'остаточним'."""
+    if not path.exists():
+        raise SchemaError(f"Метрики збору '{plan}' не знайдено: {path} - спершу `just crawl-{plan}`")
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SchemaError(f"{path.name}: не читається як JSON ({exc})") from exc
+    if not isinstance(payload, dict):
+        raise SchemaError(f"{path.name}: очікувався об'єкт JSON")
+
+    total, failed, interrupted = payload.get("total"), payload.get("failed"), payload.get("interrupted")
+    if not isinstance(total, int) or isinstance(total, bool) or total <= 0:
+        raise SchemaError(f"{path.name}: поле 'total' має бути додатним цілим")
+    if not isinstance(failed, int) or isinstance(failed, bool):
+        raise SchemaError(f"{path.name}: поле 'failed' має бути цілим")
+    if interrupted is True:
+        raise SchemaError(f"{path.name}: збір перервано (interrupted=true) - завершіть `just crawl-{plan}`")
+
+    share = failed / total
+    if share > _MAX_FAILED_SHARE:
+        raise SchemaError(
+            f"{path.name}: частка помилок {share * 100:.2f} % перевищує допуск {_MAX_FAILED_SHARE * 100:.0f} % "
+            f"({failed} із {total}) - прямий рахунок на неповному зборі не приймається"
+        )
 
 
 @app.command("price-feasibility")
@@ -738,7 +770,10 @@ def price_feasibility(
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
     comparability_path = settings.paths.data_dir / "external" / "unit_comparability.csv"
-    metrics_path = settings.paths.reports_dir / "metrics" / "price_feasibility.json"
+    # Кожен план - окремий файл: інакше прямий прогін ING-5c мовчки затер би вже процитовані числа ML-0
+    metrics_filename = "price_feasibility.json" if plan == "verification" else f"price_feasibility_{plan}.json"
+    metrics_path = settings.paths.reports_dir / "metrics" / metrics_filename
+    direct = plan == _DIRECT_PLAN
 
     missing = [path for path in (frame_path, items_path, comparability_path) if not path.exists()]
     if missing:
@@ -755,15 +790,24 @@ def price_feasibility(
         )
         raise typer.Exit(1)
 
+    if direct:
+        crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{plan}.json"
+        try:
+            _check_crawl_complete(crawl_metrics_path, plan)
+        except VartaError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
+
     started = time.perf_counter()
     try:
-        artifact = _price_feasibility(frame_path, items_path, comparability_path)
+        artifact = _price_feasibility(frame_path, items_path, comparability_path, direct=direct)
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
     params = {
         "plan": plan,
+        "direct": direct,
         "frame": str(frame_path),
         "items": str(items_path),
         "unit_comparability": str(comparability_path),
@@ -781,16 +825,18 @@ def price_feasibility(
         artifact.as_metrics(),
     )
 
-    focus, estimate = artifact.focus, artifact.estimate
+    focus, estimate, gate = artifact.focus, artifact.estimate, artifact.gate
+    basis = "за нижньою межею" if gate.provisional else "за прямим рахунком n_dimensional"
+    verdict = "рішення попереднє до ING-5c" if gate.provisional else "рішення остаточне (ING-5c)"
     typer.echo(
         f"Price feasibility [{plan}]: сегмент {FOCUS_SEGMENT} у CPV {FOCUS_CPV_PREFIX}* - сирі числа вибірки "
         f"n_dimensional {focus.n_dimensional}, n_countable {focus.n_countable}, n_all {focus.n_all} "
         f"із {focus.tenders_with_items}; сукупність клітинки {estimate.population_total}, оцінка "
         f"{estimate.extrapolated_point:.0f} [{estimate.extrapolated_low:.0f}; {estimate.extrapolated_high:.0f}]. "
-        f"Ворота за нижньою межею проти {GATE_MIN_PROCEDURES}: епік E4 "
-        f"{'продовжується' if artifact.gate.epic_e4_continues else 'скасовано'}"
-        f"{' (поріг тримається лише на n_countable)' if artifact.gate.holds_on_countable_only else ''}, "
-        f"рішення попереднє до ING-5c. Метрики у {metrics_path}"
+        f"Ворота {basis} проти {GATE_MIN_PROCEDURES}: епік E4 "
+        f"{'продовжується' if gate.epic_e4_continues else 'скасовано'}"
+        f"{' (поріг тримається лише на n_countable)' if gate.holds_on_countable_only else ''}, "
+        f"{verdict}. Метрики у {metrics_path}"
     )
 
 

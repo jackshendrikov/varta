@@ -496,3 +496,86 @@ def test_crawl_plan_enrichment_when_silver_absent_then_exit_1_and_step_failed(cl
     assert result.exit_code == 1
     assert "Traceback" not in result.output
     assert ("plan-enrichment", "failed") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+
+
+# ── crawl plan-benchmark ───────────────────────────────────────────────────
+
+_BENCHMARK_SILVER_SCHEMA: dict[str, object] = {
+    "id": pl.String,
+    "cpv5": pl.String,
+    "segment": pl.String,
+    "is_above_salient_threshold": pl.Boolean,
+    "currency": pl.String,
+    "threshold_ambiguous": pl.Boolean,
+}
+
+
+def _write_scope_metrics(home: Path, chosen_cpv5: list[str]) -> None:
+    """Готує reports/metrics/scope.json так, як його лишає завершена ING-5, - тут лише читається."""
+    metrics_dir = home / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "scope.json").write_text(json.dumps({"chosen": {"cpv5": chosen_cpv5}}), encoding="utf-8")
+
+
+def _write_benchmark_silver(home: Path, groups: list[tuple[str, str, int, int]]) -> list[str]:
+    """Синтетичний silver для плану бенчмарку; повертає id конкурентних процедур (сегмент C)."""
+    rows = [
+        {
+            "id": f"{cpv5}-{segment}-{index:04d}",
+            "cpv5": cpv5,
+            "segment": segment,
+            "is_above_salient_threshold": index < above,
+            "currency": "UAH",
+            "threshold_ambiguous": False,
+        }
+        for cpv5, segment, total, above in groups
+        for index in range(total)
+    ]
+    silver_dir = home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame(rows, schema=_BENCHMARK_SILVER_SCHEMA).write_parquet(silver_dir / "tenders.parquet")
+    return sorted(str(row["id"]) for row in rows if row["segment"] == "C")
+
+
+def test_crawl_run_when_plan_benchmark_then_accepted_by_enum(cli_home: Path) -> None:
+    _write_plan(cli_home, "benchmark", [])
+
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "benchmark"])
+
+    assert result.exit_code == 0, result.output
+    assert "невідоме значення" not in result.output.lower()
+
+
+def test_crawl_plan_benchmark_when_scope_metrics_ready_then_plan_written(cli_home: Path) -> None:
+    expected = _write_benchmark_silver(cli_home, [("09130", "C", 3, 1), ("09130", "A", 2, 2), ("09310", "C", 1, 1)])
+    _write_scope_metrics(cli_home, ["09130", "09310"])
+
+    result = CliRunner().invoke(app, ["crawl", "plan-benchmark"])
+
+    assert result.exit_code == 0, result.output
+    plan_path = cli_home / "data" / "raw" / "api" / "benchmark" / "plan.jsonl"
+    assert read_plan(plan_path) == expected
+    assert str(len(expected)) in result.output
+    assert ("plan-benchmark", "ok") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+
+
+def test_crawl_plan_benchmark_when_scope_metrics_missing_then_exit_1(cli_home: Path) -> None:
+    _write_benchmark_silver(cli_home, [("09130", "C", 2, 2)])
+
+    result = CliRunner().invoke(app, ["crawl", "plan-benchmark"])
+
+    assert result.exit_code == 1
+    assert "Traceback" not in result.output
+    assert "ING-5" in result.output
+
+
+def test_crawl_plan_benchmark_when_chosen_cpv5_key_missing_then_exit_1(cli_home: Path) -> None:
+    _write_benchmark_silver(cli_home, [("09130", "C", 2, 2)])
+    metrics_dir = cli_home / "reports" / "metrics"
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    (metrics_dir / "scope.json").write_text(json.dumps({"chosen": {}}), encoding="utf-8")
+
+    result = CliRunner().invoke(app, ["crawl", "plan-benchmark"])
+
+    assert result.exit_code == 1
+    assert "Traceback" not in result.output

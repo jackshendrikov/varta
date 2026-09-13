@@ -13,6 +13,7 @@ NIGHT_BUDGET_HOURS: Final = 2 * 8.0
 
 _SECONDS_PER_HOUR: Final = 3600
 _NONCOMPETITIVE: Final = "A"
+_COMPETITIVE: Final = "C"
 
 _SILVER_COLUMNS: Final = ("id", "cpv5", "segment", "is_above_salient_threshold", "currency", "threshold_ambiguous")
 _ITEM_COLUMNS: Final = ("id", "unit_code")
@@ -308,10 +309,30 @@ def build_enrichment_plan(silver_path: Path, chosen_cpv5: Sequence[str], plan_pa
     return len(tender_ids)
 
 
+def build_benchmark_plan(silver_path: Path, chosen_cpv5: Sequence[str], plan_path: Path) -> int:
+    """Пише план бенчмарку: конкурентні процедури в кодах обраного кошика."""
+    silver = _scan(silver_path, _SILVER_COLUMNS, _SILVER_SOURCE)
+    codes = [str(code) for code in chosen_cpv5]
+    # Порожній кошик - коректний результат воріт, а не помилка: план тоді теж порожній.
+    selected = (
+        silver.filter(_benchmark_scope() & pl.col("cpv5").is_in(codes)).select("id").unique().sort("id").collect()
+        if codes
+        else pl.DataFrame({"id": []}, schema={"id": pl.String})
+    )
+    tender_ids = [str(value) for value in selected.get_column("id").to_list()]
+    write_plan(plan_path, tender_ids)
+    return len(tender_ids)
+
+
 def _analytic_scope() -> pl.Expr:
     """Умова аналітичної сукупності: неконкурентна процедура вище чинного на дату порогу."""
     # null у is_above_salient_threshold означає, що поріг не застосовний - такі процедури в кошик не входять
     return (pl.col("segment") == _NONCOMPETITIVE) & pl.col("is_above_salient_threshold").fill_null(False)
+
+
+def _benchmark_scope() -> pl.Expr:
+    """Конкурентна процедура, без умови порога - тип процедури вже гарантує вихід за поріг."""
+    return pl.col("segment") == _COMPETITIVE
 
 
 def _scan(path: Path, columns: Sequence[str], source: str) -> pl.LazyFrame:
