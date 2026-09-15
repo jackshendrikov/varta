@@ -140,6 +140,17 @@ def test_pipeline_settings_when_train_end_equals_test_year_start_then_validation
         PipelineSettings()
 
 
+def test_pipeline_settings_when_train_start_before_adr_010_floor_then_validation_error(
+    env_from_example: dict[str, str],  # noqa: ARG001
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # ADR-010: до 19.10.2022 - вікно disclosure=deferred, порога 100 тис. ще не існує
+    monkeypatch.setenv("PIPELINE_TRAIN_START", "2022-01-01")
+
+    with pytest.raises(ValidationError):
+        PipelineSettings()
+
+
 def test_pipeline_settings_when_train_start_is_after_train_end_then_validation_error(
     env_from_example: dict[str, str],  # noqa: ARG001
     monkeypatch: pytest.MonkeyPatch,

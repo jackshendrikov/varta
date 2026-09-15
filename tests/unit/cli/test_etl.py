@@ -1,7 +1,7 @@
 import json
 import shutil
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -15,6 +15,7 @@ from typer.testing import CliRunner
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
+from varta.domain.features import FEATURES, FeatureDtype, LabelProvenance, feature_space
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 
@@ -368,3 +369,92 @@ def test_load_when_step_fails_then_journal_does_not_contain_db_password(
     assert record["status"] == "failed"
     assert "conninfo" not in record["params"]
     assert "change_me" not in json.dumps(record)
+
+
+# ── score: ind_tender + мітка ДАСУ -> WeightedIndex/IsolationForest/GBM ──────
+
+_SCORE_FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+# Реальні models/scaler_<SCALER_VERSION>.json (IND-5, версія з .env.example) і config/scoring_weights_v2.csv
+# (SCR-1c: дефолтний довідник ваг, v1 лишається на диску як попередня версія) - seed тут не потрібен:
+# команда score читає ті самі артефакти, що й реальний прогін, шлях до скейлера лише версіюється
+# через settings.pipeline.scaler_version.
+
+
+def _score_indicators_schema() -> dict[str, pl.DataType | type[pl.DataType]]:
+    schema: dict[str, pl.DataType | type[pl.DataType]] = {"tender_id": pl.String}
+    for name in _SCORE_FEATURE_NAMES:
+        spec = FEATURES[name]
+        if spec.dtype is FeatureDtype.BINARY:
+            schema[name] = pl.Int8
+        elif spec.dtype is FeatureDtype.COUNT:
+            schema[name] = pl.Int64
+        else:
+            schema[name] = pl.Float64
+    return schema
+
+
+def _score_indicator_row(tender_id: str) -> dict[str, Any]:
+    row: dict[str, Any] = {"tender_id": tender_id}
+    for name in _SCORE_FEATURE_NAMES:
+        spec = FEATURES[name]
+        row[name] = 0 if spec.dtype in (FeatureDtype.BINARY, FeatureDtype.COUNT) else 0.0
+    return row
+
+
+def _seed_score_inputs(home: Path) -> None:
+    gold_dir = home / "data" / "gold"
+    silver_dir = home / "data" / "silver"
+    audit_dir = home / "data" / "bronze" / "audit"
+    gold_dir.mkdir(parents=True, exist_ok=True)
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    audit_dir.mkdir(parents=True, exist_ok=True)
+
+    tender_ids = ["train1", "train2", "test1", "test2"]
+    pl.DataFrame([_score_indicator_row(tid) for tid in tender_ids], schema=_score_indicators_schema()).write_parquet(
+        gold_dir / "indicators.parquet"
+    )
+    pl.DataFrame(
+        [
+            {"id": "train1", "segment": "A", "regime_date": date(2023, 5, 1)},
+            {"id": "train2", "segment": "A", "regime_date": date(2023, 6, 1)},
+            {"id": "test1", "segment": "A", "regime_date": date(2025, 3, 1)},
+            {"id": "test2", "segment": "A", "regime_date": date(2025, 4, 1)},
+        ],
+        schema={"id": pl.String, "segment": pl.String, "regime_date": pl.Date},
+    ).write_parquet(silver_dir / "tenders.parquet")
+    pl.DataFrame(
+        [
+            {"monitoring_id": "m1", "tender_id": "train1", "status": "addressed"},
+            {"monitoring_id": "m2", "tender_id": "train2", "status": "declined"},
+        ],
+        schema={"monitoring_id": pl.String, "tender_id": pl.String, "status": pl.String},
+    ).write_parquet(audit_dir / "monitoring_index.parquet")
+
+
+def test_score_when_inputs_present_then_writes_metrics_with_three_models(cli_home: Path):
+    # models/ у .gitignore (файл версії незмінний, не годиться під git) - цей тест навмисно б'є по
+    # реальному models/scaler_<SCALER_VERSION>.json репозиторію (рядок 377), тож на свіжому клоні без
+    # жодного прогону just indicators скіп чесніший за незрозумілий ScoringError із CLI-виводу (рев'ю SCR-1).
+    scaler_path = (
+        Path(__file__).resolve().parents[3] / "models" / f"scaler_{get_settings().pipeline.scaler_version}.json"
+    )
+    if not scaler_path.exists():
+        pytest.skip(f"{scaler_path} відсутній - прогони `just indicators` перед цим тестом")
+
+    _seed_score_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "score"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "scoring_models.json").read_text(encoding="utf-8"))
+    assert metrics["weights_version"] == "v2"
+    assert metrics["config_version"] == "v2"
+    assert metrics["noncompetitive_test_population"] == 2
+    assert set(metrics["models"]) == {"weighted_index", "isolation_forest", "gbm"}
+    assert metrics["models"]["gbm"]["n_train_rows"] == 2
+
+
+def test_score_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
+    result = CliRunner().invoke(app, ["etl", "score"])
+
+    assert result.exit_code == 1

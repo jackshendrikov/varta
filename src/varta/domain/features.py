@@ -204,7 +204,8 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
         may_be_label_source=False,
         description=(
             "Кількість днів від дати процедури до дати договору; contract_date_signed заповнений лише "
-            "на збагаченому зрізі, проксі-дати для нього немає."
+            "на збагаченому зрізі, проксі-дати для нього немає. Із травня 2024 поле порожнє і там: "
+            "API не віддає dateSigned в об'єкті contract, тому на 2024-2025 роках ознаки немає зовсім."
         ),
     ),
     "supplier_age_days": FeatureSpec(
@@ -215,7 +216,7 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
         may_be_label_source=False,
         description=(
             "Кількість днів від першої відомої появи постачальника до дати договору; спирається на "
-            "contract_date_signed зі збагаченого зрізу."
+            "contract_date_signed зі збагаченого зрізу, тому поділяє його обрив із травня 2024."
         ),
     ),
     "is_cross_region": FeatureSpec(
