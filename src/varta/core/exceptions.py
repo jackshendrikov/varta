@@ -22,5 +22,9 @@ class PipelineError(VartaError):
     """Помилка виконання кроку пайплайну."""
 
 
+class ScoringError(VartaError):
+    """Скоринг неможливий: витік ознак-джерел мітки, порушення out-of-time вікна або невалідні ваги CRI."""
+
+
 class RegimeBreakError(VartaError):
     """Аналіз розриву в регулюванні неможливий: у діапазон потрапив період із disclosure != mandatory."""

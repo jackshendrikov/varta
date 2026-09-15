@@ -1,7 +1,7 @@
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 from urllib.parse import quote
 
 from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
@@ -60,6 +60,13 @@ class PathSettings(_BaseEnvSettings):
     reports_dir: Path
 
 
+# ADR-010: до цієї дати вікно disclosure=deferred (28.02-18.10.2022) і немає порога 100 тис. - модель,
+# навчена на суміші режимів, вивчила б законодавчі артефакти замість поведінки. Це межа спліту
+# out-of-time, а не порогове значення сум/ставок із ThresholdResolver, тому фіксується тут, а не
+# в data/external/thresholds.csv.
+_ADR_010_TRAIN_FLOOR: Final = date(2022, 10, 19)
+
+
 class PipelineSettings(_BaseEnvSettings):
     model_config = SettingsConfigDict(env_prefix="")
 
@@ -73,8 +80,9 @@ class PipelineSettings(_BaseEnvSettings):
     pipeline_test_year: int
     # Ковзне вікно портфеля замовника для віконних ознак концентрації
     concentration_window_days: int = 365
-    # Версія робастного нормалізатора; йде в імʼя models/scaler_<version>.json і не перезаписується
-    scaler_version: str = "v1"
+    # Версія робастного нормалізатора; йде в імʼя models/scaler_<version>.json і не перезаписується.
+    # v1 - частковий прогін IND-5 на 200 тис. рядків (10.09), v2 - перший повнопопуляційний (12 877 960, 14.09).
+    scaler_version: str = "v2"
 
     @model_validator(mode="after")
     def _check_windows(self) -> "PipelineSettings":
@@ -83,6 +91,14 @@ class PipelineSettings(_BaseEnvSettings):
         # Тренувальне вікно не має накривати тестовий рік
         if self.pipeline_train_end >= date(self.pipeline_test_year, 1, 1):
             raise ValueError("pipeline_train_end має передувати початку pipeline_test_year")
+        # ADR-010: GBMScorer сам захищає власну межу незалежно від конфігу (домен, не параметр
+        # виклику - рев'ю SCR-1), але хибний pipeline_train_start усе одно псує train/test спліт
+        # усіх трьох моделей мовчки. Перевірка тут ловить це до першого рядка пайплайна.
+        if self.pipeline_train_start < _ADR_010_TRAIN_FLOOR:
+            raise ValueError(
+                f"pipeline_train_start має бути не раніше {_ADR_010_TRAIN_FLOOR.isoformat()} (ADR-010: "
+                "до цієї дати не існує порога 100 тис. і діє disclosure=deferred)"
+            )
         return self
 
 

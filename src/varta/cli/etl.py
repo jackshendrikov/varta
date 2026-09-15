@@ -8,11 +8,11 @@ import typer
 from alembic.config import Config
 from pydantic import SecretStr
 
-from varta.cli._common import not_implemented
 from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
+from varta.services.analysis.scoring import ScoringReport, compute_scoring
 from varta.services.etl.bronze import BronzeReport, build_bronze
 from varta.services.etl.contracts import (
     BRONZE_CONTRACT,
@@ -38,6 +38,10 @@ _SILVER_SQL: Final = _REPO_ROOT / "sql" / "silver_tenders.sql"
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
 _CONCENTRATION_SQL: Final = _REPO_ROOT / "sql" / "indicators_concentration.sql"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
+_CONFIG_DIR: Final = _REPO_ROOT / "config"
+# SCR-1c: дефолтний прогін іде на v2 (вага перерозподілена за виміряним покриттям ознак);
+# v1 лишається на диску як довідник попередньої версії для відтворення ранніх прогонів.
+_SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
 _ENRICHED_DRIFT_TOLERANCE: Final = 0.001
 
 
@@ -446,10 +450,79 @@ def indicators(ctx: typer.Context) -> None:
     )
 
 
+@pipeline_step("score")
+def _score(
+    indicators_path: Path,
+    silver_path: Path,
+    monitoring_index_path: Path,
+    weights_path: Path,
+    scaler_path: Path,
+    train_start: date,
+    train_end: date,
+    test_year: int,
+    random_state: int,
+) -> ScoringReport:
+    """Крок конвеєра: ind_tender + мітка ДАСУ -> WeightedIndex/IsolationForest/GBM на out-of-time спліті."""
+    return compute_scoring(
+        indicators_path,
+        silver_path,
+        monitoring_index_path,
+        weights_path,
+        scaler_path,
+        train_start=train_start,
+        train_end=train_end,
+        test_year=test_year,
+        random_state=random_state,
+    )
+
+
 @app.command()
-def score() -> None:
-    """індикатори -> підсумковий скоринг."""
-    not_implemented("etl score")
+def score(ctx: typer.Context) -> None:
+    """ind_tender -> підсумковий скоринг: WeightedIndex, IsolationForest, GBM на out-of-time спліті."""
+    settings: Settings = ctx.obj
+    indicators_path = _gold_dir(settings) / "indicators.parquet"
+    silver_path = _layer_path(settings, "silver")
+    monitoring_index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
+    metrics_path = settings.paths.reports_dir / "metrics" / "scoring_models.json"
+
+    missing = [
+        str(path)
+        for path in (indicators_path, silver_path, monitoring_index_path, _SCORING_WEIGHTS_PATH, scaler_path)
+        if not path.exists()
+    ]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        report = _score(
+            indicators_path,
+            silver_path,
+            monitoring_index_path,
+            _SCORING_WEIGHTS_PATH,
+            scaler_path,
+            settings.pipeline.pipeline_train_start,
+            settings.pipeline.pipeline_train_end,
+            settings.pipeline.pipeline_test_year,
+            settings.pipeline.pipeline_seed,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+
+    gbm = report.models["gbm"]
+    auc = gbm.as_dict().get("auc_roc")
+    typer.echo(
+        f"Score: тестова неконкурентна популяція {report.noncompetitive_test_population}, "
+        f"join-невідповідностей {report.join_mismatches}; "
+        f"GBM AUC {auc if auc is not None else 'н/д'}, навчання на {gbm.n_train_rows} промоніторених рядках. "
+        f"Метрики у {metrics_path}"
+    )
 
 
 def _alembic_config() -> Config:

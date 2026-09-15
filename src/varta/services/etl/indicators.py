@@ -4,7 +4,8 @@ import json
 import re
 import threading
 import time
-from collections.abc import Sequence
+import uuid
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -28,9 +29,11 @@ from varta.domain.features import (
     feature_space,
     fit_robust_scaler,
     render_feature_registry,
+    robust_scaler_from_dict,
     robust_scaler_to_dict,
 )
 from varta.domain.indicators.bunching import proximity
+from varta.domain.indicators.concentration import herfindahl
 from varta.domain.indicators.splitting import crosses_threshold as splitting_crosses
 from varta.domain.indicators.splitting import exclusions as splitting_exclusions
 from varta.domain.indicators.temporal import TemporalRecord
@@ -51,6 +54,9 @@ _EXCLUDE_ACTION: Final = "exclude"
 # Межі каркаса Prozorro 2022-2025: стрічна дата поза ними трактується як відсутня
 _SPAN_MIN_YEAR: Final = 2022
 _SPAN_MAX_YEAR: Final = 2025
+# Ліва межа вікна концентрації (indicators_concentration.sql і _concentration_sweep): дані Prozorro
+# в каркасі починаються з 2022-01-01, тож вікно, що виходить за неї, - ліво-цензуроване, а не помилка
+_CONCENTRATION_FLOOR: Final = date(2022, 1, 1)
 
 _SILVER_COLUMNS: Final = (
     "id",
@@ -78,13 +84,14 @@ _DATING_SEGMENTS: Final[tuple[str, ...]] = ("A", "B", "C")
 _EMITTED: Final[tuple[str, ...]] = tuple(
     name for name, spec in FEATURES.items() if spec.source is not FeatureSource.PRECOMPUTED
 )
-# Масштабується: computed + неперервна/лічильник + без збагачення + не відкладена. Виводиться з FEATURES.
+# Масштабується: computed + неперервна/лічильник + не відкладена. Збагачені ознаки (days_to_award,
+# supplier_age_days) теж входять - fit_robust_scaler фітується лише на train_input (навчальне вікно),
+# тож розрідженість не є витоком; охоплення n_observed фіксується окремо для кожної ознаки.
 _SCALED_FEATURES: Final[tuple[str, ...]] = tuple(
     name
     for name, spec in FEATURES.items()
     if spec.source is FeatureSource.COMPUTED
     and spec.dtype in (FeatureDtype.CONTINUOUS, FeatureDtype.COUNT)
-    and not spec.requires_enrichment
     and not spec.deferred
 )
 _STAGE_ERRORS: Final[tuple[type[Exception], ...]] = (pl.exceptions.PolarsError, duckdb.Error)
@@ -227,78 +234,116 @@ def build_ind_tender(
     started = time.perf_counter()
     sampler.start()
     try:
-        silver = _read_silver(silver_path)
-        n_rows = silver.height
+        _check_silver_schema(silver_path)
+        lazy_silver = pl.scan_parquet(silver_path)
+        n_rows = int(lazy_silver.select(pl.len()).collect().item())
 
-        # Драбини й режим розкриття кешуються за датою: інакше resolver перебирав би весь довідник на кожен рядок
-        days = [day for day in silver.get_column("regime_date").unique().to_list() if day is not None]
+        # Дешева передперевірка конфлікту версії скейлера - до важких обчислень, не після них.
+        # Повний збіг вмісту (єдина гарантія коректності) усе одно перевіряє _write_scaler наприкінці;
+        # тут лише швидкий фільтр найчастішого випадку (інший обсяг даних під тією самою версією),
+        # щоб не спалювати десятки хвилин на прогін, приречений впасти на останньому кроці запису.
+        _check_scaler_version_early(scaler_path, lazy_silver, train_start, train_end)
+
+        # Драбини, режим розкриття й multi_lot_rows рахуються ліниво лише з потрібних колонок: повний
+        # 17-колонковий silver вантажиться нижче (_read_silver) лише один раз, безпосередньо перед
+        # temporal/join, щоб не жити одночасно з важкою внутрішньою роботою _splitting_features/
+        # _concentration_sweep - обидві самі читають silver_path незалежно від цієї змінної, і саме
+        # такий одночасний дубль (повний silver + власний внутрішній прохід concentration) на реальних
+        # 12,9 млн рядків підняв пікову пам'ять до ~8,3 ГБ і впритул до системного ліміту машини.
+        days = [
+            day
+            for day in lazy_silver.select(pl.col("regime_date").unique()).collect().get_column("regime_date").to_list()
+            if day is not None
+        ]
         ladders = {day: resolver.salient_thresholds(day) for day in days}
         floors = {day: resolver.floor_disclosure(day) for day in days}
+        multi_lot_rows = int(
+            lazy_silver.select(
+                ((pl.col("value_source") == _LOT_VALUE_SOURCE) & (pl.col("n_lots") > 1)).fill_null(value=False).sum()
+            )
+            .collect()
+            .item()
+        )
 
-        split_map = _splitting_features(
+        splitting_df = _splitting_features(
             silver_path, splitting_sql, resolver, placeholders, placeholder_literals, placeholder_patterns
         )
-        multi_lot_rows = int(
-            silver.select(
-                ((pl.col("value_source") == _LOT_VALUE_SOURCE) & (pl.col("n_lots") > 1)).fill_null(value=False).sum()
-            ).item()
+        concentration = _concentration_sweep(
+            silver_path, concentration_window_days, placeholder_literals, placeholder_patterns
         )
-        concentration = _concentration_frame(silver_path, concentration_sql, concentration_window_days, supplier_filter)
-        conc_map = {
-            row["tender_id"]: (
-                row["buyer_hhi_window"],
-                row["top_supplier_share_window"],
-                row["top_supplier_share_cpv5_window"],
-            )
-            for row in concentration.iter_rows(named=True)
-        }
         left_censored_rows = int(concentration.get_column("left_censored").fill_null(value=False).sum())
+        # regime-датований HHI приєднується join-ом до вузького focal-зрізу _dating_shift, а не через
+        # Python dict на 12,9 млн ключів - інакше це була б п'ята повнорозмірна структура поруч
+        # із трьома, що прибираються нижче, і самим rows_out.
         dating_shift = _dating_shift(
             silver_path,
             concentration_window_days,
             supplier_filter,
-            {tid: values[0] for tid, values in conc_map.items()},
+            concentration.select("tender_id", "buyer_hhi_window"),
         )
 
-        temporal_map, out_of_span_rows, signed_rows = _temporal_features(silver, floors, blackout_months)
+        # Повний silver вантажиться востаннє - для temporal і join, коли важка одноразова робота
+        # попередніх кроків уже завершена й звільнена.
+        silver = _read_silver(silver_path)
+        temporal_df, out_of_span_rows, signed_rows = _temporal_features(silver, floors, blackout_months)
 
-        rows_out: list[dict[str, Any]] = []
-        train_input: list[dict[str, float | None]] = []
-        for row in silver.iter_rows(named=True):
-            tid = row["id"]
-            day = row["regime_date"]
-            feat: dict[str, Any] = dict.fromkeys(_EMITTED)
+        # Три векторизовані left-join замість трьох Python dict на 12,9 млн ключів (split_map/conc_map/
+        # temporal_map) і list[dict] rows_out: пам'ять росте пропорційно колонкам ознак, а не окремому
+        # представленню "id -> кортеж значень" плюс ще один dict-merge на кожен рядок.
+        joined = (
+            silver.join(splitting_df, left_on="id", right_on="tender_id", how="left")
+            .join(concentration.drop("left_censored"), left_on="id", right_on="tender_id", how="left")
+            .join(temporal_df, left_on="id", right_on="tender_id", how="left")
+        )
+        del silver, splitting_df, concentration, temporal_df
 
-            distance, in_band = _threshold_features(row, day, ladders, floors)
-            feat["distance_to_salient_threshold"] = distance
-            feat["in_salient_band_1pct"] = in_band
+        # Ознаки, спроєктовані в реєстрі, але ще не реалізовані (IND-1 категорійний варіант, local density) -
+        # конвеєр емітує їх тотожно NULL, щоб контракт ind_tender лишався повним.
+        joined = joined.with_columns(
+            [pl.lit(None, dtype=_parquet_schema()[name]).alias(name) for name in _EMITTED if FEATURES[name].deferred]
+        )
 
-            length, crosses = split_map.get(tid, (None, None))
-            feat["series_length"] = length
-            feat["series_sum_crosses_threshold"] = crosses
+        # Порогова ознака єдина лишається Python-циклом по рядках: резолвінг залежить від ladders/floors,
+        # підібраних по regime_date, а не від чужого join-ключа - вектор join тут не застосовний.
+        threshold_columns = (
+            "tender_value_kop",
+            "currency",
+            "threshold_ambiguous",
+            "value_source",
+            "n_lots",
+            "regime_date",
+        )
+        distances: list[float | None] = []
+        bands: list[int | None] = []
+        for row in joined.select(*threshold_columns).iter_rows(named=True):
+            distance, in_band = _threshold_features(row, row["regime_date"], ladders, floors)
+            distances.append(distance)
+            bands.append(in_band)
+        joined = joined.with_columns(
+            pl.Series("distance_to_salient_threshold", distances, dtype=pl.Float64),
+            pl.Series("in_salient_band_1pct", bands, dtype=pl.Int8),
+        )
+        del distances, bands
 
-            hhi, top_share, top_share_cpv5 = conc_map.get(tid, (None, None, None))
-            feat["buyer_hhi_window"] = hhi
-            feat["top_supplier_share_window"] = top_share
-            feat["top_supplier_share_cpv5_window"] = top_share_cpv5
+        # regime_date відсутній у фінальній схемі ind_tender (лише tender_id + ознаки), тому навчальне
+        # вікно фільтрується тут, поки joined ще має колонку, а не на вже звуженому frame нижче. Реальне
+        # вікно (train_start=2022-10-19..train_end=2024-12-31) покриває ~80% усього масиву, а не малу
+        # частку, як здавалося на вибірці: .to_dicts() тут матеріалізував би 10+ млн Python dict-ів -
+        # той самий rows_out-антипатерн, який весь цей фікс мав прибрати. select() звужує до 9 потрібних
+        # колонок ДО фільтра-матеріалізації; .iter_rows(named=True) стрімить по одному dict-у за раз і
+        # викликається двічі (для fit і для post-медіан) - трохи дорожче по CPU, дешево по пам'яті.
+        train_selection = joined.filter(pl.col("regime_date").is_between(train_start, train_end)).select(
+            _SCALED_FEATURES
+        )
+        train_input_height = train_selection.height
 
-            temporal = temporal_map.get(tid)
-            if temporal is not None:
-                feat["december_weight"] = temporal.december_weight
-                feat["q4_weight"] = temporal.q4_weight
-                feat["days_to_award"] = temporal.days_to_award
-                feat["supplier_age_days"] = temporal.supplier_age_days
-                feat["is_cross_region"] = None if temporal.is_cross_region is None else int(temporal.is_cross_region)
-
-            rows_out.append({"tender_id": tid, **feat})
-            if day is not None and train_start <= day <= train_end:
-                train_input.append({name: feat[name] for name in _SCALED_FEATURES})
-
-        params = fit_robust_scaler(train_input, _SCALED_FEATURES, version=scaler_version)
-        post_medians = _post_scaling_medians(train_input, params)
+        params = fit_robust_scaler(train_selection.iter_rows(named=True), _SCALED_FEATURES, version=scaler_version)
+        post_medians = _post_scaling_medians(train_selection.iter_rows(named=True), params)
+        del train_selection
         _write_scaler(scaler_path, params)
 
-        frame = pl.DataFrame(rows_out, schema=_parquet_schema())
+        frame = joined.select(pl.col("id").alias("tender_id"), *_EMITTED)
+        del joined
         _write_parquet(frame, out_path)
         registry_path.parent.mkdir(parents=True, exist_ok=True)
         registry_path.write_text(render_feature_registry(), encoding="utf-8", newline="\n")
@@ -309,7 +354,7 @@ def build_ind_tender(
         duration_s = time.perf_counter() - started
         return IndicatorsReport(
             total_rows=n_rows,
-            train_window_rows=len(train_input),
+            train_window_rows=train_input_height,
             null_share=null_share,
             concentration_left_censored_share=left_censored_rows / n_rows if n_rows else 0.0,
             contract_date_signed_out_of_span_rows=out_of_span_rows,
@@ -340,8 +385,9 @@ def build_ind_tender(
         sampler.stop()
 
 
-def _read_silver(path: Path) -> pl.DataFrame:
-    """Читає потрібні колонки silver; брак колонки - SchemaError до будь-яких обчислень."""
+def _check_silver_schema(path: Path) -> None:
+    """Наявність усіх колонок silver до будь-яких обчислень - brak колонки має спинити конвеєр одразу,
+    а не після того, як splitting/concentration/dating_shift уже відпрацювали на неповній схемі."""
     try:
         present = set(pl.scan_parquet(path).collect_schema().names())
     except pl.exceptions.PolarsError as exc:
@@ -349,6 +395,11 @@ def _read_silver(path: Path) -> pl.DataFrame:
     absent = [name for name in _SILVER_COLUMNS if name not in present]
     if absent:
         raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(absent)}")
+
+
+def _read_silver(path: Path) -> pl.DataFrame:
+    """Читає потрібні колонки silver; брак колонки - SchemaError до будь-яких обчислень."""
+    _check_silver_schema(path)
     return pl.scan_parquet(path).select(_SILVER_COLUMNS).collect()
 
 
@@ -389,20 +440,24 @@ def _splitting_features(
     placeholders: list[PlaceholderRule],
     placeholder_literals: frozenset[str],
     placeholder_patterns: tuple[str, ...],
-) -> dict[str, tuple[int | None, int | None]]:
+) -> pl.DataFrame:
     """series_length (сире значення вікна) і series_sum_crosses_threshold (IND-2) для кожного tender_id.
 
     Ковзне 30-денне вікно рахує indicators_splitting.sql; резолвінг порога серії й облік виключень -
     той самий код, що й IND-2 (varta.services.analysis.splitting). Заглушкові коди постачальника
     виключаються тим самим набором, що й у SQL-фільтрі концентрації (_placeholder_rules), включно із
     захешованим нульовим - інакше вікно, зібране SQL по такому коду, злило б непов'язаних контрагентів.
+    Повертає pl.DataFrame(tender_id, series_length, series_sum_crosses_threshold) для join у
+    build_ind_tender - dict на 12,9 млн ключів тут був однією з п'яти паралельних структур, що
+    розганяли пам'ять без стелі.
     """
     frame = splitting_stage_frame(silver_path, sql_path)
-    result: dict[str, tuple[int | None, int | None]] = {}
     ids = frame.get_column("id").to_list()
     raw_suppliers = frame.get_column("supplier_id").to_list()
     records = splitting_records(frame, resolver, placeholders)
-    for tender_id, raw_supplier, record in zip(ids, raw_suppliers, records, strict=True):
+    lengths: list[int | None] = []
+    crosses_flags: list[int | None] = []
+    for raw_supplier, record in zip(raw_suppliers, records, strict=True):
         if (
             _is_placeholder_code(raw_supplier, placeholder_literals, placeholder_patterns)
             or splitting_exclusions(record)
@@ -410,11 +465,16 @@ def _splitting_features(
             or record.series_max_value_kop is None
             or record.threshold_kop is None
         ):
-            result[tender_id] = (None, None)
+            lengths.append(None)
+            crosses_flags.append(None)
         else:
             crosses = splitting_crosses(record.series_max_value_kop, record.threshold_kop)
-            result[tender_id] = (record.series_length, 1 if crosses else 0)
-    return result
+            lengths.append(record.series_length)
+            crosses_flags.append(1 if crosses else 0)
+    return pl.DataFrame(
+        {"tender_id": ids, "series_length": lengths, "series_sum_crosses_threshold": crosses_flags},
+        schema={"tender_id": pl.String, "series_length": pl.Int64, "series_sum_crosses_threshold": pl.Int8},
+    )
 
 
 def _concentration_frame(silver_path: Path, sql_path: Path, window_days: int, supplier_filter: str) -> pl.DataFrame:
@@ -428,12 +488,224 @@ def _concentration_frame(silver_path: Path, sql_path: Path, window_days: int, su
             .replace("__SUPPLIER_FILTER__", supplier_filter)
             .replace("__WINDOW__", str(int(window_days)))
         )
-        connection = duckdb.connect()
+        connection = _bounded_connection(tmp_dir)
         try:
             connection.execute(sql)
         finally:
             connection.close()
         return pl.read_parquet(stage_path)
+
+
+_CONCENTRATION_COLUMNS: Final = ("id", "buyer_id", "cpv5", "regime_date", "supplier_id", "currency", "award_value_kop")
+# Сентінел «немає категорії» для UInt32-кодів buyer_id/cpv5 (замінює NULL): недосяжний як реальний код,
+# бо кількість різних buyer_id/cpv5 у датасеті на порядки менша за 2^32-1
+_NULL_CODE: Final = 2**32 - 1
+_EPOCH: Final = date(1970, 1, 1)
+# Дата фізично зберігається в Polars як Int32 - днів від епохи; та сама величина, що й _CONCENTRATION_FLOOR
+_CONCENTRATION_FLOOR_ORDINAL: Final = (_CONCENTRATION_FLOOR - _EPOCH).days
+
+
+def _concentration_sweep(
+    silver_path: Path, window_days: int, placeholder_literals: frozenset[str], placeholder_patterns: tuple[str, ...]
+) -> pl.DataFrame:
+    """Індикатори скупчення в ковзному вікні: два вказівники на замовника замість equi-self-join DuckDB.
+
+    indicators_concentration.sql рахує повний equi-join по buyer_id: для замовника з тисячами процедур
+    це O(n^2) пар лише для нього самого, і на 12,9 млн рядків silver жоден ліміт пам'яті DuckDB це не
+    рятує. Тут кожен замовник опрацьовується незалежно одним проходом по датах (сортування - O(N log N),
+    прохід - O(N)); пам'ять обмежена вікном найбільшого одного замовника, а не добутком по всій таблиці.
+    buyer_id/cpv5/regime_date переводяться в цілі коди (категорія/фізичний день) ще до Python-циклу:
+    12,9 млн повторюваних рядків/дат інакше самі по собі стали б новим джерелом розпухання пам'яті.
+    Контракт (набір і семантика колонок) - той самий, що й у SQL-шляху; регресійний тест звіряє обидва
+    на спільній синтетичній фікстурі.
+    """
+    frame = pl.scan_parquet(silver_path).select(_CONCENTRATION_COLUMNS).collect()
+
+    tenders = frame.select("id", "buyer_id", "cpv5", "regime_date").sort(["buyer_id", "regime_date", "id"])
+
+    eligible = frame.filter(
+        (pl.col("currency") == _UAH)
+        & pl.col("regime_date").is_not_null()
+        & pl.col("award_value_kop").is_not_null()
+        & (pl.col("award_value_kop") >= 0)
+        # NULL = NULL не істинне в SQL-семантиці self-join: award без buyer_id ніколи ні з ким не зійдеться,
+        # тому такий рядок заздалегідь виключається, а не потрапляє в буфер "порожнього" замовника
+        & pl.col("buyer_id").is_not_null()
+        # _is_placeholder_code(None, ...) все одно поверне True - виключаємо тут, щоб unique() нижче
+        # не тягнув None у join-ключ (для null там своя, менш очевидна семантика збігу в Polars)
+        & pl.col("supplier_id").is_not_null()
+    ).select(
+        "buyer_id",
+        pl.col("cpv5").alias("award_cpv5"),
+        "supplier_id",
+        pl.col("regime_date").alias("award_date"),
+        "award_value_kop",
+    )
+    del frame
+
+    # _is_placeholder_code залежить лише від коду - рахуємо раз на унікальний supplier_id (набагато менше
+    # за кількість award-рядків), далі приєднуємо назад векторизованим join замість Python-циклу по рядках
+    unique_suppliers = eligible.get_column("supplier_id").unique()
+    placeholder_values = [
+        _is_placeholder_code(code, placeholder_literals, placeholder_patterns) for code in unique_suppliers.to_list()
+    ]
+    placeholder_lookup = pl.DataFrame(
+        {
+            "supplier_id": unique_suppliers,
+            # dtype явний: порожній список (усі рядки відфільтровано раніше) інакше вивідиться як Null,
+            # і подальше заперечення ~is_placeholder впаде на 'not' для непідтримуваного типу
+            "is_placeholder": pl.Series(placeholder_values, dtype=pl.Boolean),
+        }
+    )
+    awards = (
+        eligible.join(placeholder_lookup, on="supplier_id", how="left")
+        .filter(~pl.col("is_placeholder"))
+        .drop("is_placeholder")
+        .sort(["buyer_id", "award_date"])
+    )
+    del eligible, placeholder_lookup
+
+    # buyer_id і cpv5 - спільне фізичне кодування tenders+awards (іменовані Categories, той самий фізичний
+    # код для того самого рядка в обох фреймах), щоб порівняння в гарячому циклі йшло по int, а не по
+    # рядках; supplier_id кодується окремо - лише як ключ словника, не порівнюється з tenders. Ім'я містить
+    # UUID виклику - інакше пусте/дефолтне ім'я означало б глобальний реєстр категорій (як deprecated
+    # StringCache), спільний і такий, що росте між незалежними викликами в одному процесі
+    call_id = uuid.uuid4().hex
+    buyer_categories = pl.Categories(name=f"concentration_buyer_{call_id}")
+    cpv5_categories = pl.Categories(name=f"concentration_cpv5_{call_id}")
+    tenders = tenders.with_columns(
+        pl.col("buyer_id")
+        .cast(pl.Categorical(buyer_categories))
+        .to_physical()
+        .fill_null(_NULL_CODE)
+        .alias("buyer_code"),
+        pl.col("cpv5").cast(pl.Categorical(cpv5_categories)).to_physical().fill_null(_NULL_CODE).alias("cpv5_code"),
+    )
+    awards = awards.with_columns(
+        pl.col("buyer_id").cast(pl.Categorical(buyer_categories)).to_physical().alias("buyer_code"),
+        pl.col("award_cpv5")
+        .cast(pl.Categorical(cpv5_categories))
+        .to_physical()
+        .fill_null(_NULL_CODE)
+        .alias("cpv5_code"),
+        pl.col("supplier_id").cast(pl.Categorical).to_physical().alias("supplier_code"),
+    )
+
+    tender_id = tenders.get_column("id")
+    tender_buyer = tenders.get_column("buyer_code").to_list()
+    tender_date_ord = tenders.get_column("regime_date").to_physical().to_list()
+    tender_cpv5 = tenders.get_column("cpv5_code").to_list()
+    del tenders
+
+    award_buyer = awards.get_column("buyer_code").to_list()
+    award_date_ord = awards.get_column("award_date").to_physical().to_list()
+    award_supplier = awards.get_column("supplier_code").to_list()
+    award_cpv5 = awards.get_column("cpv5_code").to_list()
+    award_value = awards.get_column("award_value_kop").to_list()
+    del awards
+
+    # Межі кожного buyer_id у вже відсортованому awards - один прохід, групи суцільні за побудовою
+    buyer_bounds: dict[int, tuple[int, int]] = {}
+    n_awards = len(award_buyer)
+    start = 0
+    for i in range(1, n_awards + 1):
+        if i == n_awards or award_buyer[i] != award_buyer[start]:
+            buyer_bounds[award_buyer[start]] = (start, i)
+            start = i
+
+    out_left_censored: list[bool] = []
+    out_hhi: list[float | None] = []
+    out_top_share: list[float | None] = []
+    out_top_share_cpv5: list[float | None] = []
+
+    active: dict[int, int] = {}
+    active_by_cpv5: dict[int, dict[int, int]] = {}
+    enter_idx = exit_idx = group_start = group_end = 0
+    # Сентінел, що ніколи не збігається з жодним фактичним кодом buyer_id - форсує ініціалізацію стану
+    # на першому рядку без спеціального case'а "перший буде завжди новою групою"
+    current_buyer = -1
+
+    for i in range(len(tender_buyer)):
+        buyer = tender_buyer[i]
+        if buyer != current_buyer:
+            current_buyer = buyer
+            active = {}
+            active_by_cpv5 = {}
+            group_start, group_end = buyer_bounds.get(buyer, (0, 0))
+            enter_idx = exit_idx = group_start
+
+        day = tender_date_ord[i]
+        if day is None:
+            # base не фільтрується по даті; без дати вікно не визначене, а own-award фільтр теж не спрацює
+            out_left_censored.append(False)
+            out_hhi.append(None)
+            out_top_share.append(None)
+            out_top_share_cpv5.append(None)
+            continue
+
+        floor_ord = day - window_days
+        while enter_idx < group_end and award_date_ord[enter_idx] < day:
+            supplier = award_supplier[enter_idx]
+            cpv5_of_award = award_cpv5[enter_idx]
+            value = award_value[enter_idx]
+            active[supplier] = active.get(supplier, 0) + value
+            if cpv5_of_award != _NULL_CODE:
+                sub = active_by_cpv5.setdefault(cpv5_of_award, {})
+                sub[supplier] = sub.get(supplier, 0) + value
+            enter_idx += 1
+
+        while exit_idx < enter_idx and award_date_ord[exit_idx] < floor_ord:
+            supplier = award_supplier[exit_idx]
+            cpv5_of_award = award_cpv5[exit_idx]
+            value = award_value[exit_idx]
+            # Видаляти ключ при сумі 0 небезпечно: award з award_value_kop=0 (легітимне значення,
+            # concentration.py:exclusions - "нуль відома сума, а не її відсутність") того самого
+            # постачальника, що ще лишається у вікні, дав би KeyError на власному виході. Ключ живе,
+            # доки сам buyer_id не зміниться (рядок active = {} вище) - обмежена пам'ять, не глобальна.
+            active[supplier] -= value
+            if cpv5_of_award != _NULL_CODE:
+                active_by_cpv5[cpv5_of_award][supplier] -= value
+            exit_idx += 1
+
+        left_censored = floor_ord < _CONCENTRATION_FLOOR_ORDINAL
+        out_left_censored.append(left_censored)
+        if left_censored:
+            out_hhi.append(None)
+            out_top_share.append(None)
+            out_top_share_cpv5.append(None)
+            continue
+
+        total = sum(active.values())
+        if total > 0:
+            out_hhi.append(herfindahl(active.values()))
+            out_top_share.append(max(active.values()) / total)
+        else:
+            out_hhi.append(None)
+            out_top_share.append(None)
+
+        cpv5_group = active_by_cpv5.get(tender_cpv5[i]) if tender_cpv5[i] != _NULL_CODE else None
+        if cpv5_group:
+            total_cpv5 = sum(cpv5_group.values())
+            out_top_share_cpv5.append(max(cpv5_group.values()) / total_cpv5 if total_cpv5 > 0 else None)
+        else:
+            out_top_share_cpv5.append(None)
+
+    return pl.DataFrame(
+        {
+            "tender_id": tender_id,
+            "left_censored": out_left_censored,
+            "buyer_hhi_window": out_hhi,
+            "top_supplier_share_window": out_top_share,
+            "top_supplier_share_cpv5_window": out_top_share_cpv5,
+        },
+        schema={
+            "tender_id": pl.String,
+            "left_censored": pl.Boolean,
+            "buyer_hhi_window": pl.Float64,
+            "top_supplier_share_window": pl.Float64,
+            "top_supplier_share_cpv5_window": pl.Float64,
+        },
+    )
 
 
 # Діагностика зсуву датування: той самий join, але на зрізі рядків із заповненим contract_date_signed.
@@ -498,11 +770,19 @@ COPY (
 
 
 def _dating_shift(
-    silver_path: Path, window_days: int, supplier_filter: str, regime_hhi: dict[str, float | None]
+    silver_path: Path, window_days: int, supplier_filter: str, concentration: pl.DataFrame
 ) -> dict[str, Any]:
     """Вимір зсуву regime_date-проксі проти справжньої дати підпису на зрізі рядків із заповненим contract_date_signed.
 
     На data/samples зріз малий (сотні рядків); репрезентативне число буде на першому повному прогоні.
+    Той самий equi-self-join по buyer_id, що переписаний у _concentration_sweep через O(n^2)-ризик на
+    повному масиві - тут поки лишається SQL-шляхом, бо focal (рядки із заповненим contract_date_signed)
+    склав ~0.2-0.3% від 12,9 млн рядків на попередньому вимірюванні. Якщо focal перестане бути малим
+    зрізом, це той самий клас блоу-апу пам'яті, і функцію доведеться переписати так само.
+
+    concentration (tender_id, buyer_hhi_window) приєднується join-ом до вузького focal-зрізу, а не
+    через Python dict на всі 12,9 млн рядків - той dict був би непотрібним повнорозмірним двійником
+    concentration заради вибірки в кілька тисяч рядків.
     """
     with TemporaryDirectory() as tmp_dir:
         stage_path = Path(tmp_dir) / "dating_shift.parquet"
@@ -512,12 +792,14 @@ def _dating_shift(
             .replace("__SUPPLIER_FILTER__", supplier_filter)
             .replace("__WINDOW__", str(int(window_days)))
         )
-        connection = duckdb.connect()
+        connection = _bounded_connection(tmp_dir)
         try:
             connection.execute(sql)
         finally:
             connection.close()
         frame = pl.read_parquet(stage_path)
+
+    frame = frame.join(concentration, on="tender_id", how="left")
 
     by_segment_cds: dict[str, dict[str, float | int | None]] = {}
     by_segment_pub: dict[str, dict[str, float | int | None]] = {}
@@ -531,11 +813,10 @@ def _dating_shift(
 
     regime_values: list[float] = []
     signed_values: list[float] = []
-    for tid, signed in zip(
-        frame.get_column("tender_id").to_list(), frame.get_column("hhi_signed").to_list(), strict=True
+    for regime, signed in zip(
+        frame.get_column("buyer_hhi_window").to_list(), frame.get_column("hhi_signed").to_list(), strict=True
     ):
-        regime = regime_hhi.get(tid)
-        if signed is not None and regime is not None:
+        if regime is not None and signed is not None:
             regime_values.append(float(regime))
             signed_values.append(float(signed))
 
@@ -587,13 +868,15 @@ def _correlation_or_marker(x: list[float], y: list[float], *, method: Literal["l
 
 def _temporal_features(
     silver: pl.DataFrame, floors: dict[date, str | None], blackout_months: set[tuple[int, int]]
-) -> tuple[dict[str, Any], int, int]:
+) -> tuple[pl.DataFrame, int, int]:
     """Часові й контрагентські ознаки одним викликом temporal.features() на повній історії набору.
 
     Рядок без regime_date у розрахунок не входить (ознаки лишаться NULL). contract_date_signed із роком
     поза 2022-2025 трактується як None: брудні стрічні дати Prozorro роздули б supplier_age_days і
     зсунули б first_seen (silver.py:34-38). blackout_months - місяці вікна deferred із довідника, які
-    домен виключає з бази медіани. Повертає (map за tender_id, к-сть таких дат, к-сть заповнених дат).
+    домен виключає з бази медіани. Повертає (pl.DataFrame(tender_id, december_weight, q4_weight,
+    days_to_award, supplier_age_days, is_cross_region), к-сть таких дат, к-сть заповнених дат) - dict
+    на 12,9 млн ключів тут був однією з п'яти паралельних структур без стелі росту пам'яті.
     """
     records: list[TemporalRecord] = []
     out_of_span = 0
@@ -621,7 +904,42 @@ def _temporal_features(
             )
         )
     features = temporal_features(records, blackout_months=blackout_months)
-    return {item.tender_id: item for item in features}, out_of_span, signed
+    del records
+
+    tender_ids: list[str] = []
+    december: list[float | None] = []
+    q4: list[float | None] = []
+    days_to_award: list[int | None] = []
+    supplier_age: list[int | None] = []
+    cross_region: list[int | None] = []
+    for item in features:
+        tender_ids.append(item.tender_id)
+        december.append(item.december_weight)
+        q4.append(item.q4_weight)
+        days_to_award.append(item.days_to_award)
+        supplier_age.append(item.supplier_age_days)
+        cross_region.append(None if item.is_cross_region is None else int(item.is_cross_region))
+    del features
+
+    temporal_df = pl.DataFrame(
+        {
+            "tender_id": tender_ids,
+            "december_weight": december,
+            "q4_weight": q4,
+            "days_to_award": days_to_award,
+            "supplier_age_days": supplier_age,
+            "is_cross_region": cross_region,
+        },
+        schema={
+            "tender_id": pl.String,
+            "december_weight": pl.Float64,
+            "q4_weight": pl.Float64,
+            "days_to_award": pl.Float64,
+            "supplier_age_days": pl.Float64,
+            "is_cross_region": pl.Int8,
+        },
+    )
+    return temporal_df, out_of_span, signed
 
 
 def _deferred_calendar_months(rows: Sequence[ThresholdRow]) -> set[tuple[int, int]]:
@@ -652,9 +970,14 @@ def _months_between(start: date, end: date) -> set[tuple[int, int]]:
 
 
 def _post_scaling_medians(
-    train_input: list[dict[str, float | None]], params: RobustScalerParams
+    train_input: Iterable[Mapping[str, float | None]], params: RobustScalerParams
 ) -> dict[str, float | None]:
-    """Медіани ознак навчального вікна після застосування scaler; контроль коректності (мають бути ~0)."""
+    """Медіани ознак навчального вікна після застосування scaler; контроль коректності (мають бути ~0).
+
+    Iterable, не list: викликається на .iter_rows(named=True) навчального вікна, яке на повному масиві
+    покриває ~80% рядків - матеріалізований список тут повторив би саме той dict-per-row антипатерн,
+    який build_ind_tender прибирає.
+    """
     collected: dict[str, list[float]] = {name: [] for name in params.feature_names}
     for row in train_input:
         for name, value in apply_robust_scaler(row, params).items():
@@ -697,6 +1020,30 @@ def _supplier_filter_sql(literals: frozenset[str], patterns: tuple[str, ...]) ->
     return "(" + " AND ".join(conditions) + ")"
 
 
+def _check_scaler_version_early(path: Path, lazy_silver: pl.LazyFrame, train_start: date, train_end: date) -> None:
+    """Дешева передперевірка конфлікту версії скейлера - до важких обчислень, а не після.
+
+    n_fit_rows наявного файлу версії звіряється з кількістю рядків навчального вікна, порахованою
+    ліниво по silver (той самий фільтр regime_date, що дає train_selection нижче) - секунди, не хвилини.
+    Розбіжність тут означає, що прогін майже напевно впаде на _write_scaler наприкінці (інший обсяг
+    даних під тією самою версією), тож немає сенсу спершу рахувати важкі ознаки. Збіг n_fit_rows не
+    гарантує збігу самого вмісту (інші параметри могли дати ті самі центри/масштаби на інших рядках,
+    або навпаки) - точну відповідність усе одно перевіряє _write_scaler по факту готових чисел.
+    """
+    if not path.exists():
+        return
+    existing = robust_scaler_from_dict(json.loads(path.read_text(encoding="utf-8")))
+    train_row_count = int(
+        lazy_silver.filter(pl.col("regime_date").is_between(train_start, train_end)).select(pl.len()).collect().item()
+    )
+    if existing.n_fit_rows != train_row_count:
+        raise IngestError(
+            f"Indicators: {path.name} уже існує для версії '{existing.version}' з n_fit_rows="
+            f"{existing.n_fit_rows}, а поточне навчальне вікно дає {train_row_count} рядків - "
+            "підніми SCALER_VERSION (файл версії незмінний)"
+        )
+
+
 def _write_scaler(path: Path, params: RobustScalerParams) -> None:
     """models/scaler_<version>.json - контракт нормалізації SCR-1; версія в імені файлу незмінна.
 
@@ -731,6 +1078,32 @@ def _hash_code(code: str, pepper: str) -> str:
 def _sql_quote(value: str) -> str:
     """Екранує одинарну лапку для вставки в рядковий літерал DuckDB."""
     return value.replace("'", "''")
+
+
+_DUCKDB_MEMORY_LIMIT: Final = "1GB"
+
+
+def _bounded_connection(tmp_dir: str) -> duckdb.DuckDBPyConnection:
+    """З'єднання DuckDB з явним лімітом пам'яті й каталогом скиду на диск для self-join'ів по silver.
+
+    Дефолтне `duckdb.connect()` бере ~80% ОЗУ як memory_limit і на self-join `indicators_concentration.sql`
+    (буфер по buyer_id у вікні 365 днів на повних 12,9 млн рядків silver) вичерпує машину повністю ще до
+    власного ліміту DuckDB - процес гине від ОС, а не від контрольованої помилки бібліотеки. Явний ліміт
+    нижче фізичної пам'яті разом із temp_directory змушує DuckDB скидати проміжний хеш на диск замість
+    росту в пам'яті без стелі. DuckDB вбудований (in-process), тож його пам'ять додається до RSS того
+    самого процеса Python, що вже тримає splitting_df/concentration - 12GB був виміряний без урахування
+    цього: ізольований прогін _dating_shift на реальному silver_path (isolate_dating_shift.py, поза
+    репозиторієм) показав пік 4,4 ГБ за необмеженого ліміту, тоді як build_ind_tender на той момент уже
+    тримає ~5,6 ГБ (концентрація + фрагментація алокатора після 10-хвилинного Python-циклу
+    _concentration_sweep) - разом це двічі штовхнуло повний прогін за захисну стелю ватчдога 7 ГБ (з 12GB
+    і з проміжним 2GB). 1GB на тому самому ізольованому прогоні дає пік 1,1 ГБ (тривалість 38 с проти
+    4,1 с без ліміту - прийнятна ціна для одноразового пакетного кроку, що й так займає ~10 хв на
+    _concentration_sweep) і лишає реальний запас над тим, що вже живе в процесі.
+    """
+    connection = duckdb.connect()
+    connection.execute(f"SET memory_limit='{_DUCKDB_MEMORY_LIMIT}'")
+    connection.execute(f"SET temp_directory='{_as_literal(Path(tmp_dir))}'")
+    return connection
 
 
 def _as_literal(path: Path) -> str:
