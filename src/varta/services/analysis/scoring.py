@@ -551,6 +551,45 @@ class ScoringReport:
         }
 
 
+def _build_scores_frame(
+    test_population: pl.DataFrame,
+    test_scaled: npt.NDArray[np.float64],
+    feature_names: Sequence[str],
+    signed_weights: Mapping[str, float],
+    weighted_scores: npt.NDArray[np.float64],
+    forest_scores: npt.NDArray[np.float64],
+    gbm_scores: npt.NDArray[np.float64],
+) -> pl.DataFrame:
+    """Порядковий зріз скорингу тестової популяції для gold/scores.parquet: бал кожної моделі й розкладка ваг.
+
+    score_final несе лише зважений індекс: три моделі - порівнювані альтернативи, а не ансамбль,
+    тож усереднення знищило б саме порівняння. Бали лісу й GBM лишаються окремими колонками.
+    """
+    weights = [float(signed_weights[name]) for name in feature_names]
+    # Розкладка в тому ж форматі, що й JSONB fact_tender.indicators: сума contribution дорівнює score_final,
+    # бо WeightedIndexScorer.score() - та сама зважена сума тих самих колонок
+    indicators = [
+        json.dumps(
+            {
+                name: {"value": value, "weight": weight, "contribution": value * weight}
+                for name, weight, value in zip(feature_names, weights, row, strict=True)
+            },
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        for row in test_scaled.tolist()
+    ]
+    return pl.DataFrame(
+        [
+            test_population.get_column("tender_id"),
+            pl.Series("score_final", weighted_scores, dtype=pl.Float64),
+            pl.Series("score_isolation", forest_scores, dtype=pl.Float64),
+            pl.Series("score_gbm", gbm_scores, dtype=pl.Float64),
+            pl.Series("indicators", indicators, dtype=pl.String),
+        ]
+    )
+
+
 def compute_scoring(
     indicators_path: Path,
     silver_path: Path,
@@ -562,6 +601,7 @@ def compute_scoring(
     train_end: date,
     test_year: int,
     random_state: int,
+    scores_output_path: Path | None = None,
 ) -> ScoringReport:
     """ind_tender + мітка ДАСУ -> WeightedIndexScorer, IsolationForestScorer, GBMScorer на out-of-time спліті."""
     inputs = {
@@ -716,6 +756,17 @@ def compute_scoring(
             "hyperparameter_search": search,
         },
     )
+
+    if scores_output_path is not None:
+        _build_scores_frame(
+            test_population,
+            test_scaled,
+            feature_names,
+            signed_weights,
+            weighted_scores,
+            forest_scores,
+            gbm_scores_on_population,
+        ).write_parquet(scores_output_path)
 
     return ScoringReport(
         weights_version=weights_version,

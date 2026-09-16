@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from varta.core.exceptions import SchemaError
-from varta.domain.identifiers import IdentifierClassifier, IdentifierForm, ValidationRule
+from varta.domain.identifiers import IdentifierClassifier, IdentifierForm, ValidationRule, should_mask_supplier_name
 
 _VALIDATION_CSV = Path(__file__).parents[3] / "data" / "external" / "edrpou_validation.csv"
 
@@ -274,6 +274,70 @@ def test_init_when_checksum_token_unexpected_then_schema_error() -> None:
 
     with pytest.raises(SchemaError):
         IdentifierClassifier(rules)
+
+
+# ── предикат маскування назви постачальника (CORE-8) ────────────────────────
+
+
+def test_should_mask_supplier_name_when_code_is_ten_digit_rnokpp_then_true(classifier: IdentifierClassifier) -> None:
+    code = "1234567890"
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is True
+
+
+def test_should_mask_supplier_name_when_code_is_valid_legal_entity_then_false(classifier: IdentifierClassifier) -> None:
+    code = "32855961"  # контрольна сума сходиться - юрособа, назва не маскується
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is False
+
+
+def test_should_mask_supplier_name_when_eight_digit_checksum_fails_then_false(classifier: IdentifierClassifier) -> None:
+    # Контрольна сума тут навмисно не перевіряється (узгоджено з silver._with_pii): форма LEGAL_ENTITY
+    # визначається чистою структурою рядка (8 цифр), провал контрольної суми на неї не впливає.
+    code = "10000009"  # вісім цифр, контрольна сума не сходиться, але форма лишається LEGAL_ENTITY
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is False
+
+
+def test_should_mask_supplier_name_when_code_is_none_then_false(classifier: IdentifierClassifier) -> None:
+    code = None
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is False
+
+
+def test_should_mask_supplier_name_when_code_is_empty_then_false(classifier: IdentifierClassifier) -> None:
+    code = ""
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is False
+
+
+def test_should_mask_supplier_name_when_code_is_passport_then_true(classifier: IdentifierClassifier) -> None:
+    # Паспорт замість РНОКПП (VER-3) - фізособа за формою коду, тож назва організації є ПІБ
+    code = "123456789"
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is True
+
+
+def test_should_mask_supplier_name_when_code_is_foreign_scheme_then_true(classifier: IdentifierClassifier) -> None:
+    # Іноземна схема ("GB-COH ...") не підтверджена формою LEGAL_ENTITY (OTHER за класифікатором) -
+    # silver._with_pii хешує такий supplier_id так само, gold маскує ім'я узгоджено з нею.
+    code = "GB-COH 26522204"
+
+    result = should_mask_supplier_name(code, classifier)
+
+    assert result is True
 
 
 # ── звірка з довідником ─────────────────────────────────────────────────────

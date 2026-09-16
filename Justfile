@@ -122,10 +122,13 @@ indicators:
 score:
     uv run varta etl score
 
+gold:
+    uv run varta etl gold
+
 load:
     uv run varta etl load
 
-all: bronze silver indicators score load metrics figures tables
+all: bronze silver indicators score gold load metrics figures tables
 
 # ── Аналіз і артефакти дисертації ───────────────────────────────────────────
 profile:

@@ -5,6 +5,7 @@ import polars as pl
 import pytest
 
 from varta.core.exceptions import SchemaError
+from varta.domain.identifiers import MASKED_SUPPLIER_NAME
 from varta.services.etl.bronze import BRONZE_SCHEMA
 from varta.services.etl.contracts import (
     BRONZE_CONTRACT,
@@ -446,6 +447,8 @@ _VALID_MART_TENDER: dict[str, object] = {
     "cpv4": "0913",
     "cpv5": "09134",
     "enriched": True,
+    "supplier_name": "ТОВ «Приклад»",
+    "supplier_name_masked": False,
     "score_final": None,
     "indicators": "{}",
     "tender_value": Decimal("5000000.00"),
@@ -466,6 +469,8 @@ _MART_TENDER_OVERRIDES: dict[str, pl.DataType | type[pl.DataType]] = {
     "cpv4": pl.String,
     "cpv5": pl.String,
     "enriched": pl.Boolean,
+    "supplier_name": pl.String,
+    "supplier_name_masked": pl.Boolean,
     "score_final": pl.Float64,
     "indicators": pl.String,
     "tender_value": pl.Decimal(18, 2),
@@ -533,6 +538,57 @@ def test_gold_contract_when_disclosure_outside_allowed_then_schema_error() -> No
 
     # Act / Assert
     with pytest.raises(SchemaError, match="disclosure"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_masked_flag_set_and_name_not_replaced_then_schema_error() -> None:
+    # Arrange: предикат маскування спрацював за вихідним 10-значним кодом, але ПІБ лишився у вітрині
+    frame = _mart_tender_frame(supplier_name_masked=True, supplier_name="Іваненко Іван Іванович")
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="supplier_name"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_masked_flag_set_and_name_replaced_then_no_violations() -> None:
+    # Arrange: та сама пара рядків із застосованою заміною
+    frame = _mart_tender_frame(supplier_name_masked=True, supplier_name=MASKED_SUPPLIER_NAME)
+
+    # Act
+    report = validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_gold_contract_when_masked_flag_unset_then_any_supplier_name_allowed() -> None:
+    # Arrange: 8-значний ЄДРПОУ з чинною контрольною сумою - правило маскування на рядок не діє
+    frame = _mart_tender_frame(supplier_name_masked=False, supplier_name="ФОП Іваненко І. І.")
+
+    # Act
+    report = validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_gold_contract_when_masked_flag_set_and_name_null_then_allowed() -> None:
+    # Arrange: довідник імен не має запису - порожнє значення ПІБ не розкриває, замінювати нічого
+    frame = _mart_tender_frame(supplier_name_masked=True, supplier_name=None)
+
+    # Act
+    report = validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+    # Assert
+    assert report.violations == ()
+
+
+def test_gold_contract_when_masked_flag_null_then_schema_error() -> None:
+    # Arrange: невідомий стан маскування означає непораховану гілку в gold.py, а не «не маскували»
+    frame = _mart_tender_frame(supplier_name_masked=None)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="supplier_name_masked"):
         validate_layer(GOLD_CONTRACT["mart_tender"], frame)
 
 

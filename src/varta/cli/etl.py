@@ -22,6 +22,7 @@ from varta.services.etl.contracts import (
     LayerContract,
     validate_layer,
 )
+from varta.services.etl.gold import GoldReport, build_gold
 from varta.services.etl.indicators import IndicatorsReport, build_ind_tender
 from varta.services.etl.silver import SilverReport, build_silver
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
@@ -35,6 +36,7 @@ _GOLD_FILES: Final[dict[str, str]] = {
 }
 _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 _SILVER_SQL: Final = _REPO_ROOT / "sql" / "silver_tenders.sql"
+_MART_TENDER_SQL: Final = _REPO_ROOT / "sql" / "mart_tender.sql"
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
 _CONCENTRATION_SQL: Final = _REPO_ROOT / "sql" / "indicators_concentration.sql"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
@@ -461,8 +463,9 @@ def _score(
     train_end: date,
     test_year: int,
     random_state: int,
+    scores_output_path: Path,
 ) -> ScoringReport:
-    """Крок конвеєра: ind_tender + мітка ДАСУ -> WeightedIndex/IsolationForest/GBM на out-of-time спліті."""
+    """Крок конвеєра: WeightedIndex/IsolationForest/GBM на out-of-time спліті; пише gold/scores.parquet."""
     return compute_scoring(
         indicators_path,
         silver_path,
@@ -473,6 +476,7 @@ def _score(
         train_end=train_end,
         test_year=test_year,
         random_state=random_state,
+        scores_output_path=scores_output_path,
     )
 
 
@@ -495,6 +499,8 @@ def score(ctx: typer.Context) -> None:
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
+    scores_output_path = _gold_dir(settings) / "scores.parquet"
+
     try:
         report = _score(
             indicators_path,
@@ -506,6 +512,7 @@ def score(ctx: typer.Context) -> None:
             settings.pipeline.pipeline_train_end,
             settings.pipeline.pipeline_test_year,
             settings.pipeline.pipeline_seed,
+            scores_output_path,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
@@ -522,6 +529,73 @@ def score(ctx: typer.Context) -> None:
         f"join-невідповідностей {report.join_mismatches}; "
         f"GBM AUC {auc if auc is not None else 'н/д'}, навчання на {gbm.n_train_rows} промоніторених рядках. "
         f"Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("gold")
+def _gold(
+    silver_path: Path,
+    bronze_path: Path,
+    scores_path: Path,
+    census_path: Path,
+    api_tenders_path: Path,
+    external_dir: Path,
+    out_dir: Path,
+    sql_path: Path,
+) -> GoldReport:
+    """Крок конвеєра: silver + scores + перепис + довідники імен -> gold/mart_tender.parquet."""
+    return build_gold(
+        silver_path, bronze_path, scores_path, census_path, api_tenders_path, external_dir, out_dir, sql_path
+    )
+
+
+@app.command()
+def gold(
+    ctx: typer.Context,
+    plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+) -> None:
+    """silver + scores -> gold/mart_tender.parquet (+ довідники імен dim_buyer_name/dim_supplier_name)."""
+    settings: Settings = ctx.obj
+    silver_path = _layer_path(settings, "silver")
+    bronze_path = settings.paths.bronze_dir / "tenders.parquet"
+    scores_path = _gold_dir(settings) / "scores.parquet"
+    census_path = settings.paths.bronze_dir / "census" / "feed_census.parquet"
+    api_tenders_path = settings.paths.bronze_dir / "api" / plan / "tenders.parquet"
+    external_dir = settings.paths.data_dir / "external"
+    out_dir = _gold_dir(settings)
+    metrics_path = settings.paths.reports_dir / "metrics" / "gold.json"
+
+    missing = [
+        str(path)
+        for path in (silver_path, bronze_path, scores_path, census_path, api_tenders_path, _MART_TENDER_SQL)
+        if not path.exists()
+    ]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        report = _gold(
+            silver_path,
+            bronze_path,
+            scores_path,
+            census_path,
+            api_tenders_path,
+            external_dir,
+            out_dir,
+            _MART_TENDER_SQL,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+
+    typer.echo(
+        f"Gold: {report.total_rows} рядків mart_tender, без скорингу {report.unscored_rows} "
+        f"({report.unscored_share:.1%}), замасковано імен {report.masked_supplier_names}. Метрики у {metrics_path}"
     )
 
 
@@ -573,7 +647,13 @@ def load(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
+    load_metrics_path = settings.paths.reports_dir / "metrics" / "load.json"
+    load_metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with load_metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+
     typer.echo(
         f"Load: fact_tender {report.fact_tender_rows} рядків, dim_cpv {report.dim_cpv_rows} рядків, "
-        f"dim_region {report.dim_region_rows} рядків"
+        f"dim_region {report.dim_region_rows} рядків за {report.total_duration_s:.1f} с "
+        f"({report.rows_per_second:.0f} рядків/с). Метрики у {load_metrics_path}"
     )

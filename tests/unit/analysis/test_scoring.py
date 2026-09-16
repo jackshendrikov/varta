@@ -19,11 +19,13 @@ from varta.domain.features import (
     robust_scaler_to_dict,
 )
 from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS
+from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.services.analysis import scoring as scoring_module
 from varta.services.analysis.scoring import (
     _average_precision,
     _binary_labels,
     _bootstrap_auc_ci,
+    _build_scores_frame,
     _impute_and_scale,
     _monotone_constraints,
     _scale_pos_weight,
@@ -1286,6 +1288,171 @@ def test_compute_scoring_when_metrics_serialised_then_carry_config_version_and_g
     # в журналі занижені на порядки
     assert gbm["hyperparameter_search"]["duration_s"] > 0.0
     assert json.dumps(metrics)  # звіт має лишатися серіалізовним
+
+
+# ── per-tender зріз скорингу -> gold/scores.parquet (CORE-8) ─────────────────
+
+_SCORES_COLUMNS: list[str] = ["tender_id", "score_final", "score_isolation", "score_gbm", "indicators"]
+# Порядок ознак навмисно неалфавітний: ключі indicators мають виходити відсортованими незалежно від нього
+_SCORES_FEATURES: tuple[str, ...] = ("series_length", "distance_to_salient_threshold")
+_SCORES_WEIGHTS: dict[str, float] = {"series_length": 0.4, "distance_to_salient_threshold": -0.6}
+
+
+def _two_row_scores(scaled: npt.NDArray[np.float64], weights: dict[str, float] = _SCORES_WEIGHTS) -> pl.DataFrame:
+    """Зріз скорингу двох рядків: бал індексу рахує доменний скорер, бали лісу й GBM - фіксовані числа."""
+    population = pl.DataFrame({"tender_id": ["t1", "t2"]})
+    weighted = WeightedIndexScorer(_SCORES_FEATURES, weights).fit(scaled).score(scaled)
+    return _build_scores_frame(
+        population,
+        scaled,
+        _SCORES_FEATURES,
+        weights,
+        weighted,
+        np.array([-0.12, 0.07], dtype=np.float64),
+        np.array([0.31, 0.62], dtype=np.float64),
+    )
+
+
+def test_build_scores_frame_when_weights_and_scaled_values_known_then_scores_match_hand_computed_sum() -> None:
+    # Arrange: ваги 0,4 (series_length) і -0,6 (distance). Рядок 1: 2,0*0,4 + 0,5*(-0,6) = 0,8 - 0,3 = 0,5;
+    # рядок 2: 3,0*0,4 + (-1,0)*(-0,6) = 1,2 + 0,6 = 1,8
+    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+
+    frame = _two_row_scores(scaled)
+
+    assert frame.columns == _SCORES_COLUMNS
+    assert frame.get_column("tender_id").to_list() == ["t1", "t2"]
+    assert frame.get_column("score_final").to_list() == pytest.approx([0.5, 1.8])
+    # бали двох інших моделей ідуть окремими колонками і в score_final не змішуються
+    assert frame.get_column("score_isolation").to_list() == pytest.approx([-0.12, 0.07])
+    assert frame.get_column("score_gbm").to_list() == pytest.approx([0.31, 0.62])
+    assert frame.schema["indicators"] == pl.String
+    assert frame.schema["score_final"] == pl.Float64
+
+
+def test_build_scores_frame_when_row_decomposed_then_indicators_hold_value_weight_and_contribution() -> None:
+    # Arrange: той самий перший рядок - розкладка має містити обидві ознаки з ключами у алфавітному порядку
+    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+
+    frame = _two_row_scores(scaled)
+
+    first: dict[str, dict[str, float]] = json.loads(frame.get_column("indicators")[0])
+    assert list(first) == ["distance_to_salient_threshold", "series_length"]
+    assert first["series_length"] == pytest.approx({"value": 2.0, "weight": 0.4, "contribution": 0.8})
+    assert first["distance_to_salient_threshold"] == pytest.approx({"value": 0.5, "weight": -0.6, "contribution": -0.3})
+
+
+def test_build_scores_frame_when_contributions_summed_then_equal_score_final() -> None:
+    # Arrange: інваріант контракту indicators - сума внесків має відтворювати бал, інакше розкладка
+    # у вітрині пояснює не той бал, який показано користувачеві
+    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+
+    frame = _two_row_scores(scaled)
+
+    for row_indicators, score in zip(
+        frame.get_column("indicators").to_list(), frame.get_column("score_final").to_list(), strict=True
+    ):
+        parsed: dict[str, dict[str, float]] = json.loads(row_indicators)
+        assert abs(sum(item["contribution"] for item in parsed.values()) - score) < 1e-9
+
+
+def test_build_scores_frame_when_feature_weight_is_zero_then_contribution_zero_and_feature_kept() -> None:
+    # Arrange: нульова вага не виключає ознаку з розкладки - інакше склад JSON залежав би від довідника ваг
+    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+    weights = {"series_length": 0.0, "distance_to_salient_threshold": -0.6}
+
+    frame = _two_row_scores(scaled, weights)
+
+    first: dict[str, dict[str, float]] = json.loads(frame.get_column("indicators")[0])
+    assert set(first) == {"series_length", "distance_to_salient_threshold"}
+    assert first["series_length"] == pytest.approx({"value": 2.0, "weight": 0.0, "contribution": 0.0})
+    assert frame.get_column("score_final").to_list() == pytest.approx([-0.3, 0.6])
+
+
+def _seed_two_test_rows(paths: dict[str, Path]) -> None:
+    """Дві неконкурентні процедури тестового року й дві навчальні - мінімум для фіту всіх трьох моделей."""
+    _write_indicators(
+        paths["indicators"],
+        [
+            _indicator_row("train1", distance_to_salient_threshold=0.1),
+            _indicator_row("train2", distance_to_salient_threshold=0.9),
+            _indicator_row("test1", distance_to_salient_threshold=0.2),
+            _indicator_row("test2", distance_to_salient_threshold=0.8),
+        ],
+    )
+    _write_silver(
+        paths["silver"],
+        [
+            {"id": "train1", "segment": "A", "regime_date": date(2023, 5, 1)},
+            {"id": "train2", "segment": "A", "regime_date": date(2023, 6, 1)},
+            {"id": "test1", "segment": "A", "regime_date": date(2025, 3, 1)},
+            {"id": "test2", "segment": "A", "regime_date": date(2025, 4, 1)},
+        ],
+    )
+    _write_monitoring(
+        paths["monitoring"],
+        [
+            {"monitoring_id": "m1", "tender_id": "train1", "status": "addressed"},
+            {"monitoring_id": "m2", "tender_id": "train2", "status": "declined"},
+        ],
+    )
+
+
+def test_compute_scoring_when_scores_output_path_given_then_parquet_holds_row_per_test_tender(tmp_path: Path) -> None:
+    # Arrange: скорується лише неконкурентна популяція тестового року - два рядки з чотирьох
+    paths = _seed(tmp_path)
+    _seed_two_test_rows(paths)
+    scores_path = tmp_path / "gold" / "scores.parquet"
+
+    report = compute_scoring(
+        paths["indicators"],
+        paths["silver"],
+        paths["monitoring"],
+        _REAL_WEIGHTS_CSV,
+        paths["scaler"],
+        train_start=_TRAIN_START,
+        train_end=_TRAIN_END,
+        test_year=_TEST_YEAR,
+        random_state=42,
+        scores_output_path=scores_path,
+    )
+
+    frame = pl.read_parquet(scores_path)
+    assert frame.columns == _SCORES_COLUMNS
+    assert frame.height == report.noncompetitive_test_population == 2
+    assert sorted(frame.get_column("tender_id").to_list()) == ["test1", "test2"]
+    # score_final - бал зваженого індексу, ансамблювання з рештою моделей не робиться
+    assert sorted(frame.get_column("score_final").to_list()) == pytest.approx(
+        [report.models["weighted_index"].score_min, report.models["weighted_index"].score_max]
+    )
+    for row_indicators, score in zip(
+        frame.get_column("indicators").to_list(), frame.get_column("score_final").to_list(), strict=True
+    ):
+        parsed: dict[str, dict[str, float]] = json.loads(row_indicators)
+        assert set(parsed) == set(_FEATURE_NAMES)
+        assert abs(sum(item["contribution"] for item in parsed.values()) - score) < 1e-9
+
+
+def test_compute_scoring_when_scores_output_path_absent_then_nothing_written(tmp_path: Path) -> None:
+    # Arrange: за замовчуванням крок лишається суто аналітичним - файл per-tender балів не з'являється
+    paths = _seed(tmp_path)
+    _seed_two_test_rows(paths)
+
+    report = compute_scoring(
+        paths["indicators"],
+        paths["silver"],
+        paths["monitoring"],
+        _REAL_WEIGHTS_CSV,
+        paths["scaler"],
+        train_start=_TRAIN_START,
+        train_end=_TRAIN_END,
+        test_year=_TEST_YEAR,
+        random_state=42,
+    )
+
+    assert not (tmp_path / "gold" / "scores.parquet").exists()
+    assert list((tmp_path / "gold").glob("*.parquet")) == [paths["indicators"]]
+    assert set(report.models) == {"weighted_index", "isolation_forest", "gbm"}
 
 
 def test_compute_scoring_when_input_file_missing_then_ingest_error(tmp_path: Path) -> None:

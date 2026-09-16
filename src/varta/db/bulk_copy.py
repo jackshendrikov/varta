@@ -1,4 +1,5 @@
 import json
+import time
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -108,11 +109,39 @@ _DIM_REGION_FILE: Final = "dim_region.parquet"
 
 @dataclass(slots=True, frozen=True)
 class BulkCopyReport:
-    """Підсумок завантаження gold -> Postgres: кількість завантажених рядків по таблицях."""
+    """Підсумок завантаження gold -> Postgres: рядки по таблицях, час COPY/індексів/ANALYZE окремо (CORE-8)."""
 
     fact_tender_rows: int
     dim_cpv_rows: int
     dim_region_rows: int
+    fact_tender_copy_duration_s: float
+    copy_duration_s: float
+    index_duration_s: float
+    analyze_duration_s: float
+    total_duration_s: float
+
+    @property
+    def rows_per_second(self) -> float:
+        """COPY-пропускна здатність: рядки fact_tender за секунду ЛИШЕ його власного COPY.
+
+        Не copy_duration_s (той рахує ще й TRUNCATE трьох таблиць і COPY dim_cpv/dim_region) -
+        для мільйонів рядків fact_tender ця різниця мала, але робити її неточною тут нема сенсу.
+        """
+        return self.fact_tender_rows / self.fact_tender_copy_duration_s if self.fact_tender_copy_duration_s > 0 else 0.0
+
+    def as_metrics(self) -> dict[str, Any]:
+        """Метрики у форматі reports/metrics/load.json."""
+        return {
+            "fact_tender_rows": self.fact_tender_rows,
+            "dim_cpv_rows": self.dim_cpv_rows,
+            "dim_region_rows": self.dim_region_rows,
+            "fact_tender_copy_duration_s": self.fact_tender_copy_duration_s,
+            "copy_duration_s": self.copy_duration_s,
+            "index_duration_s": self.index_duration_s,
+            "analyze_duration_s": self.analyze_duration_s,
+            "total_duration_s": self.total_duration_s,
+            "rows_per_second": self.rows_per_second,
+        }
 
 
 def build_conninfo(db: DbSettings) -> str:
@@ -132,35 +161,59 @@ def bulk_copy_gold(conninfo: str, gold_dir: Path, alembic_cfg: Config, *, batch_
     Контракт перевіряється тут незалежно від виклику `varta etl contracts --layer gold` -
     функція має бути безпечною й для прямого виклику (тести, майбутні виклики поза CLI).
     """
-    fact_tender = _validated_frame("mart_tender", gold_dir / _MART_TENDER_FILE)
+    # fact_tender (12,9М рядків) не тримається у пам'яті цілим на час COPY - лише на час перевірки
+    # контракту (унікальність tender_id - глобальна властивість, без повного проходу не перевірити),
+    # фрейм звільняється одразу після validate_layer. dim_cpv/dim_region - тривіального розміру,
+    # тримати їх у пам'яті цілими безпечно.
+    mart_path = gold_dir / _MART_TENDER_FILE
+    _validate_frame("mart_tender", mart_path)
     dim_cpv = _validated_frame("dim_cpv", gold_dir / _DIM_CPV_FILE)
     dim_region = _validated_frame("dim_region", gold_dir / _DIM_REGION_FILE)
 
+    started = time.perf_counter()
     try:
         with psycopg.connect(conninfo) as conn:
             conn.execute("TRUNCATE fact_tender, dim_cpv, dim_region")
-            _copy_dataframe(
-                conn, "fact_tender", _FACT_TENDER_COLUMNS, _FACT_TENDER_TYPES, fact_tender, batch_size=batch_size
+            fact_tender_started = time.perf_counter()
+            fact_tender_rows = _copy_parquet_streaming(
+                conn, "fact_tender", _FACT_TENDER_COLUMNS, _FACT_TENDER_TYPES, mart_path, batch_size=batch_size
             )
+            fact_tender_copy_duration_s = time.perf_counter() - fact_tender_started
             _copy_dataframe(conn, "dim_cpv", _DIM_CPV_COLUMNS, _DIM_CPV_TYPES, dim_cpv, batch_size=batch_size)
             _copy_dataframe(
                 conn, "dim_region", _DIM_REGION_COLUMNS, _DIM_REGION_TYPES, dim_region, batch_size=batch_size
             )
+        copy_duration_s = time.perf_counter() - started
 
-        # DDL міграції - окреме з'єднання Alembic; upgrade до вже застосованої ревізії є no-op,
-        # тому повторний виклик bulk_copy_gold лишається ідемпотентним.
+        # DDL міграції - окреме з'єднання Alembic. upgrade до вже застосованої ревізії - no-op
+        # (звідси й ідемпотентність повторного виклику bulk_copy_gold): у штатному порядку
+        # (just migrate -> just load) індекси 0002 уже існують до COPY, і index_duration_s тут
+        # близький до нуля - реальний час їхньої побудови відбувся раніше, під час just migrate,
+        # а не в цьому прогоні. Ненульовим це число стає лише коли bulk_copy_gold - перший виклик
+        # на щойно мігрованій до 0001 (без індексів) базі.
+        index_started = time.perf_counter()
         command.upgrade(alembic_cfg, "0002")
+        index_duration_s = time.perf_counter() - index_started
 
+        analyze_started = time.perf_counter()
         with psycopg.connect(conninfo, autocommit=True) as conn:
             conn.execute("ANALYZE fact_tender")
             conn.execute("ANALYZE dim_cpv")
             conn.execute("ANALYZE dim_region")
+        analyze_duration_s = time.perf_counter() - analyze_started
     except _DB_ERRORS as exc:
         # Сирі psycopg/SQLAlchemy/Alembic винятки назовні не йдуть (CLAUDE.md §4) - CLI ловить лише VartaError
         raise PipelineError(f"Завантаження gold у Postgres не вдалося: {_brief(exc)}") from exc
 
     return BulkCopyReport(
-        fact_tender_rows=fact_tender.height, dim_cpv_rows=dim_cpv.height, dim_region_rows=dim_region.height
+        fact_tender_rows=fact_tender_rows,
+        dim_cpv_rows=dim_cpv.height,
+        dim_region_rows=dim_region.height,
+        fact_tender_copy_duration_s=fact_tender_copy_duration_s,
+        copy_duration_s=copy_duration_s,
+        index_duration_s=index_duration_s,
+        analyze_duration_s=analyze_duration_s,
+        total_duration_s=copy_duration_s + index_duration_s + analyze_duration_s,
     )
 
 
@@ -169,6 +222,42 @@ def _validated_frame(name: str, path: Path) -> pl.DataFrame:
     frame = pl.scan_parquet(path).collect()
     validate_layer(GOLD_CONTRACT[name], frame)
     return frame
+
+
+def _validate_frame(name: str, path: Path) -> None:
+    """Те саме, що _validated_frame, але не повертає фрейм - викликач не тримає велику таблицю в пам'яті."""
+    _validated_frame(name, path)
+
+
+def _copy_parquet_streaming(
+    conn: psycopg.Connection[Any],
+    table: str,
+    columns: tuple[str, ...],
+    pg_types: tuple[str, ...],
+    path: Path,
+    *,
+    batch_size: int,
+) -> int:
+    """COPY напряму з Parquet батчами зі стрімінгом з диска - для fact_tender (мільйони рядків),
+
+    де тримати весь файл в оперативній пам'яті одночасно з COPY неможливо на обмеженій RAM. Кожен
+    зріз читається окремим `.slice().collect()` і звільняється одразу після запису в COPY-потік.
+    """
+    column_list = ", ".join(columns)
+    lazy = pl.scan_parquet(path).select(list(columns))
+    total_rows = 0
+    with conn.cursor() as cur, cur.copy(f"COPY {table} ({column_list}) FROM STDIN (FORMAT BINARY)") as copy:
+        copy.set_types(pg_types)
+        offset = 0
+        while True:
+            batch = lazy.slice(offset, batch_size).collect()
+            if batch.height == 0:
+                break
+            for row in batch.iter_rows():
+                copy.write_row(_adapt_row(columns, row))
+            total_rows += batch.height
+            offset += batch_size
+    return total_rows
 
 
 def _copy_dataframe(

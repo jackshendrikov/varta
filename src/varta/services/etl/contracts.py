@@ -4,6 +4,7 @@ from typing import Any, Final
 import polars as pl
 
 from varta.core.exceptions import SchemaError
+from varta.domain.identifiers import MASKED_SUPPLIER_NAME
 
 # Фіксована ширина CPV-префіксу
 _CPV2_RE: Final = r"^\d{2}$"
@@ -50,6 +51,8 @@ class ColumnRule:
     date_year_range: tuple[int, int] | None = None
     allowed: frozenset[str] | None = None
     not_null_when: str | None = None
+    # (булева колонка-предикат, значення, якому колонка зобов'язана дорівнювати, коли предикат істинний)
+    equals_when: tuple[str, str] | None = None
     unique: bool = False
     max_violation_fraction: float = 0.0
 
@@ -72,6 +75,7 @@ class ColumnRule:
             or self.date_year_range is not None
             or self.allowed is not None
             or self.not_null_when is not None
+            or self.equals_when is not None
         ):
             raise ValueError(f"{self.column}: unique і перевірка значення в одному правилі не поєднуються")
 
@@ -187,6 +191,15 @@ _MART_TENDER_CONTRACT: Final = LayerContract(
         ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
         ColumnRule("cpv5", dtype=pl.String, regex=_CPV5_RE),
         ColumnRule("enriched", nullable=False, dtype=pl.Boolean),
+        # Ворота маскування ПІБ (CORE-8). Контракт ловить лише ВНУТРІШНЮ неузгодженість
+        # (прапорець True без плейсхолдера в назві - напр. якщо gold.py забуде застосувати заміну);
+        # він НЕ може перевірити сам предикат - сирий supplier_id, з якого прапорець рахується,
+        # у вітрину не потрапляє (CLAUDE.md §4), тож контракт його не бачить. Правильність самого
+        # предиката - should_mask_supplier_name - перевіряється доменними тестами
+        # (tests/unit/domain/test_identifiers.py) та інтеграційними тестами повного gold.py
+        # (tests/integration/test_gold.py), не цим контрактом.
+        ColumnRule("supplier_name_masked", nullable=False, dtype=pl.Boolean),
+        ColumnRule("supplier_name", dtype=pl.String, equals_when=("supplier_name_masked", MASKED_SUPPLIER_NAME)),
         ColumnRule("score_final", dtype=pl.Float64, min_value=_SCORE_MIN, max_value=_SCORE_MAX),
         ColumnRule("indicators", nullable=False, dtype=pl.String),
         ColumnRule("tender_value", dtype=pl.Decimal(18, 2)),
@@ -285,6 +298,12 @@ def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
     if rule.not_null_when is not None:
         # Порушення: службовий предикат каже "поріг застосовний", а значення відсутнє
         exprs.append(("conditional_null", pl.col(rule.not_null_when) & col.is_null()))
+
+    if rule.equals_when is not None:
+        predicate, expected = rule.equals_when
+        # Порожнє значення лишається дозволеним: воно нічого не розкриває, а вимога заповненості -
+        # окреме правило nullable
+        exprs.append(("conditional_value", pl.col(predicate) & col.is_not_null() & (col != expected)))
 
     if rule.unique:
         exprs.append(("duplicate", col.is_not_null() & col.is_duplicated()))

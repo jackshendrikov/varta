@@ -201,7 +201,7 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
         .with_columns(
             # Дубль ключа: feed_census._summarise джойнить каркас по колонці 'id'
             pl.col("tender_id").alias("id"),
-            *(_org_id_expr(column) for column in _ORG_ID_COLUMNS),
+            *(org_id_expr(column) for column in _ORG_ID_COLUMNS),
             _cpv_expr("main_cpv_2_digit", 2),
             _cpv_expr("main_cpv_4_digit", 4),
             *(_money_expr(column) for column in _MONEY_COLUMNS),
@@ -238,8 +238,12 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
     )
 
 
-def _org_id_expr(column: str) -> pl.Expr:
-    """Відновлює провідний нуль ≤8-значного коду, втрачений при читанні як integer; довші коди не займає."""
+def org_id_expr(column: str) -> pl.Expr:
+    """Відновлює провідний нуль ≤8-значного коду, втрачений при читанні як integer; довші коди не займає.
+
+    Публічна (не лише для bronze) - те саме доповнення потрібне в gold.py для довідників імен
+    (CORE-8), і два незалежні визначення тихо розійшлися б, якби ширину змінили лише в одному місці.
+    """
     col = pl.col(column)
     return pl.when(col.is_null() | (col == "")).then(None).otherwise(col.str.zfill(8)).alias(column)
 
