@@ -87,6 +87,7 @@ TENDER_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "procuring_entity_scheme": _STRING,
     "procuring_entity_region": _STRING,
     "procuring_entity_kind": _STRING,
+    "procuring_entity_name": _STRING,
     "n_items": _INT,
     "n_bids": _INT,
     "n_tenderers": _INT,
@@ -97,6 +98,7 @@ TENDER_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "supplier_schemes": _STRINGS,
     "supplier_scales": _STRINGS,
     "supplier_regions": _STRINGS,
+    "supplier_names": _STRINGS,
     "n_contracts": _INT,
     "contract_statuses": _STRINGS,
     "n_active_contracts": _INT,
@@ -151,6 +153,7 @@ class TenderRow:
     procuring_entity_scheme: str | None = None
     procuring_entity_region: str | None = None
     procuring_entity_kind: str | None = None
+    procuring_entity_name: str | None = None
     n_items: int = 0
     n_bids: int = 0
     n_tenderers: int = 0
@@ -162,6 +165,7 @@ class TenderRow:
     supplier_schemes: tuple[str | None, ...] = ()
     supplier_scales: tuple[str | None, ...] = ()
     supplier_regions: tuple[str | None, ...] = ()
+    supplier_names: tuple[str | None, ...] = ()
     all_award_scales: tuple[str | None, ...] = ()
     n_contracts: int = 0
     contract_statuses: tuple[str | None, ...] = ()
@@ -325,6 +329,7 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
         procuring_entity_scheme=entity.scheme if entity is not None else None,
         procuring_entity_region=entity.region if entity is not None else None,
         procuring_entity_kind=entity.kind if entity is not None else None,
+        procuring_entity_name=entity.name if entity is not None else None,
         n_items=len(raw.items),
         n_bids=len(raw.bids),
         n_tenderers=len(tenderer_ids),
@@ -336,6 +341,7 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
         supplier_schemes=tuple(supplier.scheme for supplier in suppliers),
         supplier_scales=tuple(supplier.scale for supplier in suppliers),
         supplier_regions=tuple(supplier.region for supplier in suppliers),
+        supplier_names=tuple(supplier.name for supplier in suppliers),
         all_award_scales=tuple(s.scale for award in raw.awards for s in award.suppliers),
         n_contracts=len(raw.contracts),
         contract_statuses=tuple(contract.status for contract in raw.contracts),

@@ -151,6 +151,7 @@ _FACT_TENDER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "region": pl.String,
     "supplier_id_hash": pl.String,
     "supplier_name": pl.String,
+    "supplier_name_masked": pl.Boolean,
     "tender_value": pl.Decimal(18, 2),
     "award_value": pl.Decimal(18, 2),
     "contract_amount_net": pl.Decimal(18, 2),
@@ -202,6 +203,8 @@ def _large_gold_dir(tmp_path: Path, n_rows: int) -> Path:
                 "region": "м. Київ",
                 "supplier_id_hash": f"hash{i:028x}",
                 "supplier_name": None,
+                # Службова колонка вітрини: предикат маскування ПІБ, порахований до хешування (CORE-8)
+                "supplier_name_masked": False,
                 "tender_value": Decimal(100_000 + i),
                 "award_value": None,
                 "contract_amount_net": None,

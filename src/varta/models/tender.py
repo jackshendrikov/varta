@@ -42,6 +42,8 @@ class SupplierRef(_ApiModel):
     scheme: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "scheme"), "scheme"))
     scale: str | None = None
     region: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("address", "region"), "region"))
+    # Назва/ПІБ постачальника з конкретного award - не плутати з procuringEntity.contactPoint.name (CORE-8)
+    name: str | None = Field(default=None)
 
 
 class TendererRef(_ApiModel):
@@ -106,6 +108,8 @@ class ProcuringEntity(_ApiModel):
     scheme: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "scheme"), "scheme"))
     region: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("address", "region"), "region"))
     kind: str | None = None
+    # Легальна назва замовника, прямий ключ верхнього рівня - НЕ contactPoint.name (те - ПІБ фізособи-контакту)
+    name: str | None = Field(default=None)
 
 
 class Lot(_ApiModel):

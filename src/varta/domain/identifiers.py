@@ -21,6 +21,9 @@ _SPECIAL_WEIGHTS_RETRY: Final = (9, 3, 4, 5, 6, 7, 8)
 _MODULUS: Final = 11
 _OVERFLOW_REMAINDER: Final = 10
 
+# Назва-замінник для ФОП у вітрині: назва організації фізособи фактично є її ПІБ (CORE-8)
+MASKED_SUPPLIER_NAME: Final = "Фізична особа-підприємець"
+
 
 class IdentifierForm(StrEnum):
     """Форма ідентифікатора за структурою рядка, а не за задекларованою схемою."""
@@ -99,6 +102,22 @@ class IdentifierClassifier:
             if remainder == _OVERFLOW_REMAINDER:
                 return control == 0
         return remainder == control
+
+
+def should_mask_supplier_name(supplier_id: str | None, classifier: IdentifierClassifier) -> bool:
+    """Чи є назва постачальника ПІБ фізособи - узгоджено з silver._with_pii (CORE-4/CORE-5).
+
+    Маскується все, що не підтверджено формою LEGAL_ENTITY (РНОКПП, паспорт замість нього, вільний
+    текст/OTHER) - той самий предикат, за яким silver вирішує, хешувати supplier_id чи лишити
+    відкритим. Контрольна сума тут навмисно не перевіряється: `form()` визначає LEGAL_ENTITY за
+    чистою структурою рядка (8 цифр), і 8-значний код з провальною контрольною сумою лишається
+    LEGAL_ENTITY за формою - той самий код silver не хешує, gold не має маскувати інакше, бо
+    інакше одна й та сама організація в різних шарах отримає протилежні рішення щодо ПІБ.
+    Порожній код нічого не маскує - назви в такого рядка однаково немає.
+    """
+    if not supplier_id:
+        return False
+    return classifier.form(supplier_id) is not IdentifierForm.LEGAL_ENTITY
 
 
 def _weighted_remainder(digits: Sequence[int], weights: Sequence[int]) -> int:
