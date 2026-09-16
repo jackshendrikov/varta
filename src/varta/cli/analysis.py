@@ -16,6 +16,7 @@ from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
+from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -837,6 +838,97 @@ def price_feasibility(
         f"{'продовжується' if gate.epic_e4_continues else 'скасовано'}"
         f"{' (поріг тримається лише на n_countable)' if gate.holds_on_countable_only else ''}, "
         f"{verdict}. Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("injection")
+def _injection(
+    frame_path: Path,
+    items_path: Path,
+    thresholds_path: Path,
+    placeholders_path: Path,
+    carrier_rows: int,
+    cases_per_level: int,
+) -> InjectionArtifact:
+    """Крок конвеєра: синтетична ін'єкція трьох патернів у копію silver і вимір повноти виявлення."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    placeholders = load_edrpou_placeholders(placeholders_path)
+    return compute_injection(
+        frame_path,
+        items_path,
+        resolver,
+        _SPLITTING_SQL,
+        placeholders,
+        carrier_rows=carrier_rows,
+        cases_per_level=cases_per_level,
+    )
+
+
+@app.command()
+def injection(
+    ctx: typer.Context,
+    plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+    carrier_rows: Annotated[int, typer.Option("--carrier-rows", help="Обсяг носія - копії шару")] = CARRIER_ROWS,
+    cases: Annotated[int, typer.Option("--cases", help="Кількість випадків на рівень інтенсивності")] = CASES_PER_LEVEL,
+) -> None:
+    """Синтетична ін'єкція патернів: повнота виявлення як функція інтенсивності, по 5 повторів на рівень."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
+    external = settings.paths.data_dir / "external"
+    thresholds_path = external / "thresholds.csv"
+    placeholders_path = external / "edrpou_placeholders.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "injection.json"
+
+    missing = [path for path in (frame_path, items_path, thresholds_path, placeholders_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _injection(frame_path, items_path, thresholds_path, placeholders_path, carrier_rows, cases)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "plan": plan,
+        "frame": str(frame_path),
+        "items": str(items_path),
+        "thresholds": str(thresholds_path),
+        "placeholders": str(placeholders_path),
+        "carrier_rows": carrier_rows,
+        "cases_per_level": cases,
+        "seeds": list(artifact.seeds),
+    }
+    _write_metrics(
+        metrics_path,
+        "injection",
+        params,
+        artifact.carrier_rows,
+        artifact.total_cases,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    typer.echo(
+        f"Injection: {artifact.total_cases} випадків у носії на {artifact.carrier_rows} рядків "
+        f"({artifact.window[0]}..{artifact.window[1]}); {_injection_summary(artifact)}. Метрики у {metrics_path}"
+    )
+
+
+def _injection_summary(artifact: InjectionArtifact) -> str:
+    """Крайні точки кожної кривої: повнота на найслабшій і на найсильнішій інтенсивності."""
+    # Лише символи cp1251: консоль Windows не друкує стрілку U+2192 і падає на виводі
+    return "; ".join(
+        f"{curve.pattern} {curve.points[0].recall_mean:.2f} -> {curve.points[-1].recall_mean:.2f} "
+        f"({curve.points[0].intensity:g} -> {curve.points[-1].intensity:g} {curve.intensity_unit})"
+        for curve in artifact.curves
+        if curve.points
     )
 
 
