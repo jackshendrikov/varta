@@ -129,7 +129,7 @@ def load_scoring_weights(path: Path) -> tuple[str, dict[str, float]]:
     return version, signed
 
 
-def _binary_labels(monitoring: pl.DataFrame) -> dict[str, int]:
+def binary_labels_from_monitoring(monitoring: pl.DataFrame) -> dict[str, int]:
     """Мітка на рівні tender_id за станами всіх його моніторингів (виправляє дедуп-дефект SCR-5).
 
     Порядок правил: addressed переважає все інше (1); active без addressed виключає рядок з вибірки
@@ -649,7 +649,7 @@ def compute_scoring(
         raise ScoringError(f"scoring: неконкурентна тестова популяція {test_year} року порожня")
 
     monitoring = pl.scan_parquet(monitoring_index_path).select("tender_id", "status").collect()
-    labels = _binary_labels(monitoring)
+    labels = binary_labels_from_monitoring(monitoring)
 
     label_expr = pl.col("tender_id").replace_strict(labels, default=None, return_dtype=pl.Int8).alias("label")
     train_labeled = train_population.with_columns(label_expr).filter(pl.col("label").is_not_null())

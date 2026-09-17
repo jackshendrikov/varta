@@ -14,6 +14,7 @@ from varta.core.pipeline import _git_state
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 
 _FIGURE_STEMS = ("рисунок_3_1_uzhodzhenist", "рисунок_3_2_rozpodil_procedur")
+_EXTERNAL_VALIDITY_STEM = "рисунок_3_х_kryva_nakopychenoi_chastky"
 
 
 def _parse_env(path: Path) -> dict[str, str]:
@@ -146,6 +147,65 @@ def test_figures_when_metrics_schema_lacks_key_then_exits_without_traceback(cli_
     assert "census_years" in result.stderr
 
 
+def _external_validity_payload(
+    curve: list[tuple[float, float]] | None = None, git_sha: str = "1" * 40
+) -> dict[str, Any]:
+    points = curve if curve is not None else [(0.25, 0.6), (0.5, 0.85), (0.75, 0.95), (1.0, 1.0)]
+    return {
+        "step": "external_validity",
+        "git_sha": git_sha,
+        "generated_at": "2026-09-17T09:12:44.512301+00:00",
+        "n_scored_population": 666,
+        "n_labeled": 48,
+        "cumulative_curve": [
+            {"population_share": population, "capture_share": capture} for population, capture in points
+        ],
+    }
+
+
+def _write_external_validity(root: Path, payload: dict[str, Any]) -> Path:
+    path = root / "reports" / "metrics" / "external_validity.json"
+    path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_figures_when_external_validity_metrics_present_then_capture_curve_is_written(cli_home: Path) -> None:
+    _write_metrics(cli_home, _verification_payload(), _population_payload())
+    _write_external_validity(cli_home, _external_validity_payload())
+
+    result = CliRunner().invoke(app, ["viz", "figures"])
+
+    assert result.exit_code == 0, result.output
+    figures_dir = cli_home / "reports" / "figures"
+    written = sorted(path.name for path in figures_dir.iterdir())
+    stems = (*_FIGURE_STEMS, _EXTERNAL_VALIDITY_STEM)
+    assert written == sorted(f"{stem}.{suffix}" for stem in stems for suffix in ("png", "svg"))
+
+
+def test_figures_when_external_validity_metrics_absent_then_warns_and_writes_remaining(cli_home: Path) -> None:
+    """Крива SCR-5 з'являється пізніше за рисунки верифікації: її відсутність не блокує решту."""
+    _write_metrics(cli_home, _verification_payload(), _population_payload())
+
+    result = CliRunner().invoke(app, ["viz", "figures"])
+
+    assert result.exit_code == 0, result.output
+    assert "external_validity.json" in result.stderr
+    assert not (cli_home / "reports" / "figures" / f"{_EXTERNAL_VALIDITY_STEM}.png").exists()
+    assert (cli_home / "reports" / "figures" / "рисунок_3_1_uzhodzhenist.png").exists()
+
+
+def test_figures_when_capture_curve_is_empty_then_exits_without_traceback(cli_home: Path) -> None:
+    _write_metrics(cli_home, _verification_payload(), _population_payload())
+    _write_external_validity(cli_home, _external_validity_payload(curve=[]))
+
+    result = CliRunner().invoke(app, ["viz", "figures"])
+
+    assert result.exit_code == 1
+    assert "Traceback" not in result.output
+    assert "cumulative_curve" in result.stderr
+    assert not (cli_home / "reports" / "figures" / f"{_EXTERNAL_VALIDITY_STEM}.png").exists()
+
+
 def test_figures_when_inputs_are_from_different_runs_then_warns_and_writes(cli_home: Path) -> None:
     _write_metrics(cli_home, _verification_payload(git_sha="a" * 40), _population_payload(git_sha="b" * 40))
 
@@ -155,3 +215,16 @@ def test_figures_when_inputs_are_from_different_runs_then_warns_and_writes(cli_h
     assert "a" * 40 in result.stderr
     assert "b" * 40 in result.stderr
     assert (cli_home / "reports" / "figures" / "рисунок_3_1_uzhodzhenist.png").exists()
+
+
+def test_figures_when_external_validity_is_from_different_run_then_warns(cli_home: Path) -> None:
+    # Регресія на дефект рев'ю: провенанс раніше звірявся лише для двох обов'язкових входів, тож
+    # застарілий external_validity.json з іншого прогону мовчки потрапляв на рисунок без попередження
+    _write_metrics(cli_home, _verification_payload(git_sha="a" * 40), _population_payload(git_sha="a" * 40))
+    _write_external_validity(cli_home, _external_validity_payload(git_sha="c" * 40))
+
+    result = CliRunner().invoke(app, ["viz", "figures"])
+
+    assert result.exit_code == 0, result.output
+    assert "c" * 40 in result.stderr
+    assert (cli_home / "reports" / "figures" / f"{_EXTERNAL_VALIDITY_STEM}.png").exists()
