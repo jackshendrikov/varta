@@ -17,6 +17,13 @@ from varta.domain.thresholds import ThresholdResolver
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
+from varta.services.analysis.manual_review import (
+    PRECISION_KS,
+    ManualReviewExport,
+    ManualReviewReport,
+    compute_manual_review,
+    export_blind_review,
+)
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -838,6 +845,111 @@ def price_feasibility(
         f"{'продовжується' if gate.epic_e4_continues else 'скасовано'}"
         f"{' (поріг тримається лише на n_countable)' if gate.holds_on_countable_only else ''}, "
         f"{verdict}. Метрики у {metrics_path}"
+    )
+
+
+_DEFAULT_MANUAL_REVIEW_TOP_N: Final = 100
+_DEFAULT_MANUAL_REVIEW_CONTROL_N: Final = 20
+
+
+@pipeline_step("manual_review_export")
+def _manual_review_export(mart_path: Path, top_n: int, control_n: int, seed: int) -> ManualReviewExport:
+    """Крок конвеєра: топ-N + контроль сегмента A, перемішані наосліп, для ручної перевірки (SCR-4)."""
+    return export_blind_review(mart_path, top_n, control_n, seed)
+
+
+@app.command("manual-review-export")
+def manual_review_export(
+    ctx: typer.Context,
+    top_n: Annotated[
+        int, typer.Option("--top-n", help="скільки процедур топу вивантажити")
+    ] = _DEFAULT_MANUAL_REVIEW_TOP_N,
+    control_n: Annotated[
+        int, typer.Option("--control-n", help="скільки випадкових процедур контролю додати")
+    ] = _DEFAULT_MANUAL_REVIEW_CONTROL_N,
+    force: Annotated[bool, typer.Option("--force", help="перезаписати наявні файли ручної перевірки")] = False,
+) -> None:
+    """Вивантажує топ-N + контроль наосліп: data/external/manual_review.csv (рецензенту) і ключ у reports/."""
+    settings: Settings = ctx.obj
+    mart_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
+    output_path = settings.paths.data_dir / "external" / "manual_review.csv"
+    key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+
+    # Регенерація без --force зробила б наявні review_id в CSV рецензента несумісними з новим
+    # ключем (інший випадковий контроль, інші ранги) - файл із уже введеними вердиктами не чіпаємо
+    if (output_path.exists() or key_path.exists()) and not force:
+        typer.echo(
+            f"Manual review: {output_path} або {key_path} уже існують - можливо, там уже є вердикти; "
+            "повторіть із --force для перегенерації (стара відповідність review_id втрачається)",
+            err=True,
+        )
+        raise typer.Exit(1)
+    if not mart_path.exists():
+        typer.echo(f"Не знайдено {mart_path}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        export = _manual_review_export(mart_path, top_n, control_n, settings.pipeline.pipeline_seed)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    export.blind_frame.write_csv(output_path)
+    export.key_frame.write_csv(key_path)
+    typer.echo(
+        f"Manual review: {top_n} топ + {control_n} контроль (із {export.total_scored_rows} прошкорованих) "
+        f"перемішано наосліп у {output_path}; ключ у {key_path}; протокол - reports/tables/manual_review_protocol.md"
+    )
+
+
+@pipeline_step("manual_review_score")
+def _manual_review_score(review_path: Path, key_path: Path) -> ManualReviewReport:
+    """Крок конвеєра: точність топу, базова частка контролю й ліфт (SCR-4)."""
+    return compute_manual_review(review_path, key_path, PRECISION_KS)
+
+
+@app.command("manual-review-score")
+def manual_review_score(ctx: typer.Context) -> None:
+    """Рахує точність/ліфт за заповненим manual_review.csv, записує reports/metrics/manual_review.json."""
+    settings: Settings = ctx.obj
+    review_path = settings.paths.data_dir / "external" / "manual_review.csv"
+    key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "manual_review.json"
+
+    missing = [path for path in (review_path, key_path) if not path.exists()]
+    if missing:
+        typer.echo(
+            "Не знайдено " + ", ".join(str(path) for path in missing) + " - спершу `manual-review-export`", err=True
+        )
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        report = _manual_review_score(review_path, key_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    _write_metrics(
+        metrics_path,
+        "manual_review",
+        {"review": str(review_path), "key": str(key_path), "precision_ks": list(PRECISION_KS)},
+        report.n_top_reviewed + report.n_control_reviewed,
+        report.n_top_reviewed + report.n_control_reviewed,
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
+    lift = (
+        f"{report.lift_lower:.2f}-{report.lift_upper:.2f}"
+        if report.lift_lower is not None and report.lift_upper is not None
+        else "не визначено (0 підтверджень у контролі)"
+    )
+    typer.echo(
+        f"Manual review: топ {report.precision_lower:.2f}-{report.precision_upper:.2f}, "
+        f"контроль {report.base_rate_lower:.2f}-{report.base_rate_upper:.2f}, ліфт {lift}; "
+        f"{'надійно' if report.reliable else 'ненадійно (insufficient_info > поріг)'}. Метрики у {metrics_path}"
     )
 
 

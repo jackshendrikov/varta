@@ -24,7 +24,10 @@ _KYIV_TZ_NAME: Final = "Europe/Kyiv"
 _KYIV_TZ: Final = ZoneInfo(_KYIV_TZ_NAME)
 _ACTIVE: Final = "active"
 
-_QUANTITY_SCALE: Final = 10
+# 10 було замало: постачання теплової енергії (CPV 09320000-8, гігакалорії) в живих даних (ярус 2,
+# план enrichment) регулярно несе до 12 знаків після коми - точний лічильник, не шум округлення float.
+# 15 - запас поверх спостереженого максимуму й приблизна стеля значущої точності float64.
+_QUANTITY_SCALE: Final = 15
 _QUANTITY_PRECISION: Final = 38
 
 _MAX_REPORTED_IDS: Final = 10
@@ -484,7 +487,7 @@ def _sum_kopiyky(amounts: Iterable[RawAmount | None]) -> int | None:
 
 
 def _quantity(value: Decimal | None) -> Decimal | None:
-    """Перевіряє сумісність кількості з Decimal(38,10), не допускаючи мовчазного обрізання розрядності Polars."""
+    """Перевіряє сумісність кількості з Decimal(38,15), не допускаючи мовчазного обрізання розрядності Polars."""
     if value is None:
         return None
     exponent = value.as_tuple().exponent

@@ -591,10 +591,19 @@ def test_parse_tender_when_amount_separator_is_ambiguous_then_schema_error():
 
 
 def test_parse_tender_when_quantity_scale_exceeds_limit_then_schema_error():
-    body = _body(items=[_item(quantity="0.12345678901234")])
+    body = _body(items=[_item(quantity="0.1234567890123456")])
 
     with pytest.raises(SchemaError):
         parse_tender(body)
+
+
+def test_parse_tender_when_quantity_has_gigacalorie_precision_then_kept():
+    # CPV 09320000-8 (пара/гаряча вода), реальний випадок ярусу 2: лічильник дає 12 знаків після коми
+    body = _body(items=[_item(quantity="52.080641771414", unit={"name": "гігакалорія", "code": "E11"})])
+
+    _, items = parse_tender(body)
+
+    assert items[0].quantity == Decimal("52.080641771414")
 
 
 def test_parse_tender_when_value_absent_then_amount_is_none():

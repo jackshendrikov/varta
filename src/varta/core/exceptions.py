@@ -28,3 +28,7 @@ class ScoringError(VartaError):
 
 class RegimeBreakError(VartaError):
     """Аналіз розриву в регулюванні неможливий: у діапазон потрапив період із disclosure != mandatory."""
+
+
+class ManualReviewError(VartaError):
+    """Ручна перевірка непридатна для підрахунку точності: замало заповнених рядків або пропуск у ранзі."""
