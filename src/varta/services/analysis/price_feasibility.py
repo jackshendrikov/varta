@@ -345,7 +345,7 @@ def _classify(items: pl.DataFrame, silver: pl.LazyFrame, comparability: Mapping[
             pl.col("unit_code")
             .replace_strict(dict(comparability), default=None, return_dtype=pl.String)
             .alias("comparability"),
-            # Кількість у даних - Decimal(38,10); для порівнянь із 0 і 1 достатньо Float64, це не гроші
+            # Кількість у даних - Decimal(38,15); для порівнянь із 0 і 1 достатньо Float64, це не гроші
             pl.col("quantity").cast(pl.Float64, strict=False).alias("quantity"),
         )
         .join(per_tender, on="id", how="left")
