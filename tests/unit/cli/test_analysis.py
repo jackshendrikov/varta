@@ -1,6 +1,6 @@
 import json
 from collections.abc import Iterator
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -709,3 +709,91 @@ def test_external_validity_when_scores_file_is_absent_then_exits_without_writing
     assert result.exit_code == 1
     assert "scores.parquet" in result.stderr
     assert not (cli_home / "reports" / "metrics" / "external_validity.json").exists()
+
+_INJECTION_SILVER_SCHEMA: dict[str, Any] = {
+    "id": pl.String,
+    "buyer_id": pl.String,
+    "supplier_id": pl.String,
+    "cpv5": pl.String,
+    "cpv2": pl.String,
+    "currency": pl.String,
+    "regime_date": pl.Date,
+    "category": pl.String,
+    "tender_value_kop": pl.Int64,
+    "year": pl.Int64,
+    "value_source": pl.String,
+    "n_lots": pl.Int64,
+    "value_vat_included": pl.Boolean,
+    "threshold_ambiguous": pl.Boolean,
+}
+
+_INJECTION_ITEMS_SCHEMA: dict[str, Any] = {
+    "id": pl.String,
+    "classification_id": pl.String,
+    "quantity": pl.Decimal(38, 10),
+    "unit_value_amount_kop": pl.Int64,
+}
+
+
+def _write_injection_inputs(root: Path) -> None:
+    """Готує носій silver, позиції ярусу 1 і реальні довідники порогів та заглушок ЄДРПОУ."""
+    silver = root / "data" / "silver"
+    silver.mkdir(parents=True, exist_ok=True)
+    bronze = root / "data" / "bronze" / "api" / "verification"
+    bronze.mkdir(parents=True, exist_ok=True)
+    external = root / "data" / "external"
+    external.mkdir(parents=True, exist_ok=True)
+
+    start = date(2023, 1, 1)
+    rows = [
+        {
+            "id": f"t{index}",
+            "buyer_id": f"1{index:07d}",
+            "supplier_id": f"2{index:07d}",
+            "cpv5": "45000",
+            "cpv2": "45",
+            "currency": "UAH",
+            "regime_date": start + timedelta(days=index * 30),
+            "category": "goods",
+            "tender_value_kop": 1_234_500 + index,
+            "year": (start + timedelta(days=index * 30)).year,
+            "value_source": None,
+            "n_lots": None,
+            "value_vat_included": None,
+            "threshold_ambiguous": False,
+        }
+        for index in range(24)
+    ]
+    pl.DataFrame(rows, schema=_INJECTION_SILVER_SCHEMA).write_parquet(silver / "tenders.parquet")
+
+    items = [
+        {"id": f"i{step}", "classification_id": "09132000-1", "quantity": 2, "unit_value_amount_kop": 1_000 + step}
+        for step in range(12)
+    ]
+    pl.DataFrame(items, schema=_INJECTION_ITEMS_SCHEMA).write_parquet(bronze / "items.parquet")
+
+    (external / "thresholds.csv").write_text(_REAL_THRESHOLDS.read_text(encoding="utf-8"), encoding="utf-8")
+    (external / "edrpou_placeholders.csv").write_text(_REAL_PLACEHOLDERS.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+def test_injection_when_inputs_present_then_writes_recall_curve_for_each_pattern(cli_home: Path) -> None:
+    _write_injection_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["analysis", "injection", "--carrier-rows", "24", "--cases", "2"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "injection.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "injection"
+    assert [item["pattern"] for item in metrics["patterns"]] == ["splitting", "threshold_shift", "price_markup"]
+    assert metrics["design"]["seeds"] == [1, 2, 3, 4, 5]
+    assert metrics["carrier"]["rows"] == 24
+
+
+def test_injection_when_items_are_absent_then_exits_without_writing(cli_home: Path) -> None:
+    _write_injection_inputs(cli_home)
+    (cli_home / "data" / "bronze" / "api" / "verification" / "items.parquet").unlink()
+
+    result = CliRunner().invoke(app, ["analysis", "injection", "--carrier-rows", "24", "--cases", "2"])
+
+    assert result.exit_code == 1
+    assert not (cli_home / "reports" / "metrics" / "injection.json").exists()

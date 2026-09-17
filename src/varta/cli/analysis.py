@@ -17,6 +17,14 @@ from varta.domain.thresholds import ThresholdResolver
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.external_validity import ExternalValidityReport, compute_external_validity
+from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
+from varta.services.analysis.manual_review import (
+    PRECISION_KS,
+    ManualReviewExport,
+    ManualReviewReport,
+    compute_manual_review,
+    export_blind_review,
+)
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -860,6 +868,7 @@ def external_validity(
     metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
 
     missing = [path for path in (scores_path, monitoring_index_path) if not path.exists()]
+
     if missing:
         typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
         raise typer.Exit(1)
@@ -911,6 +920,202 @@ def _lift_summary(report: ExternalValidityReport) -> str:
     if interval is None:
         return f"{report.top_bin_lift:.2f} (без інтервалу)"
     return f"{report.top_bin_lift:.2f} [{interval['low']:.2f}; {interval['high']:.2f}]"
+
+
+_DEFAULT_MANUAL_REVIEW_TOP_N: Final = 100
+_DEFAULT_MANUAL_REVIEW_CONTROL_N: Final = 20
+
+
+@pipeline_step("manual_review_export")
+def _manual_review_export(mart_path: Path, top_n: int, control_n: int, seed: int) -> ManualReviewExport:
+    """Крок конвеєра: топ-N + контроль сегмента A, перемішані наосліп, для ручної перевірки (SCR-4)."""
+    return export_blind_review(mart_path, top_n, control_n, seed)
+
+
+@app.command("manual-review-export")
+def manual_review_export(
+    ctx: typer.Context,
+    top_n: Annotated[
+        int, typer.Option("--top-n", help="скільки процедур топу вивантажити")
+    ] = _DEFAULT_MANUAL_REVIEW_TOP_N,
+    control_n: Annotated[
+        int, typer.Option("--control-n", help="скільки випадкових процедур контролю додати")
+    ] = _DEFAULT_MANUAL_REVIEW_CONTROL_N,
+    force: Annotated[bool, typer.Option("--force", help="перезаписати наявні файли ручної перевірки")] = False,
+) -> None:
+    """Вивантажує топ-N + контроль наосліп: data/external/manual_review.csv (рецензенту) і ключ у reports/."""
+    settings: Settings = ctx.obj
+    mart_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
+    output_path = settings.paths.data_dir / "external" / "manual_review.csv"
+    key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+
+    # Регенерація без --force зробила б наявні review_id в CSV рецензента несумісними з новим
+    # ключем (інший випадковий контроль, інші ранги) - файл із уже введеними вердиктами не чіпаємо
+    if (output_path.exists() or key_path.exists()) and not force:
+        typer.echo(
+            f"Manual review: {output_path} або {key_path} уже існують - можливо, там уже є вердикти; "
+            "повторіть із --force для перегенерації (стара відповідність review_id втрачається)",
+            err=True,
+        )
+        raise typer.Exit(1)
+    if not mart_path.exists():
+        typer.echo(f"Не знайдено {mart_path}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        export = _manual_review_export(mart_path, top_n, control_n, settings.pipeline.pipeline_seed)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    export.blind_frame.write_csv(output_path)
+    export.key_frame.write_csv(key_path)
+    typer.echo(
+        f"Manual review: {top_n} топ + {control_n} контроль (із {export.total_scored_rows} прошкорованих) "
+        f"перемішано наосліп у {output_path}; ключ у {key_path}; протокол - reports/tables/manual_review_protocol.md"
+    )
+
+
+@pipeline_step("manual_review_score")
+def _manual_review_score(review_path: Path, key_path: Path) -> ManualReviewReport:
+    """Крок конвеєра: точність топу, базова частка контролю й ліфт (SCR-4)."""
+    return compute_manual_review(review_path, key_path, PRECISION_KS)
+
+
+@app.command("manual-review-score")
+def manual_review_score(ctx: typer.Context) -> None:
+    """Рахує точність/ліфт за заповненим manual_review.csv, записує reports/metrics/manual_review.json."""
+    settings: Settings = ctx.obj
+    review_path = settings.paths.data_dir / "external" / "manual_review.csv"
+    key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "manual_review.json"
+
+    missing = [path for path in (review_path, key_path) if not path.exists()]
+    if missing:
+        typer.echo(
+            "Не знайдено " + ", ".join(str(path) for path in missing) + " - спершу `manual-review-export`", err=True
+        )
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        report = _manual_review_score(review_path, key_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    _write_metrics(
+        metrics_path,
+        "manual_review",
+        {"review": str(review_path), "key": str(key_path), "precision_ks": list(PRECISION_KS)},
+        report.n_top_reviewed + report.n_control_reviewed,
+        report.n_top_reviewed + report.n_control_reviewed,
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
+    lift = (
+        f"{report.lift_lower:.2f}-{report.lift_upper:.2f}"
+        if report.lift_lower is not None and report.lift_upper is not None
+        else "не визначено (0 підтверджень у контролі)"
+    )
+    typer.echo(
+        f"Manual review: топ {report.precision_lower:.2f}-{report.precision_upper:.2f}, "
+        f"контроль {report.base_rate_lower:.2f}-{report.base_rate_upper:.2f}, ліфт {lift}; "
+        f"{'надійно' if report.reliable else 'ненадійно (insufficient_info > поріг)'}. Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("injection")
+def _injection(
+    frame_path: Path,
+    items_path: Path,
+    thresholds_path: Path,
+    placeholders_path: Path,
+    carrier_rows: int,
+    cases_per_level: int,
+) -> InjectionArtifact:
+    """Крок конвеєра: синтетична ін'єкція трьох патернів у копію silver і вимір повноти виявлення."""
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
+    placeholders = load_edrpou_placeholders(placeholders_path)
+    return compute_injection(
+        frame_path,
+        items_path,
+        resolver,
+        _SPLITTING_SQL,
+        placeholders,
+        carrier_rows=carrier_rows,
+        cases_per_level=cases_per_level,
+    )
+
+
+@app.command()
+def injection(
+    ctx: typer.Context,
+    plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+    frame: Annotated[
+        Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
+    ] = None,
+    carrier_rows: Annotated[int, typer.Option("--carrier-rows", help="Обсяг носія - копії шару")] = CARRIER_ROWS,
+    cases: Annotated[int, typer.Option("--cases", help="Кількість випадків на рівень інтенсивності")] = CASES_PER_LEVEL,
+) -> None:
+    """Синтетична ін'єкція патернів: повнота виявлення як функція інтенсивності, по 5 повторів на рівень."""
+    settings: Settings = ctx.obj
+    frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
+    items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
+    external = settings.paths.data_dir / "external"
+    thresholds_path = external / "thresholds.csv"
+    placeholders_path = external / "edrpou_placeholders.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "injection.json"
+
+    missing = [path for path in (frame_path, items_path, thresholds_path, placeholders_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        artifact = _injection(frame_path, items_path, thresholds_path, placeholders_path, carrier_rows, cases)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "plan": plan,
+        "frame": str(frame_path),
+        "items": str(items_path),
+        "thresholds": str(thresholds_path),
+        "placeholders": str(placeholders_path),
+        "carrier_rows": carrier_rows,
+        "cases_per_level": cases,
+        "seeds": list(artifact.seeds),
+    }
+    _write_metrics(
+        metrics_path,
+        "injection",
+        params,
+        artifact.carrier_rows,
+        artifact.total_cases,
+        time.perf_counter() - started,
+        artifact.as_metrics(),
+    )
+
+    typer.echo(
+        f"Injection: {artifact.total_cases} випадків у носії на {artifact.carrier_rows} рядків "
+        f"({artifact.window[0]}..{artifact.window[1]}); {_injection_summary(artifact)}. Метрики у {metrics_path}"
+    )
+
+
+def _injection_summary(artifact: InjectionArtifact) -> str:
+    """Крайні точки кожної кривої: повнота на найслабшій і на найсильнішій інтенсивності."""
+    # Лише символи cp1251: консоль Windows не друкує стрілку U+2192 і падає на виводі
+    return "; ".join(
+        f"{curve.pattern} {curve.points[0].recall_mean:.2f} -> {curve.points[-1].recall_mean:.2f} "
+        f"({curve.points[0].intensity:g} -> {curve.points[-1].intensity:g} {curve.intensity_unit})"
+        for curve in artifact.curves
+        if curve.points
+    )
 
 
 @app.command()

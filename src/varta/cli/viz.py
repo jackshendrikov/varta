@@ -7,6 +7,7 @@ import typer
 from varta.cli._common import not_implemented
 from varta.core.pipeline import pipeline_step
 from varta.viz.figures.external_validity import plot_cumulative_capture
+from varta.viz.figures.injection import plot_injection_curve
 from varta.viz.figures.verification import plot_field_agreement, plot_method_type_distribution
 
 if TYPE_CHECKING:
@@ -17,25 +18,33 @@ app = typer.Typer(no_args_is_help=True, help="Рисунки й таблиці �
 
 @pipeline_step("figures")
 def _figures(
-    verification_path: Path, population_path: Path, external_validity_path: Path | None, out_dir: Path, dpi: int
+    verification_path: Path,
+    population_path: Path,
+    injection_path: Path,
+    external_validity_path: Path | None,
+    out_dir: Path,
+    dpi: int,
 ) -> tuple[Path, ...]:
-    """Крок конвеєра: рисунки розділу верифікації з уже порахованих метрик."""
+    """Крок конвеєра: рисунки розділів верифікації та валідації з уже порахованих метрик."""
     written = [
         *plot_field_agreement(verification_path, out_dir, dpi),
         *plot_method_type_distribution(population_path, out_dir, dpi),
+        *plot_injection_curve(injection_path, out_dir, dpi),
     ]
     if external_validity_path is not None:
         written.extend(plot_cumulative_capture(external_validity_path, out_dir, dpi))
     return tuple(written)
 
 
-def _warn_run_mismatch(verification_path: Path, population_path: Path, external_validity_path: Path | None) -> None:
+def _warn_run_mismatch(
+    verification_path: Path, population_path: Path, injection_path: Path, external_validity_path: Path | None
+) -> None:
     """Попереджає, що рисунки зібрані з метрик різних прогонів конвеєра; це не блокує генерацію.
 
     external_validity_path береться в перевірку так само, як два обов'язкові входи: інакше застарілий
     external_validity.json з іншого прогону мовчки потрапляв би на рисунок без жодного попередження.
     """
-    paths = [verification_path, population_path]
+    paths = [verification_path, population_path, injection_path]
     if external_validity_path is not None:
         paths.append(external_validity_path)
     provenance = [(path, *_provenance(path)) for path in paths]
@@ -59,9 +68,10 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
     verification_path = metrics_dir / "verification.json"
     population_path = metrics_dir / "population_estimates.json"
     external_validity_path = metrics_dir / "external_validity.json"
+    injection_path = metrics_dir / "injection.json"
     out_dir = settings.paths.reports_dir / "figures"
 
-    missing = [path for path in (verification_path, population_path) if not path.exists()]
+    missing = [path for path in (verification_path, population_path, injection_path) if not path.exists()]
     if missing:
         typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
         raise typer.Exit(1)
@@ -77,9 +87,9 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
         )
 
     try:
-        _warn_run_mismatch(verification_path, population_path, external_validity)
-        written = _figures(verification_path, population_path, external_validity, out_dir, dpi)
-    except (ValueError, KeyError) as exc:
+        _warn_run_mismatch(verification_path, population_path, injection_path, external_validity)
+        written = _figures(verification_path, population_path, injection_path, external_validity, out_dir, dpi)
+    except (json.JSONDecodeError, ValueError, KeyError) as exc:
         typer.echo(f"Figures: не вдалося прочитати метрики: {exc}", err=True)
         raise typer.Exit(1) from None
 
