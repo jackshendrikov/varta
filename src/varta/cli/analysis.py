@@ -16,6 +16,7 @@ from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
+from varta.services.analysis.external_validity import ExternalValidityReport, compute_external_validity
 from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
 from varta.services.analysis.manual_review import (
     PRECISION_KS,
@@ -846,6 +847,79 @@ def price_feasibility(
         f"{' (поріг тримається лише на n_countable)' if gate.holds_on_countable_only else ''}, "
         f"{verdict}. Метрики у {metrics_path}"
     )
+
+
+@pipeline_step("external_validity")
+def _external_validity(
+    scores_path: Path, monitoring_index_path: Path, n_bins: int, random_state: int
+) -> ExternalValidityReport:
+    """Крок конвеєра: розподіл висновків ДАСУ за бінами нашого рангу й ліфт верхнього біна."""
+    return compute_external_validity(scores_path, monitoring_index_path, n_bins=n_bins, random_state=random_state)
+
+
+@app.command("external-validity")
+def external_validity(
+    ctx: typer.Context, n_bins: Annotated[int, typer.Option("--n-bins", help="кількість бінів рангу; 10 - децилі")] = 10
+) -> None:
+    """Зовнішня критеріальна валідація: чи концентруються встановлені ДАСУ порушення у верхніх бінах рангу."""
+    settings: Settings = ctx.obj
+    scores_path = settings.paths.data_dir / "gold" / "scores.parquet"
+    monitoring_index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
+
+    missing = [path for path in (scores_path, monitoring_index_path) if not path.exists()]
+
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    seed = settings.pipeline.pipeline_seed
+    try:
+        report = _external_validity(scores_path, monitoring_index_path, n_bins, seed)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    intersection = f"мічених у перетині зі скорованою популяцією {report.n_labeled} з {report.n_scored_population}"
+    params = {
+        "scores": str(scores_path),
+        "monitoring_index": str(monitoring_index_path),
+        "n_bins": n_bins,
+        "seed": seed,
+        # Знаменники різні за побудовою: score_final існує лише для тестової популяції одного року,
+        # мітки ДАСУ охоплюють 2018-2026 роки й усі методи закупівлі - без цього рядка числа читаються хибно
+        "intersection_note": (
+            f"{intersection}; частка звітується від міченої підмножини, а не від сукупності моніторингів; "
+            f"повний зовнішній критерій (усі методи закупівлі, без перетину зі скорованою популяцією) - "
+            f"{report.n_external_labels} бінарних міток"
+        ),
+    }
+    _write_metrics(
+        metrics_path,
+        "external_validity",
+        params,
+        report.n_scored_population,
+        report.n_labeled,
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
+
+    typer.echo(
+        f"External validity: {intersection} (зовнішній критерій загалом - {report.n_external_labels} міток), "
+        f"з них addressed {report.n_addressed}; базова частка {report.base_rate * 100:.2f} %, "
+        f"ліфт верхнього з {n_bins} бінів - {_lift_summary(report)}. Метрики у {metrics_path}"
+    )
+
+
+def _lift_summary(report: ExternalValidityReport) -> str:
+    """Ліфт верхнього біна з бутстреп-інтервалом; 'н/д' там, де відношення не визначене."""
+    if report.top_bin_lift is None:
+        return "н/д (у міченій підмножині немає addressed або верхній бін без мічених рядків)"
+    interval = report.top_bin_lift_ci
+    if interval is None:
+        return f"{report.top_bin_lift:.2f} (без інтервалу)"
+    return f"{report.top_bin_lift:.2f} [{interval['low']:.2f}; {interval['high']:.2f}]"
 
 
 _DEFAULT_MANUAL_REVIEW_TOP_N: Final = 100

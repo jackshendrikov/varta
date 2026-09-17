@@ -6,6 +6,7 @@ import typer
 
 from varta.cli._common import not_implemented
 from varta.core.pipeline import pipeline_step
+from varta.viz.figures.external_validity import plot_cumulative_capture
 from varta.viz.figures.injection import plot_injection_curve
 from varta.viz.figures.verification import plot_field_agreement, plot_method_type_distribution
 
@@ -17,25 +18,40 @@ app = typer.Typer(no_args_is_help=True, help="Рисунки й таблиці �
 
 @pipeline_step("figures")
 def _figures(
-    verification_path: Path, population_path: Path, injection_path: Path, out_dir: Path, dpi: int
+    verification_path: Path,
+    population_path: Path,
+    injection_path: Path,
+    external_validity_path: Path | None,
+    out_dir: Path,
+    dpi: int,
 ) -> tuple[Path, ...]:
     """Крок конвеєра: рисунки розділів верифікації та валідації з уже порахованих метрик."""
-    agreement_png, agreement_svg = plot_field_agreement(verification_path, out_dir, dpi)
-    methods_png, methods_svg = plot_method_type_distribution(population_path, out_dir, dpi)
-    recall_png, recall_svg = plot_injection_curve(injection_path, out_dir, dpi)
-    return agreement_png, agreement_svg, methods_png, methods_svg, recall_png, recall_svg
+    written = [
+        *plot_field_agreement(verification_path, out_dir, dpi),
+        *plot_method_type_distribution(population_path, out_dir, dpi),
+        *plot_injection_curve(injection_path, out_dir, dpi),
+    ]
+    if external_validity_path is not None:
+        written.extend(plot_cumulative_capture(external_validity_path, out_dir, dpi))
+    return tuple(written)
 
 
-def _warn_run_mismatch(*metrics_paths: Path) -> None:
-    """Попереджає, що рисунки зібрані з метрик різних прогонів конвеєра; це не блокує генерацію."""
-    provenance = [(path, *_provenance(path)) for path in metrics_paths]
-    if len({sha for _, sha, _ in provenance}) == 1:
+def _warn_run_mismatch(
+    verification_path: Path, population_path: Path, injection_path: Path, external_validity_path: Path | None
+) -> None:
+    """Попереджає, що рисунки зібрані з метрик різних прогонів конвеєра; це не блокує генерацію.
+
+    external_validity_path береться в перевірку так само, як два обов'язкові входи: інакше застарілий
+    external_validity.json з іншого прогону мовчки потрапляв би на рисунок без жодного попередження.
+    """
+    paths = [verification_path, population_path, injection_path]
+    if external_validity_path is not None:
+        paths.append(external_validity_path)
+    provenance = [(path, *_provenance(path)) for path in paths]
+    if len({sha for _, sha, _ in provenance}) <= 1:
         return
-    typer.echo(
-        "Figures: вхідні метрики з різних прогонів - "
-        + ", ".join(f"{path.name}: {sha} ({at})" for path, sha, at in provenance),
-        err=True,
-    )
+    details = ", ".join(f"{path.name}: {sha} ({at})" for path, sha, at in provenance)
+    typer.echo(f"Figures: вхідні метрики з різних прогонів - {details}", err=True)
 
 
 def _provenance(metrics_path: Path) -> tuple[str, str]:
@@ -51,6 +67,7 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
     metrics_dir = settings.paths.reports_dir / "metrics"
     verification_path = metrics_dir / "verification.json"
     population_path = metrics_dir / "population_estimates.json"
+    external_validity_path = metrics_dir / "external_validity.json"
     injection_path = metrics_dir / "injection.json"
     out_dir = settings.paths.reports_dir / "figures"
 
@@ -59,10 +76,20 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
         typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
         raise typer.Exit(1)
 
+    # Крива SCR-5 з'являється пізніше за два рисунки верифікації, тому її відсутність пропускається
+    # з попередженням: інакше локальний прогін без external_validity.json лишався б зовсім без рисунків
+    external_validity = external_validity_path if external_validity_path.exists() else None
+    if external_validity is None:
+        typer.echo(
+            f"Figures: {external_validity_path.name} не знайдено - крива накопиченої частки пропущена "
+            "(спершу `varta analysis external-validity`)",
+            err=True,
+        )
+
     try:
-        _warn_run_mismatch(verification_path, population_path, injection_path)
-        written = _figures(verification_path, population_path, injection_path, out_dir, dpi)
-    except (json.JSONDecodeError, KeyError) as exc:
+        _warn_run_mismatch(verification_path, population_path, injection_path, external_validity)
+        written = _figures(verification_path, population_path, injection_path, external_validity, out_dir, dpi)
+    except (json.JSONDecodeError, ValueError, KeyError) as exc:
         typer.echo(f"Figures: не вдалося прочитати метрики: {exc}", err=True)
         raise typer.Exit(1) from None
 

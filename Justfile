@@ -152,6 +152,9 @@ price-feasibility:
 price-feasibility-benchmark:
     uv run varta analysis price-feasibility --plan benchmark
 
+external-validity:
+    uv run varta analysis external-validity
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 

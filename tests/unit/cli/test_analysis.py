@@ -624,6 +624,92 @@ def test_price_feasibility_when_items_of_plan_are_absent_then_exits_without_writ
     assert not _price_metrics_path(cli_home, "benchmark").exists()
 
 
+def _write_external_validity_inputs(root: Path, monitoring: list[tuple[str, str]]) -> Path:
+    """Готує gold/scores.parquet (20 процедур, бал = позиція) і bronze/audit/monitoring_index.parquet."""
+    gold = root / "data" / "gold"
+    audit = root / "data" / "bronze" / "audit"
+    gold.mkdir(parents=True, exist_ok=True)
+    audit.mkdir(parents=True, exist_ok=True)
+
+    scores_path = gold / "scores.parquet"
+    pl.DataFrame(
+        {"tender_id": [f"t{index:02d}" for index in range(20)], "score_final": [float(index) for index in range(20)]},
+        schema={"tender_id": pl.String, "score_final": pl.Float64},
+    ).write_parquet(scores_path)
+    pl.DataFrame(
+        {
+            "monitoring_id": [f"m{index}" for index in range(len(monitoring))],
+            "tender_id": [row[0] for row in monitoring],
+            "status": [row[1] for row in monitoring],
+        },
+        schema={"monitoring_id": pl.String, "tender_id": pl.String, "status": pl.String},
+    ).write_parquet(audit / "monitoring_index.parquet")
+    return scores_path
+
+
+_CONCENTRATED_MONITORING = [
+    ("t19", "addressed"),
+    ("t18", "addressed"),
+    ("t10", "declined"),
+    ("t01", "declined"),
+    ("t00", "declined"),
+]
+
+
+def test_external_validity_when_inputs_present_then_writes_metrics_with_lift(cli_home: Path) -> None:
+    _write_external_validity_inputs(cli_home, _CONCENTRATED_MONITORING)
+
+    result = CliRunner().invoke(app, ["analysis", "external-validity"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "external_validity.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "external_validity"
+    # input_rows - скорована популяція, output_rows - лише її перетин із мітками ДАСУ
+    assert (metrics["input_rows"], metrics["output_rows"]) == (20, 5)
+    assert metrics["n_scored_population"] == 20
+    assert metrics["n_external_labels"] == 5
+    assert metrics["base_rate"] == pytest.approx(0.4)
+    assert metrics["top_bin_lift"] == pytest.approx(2.5)
+    assert metrics["top_bin_lift_ci"]["n_bootstrap"] > 0
+    assert metrics["params"]["n_bins"] == 10
+    assert "5 з 20" in metrics["params"]["intersection_note"]
+    assert "5 з 20" in result.stdout
+
+
+def test_external_validity_when_n_bins_overridden_then_bins_follow_option(cli_home: Path) -> None:
+    _write_external_validity_inputs(cli_home, _CONCENTRATED_MONITORING)
+
+    result = CliRunner().invoke(app, ["analysis", "external-validity", "--n-bins", "5"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "external_validity.json").read_text(encoding="utf-8"))
+    assert metrics["n_bins"] == 5
+    assert len(metrics["bins"]) == 5
+    assert metrics["params"]["n_bins"] == 5
+
+
+def test_external_validity_when_labels_have_no_addressed_then_lift_is_reported_as_unavailable(cli_home: Path) -> None:
+    _write_external_validity_inputs(cli_home, [("t19", "declined"), ("t00", "declined")])
+
+    result = CliRunner().invoke(app, ["analysis", "external-validity"])
+
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((cli_home / "reports" / "metrics" / "external_validity.json").read_text(encoding="utf-8"))
+    assert metrics["top_bin_lift"] is None
+    assert metrics["cumulative_curve"] == []
+    assert "н/д" in result.stdout
+
+
+def test_external_validity_when_scores_file_is_absent_then_exits_without_writing(cli_home: Path) -> None:
+    scores_path = _write_external_validity_inputs(cli_home, _CONCENTRATED_MONITORING)
+    scores_path.unlink()
+
+    result = CliRunner().invoke(app, ["analysis", "external-validity"])
+
+    assert result.exit_code == 1
+    assert "scores.parquet" in result.stderr
+    assert not (cli_home / "reports" / "metrics" / "external_validity.json").exists()
+
 _INJECTION_SILVER_SCHEMA: dict[str, Any] = {
     "id": pl.String,
     "buyer_id": pl.String,

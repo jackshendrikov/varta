@@ -23,7 +23,6 @@ from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.services.analysis import scoring as scoring_module
 from varta.services.analysis.scoring import (
     _average_precision,
-    _binary_labels,
     _bootstrap_auc_ci,
     _build_scores_frame,
     _impute_and_scale,
@@ -31,6 +30,7 @@ from varta.services.analysis.scoring import (
     _scale_pos_weight,
     _search_gbm_params,
     _time_block_splits,
+    binary_labels_from_monitoring,
     compute_scoring,
     load_scoring_weights,
 )
@@ -239,7 +239,7 @@ def test_binary_labels_when_declined_and_active_then_row_excluded() -> None:
         {"monitoring_id": ["m1", "m2"], "tender_id": ["t1", "t1"], "status": ["declined", "active"]}
     )
 
-    labels = _binary_labels(monitoring)
+    labels = binary_labels_from_monitoring(monitoring)
 
     assert "t1" not in labels
 
@@ -249,7 +249,7 @@ def test_binary_labels_when_addressed_and_active_then_label_is_one() -> None:
         {"monitoring_id": ["m1", "m2"], "tender_id": ["t1", "t1"], "status": ["addressed", "active"]}
     )
 
-    labels = _binary_labels(monitoring)
+    labels = binary_labels_from_monitoring(monitoring)
 
     assert labels["t1"] == 1
 
@@ -257,7 +257,7 @@ def test_binary_labels_when_addressed_and_active_then_label_is_one() -> None:
 def test_binary_labels_when_declined_alone_then_label_is_zero() -> None:
     monitoring = pl.DataFrame({"monitoring_id": ["m1"], "tender_id": ["t1"], "status": ["declined"]})
 
-    labels = _binary_labels(monitoring)
+    labels = binary_labels_from_monitoring(monitoring)
 
     assert labels["t1"] == 0
 
@@ -265,7 +265,7 @@ def test_binary_labels_when_declined_alone_then_label_is_zero() -> None:
 def test_binary_labels_when_completed_alone_then_row_excluded() -> None:
     monitoring = pl.DataFrame({"monitoring_id": ["m1"], "tender_id": ["t1"], "status": ["completed"]})
 
-    labels = _binary_labels(monitoring)
+    labels = binary_labels_from_monitoring(monitoring)
 
     assert "t1" not in labels
 
