@@ -13,7 +13,7 @@ from varta.core.pipeline import _git_state
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 
-_FIGURE_STEMS = ("рисунок_3_1_uzhodzhenist", "рисунок_3_2_rozpodil_procedur")
+_FIGURE_STEMS = ("рисунок_3_1_uzhodzhenist", "рисунок_3_2_rozpodil_procedur", "рисунок_3_3_kryva_povnoty")
 
 
 def _parse_env(path: Path) -> dict[str, str]:
@@ -91,12 +91,43 @@ def _population_payload(
     }
 
 
-def _write_metrics(root: Path, verification: dict[str, Any], population: dict[str, Any]) -> Path:
-    """Кладе метрики верифікації й популяційних оцінок туди, звідки їх читає команда figures."""
+def _injection_payload(
+    git_sha: str = "1" * 40, generated_at: str = "2026-09-16T09:12:44.501287+00:00"
+) -> dict[str, Any]:
+    return {
+        "step": "injection",
+        "git_sha": git_sha,
+        "generated_at": generated_at,
+        "patterns": [
+            {
+                "pattern": pattern,
+                "intensity_unit": unit,
+                "detector": "test",
+                "note": "test",
+                "points": [
+                    {"intensity": 1.0, "recall_mean": 1.0, "recall_min": 1.0, "recall_max": 1.0},
+                    {"intensity": 2.0, "recall_mean": 0.5, "recall_min": 0.4, "recall_max": 0.6},
+                ],
+            }
+            for pattern, unit in (
+                ("splitting", "кількість частин серії"),
+                ("threshold_shift", "зсув під поріг, %"),
+                ("price_markup", "завищення ціни, %"),
+            )
+        ],
+    }
+
+
+def _write_metrics(
+    root: Path, verification: dict[str, Any], population: dict[str, Any], injection: dict[str, Any] | None = None
+) -> Path:
+    """Кладе метрики верифікації, популяційних оцінок і ін'єкції туди, звідки їх читає команда figures."""
     metrics_dir = root / "reports" / "metrics"
     metrics_dir.mkdir(parents=True, exist_ok=True)
     (metrics_dir / "verification.json").write_text(json.dumps(verification, ensure_ascii=False), encoding="utf-8")
     (metrics_dir / "population_estimates.json").write_text(json.dumps(population, ensure_ascii=False), encoding="utf-8")
+    payload = injection if injection is not None else _injection_payload()
+    (metrics_dir / "injection.json").write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return metrics_dir
 
 
