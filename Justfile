@@ -85,6 +85,12 @@ scope:
 crawl-enrich:
     uv run varta crawl run --plan enrichment
 
+scope-full:
+    uv run varta crawl plan-enrichment --full
+
+crawl-enrich-full workers="200" rps="100":
+    uv run varta crawl run --plan enrichment_full --workers {{workers}} --rps {{rps}}
+
 plan-benchmark:
     uv run varta crawl plan-benchmark
 
@@ -114,7 +120,10 @@ parse-benchmark:
     uv run varta etl parse --plan benchmark
 
 silver:
-    uv run varta etl silver
+    uv run varta etl silver --plan accepted
+
+silver-snapshot snapshot:
+    uv run varta etl silver --plan accepted --snapshot {{snapshot}}
 
 indicators:
     uv run varta etl indicators
@@ -123,7 +132,7 @@ score:
     uv run varta etl score
 
 gold:
-    uv run varta etl gold
+    uv run varta etl gold --plan accepted
 
 load:
     uv run varta etl load

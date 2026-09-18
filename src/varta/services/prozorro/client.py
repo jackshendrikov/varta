@@ -82,6 +82,10 @@ class ProzorroClient:
             http2=True,
             headers={"User-Agent": settings.user_agent},
             timeout=httpx.Timeout(settings.timeout_s, connect=settings.connect_timeout_s),
+            # httpx.Limits за замовчуванням - max_connections=100: без явного ліміту, підігнаного під
+            # concurrency, вищий за 100 PROZORRO_CONCURRENCY мовчки притискається пулом з'єднань,
+            # а не заданим семафором нижче.
+            limits=httpx.Limits(max_connections=settings.concurrency, max_keepalive_connections=settings.concurrency),
         )
         self._semaphore = asyncio.Semaphore(settings.concurrency)
         self._limiter = _RateLimiter(settings.rps)

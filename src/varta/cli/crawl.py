@@ -24,6 +24,7 @@ from varta.services.analysis.scope import (
     ScopeReport,
     build_benchmark_plan,
     build_enrichment_plan,
+    build_full_enrichment_plan,
     compute_scope,
     render_markdown,
 )
@@ -36,10 +37,17 @@ from varta.services.prozorro.sampling import SamplingPlan, build_verification_pl
 
 app = typer.Typer(no_args_is_help=True, help="Збір даних із Prozorro API")
 
+_FULL_SCOPE_NOTE = (
+    "Варіант ADR-019, відхилений тоді через бюджет 16 год (дві ночі без нагляду): усі неконкурентні "
+    "процедури вище чинного порогу, без фільтра CPV. Обрано свідомо поза автоматичними воротами - "
+    "рішення й фактичний час збору задокументувати окремим записом у docs/journal, коли прогін завершено."
+)
+
 
 class Plan(enum.StrEnum):
     verification = "verification"
     enrichment = "enrichment"
+    enrichment_full = "enrichment_full"
     benchmark = "benchmark"
 
 
@@ -113,11 +121,66 @@ def _plan_enrichment(
     return report, int(pl.scan_parquet(silver_path).select(pl.len()).collect().item()), planned
 
 
+@pipeline_step("plan-enrichment-full")
+def _plan_enrichment_full(silver_path: Path, plan_path: Path) -> int:
+    """Крок воріт обсягу, варіант "усі": план без фільтра CPV, поза кроками кошика ADR-019."""
+    return build_full_enrichment_plan(silver_path, plan_path)
+
+
 @app.command("plan-enrichment")
-def plan_enrichment(ctx: typer.Context) -> None:
+def plan_enrichment(
+    ctx: typer.Context,
+    full: Annotated[
+        bool,
+        typer.Option(
+            "--full",
+            help="Без фільтра CPV - усі неконкурентні процедури вище порогу, поза воротами ADR-019 і "
+            "NIGHT_BUDGET_HOURS; пише в окремий план `enrichment_full`, не чіпає scope.json",
+        ),
+    ] = False,
+) -> None:
     """Оцінює обсяг ярусу збагачення, фіксує кошик CPV і будує план збору."""
     settings: Settings = ctx.obj
     silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
+
+    if full:
+        if not silver_path.exists():
+            typer.echo(f"Не знайдено вхідних файлів: {silver_path}", err=True)
+            raise typer.Exit(1)
+
+        plan_path = settings.paths.raw_api_dir / Plan.enrichment_full.value / "plan.jsonl"
+        metrics_path = settings.paths.reports_dir / "metrics" / "scope_full.json"
+        crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{Plan.verification.value}.json"
+
+        started = perf_counter()
+        try:
+            planned = _plan_enrichment_full(silver_path, plan_path)
+        except VartaError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
+
+        estimate = ""
+        if crawl_metrics_path.exists():
+            try:
+                actual_rps = _read_procedures_per_second(crawl_metrics_path)
+                estimate = f"; оцінка {planned / actual_rps / 3600:.1f} год при {actual_rps:.2f} процедури/с ярусу 1"
+            except VartaError:
+                estimate = ""
+
+        _write_metrics(
+            metrics_path,
+            "plan-enrichment-full",
+            {"silver": str(silver_path), "plan": str(plan_path)},
+            planned,
+            planned,
+            perf_counter() - started,
+            {"note": _FULL_SCOPE_NOTE},
+        )
+        typer.echo(
+            f"Ворота обсягу (усі, поза ADR-019): {planned} процедур у плані{estimate}; {plan_path}, {metrics_path}"
+        )
+        return
+
     items_path = settings.paths.bronze_dir / "api" / Plan.verification.value / "items.parquet"
     crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{Plan.verification.value}.json"
     metrics_path = settings.paths.reports_dir / "metrics" / "scope.json"
@@ -298,33 +361,44 @@ def _crawl_run(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show
 
 
 @pipeline_step("crawl-summarise")
-def _crawl_summarise(result: CrawlResult, metrics_path: Path) -> None:
-    """Записує зведені метрики, не змінюючи статус самого збору."""
+def _crawl_summarise(result: CrawlResult, metrics_path: Path, *, rps: int, workers: int) -> None:
+    """Записує зведені метрики разом із фактично використаними rps/workers цього прогону.
+
+    Раніше `rps`/`concurrency` ніде не потрапляли в crawl_<plan>.json - оцінки часу заднім числом
+    (ADR-019) спирались на конфіг, який на момент прогону вже міг бути іншим.
+    """
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"rps": rps, "workers": workers, **result.as_metrics()}
     with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(result.as_metrics(), handle, ensure_ascii=False, indent=2)
+        json.dump(payload, handle, ensure_ascii=False, indent=2)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
     plan: Annotated[Plan, typer.Option("--plan", help="Який план збирати")],
-    workers: Annotated[int | None, typer.Option("--workers", min=1, help="Кількість воркерів")] = None,
+    workers: Annotated[
+        int | None, typer.Option("--workers", min=1, help="Кількість воркерів замість PROZORRO_CONCURRENCY")
+    ] = None,
+    rps: Annotated[int | None, typer.Option("--rps", min=1, help="Ліміт запитів/с замість PROZORRO_RPS з .env")] = None,
 ) -> None:
     """Виконує збір за планом із відновленням через `progress.db`."""
     settings: Settings = ctx.obj
     plan_dir = settings.paths.raw_api_dir / plan.value
     worker_count = workers if workers is not None else settings.prozorro.concurrency
+    rps_value = rps if rps is not None else settings.prozorro.rps
+    # Копія налаштувань лише на цей виклик - калібрування rps/concurrency без правки .env і рестарту
+    prozorro = settings.prozorro.model_copy(update={"concurrency": worker_count, "rps": rps_value})
     metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{plan.value}.json"
     show_progress = sys.stderr.isatty()
 
     try:
-        result = _crawl_run(settings.prozorro, plan_dir, worker_count, show_progress=show_progress)
+        result = _crawl_run(prozorro, plan_dir, worker_count, show_progress=show_progress)
         if result is None:
             typer.echo("Збір перервано, прогрес збережено", err=True)
             return
 
-        _crawl_summarise(result, metrics_path)
+        _crawl_summarise(result, metrics_path, rps=rps_value, workers=worker_count)
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None

@@ -13,6 +13,7 @@ from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.services.analysis.scoring import ScoringReport, compute_scoring
+from varta.services.etl.accepted_snapshot import accept_enrichment, restore_enrichment
 from varta.services.etl.bronze import BronzeReport, build_bronze
 from varta.services.etl.contracts import (
     BRONZE_CONTRACT,
@@ -44,7 +45,6 @@ _CONFIG_DIR: Final = _REPO_ROOT / "config"
 # SCR-1c: дефолтний прогін іде на v2 (вага перерозподілена за виміряним покриттям ознак);
 # v1 лишається на диску як довідник попередньої версії для відтворення ранніх прогонів.
 _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
-_ENRICHED_DRIFT_TOLERANCE: Final = 0.001
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -291,34 +291,55 @@ def _silver(
 
 
 def _expected_enriched(settings: "Settings", api_tenders_path: Path) -> int:
-    """Очікувана кількість збагачених рядків: зіставлені ключі верифікації або, як запас, рядки API-Parquet."""
-    verification_path = settings.paths.reports_dir / "metrics" / "verification.json"
-    if verification_path.exists():
-        payload = json.loads(verification_path.read_text(encoding="utf-8"))
-        matched = payload.get("matched_rows")
-        if isinstance(matched, int):
-            return matched
-    if api_tenders_path.exists():
-        return int(pl.scan_parquet(api_tenders_path).select(pl.len()).collect().item())
+    """Count this plan's unique IDs present in this frame, independent of old verification reports."""
+    bronze_path = settings.paths.bronze_dir / "tenders.parquet"
+    if api_tenders_path.exists() and bronze_path.exists():
+        return int(
+            pl.scan_parquet(bronze_path)
+            .select("id")
+            .join(pl.scan_parquet(api_tenders_path).select("id").unique(), on="id", how="semi")
+            .select(pl.len())
+            .collect()
+            .item()
+        )
     return 0
-
-
-def _bronze_used_partial_frame(settings: "Settings") -> bool:
-    """bronze.json:expected_mismatch непорожній лише коли bronze збудовано з --frame-dir, не з повного каркаса."""
-    bronze_metrics_path = settings.paths.reports_dir / "metrics" / "bronze.json"
-    if not bronze_metrics_path.exists():
-        return False
-    payload = json.loads(bronze_metrics_path.read_text(encoding="utf-8"))
-    return bool(payload.get("expected_mismatch"))
 
 
 @app.command()
 def silver(
     ctx: typer.Context,
     plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
+    source_plan: Annotated[
+        list[str] | None,
+        typer.Option("--source-plan", help="вхідний план accepted union; параметр повторюється для кожного плану"),
+    ] = None,
+    snapshot: Annotated[
+        str | None, typer.Option("--snapshot", help="відновити незмінний accepted snapshot за ID")
+    ] = None,
 ) -> None:
     """bronze -> silver: сегмент, категорія предмета, вартісні пороги, знеособлення кодів фізосіб."""
     settings: Settings = ctx.obj
+    if snapshot and (plan != "accepted" or source_plan):
+        typer.echo("--snapshot потребує --plan accepted і не поєднується з --source-plan", err=True)
+        raise typer.Exit(1)
+    if plan == "accepted":
+        try:
+            manifest = (
+                restore_enrichment(settings, snapshot) if snapshot else accept_enrichment(settings, plans=source_plan)
+            )
+        except (VartaError, OSError) as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
+        typer.echo(
+            f"Accepted snapshot {manifest['snapshot_id']}: "
+            f"{manifest['union']['accepted_unique_ids']} унікальних API ID; "
+            f"{manifest['union']['expected_enriched_rows']} збагачених рядків каркаса. "
+            "Дані ретроспективні; indicators/score потребують нового прогону."
+        )
+        return
+    if source_plan:
+        typer.echo("--source-plan потребує --plan accepted", err=True)
+        raise typer.Exit(1)
     bronze_path = settings.paths.bronze_dir / "tenders.parquet"
     census_path = settings.paths.bronze_dir / "census" / "feed_census.parquet"
     api_tenders_path = settings.paths.bronze_dir / "api" / plan / "tenders.parquet"
@@ -347,24 +368,9 @@ def silver(
     with metrics_path.open("w", encoding="utf-8") as handle:
         json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
 
-    if plan == "verification" and report.total_rows:
-        expected_share = report.expected_enriched_rows / report.total_rows
-        drift = abs(report.enriched_share - expected_share)
-        if drift > _ENRICHED_DRIFT_TOLERANCE:
-            # expected_enriched_rows зважений на повний каркас (verification.json:matched_rows);
-            # bronze із --frame-dir (частковий каркас) робить цю частку структурно непорівнянною,
-            # а не хибною - у такому разі bronze.json:expected_mismatch непорожній (записано bronze)
-            partial_frame = _bronze_used_partial_frame(settings)
-            typer.echo(
-                f"Silver: частка збагачених {report.enriched_share:.4f} відхиляється від очікуваної "
-                f"{expected_share:.4f} на {drift:.4f}"
-                + (" (bronze збудовано з --frame-dir - очікування непорівнянне)" if partial_frame else ""),
-                err=True,
-            )
-            if not partial_frame:
-                # Метрики вже записані (постмортем), але «Готово, коли: частка enriched збігається з
-                # очікуваним» - це ворота, а не порада; попередження без зупинки ховало б реальний розрив
-                raise typer.Exit(1)
+    if report.enriched_rows != expected_enriched:
+        typer.echo("Кількість enriched у silver відрізняється від перетину плану з каркасом", err=True)
+        raise typer.Exit(1)
 
     typer.echo(
         f"Silver: {report.total_rows} рядків, сегменти {report.rows_by_segment}, "
