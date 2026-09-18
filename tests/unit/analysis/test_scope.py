@@ -10,6 +10,7 @@ from varta.services.analysis.scope import (
     ScopeReport,
     build_benchmark_plan,
     build_enrichment_plan,
+    build_full_enrichment_plan,
     compute_scope,
     render_markdown,
 )
@@ -19,6 +20,26 @@ from varta.services.prozorro.crawler import read_plan
 # тому межу бюджету можна перетнути на десятках синтетичних рядків.
 _RPS = 0.001
 _SECONDS_PER_HOUR = 3600
+
+
+def test_full_enrichment_includes_all_cpv_but_only_above_threshold_segment_a(tmp_path: Path) -> None:
+    silver = _silver(("09130", "A", 2, 1), ("99999", "A", 2, 2), ("99999", "B", 1, 1), ("99999", "C", 1, 1))
+    extra = silver.head(1).with_columns(
+        pl.lit("unknown-threshold").alias("id"), pl.lit(None).alias("is_above_salient_threshold")
+    )
+    missing_cpv = silver.head(1).with_columns(pl.lit("missing-cpv").alias("id"), pl.lit(None).alias("cpv5"))
+    silver = pl.concat([silver, extra, missing_cpv, silver.head(1)], how="vertical_relaxed")
+    silver_path, _ = _write(tmp_path, silver, _items())
+    plan_path = tmp_path / "full" / "plan.jsonl"
+
+    count = build_full_enrichment_plan(silver_path, plan_path)
+
+    assert count == 4
+    assert read_plan(plan_path) == ["09130-A-0000", "99999-A-0000", "99999-A-0001", "missing-cpv"]
+    original = plan_path.read_bytes()
+    assert build_full_enrichment_plan(silver_path, plan_path) == count
+    assert plan_path.read_bytes() == original
+
 
 _SILVER_SCHEMA: dict[str, Any] = {
     "id": pl.String,

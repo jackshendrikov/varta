@@ -710,6 +710,7 @@ def test_external_validity_when_scores_file_is_absent_then_exits_without_writing
     assert "scores.parquet" in result.stderr
     assert not (cli_home / "reports" / "metrics" / "external_validity.json").exists()
 
+
 _INJECTION_SILVER_SCHEMA: dict[str, Any] = {
     "id": pl.String,
     "buyer_id": pl.String,

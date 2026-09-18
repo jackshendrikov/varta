@@ -11,7 +11,7 @@ import zstandard
 from typer.testing import CliRunner
 
 from varta.cli.main import app
-from varta.core.config import get_settings
+from varta.core.config import ProzorroSettings, get_settings
 from varta.core.pipeline import _git_state
 from varta.services.prozorro.crawler import CrawlResult, read_plan
 
@@ -275,6 +275,8 @@ def test_crawl_run_when_plan_collected_then_metrics_and_shard_written(cli_home: 
     assert json.loads(zstandard.ZstdDecompressor().decompress(stored.read_bytes())) == body
     metrics = json.loads(_crawl_metrics_path(cli_home, "verification").read_text(encoding="utf-8"))
     assert set(metrics) == {
+        "rps",
+        "workers",
         "total",
         "fetched",
         "not_found",
@@ -398,6 +400,47 @@ def test_crawl_run_when_workers_zero_then_rejected(cli_home: Path) -> None:
     assert result.exit_code != 0
 
 
+def test_crawl_run_overrides_are_used_and_recorded_without_mutating_settings(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = get_settings().prozorro
+    before = original.model_dump()
+    seen: dict[str, int] = {}
+
+    async def fake_run(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show_progress: bool) -> CrawlResult:
+        seen.update(rps=prozorro.rps, concurrency=prozorro.concurrency, workers=workers)
+        assert plan_dir.name == "enrichment_full"
+        return CrawlResult(
+            total=1,
+            skipped=0,
+            fetched=1,
+            not_found=0,
+            failed=0,
+            duration_s=1.0,
+            actual_rps=1.0,
+            bytes_on_disk=100,
+            interrupted=False,
+        )
+
+    monkeypatch.setattr("varta.cli.crawl._run_crawler", fake_run)
+    _write_plan(cli_home, "enrichment_full", ["a" * 32])
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "enrichment_full", "--rps", "73", "--workers", "19"])
+
+    assert result.exit_code == 0, result.output
+    assert seen == {"rps": 73, "concurrency": 19, "workers": 19}
+    metrics = json.loads(_crawl_metrics_path(cli_home, "enrichment_full").read_text(encoding="utf-8"))
+    assert metrics["rps"] == 73
+    assert metrics["workers"] == 19
+    assert metrics["actual_rps"] == 1.0
+    assert original.model_dump() == before
+
+
+def test_crawl_run_when_rps_zero_then_rejected(cli_home: Path) -> None:
+    _write_plan(cli_home, "enrichment_full", ["a" * 32])
+    result = CliRunner().invoke(app, ["crawl", "run", "--plan", "enrichment_full", "--rps", "0"])
+    assert result.exit_code != 0
+
+
 # ── crawl plan-enrichment ──────────────────────────────────────────────────
 
 _SCOPE_SILVER_SCHEMA: dict[str, object] = {
@@ -464,6 +507,30 @@ def test_crawl_plan_enrichment_when_inputs_ready_then_metrics_table_and_plan_wri
     table = (cli_home / "reports" / "tables" / "enrichment_scope.md").read_text(encoding="utf-8")
     assert "Ворота обсягу збагачення" in table
     assert ("plan-enrichment", "ok") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
+
+
+def test_crawl_full_plan_is_separate_and_does_not_require_items_or_crawl_metrics(cli_home: Path) -> None:
+    expected = _write_scope_inputs(
+        cli_home, [("09130", "A", 2, 1), ("99999", "A", 3, 2), ("09130", "B", 2, 2)], actual_rps=10.0
+    )
+    old_plan = cli_home / "data/raw/api/enrichment/plan.jsonl"
+    old_plan.parent.mkdir(parents=True, exist_ok=True)
+    old_plan.write_text('{"tender_id":"old-plan"}\n', encoding="utf-8")
+    old_metrics = cli_home / "reports/metrics/scope.json"
+    old_metrics.write_text('{"historical":true}\n', encoding="utf-8")
+    (cli_home / "data/bronze/api/verification/items.parquet").unlink()
+    (cli_home / "reports/metrics/crawl_verification.json").unlink()
+
+    result = CliRunner().invoke(app, ["crawl", "plan-enrichment", "--full"])
+
+    assert result.exit_code == 0, result.output
+    assert read_plan(cli_home / "data/raw/api/enrichment_full/plan.jsonl") == expected
+    assert old_plan.read_text(encoding="utf-8") == '{"tender_id":"old-plan"}\n'
+    assert old_metrics.read_text(encoding="utf-8") == '{"historical":true}\n'
+    metrics = json.loads((cli_home / "reports/metrics/scope_full.json").read_text(encoding="utf-8"))
+    assert metrics["step"] == "plan-enrichment-full"
+    assert metrics["output_rows"] == len(expected)
+    assert ("plan-enrichment-full", "ok") in {(rec["step"], rec["status"]) for rec in _runs(cli_home)}
 
 
 def test_crawl_plan_enrichment_when_basket_over_budget_then_warning_printed(cli_home: Path) -> None:

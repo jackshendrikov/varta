@@ -309,6 +309,20 @@ def build_enrichment_plan(silver_path: Path, chosen_cpv5: Sequence[str], plan_pa
     return len(tender_ids)
 
 
+def build_full_enrichment_plan(silver_path: Path, plan_path: Path) -> int:
+    """Пише план ярусу 2 без фільтра CPV - варіант "усі" з ADR-019, відхилений тоді через бюджет.
+
+    Явний opt-in поза `compute_scope`/`NIGHT_BUDGET_HOURS`: людина свідомо приймає рішення про
+    обсяг і час, а не автоматичний вибір кроку кошика. Наявний запис ADR-019 і `scope.json`
+    лишаються як є - цей шлях пише в окремий план і окремі метрики, не перезаписує їх.
+    """
+    silver = _scan(silver_path, _SILVER_COLUMNS, _SILVER_SOURCE)
+    selected = silver.filter(_analytic_scope()).select("id").unique().sort("id").collect()
+    tender_ids = [str(value) for value in selected.get_column("id").to_list()]
+    write_plan(plan_path, tender_ids)
+    return len(tender_ids)
+
+
 def build_benchmark_plan(silver_path: Path, chosen_cpv5: Sequence[str], plan_path: Path) -> int:
     """Пише план бенчмарку: конкурентні процедури в кодах обраного кошика."""
     silver = _scan(silver_path, _SILVER_COLUMNS, _SILVER_SOURCE)

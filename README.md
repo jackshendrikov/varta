@@ -50,6 +50,38 @@ docker compose up -d --wait
 Далі - `just --list`. Основні групи команд: збір даних, конвеєр
 `bronze -> silver -> gold -> PostgreSQL`, аналіз, застосунок.
 
+### Узгоджений snapshot збагачення
+
+Після parse потрібних планів `just silver` об'єднує всі локальні
+`data/bronze/api/*/tenders.parquet`, крім службового `accepted`. Нових запитів до API немає.
+Для кожного ID вибирається цілий запис із найбільшим `date_modified`; за рівності —
+перша назва плану в лексикографічному порядку. Два відсутні поля назв у старій схемі
+допускаються як явно зафіксовані NULL; інші розбіжності схем потребують повторного parse.
+
+```bash
+just silver
+# Або явний набір планів:
+uv run varta etl silver --plan accepted --source-plan verification --source-plan enrichment_full
+# Повернення вже збереженого snapshot за SHA256 із маніфесту:
+just silver-snapshot <snapshot_id>
+```
+
+Незмінний пакет у `data/snapshots/<snapshot_id>/` містить вхідні Parquet/довідники,
+копію фактичного коду й конфігурації, union з походженням кожного запису, silver,
+метрики та попередній silver/метрики. Поточний accepted manifest:
+`reports/metrics/data_snapshot_manifest.json`; покриття й зміни labeled-вибірки:
+`reports/metrics/enrichment_coverage.json`, `reports/tables/cohort_attrition.md`.
+Публікація перевіряє контрольні суми й контракт silver; помилка копіювання відновлює
+попередні файли. Після аварійного завершення наступний accepted-виклик спершу
+відновлює незавершену публікацію. Команду виконують послідовно, без паралельних
+читачів/записувачів ETL під час публікації.
+
+Snapshot **ретроспективний**: для старих відповідей час отримання невідомий,
+`date_modified` його не замінює. Після зміни accepted snapshot індикатори, скоринг,
+gold і залежні оцінки потребують повтору; `just gold` використовує той самий accepted
+API union. Окремий `uv run varta etl silver --plan verification` лишається доступним
+для відтворення старого одно-планового режиму й не створює accepted manifest.
+
 ## Структура
 
 ```

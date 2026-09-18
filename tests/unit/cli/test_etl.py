@@ -16,6 +16,7 @@ from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
 from varta.domain.features import FEATURES, FeatureDtype, LabelProvenance, feature_space
+from varta.services.etl import accepted_snapshot
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 
@@ -210,7 +211,7 @@ def test_silver_when_inputs_present_then_writes_layer_and_metrics(cli_home: Path
     assert "supplier_region_share" in metrics
 
 
-def test_silver_when_enriched_share_drifts_from_expected_then_exit_code_is_one(cli_home: Path):
+def test_silver_ignores_stale_verification_expectation(cli_home: Path):
     _seed_silver_inputs(cli_home)
     metrics_dir = cli_home / "reports" / "metrics"
     metrics_dir.mkdir(parents=True, exist_ok=True)
@@ -218,8 +219,9 @@ def test_silver_when_enriched_share_drifts_from_expected_then_exit_code_is_one(c
 
     result = CliRunner().invoke(app, ["etl", "silver"])
 
-    assert result.exit_code == 1
-    assert "відхиляється" in result.output
+    assert result.exit_code == 0, result.output
+    metrics = json.loads((metrics_dir / "silver.json").read_text(encoding="utf-8"))
+    assert metrics["expected_enriched_rows"] == metrics["enriched_rows"] == 0
 
 
 def test_silver_when_enriched_share_drifts_but_bronze_used_frame_dir_then_exit_code_is_zero(cli_home: Path):
@@ -236,13 +238,102 @@ def test_silver_when_enriched_share_drifts_but_bronze_used_frame_dir_then_exit_c
     result = CliRunner().invoke(app, ["etl", "silver"])
 
     assert result.exit_code == 0, result.output
-    assert "--frame-dir" in result.output
+    metrics = json.loads((metrics_dir / "silver.json").read_text(encoding="utf-8"))
+    assert metrics["expected_enriched_rows"] == 0
 
 
 def test_silver_when_bronze_missing_then_exit_code_is_one(cli_home: Path):
     result = CliRunner().invoke(app, ["etl", "silver"])
 
     assert result.exit_code == 1
+
+
+def test_accepted_silver_is_repeatable_and_archives_previous_layer(cli_home: Path):
+    _seed_silver_inputs(cli_home)
+    runner = CliRunner()
+    previous = runner.invoke(app, ["etl", "silver"])
+    assert previous.exit_code == 0, previous.output
+    silver_path = cli_home / "data" / "silver" / "tenders.parquet"
+    previous_bytes = silver_path.read_bytes()
+    result = runner.invoke(app, ["etl", "silver", "--plan", "accepted"])
+    assert result.exit_code == 0, result.output
+    metrics = cli_home / "reports" / "metrics"
+    manifest = json.loads((metrics / "data_snapshot_manifest.json").read_text(encoding="utf-8"))
+    snapshot = cli_home / "data" / "snapshots" / manifest["snapshot_id"]
+    assert (snapshot / "previous" / "tenders.parquet").read_bytes() == previous_bytes
+    assert manifest["prospective_eligible"] is False
+    assert manifest["union"]["expected_enriched_rows"] == 0
+    assert (metrics / "enrichment_coverage.json").is_file()
+    assert (cli_home / "reports" / "tables" / "cohort_attrition.md").is_file()
+    again = runner.invoke(app, ["etl", "silver", "--plan", "accepted"])
+    assert again.exit_code == 0, again.output
+    repeated = json.loads((metrics / "data_snapshot_manifest.json").read_text(encoding="utf-8"))
+    assert repeated == manifest
+    assert silver_path.read_bytes() == (snapshot / "silver" / "tenders.parquet").read_bytes()
+    # Відновлення не залежить від подальшої доступності мінливого дерева входів.
+    bronze = cli_home / "data" / "bronze" / "tenders.parquet"
+    bronze.rename(bronze.with_suffix(".saved"))
+    restored = runner.invoke(app, ["etl", "silver", "--plan", "accepted", "--snapshot", manifest["snapshot_id"]])
+    assert restored.exit_code == 0, restored.output
+    assert silver_path.read_bytes() == (snapshot / "silver" / "tenders.parquet").read_bytes()
+
+
+def test_failed_accepted_promotion_rolls_back_live_files(cli_home: Path, monkeypatch: pytest.MonkeyPatch):
+    _seed_silver_inputs(cli_home)
+    runner = CliRunner()
+    assert runner.invoke(app, ["etl", "silver"]).exit_code == 0
+    silver_path = cli_home / "data" / "silver" / "tenders.parquet"
+    before = silver_path.read_bytes()
+    bronze = cli_home / "data" / "bronze" / "tenders.parquet"
+    pl.read_parquet(bronze).with_columns((pl.col("tender_value") + 100).alias("tender_value")).write_parquet(bronze)
+    original_copy = accepted_snapshot.shutil.copyfile
+
+    def fail_late(source, target, **kwargs):
+        if Path(source).name == "new-1" and str(target).endswith(".promotion.tmp"):
+            raise OSError("змодельована помилка диска після заміни silver")
+        return original_copy(source, target, **kwargs)
+
+    monkeypatch.setattr(accepted_snapshot.shutil, "copyfile", fail_late)
+    result = runner.invoke(app, ["etl", "silver", "--plan", "accepted"])
+    assert result.exit_code == 1
+    assert "змодельована помилка диска" in result.output
+    assert silver_path.read_bytes() == before
+    assert not (cli_home / "reports" / "metrics" / "data_snapshot_manifest.json").exists()
+    assert not (cli_home / "data" / "snapshots" / ".promotion").exists()
+
+
+def test_accepted_missing_plan_preserves_current_silver(cli_home: Path):
+    _seed_silver_inputs(cli_home)
+    runner = CliRunner()
+    assert runner.invoke(app, ["etl", "silver"]).exit_code == 0
+    current = cli_home / "data" / "silver" / "tenders.parquet"
+    before = current.read_bytes()
+    result = runner.invoke(app, ["etl", "silver", "--plan", "accepted", "--source-plan", "missing"])
+    assert result.exit_code == 1
+    assert current.read_bytes() == before
+    assert not (cli_home / "reports" / "metrics" / "data_snapshot_manifest.json").exists()
+
+
+def test_comparison_baseline_remains_before_first_accepted_snapshot(cli_home: Path):
+    reports = cli_home / "reports" / "metrics"
+    snapshots = cli_home / "data" / "snapshots"
+    reports.mkdir(parents=True)
+    first = snapshots / ("a" * 64)
+    second = snapshots / ("b" * 64)
+    (first / "previous" / "metrics").mkdir(parents=True)
+    (second / "previous" / "metrics").mkdir(parents=True)
+    root_baseline = first / "previous" / "tenders.parquet"
+    root_baseline.write_bytes(b"initial silver")
+    (second / "previous" / "tenders.parquet").write_bytes(b"first accepted silver")
+    (second / "previous" / "metrics" / "data_snapshot_manifest.json").write_text(
+        json.dumps({"snapshot_id": "a" * 64}), encoding="utf-8"
+    )
+    (reports / "data_snapshot_manifest.json").write_text(json.dumps({"snapshot_id": "b" * 64}), encoding="utf-8")
+
+    baseline, origin = accepted_snapshot._comparison_baseline(get_settings(), cli_home / "fallback.parquet")
+
+    assert baseline == root_baseline
+    assert origin == "a" * 64
 
 
 def test_contracts_when_layer_silver_then_validates_written_layer(cli_home: Path):
