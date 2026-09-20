@@ -134,6 +134,9 @@ indicators:
 score:
     uv run varta etl score
 
+evaluate-protocol:
+    uv run varta etl evaluate-protocol
+
 gold:
     uv run varta etl gold --plan accepted
 

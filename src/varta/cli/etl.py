@@ -12,7 +12,16 @@ from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
-from varta.services.analysis.scoring import ScoringReport, compute_scoring
+from varta.services.analysis.scoring import (
+    ProtocolReport,
+    ScoringReport,
+    build_evaluation_protocol_report,
+    compute_scoring,
+    load_tuning_grid,
+    render_evaluation_protocol_markdown,
+    render_split_manifest_json,
+    render_tuning_fingerprint_json,
+)
 from varta.services.etl.accepted_snapshot import accept_enrichment, restore_enrichment
 from varta.services.etl.bronze import BronzeReport, build_bronze
 from varta.services.etl.contracts import (
@@ -45,6 +54,8 @@ _CONFIG_DIR: Final = _REPO_ROOT / "config"
 # SCR-1c: дефолтний прогін іде на v2 (вага перерозподілена за виміряним покриттям ознак);
 # v1 лишається на диску як довідник попередньої версії для відтворення ранніх прогонів.
 _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
+# SCR-1e: сітка підбору GBM заморожена разом із протоколом, версія в назві файлу
+_TUNING_GRID_PATH: Final = _CONFIG_DIR / "gbm_tuning_grid_v1.csv"
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -539,6 +550,86 @@ def score(ctx: typer.Context) -> None:
         f"join-невідповідностей {report.join_mismatches}; "
         f"GBM AUC {auc if auc is not None else 'н/д'}, навчання на {gbm.n_train_rows} промоніторених рядках. "
         f"Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("evaluate_protocol")
+def _evaluate_protocol(
+    indicators_path: Path,
+    silver_path: Path,
+    monitoring_index_path: Path,
+    weights_path: Path,
+    tuning_grid_path: Path,
+    random_state: int,
+) -> ProtocolReport:
+    """Крок конвеєра: заморожений протокол SCR-1e - WeightedIndex/IsolationForest/GBM на трьох
+    хронологічних фолдах development/reused_test плюс sensitivity-блок за замовниками."""
+    return build_evaluation_protocol_report(
+        indicators_path, silver_path, monitoring_index_path, weights_path, tuning_grid_path, random_state=random_state
+    )
+
+
+@app.command("evaluate-protocol")
+def evaluate_protocol(ctx: typer.Context) -> None:
+    """ind_tender + audit_labels_v1 -> заморожений протокол SCR-1e: маніфест, блоки метрик, fingerprint підбору."""
+    settings: Settings = ctx.obj
+    indicators_path = _gold_dir(settings) / "indicators.parquet"
+    silver_path = _layer_path(settings, "silver")
+    monitoring_index_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    tables_dir = settings.paths.reports_dir / "tables"
+
+    # Протокол не має legacy fallback (рев'ю SCR-1e): без версійних міток ING-7b час доступності
+    # навчальних міток фолду обрізати нічим, а мовчазний перехід на застарілий monitoring_index
+    # приховав би саме це.
+    if not monitoring_index_path.exists():
+        typer.echo(
+            f"Не знайдено версійних міток {monitoring_index_path}: протокол SCR-1e потребує "
+            "audit_labels_v1 (ING-7b) і не підтримує застарілий monitoring_index",
+            err=True,
+        )
+        raise typer.Exit(1)
+
+    protocol_inputs = (indicators_path, silver_path, _SCORING_WEIGHTS_PATH, _TUNING_GRID_PATH)
+    missing = [str(path) for path in protocol_inputs if not path.exists()]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        report = _evaluate_protocol(
+            indicators_path,
+            silver_path,
+            monitoring_index_path,
+            _SCORING_WEIGHTS_PATH,
+            _TUNING_GRID_PATH,
+            settings.pipeline.pipeline_seed,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    with (tables_dir / "model_evaluation_protocol.md").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_evaluation_protocol_markdown(report))
+    with (tables_dir / "split_cohort_manifest.json").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_split_manifest_json(report))
+    with (tables_dir / "gbm_tuning_fingerprint.json").open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(
+            render_tuning_fingerprint_json(
+                load_tuning_grid(_TUNING_GRID_PATH), seed=settings.pipeline.pipeline_seed, report=report
+            )
+        )
+
+    chronological = [block for block in report.blocks if block.block_kind == "chronological_fold"]
+    auc_summary = "; ".join(
+        f"{block.block_id}={block.models['gbm'].metrics.auc_roc:.4f}"
+        if block.models["gbm"].metrics.auc_roc is not None
+        else f"{block.block_id}=н/д"
+        for block in chronological
+    )
+    typer.echo(
+        f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків; "
+        f"GBM AUC-ROC {auc_summary}. Артефакти у {tables_dir}"
     )
 
 

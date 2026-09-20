@@ -1,11 +1,13 @@
+import hashlib
 import json
 import re
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from datetime import date
+from dataclasses import dataclass, field
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, Literal
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import numpy.typing as npt
@@ -20,6 +22,7 @@ from varta.domain.features import (
     LabelProvenance,
     RobustScalerParams,
     feature_space,
+    fit_robust_scaler,
     robust_scaler_from_dict,
 )
 from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, GBMScorer
@@ -57,25 +60,252 @@ _QUANTILES: Final[tuple[float, ...]] = (0.0, 0.25, 0.5, 0.75, 1.0)
 _SCALED_KNEE: Final = 3.0
 _SCALED_BOUND: Final = 5.0
 
-# Підбір гіперпараметрів LightGBM (SCR-1c): випадкова вибірка комбінацій із блокованою часовою CV
-# лише на навчальному вікні. На 2126 мічених рядках повний перебір 729 комбінацій невиправданий,
-# а вибір за результатом на тестовому році сам став би підгонкою під 666 рядків.
-_SEARCH_GRID: Final[Mapping[str, Sequence[float | int]]] = {
-    "learning_rate": (0.03, 0.05, 0.1),
-    "num_leaves": (15, 31, 63),
-    "min_child_samples": (10, 20, 40),
-    "n_estimators": (100, 200, 400),
-    "reg_alpha": (0.0, 0.1, 1.0),
-    "reg_lambda": (0.0, 0.1, 1.0),
-}
-_SEARCH_N_ITER: Final = 25
+# Підбір гіперпараметрів LightGBM (SCR-1c, уточнено в SCR-1e): випадкова вибірка комбінацій із
+# forward-фолдами лише на навчальному вікні. Простір пошуку живе в config/gbm_tuning_grid_<версія>.csv,
+# бо ставки й коефіцієнти в логіці не хардкодяться, а прогін звітує версію довідника.
+_TUNING_GRID_PATH: Final = Path(__file__).resolve().parents[4] / "config" / "gbm_tuning_grid_v1.csv"
+_PROTOCOL_SPEC_PATH: Final = Path(__file__).resolve().parents[4] / "config" / "model_evaluation_protocol_v1.json"
+_REQUIRED_GRID_COLUMNS: Final[tuple[str, ...]] = ("param", "values", "note")
+_GRID_VERSION_PATTERN: Final = re.compile(r"^gbm_tuning_grid_(?P<version>.+)$")
+_INTEGER_TOKEN: Final = re.compile(r"^-?\d+$")
+_N_ESTIMATORS_PARAM: Final = "n_estimators"
+_TUNABLE_PARAMS: Final[tuple[str, ...]] = tuple(name for name in GBM_DEFAULT_PARAMS if name != _N_ESTIMATORS_PARAM)
+# §14.5: не більше 24 конфігурацій на ≈2 тис. мічених рядків. Межа не технічна, а методологічна -
+# що більше кандидатів оцінено на тих самих inner-фолдах, то більший виграш найкращого з них
+# пояснюється шумом фолду, а не якістю кандидата; десятки тисяч trial на такій вибірці безглузді.
+_SEARCH_N_ITER: Final = 24
+# П'ять часових блоків дають чотири forward-фолди: перший блок валідаційним не буває (навчати нема на чому).
 _SEARCH_N_SPLITS: Final = 5
+# Стеля дерев для inner-фолду; фактичну кількість дає early stopping, тож у сітку вона не входить.
+_SEARCH_MAX_ESTIMATORS: Final = 400
+_EARLY_STOPPING_ROUNDS: Final = 50
 _SEARCH_SCORING: Final = "roc_auc"
+_FINGERPRINT_CHARS: Final = 16
+
+# §14.5: незмінний outer-маніфест. Development закінчується 2024-12-31; 2025 рік лишається окремим
+# фолдом зі статусом reused_test, бо його вже багаторазово переглядали (§14.3).
+# ADR-010: до 19.10.2022 вікно disclosure=deferred, рядок раніший за цю дату навчив би моделі
+# законодавчого артефакту. Число дублюється за стилем проєкту (те саме є в core/config.py і
+# domain/scoring/gbm.py) - шар аналізу не імпортує приватних констант домену; збіг звіряє тест.
+_ADR_010_TRAIN_FLOOR: Final = date(2022, 10, 19)
+_DEVELOPMENT_END: Final = date(2024, 12, 31)
+_KYIV_TZ: Final = ZoneInfo("Europe/Kyiv")
+_MANIFEST_POPULATION_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "regime_date")
+_LABEL_AVAILABILITY_COLUMN: Final = "label_available_at"
+
+CohortStatus = Literal["development", "reused_test", "confirmatory"]
 
 # Перцентильний бутстреп довірчого інтервалу AUC: 666 мічених тестових рядків - вибірка, на якій
 # точкове 0,571 без інтервалу не показує, чи відрізняється воно від 0,5 (рев'ю SCR-1).
 _BOOTSTRAP_REPEATS: Final = 2000
 _BOOTSTRAP_PERCENTILES: Final = (2.5, 97.5)
+
+
+@dataclass(slots=True, frozen=True)
+class FoldSpec:
+    """Незмінні межі одного outer-фолду протоколу SCR-1e.
+
+    Вікно навчання й вікно оцінювання зберігаються окремими парами дат, бо між ними буває розрив
+    (рядки, дата яких потрапила в жодне з двох, з фолду просто випадають), а cohort_status несе те,
+    чого з дат не видно: чи можна на цьому фолді ще приймати рішення. Для reused_test відповідь ні -
+    2025 рік уже переглядався, тож він лишається benchmark із позначкою повторного використання
+    (§14.3), і жоден вибір ваг, ознак чи порогів на ньому не робиться.
+    """
+
+    fold_id: str
+    train_start: date
+    train_end: date
+    eval_start: date
+    eval_end: date
+    cohort_status: CohortStatus
+
+    def as_dict(self) -> dict[str, str]:
+        """Рядок маніфесту для JSON-артефакту протоколу."""
+        return {
+            "fold_id": self.fold_id,
+            "train_start": self.train_start.isoformat(),
+            "train_end": self.train_end.isoformat(),
+            "eval_start": self.eval_start.isoformat(),
+            "eval_end": self.eval_end.isoformat(),
+            "cohort_status": self.cohort_status,
+        }
+
+
+@dataclass(slots=True, frozen=True)
+class TuningGrid:
+    """Простір пошуку GBM із довідника: версія для звіту, значення для семплера, текст для fingerprint."""
+
+    version: str
+    params: Mapping[str, Sequence[float | int]]
+    source: str
+
+
+def _planned_folds() -> tuple[FoldSpec, ...]:
+    """Межі §14.5 як дані: два forward-фолди development-вікна і 2025 рік окремим повторно використаним test."""
+    return (
+        FoldSpec(
+            fold_id="dev_2024h1",
+            train_start=_ADR_010_TRAIN_FLOOR,
+            train_end=date(2023, 12, 31),
+            eval_start=date(2024, 1, 1),
+            eval_end=date(2024, 6, 30),
+            cohort_status="development",
+        ),
+        FoldSpec(
+            fold_id="dev_2024h2",
+            train_start=_ADR_010_TRAIN_FLOOR,
+            train_end=date(2024, 6, 30),
+            eval_start=date(2024, 7, 1),
+            eval_end=_DEVELOPMENT_END,
+            cohort_status="development",
+        ),
+        FoldSpec(
+            fold_id="reused_2025",
+            train_start=_ADR_010_TRAIN_FLOOR,
+            train_end=_DEVELOPMENT_END,
+            eval_start=date(2025, 1, 1),
+            eval_end=date(2025, 12, 31),
+            cohort_status="reused_test",
+        ),
+    )
+
+
+def _fit_cutoff(train_end: date) -> datetime:
+    """Момент, на який мітка вважається відомою: кінець доби train_end за київським часом.
+
+    Бюджетний рік локальний, тому межа вікна - календарна дата Києва, а не UTC-доба: висновок,
+    опублікований 31 грудня о 23:00 за Києвом, належить старому вікну, хоча в UTC це вже 21:00.
+    Порівняння далі йде в UTC, бо саме в ньому зберігається label_available_at.
+    """
+    local_end = datetime(train_end.year, train_end.month, train_end.day, tzinfo=_KYIV_TZ) + timedelta(days=1)
+    return local_end.astimezone(UTC)
+
+
+def _require_both_classes(frame: pl.DataFrame, fold: FoldSpec, *, label_column: str, part: str) -> None:
+    """Однокласове вікно не дає визначеного AUC, тож фолд непридатний - це причина зупинки, а не бал 0,5."""
+    present = sorted({int(value) for value in frame.get_column(label_column).to_list()})
+    if present != [0, 1]:
+        raise ScoringError(
+            f"scoring: фолд {fold.fold_id} - {part} містить класи {present}, потрібні обидва; "
+            f"змініть межі за підтримкою класів, перш ніж порівнювати моделі"
+        )
+
+
+def _validate_fold(frame: pl.DataFrame, fold: FoldSpec, *, label_column: str) -> None:
+    """Придатність фолду на реальних даних: зрілість міток на train_end і обидва класи в обох вікнах."""
+    train = frame.filter(pl.col("regime_date").is_between(fold.train_start, fold.train_end))
+    mature = train.filter(
+        pl.col(label_column).is_not_null() & (pl.col(_LABEL_AVAILABILITY_COLUMN) < _fit_cutoff(fold.train_end))
+    )
+    if mature.height == 0:
+        raise ScoringError(
+            f"scoring: фолд {fold.fold_id} - зрілість міток нульова: з {train.height} процедур навчального "
+            f"вікна жодна не мала висновку, опублікованого до {fold.train_end.isoformat()}"
+        )
+    _require_both_classes(mature, fold, label_column=label_column, part="зріла частина навчального вікна")
+    evaluation = frame.filter(
+        pl.col("regime_date").is_between(fold.eval_start, fold.eval_end) & pl.col(label_column).is_not_null()
+    )
+    _require_both_classes(evaluation, fold, label_column=label_column, part="вікно оцінювання")
+
+
+def build_split_manifest(
+    population: pl.DataFrame, labels: pl.DataFrame, *, label_column: str = "primary_label"
+) -> tuple[FoldSpec, ...]:
+    """Незмінний outer-маніфест §14.5, перевірений на переданій популяції та мітках.
+
+    Межі фіксовані протоколом і не залежать від входу - від нього залежить лише те, чи маніфест
+    взагалі буде повернутий: фолд без обох класів або без жодної зрілої на train_end мітки
+    зупиняє побудову типізованою помилкою. Мовчазне повернення такого фолду з подальшим AUC=0,5
+    видавало б відсутність даних за результат моделі. Функція детермінована: той самий вхід дає
+    рівні за значенням FoldSpec, тому маніфест придатний для fingerprint конфігурації.
+    """
+    missing = [name for name in _MANIFEST_POPULATION_COLUMNS if name not in population.columns] + [
+        name for name in ("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN) if name not in labels.columns
+    ]
+    if missing:
+        raise SchemaError(f"scoring manifest: бракує колонок {', '.join(missing)}")
+
+    joined = population.select(_MANIFEST_POPULATION_COLUMNS).join(
+        labels.select("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN), on="tender_id", how="left"
+    )
+    folds = _planned_folds()
+    for fold in folds:
+        _validate_fold(joined, fold, label_column=label_column)
+    return folds
+
+
+def _parse_grid_value(token: str, param: str, file_name: str) -> float | int:
+    """Ціле лишається цілим: LightGBM не приймає num_leaves=31.0."""
+    if _INTEGER_TOKEN.match(token):
+        return int(token)
+    try:
+        return float(token)
+    except ValueError:
+        raise ScoringError(f"scoring: {file_name} - нечислове значення '{token}' для '{param}'") from None
+
+
+def load_tuning_grid(path: Path) -> TuningGrid:
+    """Читає config/gbm_tuning_grid_<версія>.csv -> простір пошуку GBM разом із текстом джерела.
+
+    Значення параметра перелічуються через пробіл у колонці values. Кількість дерев у довіднику
+    заборонена: її визначає early stopping на inner-фолді, і другий її носій у сітці розійшовся б
+    із фактично навченою моделлю. Текст файлу повертається як є - саме з нього рахується fingerprint
+    конфігурації, тому зміна навіть нотатки лишає слід у звіті прогону.
+    """
+    if not path.exists():
+        raise ScoringError(f"scoring: файл сітки підбору не знайдено - {path}")
+    source = path.read_text(encoding="utf-8")
+    # values читається рядком примусово: якщо в кожному рядку довідника стоїть одне число, polars
+    # типізує колонку як f64 і num_leaves=2 мовчки стає 2.0, що LightGBM відхиляє вже на фіті
+    frame = pl.read_csv(path, schema_overrides={"param": pl.String, "values": pl.String})
+    missing_columns = [name for name in _REQUIRED_GRID_COLUMNS if name not in frame.columns]
+    if missing_columns:
+        raise ScoringError(f"scoring: {path.name} без колонок {', '.join(missing_columns)}")
+
+    params: dict[str, tuple[float | int, ...]] = {}
+    for row in frame.iter_rows(named=True):
+        param = str(row["param"]).strip()
+        if param == _N_ESTIMATORS_PARAM:
+            raise ScoringError(
+                f"scoring: {path.name} - {_N_ESTIMATORS_PARAM} не підбирається сіткою, "
+                f"кількість дерев визначає early stopping на inner-фолді"
+            )
+        if param not in _TUNABLE_PARAMS:
+            raise ScoringError(
+                f"scoring: {path.name} - невідомий параметр '{param}', дозволені: {', '.join(_TUNABLE_PARAMS)}"
+            )
+        if param in params:
+            raise ScoringError(f"scoring: {path.name} - параметр '{param}' заданий двічі")
+        values = tuple(_parse_grid_value(token, param, path.name) for token in str(row["values"]).split())
+        if not values:
+            raise ScoringError(f"scoring: {path.name} - порожній перелік значень для '{param}'")
+        params[param] = values
+
+    if not params:
+        raise ScoringError(f"scoring: {path.name} не містить жодного параметра підбору")
+    match = _GRID_VERSION_PATTERN.match(path.stem)
+    return TuningGrid(version=match.group("version") if match else path.stem, params=params, source=source)
+
+
+def tuning_fingerprint(grid_source: str, *, seed: int, configurations: Sequence[Mapping[str, float | int]]) -> str:
+    """sha256 канонічного подання {текст сітки, seed, фактичні конфігурації} -> короткий відбиток бюджету.
+
+    Порядок кандидатів у відбиток не входить: перелік упорядковується канонічно, тому зміна
+    реалізації семплера при тому самому наборі конфігурацій відбитка не змінює, а зміна будь-якого
+    значення сітки, seed або складу кандидатів - змінює. Файл тут не пишеться: це чиста функція,
+    її результат кладе у звіт викликач.
+    """
+    payload = {
+        "grid_source": grid_source,
+        "seed": seed,
+        "configurations": sorted(
+            json.dumps(dict(sorted(configuration.items())), sort_keys=True, ensure_ascii=False)
+            for configuration in configurations
+        ),
+    }
+    canonical = json.dumps(payload, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:_FINGERPRINT_CHARS]
 
 
 def load_scoring_weights(path: Path) -> tuple[str, dict[str, float]]:
@@ -163,14 +393,35 @@ def _read_indicators(path: Path, feature_names: Sequence[str]) -> pl.DataFrame:
     return scan.select("tender_id", *feature_names).collect()
 
 
-def _read_silver(path: Path) -> pl.DataFrame:
-    """Читає з silver лише сегмент і дату процедури, потрібні для фільтра і out-of-time спліту."""
+def _read_silver(path: Path, *, extra_columns: Sequence[str] = ()) -> pl.DataFrame:
+    """Читає з silver сегмент і дату процедури, потрібні для фільтра і out-of-time спліту.
+
+    extra_columns добирає поля, яких скорингу не треба, а протоколу треба (buyer_id для кластерного
+    інтервалу й розбиття за замовниками): друге читання того самого файлу дало б два джерела однієї
+    сукупності, які розходяться при першій же зміні фільтра.
+    """
     scan = pl.scan_parquet(path)
     present = set(scan.collect_schema().names())
-    missing = [name for name in _SILVER_COLUMNS if name not in present]
+    columns = (*_SILVER_COLUMNS, *extra_columns)
+    missing = [name for name in columns if name not in present]
     if missing:
         raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(missing)}")
-    return scan.select(_SILVER_COLUMNS).rename({"id": "tender_id"}).collect()
+    return scan.select(columns).rename({"id": "tender_id"}).collect()
+
+
+def _noncompetitive_population(
+    indicators_path: Path, silver_path: Path, feature_names: Sequence[str], *, extra_columns: Sequence[str] = ()
+) -> tuple[pl.DataFrame, int]:
+    """indicators + silver -> неконкурентна сукупність сегмента A з датою режиму і втрати join.
+
+    Спільний вхід скорингу (compute_scoring) і замороженого протоколу (SCR-1e): обидва оцінюють ту
+    саму сукупність, тому фільтр сегмента й умова непорожньої дати режиму мають жити в одному місці.
+    """
+    indicators = _read_indicators(indicators_path, feature_names)
+    silver = _read_silver(silver_path, extra_columns=extra_columns)
+    joined = indicators.join(silver, on="tender_id", how="inner")
+    noncompetitive = joined.filter(pl.col("segment") == _NONCOMPETITIVE_SEGMENT, pl.col("regime_date").is_not_null())
+    return noncompetitive, indicators.height - joined.height
 
 
 def _raw_matrix(frame: pl.DataFrame, feature_names: Sequence[str]) -> npt.NDArray[np.float64]:
@@ -241,12 +492,23 @@ def _score_stats(scores: npt.NDArray[np.float64]) -> dict[str, float]:
     }
 
 
+def _rank_order(scores: npt.NDArray[np.float64], tender_ids: Sequence[str]) -> npt.NDArray[np.intp]:
+    """Єдиний tie-break протоколу SCR-1e: бал спадає, за рівних балів tender_id зростає.
+
+    np.argsort(-scores) - нестабільний quicksort, тож за однакових балів склад топ-k залежав від
+    порядку читання parquet (на реальних даних: 604 унікальні бали на 666 мічених рядків, 62 у
+    зв'язках). Порівнювати моделі можна лише за рангом, який не змінюється між прогонами.
+    """
+    if len(tender_ids) != len(scores):
+        raise ScoringError(f"scoring: {len(tender_ids)} ідентифікаторів на {len(scores)} балів - ранг не визначений")
+    return np.array(sorted(range(len(scores)), key=lambda i: (-scores[i], tender_ids[i])), dtype=np.intp)
+
+
 def _precision_at_k(
-    y_true: npt.NDArray[np.int8], scores: npt.NDArray[np.float64], ks: Sequence[int]
+    y_true: npt.NDArray[np.int8], scores: npt.NDArray[np.float64], tender_ids: Sequence[str], ks: Sequence[int]
 ) -> dict[str, float]:
-    """Точність у топ-k за спаданням балу; k, що перевищує розмір міченої тестової вибірки, пропускається."""
-    order = np.argsort(-scores)
-    sorted_labels = y_true[order]
+    """Точність у топ-k за рангом протоколу; k, що перевищує розмір міченої тестової вибірки, пропускається."""
+    sorted_labels = y_true[_rank_order(scores, tender_ids)]
     n = len(y_true)
     return {str(k): float(sorted_labels[:k].sum()) / k for k in ks if k <= n}
 
@@ -280,7 +542,11 @@ def _average_precision(y_true: npt.NDArray[np.int8], scores: npt.NDArray[np.floa
 
 
 def _bootstrap_auc_ci(
-    y_true: npt.NDArray[np.int8], scores: npt.NDArray[np.float64], *, random_state: int
+    y_true: npt.NDArray[np.int8],
+    scores: npt.NDArray[np.float64],
+    *,
+    random_state: int,
+    repeats: int = _BOOTSTRAP_REPEATS,
 ) -> dict[str, float | int] | None:
     """Перцентильний бутстреп-інтервал AUC-ROC по парах (мітка, бал) міченої тестової вибірки.
 
@@ -288,13 +554,15 @@ def _bootstrap_auc_ci(
     інтервал штучно. Якщо двокласових ресемплів не трапилося взагалі - інтервалу не існує.
     n_bootstrap у звіті - кількість ресемплів, на яких перцентиль справді порахований, а не
     запитані _BOOTSTRAP_REPEATS: на малій міченій вибірці відкидається помітна частка (рев'ю SCR-1c).
+    repeats параметризовано з продакшн-дефолтом: протокол SCR-1e рахує інтервал для трьох моделей
+    у кожному блоці й двома схемами ресемплу, тож фікстура тесту інакше платила б десятки секунд.
     """
     if len(np.unique(y_true)) < 2:
         return None
     rng = np.random.default_rng(random_state)
     n_rows = len(y_true)
     values: list[float] = []
-    for _ in range(_BOOTSTRAP_REPEATS):
+    for _ in range(repeats):
         index = rng.integers(0, n_rows, n_rows)
         resampled = y_true[index]
         if len(np.unique(resampled)) < 2:
@@ -332,33 +600,51 @@ def _scale_pos_weight(y: npt.NDArray[np.int8]) -> float:
     return n_negative / n_positive
 
 
-def _time_block_splits(n_rows: int, *, n_splits: int) -> list[tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]]:
-    """Блокований часовий CV: рядки подані в порядку дати, валідація фолду - суцільний відрізок індексів.
+def _forward_block_splits(
+    dates: Sequence[date], *, n_splits: int
+) -> list[tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]]:
+    """Inner forward-фолди: рядки подані в порядку дати, навчальна частина строго раніша за валідаційну.
 
-    Ознаки простору - віконні агрегати, майже тотожні для сусідніх рядків того самого замовника чи
-    серії (series_length спільна для всієї серії, buyer_hhi_window - ковзне 365-денне вікно портфеля).
-    Перемішування розкидало б такі рядки-побратими між навчальною і валідаційною частинами одного
-    фолду, і модель, що запам'ятала рівень серії, вигравала б CV нечесно (рев'ю SCR-1c).
+    Попередня блокована CV брала в навчання й блоки ПІСЛЯ валідаційного, тобто оцінювала модель,
+    яка бачила майбутнє відносно вікна, що його й прогнозує (§14.2 п.4). Тут навчання - суцільний
+    префікс, що розширюється з кожним фолдом, тому мітка процедури, пізнішої за навчальне вікно
+    фолду, вплинути на вибір гіперпараметрів цього фолду не може.
 
-    Стратифікації за класом тут немає навмисно. StratifiedKFold(shuffle=False) ріже кожен клас
-    окремо на послідовні відрізки й склеює їх, тому при дрейфі частки позитивного класу в часі
-    (а вона дрейфує: SCR-1, positive_rate_test = 0,8123 на 2025 році) валідаційна частина фолду
-    складається з двох різних календарних уривків, а вікна різних фолдів перекриваються в часі -
-    тобто стратифікація сама фрагментує час і повертає ту втечу, заради усунення якої фолди й
-    робилися часовими (рев'ю SCR-1c, другий раунд). Суцільні відрізки дають рівно n_splits-1
-    календарних стиків за побудовою, а не за випадковим збігом рівномірного чергування класів.
-    Ціна відмови: блок може виявитися однокласовим - тоді AUC на ньому невизначений, і такий блок
-    випадає з усереднення (_search_gbm_params).
+    Блоки лишаються суцільними відрізками поданого порядку, без стратифікації за класом. Ознаки
+    простору - віконні агрегати, майже тотожні для сусідніх рядків того самого замовника чи серії
+    (series_length спільна для всієї серії, buyer_hhi_window - ковзне 365-денне вікно портфеля);
+    перемішування розкидало б такі рядки-побратими між навчальною і валідаційною частинами й
+    завищило б CV. StratifiedKFold(shuffle=False) при дрейфі частки позитивного класу різав би
+    кожен клас окремо й склеював уривки різних календарних періодів, тобто сам фрагментував би час.
+    Ціна відмови: валідаційна частина буває однокласовою - тоді AUC невизначений і фолд випадає
+    з усереднення (_search_gbm_params).
+
+    Рядки тієї самої дати, що й початок валідаційного блоку, у навчальну частину не входять: інакше
+    max(train) == min(validation), а порядок усередині доби береться з порядку читання parquet, тож
+    межа фолду перестає бути часовою. Фолд без навчальної частини не повертається.
     """
-    blocks = np.array_split(np.arange(n_rows, dtype=np.intp), n_splits)
-    return [
-        (np.concatenate([other for j, other in enumerate(blocks) if j != fold]), block)
-        for fold, block in enumerate(blocks)
-    ]
+    blocks = np.array_split(np.arange(len(dates), dtype=np.intp), n_splits)
+    splits: list[tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]] = []
+    for block in blocks[1:]:
+        if block.size == 0:
+            continue
+        boundary = dates[int(block[0])]
+        train_index = np.array([i for i in range(int(block[0])) if dates[i] < boundary], dtype=np.intp)
+        if train_index.size > 0:
+            splits.append((train_index, block))
+    return splits
 
 
 def _skipped_search(
-    reason: str, *, n_iter: int | None, n_splits: int | None, scoring: str | None, duration_s: float
+    reason: str,
+    *,
+    grid_version: str,
+    n_iter: int | None,
+    n_splits: int | None,
+    scoring: str | None,
+    duration_s: float,
+    config_fingerprint: str | None = None,
+    n_configurations: int = 0,
 ) -> dict[str, Any]:
     """Запис звіту для випадку, коли підбір не дав результату; гіперпараметри при цьому все одно відомі.
 
@@ -368,14 +654,26 @@ def _skipped_search(
     return {
         "skipped": True,
         "reason": reason,
+        "grid_version": grid_version,
+        "config_fingerprint": config_fingerprint,
         "n_iter": n_iter,
+        "n_configurations": n_configurations,
         "n_splits": n_splits,
+        "n_folds": 0,
+        "n_folds_scored": 0,
         "scoring": scoring,
+        "early_stopping_rounds": None,
+        "n_estimators_cap": None,
         "selected": dict(GBM_DEFAULT_PARAMS),
         "best_in_time_cv_auc_roc": None,
-        "n_blocks_scored": 0,
         "duration_s": duration_s,
     }
+
+
+def _sample_configurations(grid: TuningGrid, *, n_iter: int, random_state: int) -> tuple[dict[str, Any], ...]:
+    """Фактичний перелік кандидатів; ParameterSampler сам обрізає вибірку до розміру сітки, тож їх ≤ n_iter."""
+    sampler = ParameterSampler(dict(grid.params), n_iter=n_iter, random_state=random_state)
+    return tuple(dict(candidate) for candidate in sampler)
 
 
 def _search_gbm_params(
@@ -383,25 +681,35 @@ def _search_gbm_params(
     y: npt.NDArray[np.int8],
     dates: Sequence[date],
     *,
+    available_at: Sequence[datetime] | None = None,
     feature_names: Sequence[str],
     random_state: int,
     monotone_constraints: Sequence[int],
-    param_grid: Mapping[str, Sequence[float | int]] = _SEARCH_GRID,
+    grid: TuningGrid,
     n_splits: int = _SEARCH_N_SPLITS,
     n_iter: int = _SEARCH_N_ITER,
+    max_estimators: int = _SEARCH_MAX_ESTIMATORS,
+    early_stopping_rounds: int = _EARLY_STOPPING_ROUNDS,
 ) -> dict[str, Any]:
-    """Підбір гіперпараметрів блокованою часовою CV **лише на навчальній вибірці**; запис для звіту.
+    """Підбір гіперпараметрів на inner forward-фолдах **лише навчальної вибірки**; запис для звіту.
 
     Тестове вікно у сигнатуру не входить навмисно: вибір гіперпараметрів за результатом на 666
-    мічених рядках тестового року сам був би підгонкою, а не оцінюванням. monotone_constraints у
-    сітку не входить - напрям ознаки застосовується завжди як вбудований пріор. scale_pos_weight
-    теж не приходить ззовні: глобальне значення, пораховане на всій навчальній вибірці, занесло б
-    у вагу фолду баланс класів його ж валідаційної частини, тому вага рахується на навчальній
-    частині кожного фолду окремо (рев'ю SCR-1c).
+    мічених рядках тестового року сам був би підгонкою, а не оцінюванням. Outer-валідація
+    маніфесту для early stopping теж не використовується (§14.5): зупинка й підбір живуть
+    усередині навчального вікна. monotone_constraints у сітку не входить - напрям ознаки
+    застосовується завжди як вбудований пріор. scale_pos_weight не приходить ззовні: глобальне
+    значення, пораховане на всій навчальній вибірці, занесло б у вагу фолду баланс класів його ж
+    валідаційної частини, тому вага рахується на навчальній частині кожного фолду окремо.
 
-    param_grid/n_splits/n_iter параметризовані з дефолтами, рівними продакшн-константам: інакше
-    єдина фікстура, на якій CV взагалі можна перевірити тестом, змушена була б проходити крізь
-    сітку з min_child_samples=40, де жоден вузол не ділиться, усі кандидати дають константну
+    Кількість дерев не підбирається: кожен кандидат навчається до стелі max_estimators із зупинкою
+    за AUC валідаційної частини свого фолду, а у звіт іде медіана фактичних зупинок по фолдах -
+    одне число замість чотирьох, стійке до фолду, що зупинився надто рано. Фолд, чия валідаційна
+    або навчальна частина однокласова, не оцінюється взагалі: AUC на ньому невизначений, а зупиняти
+    бустинг нема за чим.
+
+    grid/n_splits/n_iter/max_estimators параметризовані з дефолтами, рівними продакшн-константам:
+    інакше єдина фікстура, на якій CV взагалі можна перевірити тестом, змушена була б проходити
+    крізь сітку з min_child_samples=40, де жоден вузол не ділиться, усі кандидати дають константну
     модель і mean_auc == 0,5 тотожно - тобто тест перевіряв би вироджений артефакт замість
     поведінки (рев'ю SCR-1c, другий раунд).
 
@@ -409,11 +717,18 @@ def _search_gbm_params(
     тестового року він не порівнюється напряму: різні популяції, різні режими, а сусідні рядки
     віконних ознак лишаються по різні боки стиків блоків.
     """
+    if _N_ESTIMATORS_PARAM in grid.params:
+        raise ScoringError(
+            f"scoring: сітка {grid.version} містить {_N_ESTIMATORS_PARAM} - кількість дерев визначає "
+            f"early stopping на inner-фолді, двох джерел одного числа бути не може"
+        )
+
     smallest_class = int(np.bincount(y.astype(np.int64), minlength=2).min())
     if smallest_class < n_splits:
         return _skipped_search(
             f"менший клас навчальної вибірки має {smallest_class} рядків, "
             f"CV на {n_splits} часових блоках потребує щонайменше {n_splits}",
+            grid_version=grid.version,
             n_iter=None,
             n_splits=None,
             scoring=None,
@@ -424,61 +739,112 @@ def _search_gbm_params(
     # Сортування тут, а не тільки у виклику: блок фолду - відрізок ПОДАНОГО порядку рядків, тож
     # календарним він буває лише за впорядкованого входу. Інакше дрейф частки позитивного класу
     # розмазується по всіх блоках і CV дає інше число (виміряно на фікстурі: 0,9266 проти 0,9396).
+    if available_at is not None and len(available_at) != len(y):
+        raise ScoringError(f"scoring: дат доступності міток {len(available_at)} на {len(y)} навчальних рядків")
     order = sorted(range(len(y)), key=lambda i: dates[i])
     X_sorted, y_sorted = X[order], y[order]  # noqa: N806 - X: усталена назва матриці ознак
     dates_sorted = [dates[i] for i in order]
+    availability_sorted = None if available_at is None else [available_at[i] for i in order]
 
-    splits = _time_block_splits(len(y_sorted), n_splits=n_splits)
-    best_params: dict[str, Any] = {}
-    best_score: float | None = None
-    n_blocks_scored = 0
-    for candidate in ParameterSampler(dict(param_grid), n_iter=n_iter, random_state=random_state):
-        fold_scores: list[float] = []
-        for train_index, valid_index in splits:
-            scorer = GBMScorer(
-                feature_names,
-                random_state=random_state,
-                scale_pos_weight=_scale_pos_weight(y_sorted[train_index]),
-                monotone_constraints=monotone_constraints,
-                **candidate,
-            )
-            scorer.fit(X_sorted[train_index], y_sorted[train_index], dates=[dates_sorted[i] for i in train_index])
-            fold_auc = _auc_roc(y_sorted[valid_index], scorer.score(X_sorted[valid_index]))
-            # Однокласовий часовий блок - очікуваний наслідок дрейфу частки позитивного класу, а не
-            # помилка даних: AUC на ньому невизначений, тож блок випадає з усереднення
-            if fold_auc is not None:
-                fold_scores.append(fold_auc)
-        if not fold_scores:
-            continue
-        n_blocks_scored = len(fold_scores)
-        mean_auc = float(np.mean(fold_scores))
-        if best_score is None or mean_auc > best_score:
-            best_score, best_params = mean_auc, dict(candidate)
-
-    if best_score is None:
-        # Класи розділені в часі повністю: жоден блок не дав визначеного AUC, тому порівнювати
-        # кандидатів нема за чим. Середнє по порожньому списку дало б NaN у звіті замість причини.
+    splits = _forward_block_splits(dates_sorted, n_splits=n_splits)
+    candidates = _sample_configurations(grid, n_iter=n_iter, random_state=random_state)
+    fingerprint = tuning_fingerprint(grid.source, seed=random_state, configurations=candidates)
+    if not splits:
         return _skipped_search(
-            f"жоден із {n_splits} часових блоків не дав визначеного AUC: валідаційна частина кожного однокласова",
+            f"жоден із {n_splits} часових блоків не має навчальної частини, строго ранішої за валідаційну",
+            grid_version=grid.version,
             n_iter=n_iter,
             n_splits=n_splits,
             scoring=_SEARCH_SCORING,
             duration_s=time.perf_counter() - started,
+            config_fingerprint=fingerprint,
+            n_configurations=len(candidates),
         )
 
+    best_params: dict[str, Any] = {}
+    best_score: float | None = None
+    best_iterations: list[int] = []
+    n_folds_scored = 0
+    for candidate in candidates:
+        fold_scores: list[float] = []
+        fold_iterations: list[int] = []
+        for original_train_index, valid_index in splits:
+            train_index = original_train_index
+            if availability_sorted is not None:
+                # У внутрішньому train доступні лише висновки, опубліковані до його власної межі.
+                cutoff = _fit_cutoff(dates_sorted[int(train_index[-1])])
+                train_index = np.array([i for i in train_index if availability_sorted[int(i)] < cutoff], dtype=np.intp)
+            if train_index.size == 0:
+                continue
+            y_train, y_valid = y_sorted[train_index], y_sorted[valid_index]
+            # Однокласова частина фолду - очікуваний наслідок дрейфу частки позитивного класу, а не
+            # помилка даних: AUC на ній невизначений, зупиняти бустинг нема за чим, а однокласове
+            # навчання дало б модель без другого стовпця ймовірності. Такий фолд випадає з усереднення.
+            if len(np.unique(y_valid)) < 2 or len(np.unique(y_train)) < 2:
+                continue
+            scorer = GBMScorer(
+                feature_names,
+                random_state=random_state,
+                n_estimators=max_estimators,
+                scale_pos_weight=_scale_pos_weight(y_train),
+                monotone_constraints=monotone_constraints,
+                **candidate,
+            )
+            scorer.fit(
+                X_sorted[train_index],
+                y_train,
+                dates=[dates_sorted[i] for i in train_index],
+                eval_X=X_sorted[valid_index],
+                eval_y=y_valid,
+                eval_dates=[dates_sorted[i] for i in valid_index],
+                early_stopping_rounds=early_stopping_rounds,
+            )
+            fold_scores.append(float(roc_auc_score(y_valid, scorer.score(X_sorted[valid_index]))))
+            fold_iterations.append(scorer.best_iteration_ or max_estimators)
+        if not fold_scores:
+            continue
+        mean_auc = float(np.mean(fold_scores))
+        if best_score is None or mean_auc > best_score:
+            best_score, best_params, best_iterations = mean_auc, dict(candidate), fold_iterations
+            n_folds_scored = len(fold_scores)
+
+    if best_score is None:
+        # Класи розділені в часі повністю: жоден фолд не дав визначеного AUC, тому порівнювати
+        # кандидатів нема за чим. Середнє по порожньому списку дало б NaN у звіті замість причини.
+        return _skipped_search(
+            f"жоден із {len(splits)} forward-фолдів не дав визначеного AUC: частина кожного однокласова",
+            grid_version=grid.version,
+            n_iter=n_iter,
+            n_splits=n_splits,
+            scoring=_SEARCH_SCORING,
+            duration_s=time.perf_counter() - started,
+            config_fingerprint=fingerprint,
+            n_configurations=len(candidates),
+        )
+
+    selected = dict(best_params)
+    selected[_N_ESTIMATORS_PARAM] = max(1, int(np.median(best_iterations)))
     return {
         "skipped": False,
         "reason": None,
+        "grid_version": grid.version,
+        # Відбиток {сітка, seed, фактичні кандидати}: без нього звіт не звіряється з довідником,
+        # яким прогін насправді користувався (§14.5, артефакт "fingerprint конфігурації")
+        "config_fingerprint": fingerprint,
         "n_iter": n_iter,
+        "n_configurations": len(candidates),
         "n_splits": n_splits,
+        # Форвард-фолдів на один менше за блоки; скільки з них дали визначений AUC - окремо, інакше
+        # середнє по двох фолдах у звіті не відрізнити від середнього по чотирьох
+        "n_folds": len(splits),
+        "n_folds_scored": n_folds_scored,
         "scoring": _SEARCH_SCORING,
-        "selected": best_params,
+        "early_stopping_rounds": early_stopping_rounds,
+        "n_estimators_cap": max_estimators,
+        "selected": selected,
         # Назва фіксує, що це in-time CV навчального вікна, а не out-of-time результат тестового року
         "best_in_time_cv_auc_roc": best_score,
-        # Скільки блоків із n_splits дали визначений AUC: без цього числа середнє по трьох блоках
-        # у звіті не відрізнити від середнього по п'ятьох (рев'ю SCR-1c, другий раунд)
-        "n_blocks_scored": n_blocks_scored,
-        # Ціна підбору (n_iter*n_splits фітів) окремо від fit_duration_s фінальної моделі: інакше
+        # Ціна підбору (n_iter*n_folds фітів) окремо від fit_duration_s фінальної моделі: інакше
         # у звіті лишається лише час одного фіту, і вартість прогону в журналі занижена.
         "duration_s": time.perf_counter() - started,
     }
@@ -607,6 +973,7 @@ def compute_scoring(
     test_year: int,
     random_state: int,
     scores_output_path: Path | None = None,
+    tuning_grid_path: Path | None = None,
 ) -> ScoringReport:
     """ind_tender + мітка ДАСУ -> WeightedIndexScorer, IsolationForestScorer, GBMScorer на out-of-time спліті."""
     inputs = {
@@ -624,12 +991,7 @@ def compute_scoring(
     scaler = robust_scaler_from_dict(json.loads(scaler_path.read_text(encoding="utf-8")))
     feature_names = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
 
-    indicators = _read_indicators(indicators_path, feature_names)
-    silver = _read_silver(silver_path)
-    joined = indicators.join(silver, on="tender_id", how="inner")
-    join_mismatches = indicators.height - joined.height
-
-    noncompetitive = joined.filter(pl.col("segment") == _NONCOMPETITIVE_SEGMENT, pl.col("regime_date").is_not_null())
+    noncompetitive, join_mismatches = _noncompetitive_population(indicators_path, silver_path, feature_names)
     # Тестова популяція впорядковується тим самим повним ключем, але з іншої причини: score() всіх
     # трьох моделей порядково незалежний (інференс порядковий), а _bootstrap_auc_ci ресемплить
     # ПОЗИЦІЇ міченої вибірки, тож межі інтервалу без цього сортування залежали від порядку читання
@@ -720,6 +1082,7 @@ def compute_scoring(
         feature_names=feature_names,
         random_state=random_state,
         monotone_constraints=monotone_constraints,
+        grid=load_tuning_grid(tuning_grid_path if tuning_grid_path is not None else _TUNING_GRID_PATH),
     )
 
     started = time.perf_counter()
@@ -739,7 +1102,9 @@ def compute_scoring(
         auc_roc = _auc_roc(test_gbm_labels, gbm_scores_on_labeled)
         auc_roc_ci = _bootstrap_auc_ci(test_gbm_labels, gbm_scores_on_labeled, random_state=random_state)
         average_precision = _average_precision(test_gbm_labels, gbm_scores_on_labeled)
-        precision_at_k = _precision_at_k(test_gbm_labels, gbm_scores_on_labeled, _PRECISION_KS)
+        precision_at_k = _precision_at_k(
+            test_gbm_labels, gbm_scores_on_labeled, test_labeled.get_column("tender_id").to_list(), _PRECISION_KS
+        )
         # Базова частка позитивного класу в тій самій міченій тестовій вибірці: без неї precision_at_k
         # читається як якість відбору, хоча на розрідженому зовнішньому критерії (SCR-1, 2126/666
         # рядків) вона може бути близькою до самого precision_at_k і не свідчити про ліфт (рев'ю SCR-1)
@@ -792,3 +1157,937 @@ def compute_scoring(
         feature_null_share_train=feature_null_share_train,
         models=models,
     )
+
+
+# ── заморожений протокол розвитку та оцінки моделей (SCR-1e, §14.5) ──────────
+
+# Робочий поріг практичної користі різниці AUC між двома кандидатами, зафіксований ДО прогону.
+# 0,02 - найменша різниця, що на development-вибірці порядку двох тисяч мічених рядків ще змінює
+# склад топ-k відбору для ручного аудиту; менша - це перестановка кількох десятків сусідніх рангів,
+# яку однаково поглинає ширина довірчого інтервалу. Поріг НЕ є статистичним критерієм: він не
+# контролює помилку першого роду, не виводиться з інтервалу й не робить різницю 0,021 "значущою".
+# Він лише фіксує наперед, яку перевагу ми погодилися вважати вартою зміни моделі, щоб межа не
+# обиралася після того, як числа вже побачені. Інтервали й парні дельти звітуються поруч і
+# читаються окремо від цього прапорця (§14.5, "робочий поріг користі, а не статистична гарантія").
+PRACTICAL_DEV_DELTA_AUC: Final = 0.02
+
+BlockKind = Literal["chronological_fold", "buyer_disjoint"]
+
+_PROTOCOL_MODELS: Final[tuple[str, ...]] = ("weighted_index", "isolation_forest", "gbm")
+_PROTOCOL_PAIRS: Final[tuple[tuple[str, str], ...]] = (
+    ("gbm", "weighted_index"),
+    ("gbm", "isolation_forest"),
+    ("isolation_forest", "weighted_index"),
+)
+_PROTOCOL_POPULATION_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "regime_date", "buyer_id")
+# Вікно оцінювання користується фінальними мітками незалежно від дати їх появи: це ретроспективна
+# оцінка впорядкування, а не симуляція прогнозу в реальному часі (§14.3). Позначка йде в звіт, щоб
+# результат не читався як prospective backtest.
+_EVALUATION_LABEL_BASIS: Final = "retrospective_final"
+_GROUP_BLOCK_ID: Final = "dev_buyer_disjoint"
+# Частка рядків development-вікна, що йде у вікно оцінювання buyer-disjoint перевірки. Неподільна
+# одиниця - замовник, тому частка приблизна: 0,3 лишає навчанню більшість рядків і водночас дає
+# вікну оцінювання кількох замовників, а не одного.
+_GROUP_EVAL_SHARE: Final = 0.3
+# _fit_cutoff повертає ПОЧАТОК наступної київської доби (маніфест порівнює з ним строго <), а фільтр
+# доступності міток порівнює <=. Мікросекунда - роздільність Datetime("us"), тож після віднімання
+# обидві межі приймають той самий набір міток і guard фолду не розходиться з навчальною вибіркою.
+_CUTOFF_EPSILON: Final = timedelta(microseconds=1)
+
+
+def _fold_training_cutoff(fold: FoldSpec) -> datetime:
+    """Останній момент, на який мітка ще вважається відомою для навчання фолду (кінець доби train_end у Києві)."""
+    return _fit_cutoff(fold.train_end) - _CUTOFF_EPSILON
+
+
+def training_labels_for_fold(
+    labels: pl.DataFrame, fold: FoldSpec, *, label_column: str = "primary_label"
+) -> dict[str, int]:
+    """Мітки, доступні для навчання цього фолду: лише опубліковані до кінця доби train_end за Києвом.
+
+    Процедура, чий висновок з'явився пізніше, з навчальної вибірки зникає цілком, а не отримує 0.
+    Нуль означав би "порушень не знайдено", тоді як насправді висновку ще не існувало, і модель
+    навчилася б відрізняти швидкі моніторинги від повільних - тобто швидкості роботи ДАСУ, а не
+    ризику процедури. Вікно оцінювання, навпаки, бере фінальні мітки (_EVALUATION_LABEL_BASIS).
+    """
+    return binary_labels_from_audit(labels, label_column=label_column, available_by=_fold_training_cutoff(fold))
+
+
+@dataclass(slots=True, frozen=True)
+class UnifiedMetrics:
+    """Однаковий для всіх кандидатів набір метрик на міченому перетині одного блоку.
+
+    Набір фіксований протоколом: порівнювати моделі можна лише за числами, порахованими однаково й
+    на тих самих рядках. prevalence подається поруч, бо без неї precision_at_k не відрізнити від
+    базової частки позитивного класу, а lift_at_k - це саме їх відношення.
+    """
+
+    n_labeled: int
+    n_positive: int
+    positive_rate: float
+    auc_roc: float | None
+    auc_roc_ci: Mapping[str, float | int] | None
+    average_precision: float | None
+    precision_at_k: Mapping[str, float]
+    lift_at_k: Mapping[str, float]
+
+    def as_dict(self) -> dict[str, Any]:
+        """Плоский словник метрик для JSON/markdown-звіту протоколу."""
+        return {
+            "n_labeled": self.n_labeled,
+            "n_positive": self.n_positive,
+            "positive_rate": self.positive_rate,
+            "auc_roc": self.auc_roc,
+            "auc_roc_ci": None if self.auc_roc_ci is None else dict(self.auc_roc_ci),
+            "average_precision": self.average_precision,
+            "precision_at_k": dict(self.precision_at_k),
+            "lift_at_k": dict(self.lift_at_k),
+        }
+
+
+def _unified_metrics(
+    y_true: npt.NDArray[np.int8],
+    scores: npt.NDArray[np.float64],
+    tender_ids: Sequence[str],
+    *,
+    random_state: int,
+    bootstrap_repeats: int,
+    ks: Sequence[int] = _PRECISION_KS,
+) -> UnifiedMetrics:
+    """Повний набір метрик одного кандидата; k понад розмір міченого перетину пропускається."""
+    n_labeled = len(y_true)
+    n_positive = int(np.count_nonzero(y_true == 1))
+    positive_rate = n_positive / n_labeled if n_labeled else 0.0
+    precision_at_k = _precision_at_k(y_true, scores, tender_ids, ks)
+    return UnifiedMetrics(
+        n_labeled=n_labeled,
+        n_positive=n_positive,
+        positive_rate=positive_rate,
+        auc_roc=_auc_roc(y_true, scores),
+        auc_roc_ci=_bootstrap_auc_ci(y_true, scores, random_state=random_state, repeats=bootstrap_repeats),
+        average_precision=_average_precision(y_true, scores),
+        precision_at_k=precision_at_k,
+        # Ліфт відносно базової частки: precision_at_k сам по собі на розрідженому критерії може
+        # дорівнювати prevalence і не свідчити про жоден виграш відбору.
+        lift_at_k={k: value / positive_rate for k, value in precision_at_k.items()} if positive_rate > 0 else {},
+    )
+
+
+def _labeled_intersection(
+    labels: Sequence[int | None], scores: Mapping[str, npt.NDArray[np.float64]]
+) -> npt.NDArray[np.intp]:
+    """Позиції рядків, де мітка відома і кожна з моделей дала визначений бал.
+
+    Перетин спільний для всіх кандидатів навмисно: AUC, пораховані на різних підмножинах рядків,
+    порівнювати не можна - частина різниці тоді пояснюється складом вибірки, а не якістю моделі.
+    """
+    n_rows = len(labels)
+    wrong = [name for name, values in scores.items() if len(values) != n_rows]
+    if wrong:
+        raise ScoringError(f"scoring protocol: бали моделей {', '.join(sorted(wrong))} не на {n_rows} рядків")
+    finite = np.ones(n_rows, dtype=bool)
+    for values in scores.values():
+        finite &= np.isfinite(values)
+    return np.array([i for i, label in enumerate(labels) if label is not None and finite[i]], dtype=np.intp)
+
+
+def _bootstrap_auc_ci_by_buyer(
+    y_true: npt.NDArray[np.int8],
+    scores: npt.NDArray[np.float64],
+    buyer_ids: Sequence[str],
+    *,
+    random_state: int,
+    repeats: int = _BOOTSTRAP_REPEATS,
+) -> dict[str, float | int] | None:
+    """Той самий перцентильний інтервал AUC, але одиниця ресемплу - замовник, а не рядок.
+
+    Процедури одного замовника корельовані: спільні віконні агрегати портфеля, та сама закупівельна
+    практика, часто той самий постачальник. Рядковий ресемпл трактує їх як незалежні спостереження,
+    і що більше рядків дає один замовник, то сильніше звужується інтервал - типова причина завищеної
+    впевненості. Кластерний варіант бере замовника цілком; він ширший і є sensitivity поруч із
+    рядковим інтервалом, а не заміною йому. buyer_id - код організації, не персональні дані.
+    """
+    if len(buyer_ids) != len(y_true):
+        raise ScoringError(f"scoring protocol: {len(buyer_ids)} замовників на {len(y_true)} мічених рядків")
+    if len(np.unique(y_true)) < 2:
+        return None
+    clusters: dict[str, list[int]] = {}
+    for position, buyer in enumerate(buyer_ids):
+        clusters.setdefault(buyer, []).append(position)
+    # Ключі впорядковані: інакше склад ресемплу залежав би від порядку читання рядків, а не від seed.
+    blocks = [np.array(clusters[buyer], dtype=np.intp) for buyer in sorted(clusters)]
+    rng = np.random.default_rng(random_state)
+    values: list[float] = []
+    for _ in range(repeats):
+        chosen = rng.integers(0, len(blocks), len(blocks))
+        index = np.concatenate([blocks[int(i)] for i in chosen])
+        resampled = y_true[index]
+        if len(np.unique(resampled)) < 2:
+            continue
+        values.append(float(roc_auc_score(resampled, scores[index])))
+    if not values:
+        return None
+    low, high = np.percentile(np.asarray(values, dtype=np.float64), _BOOTSTRAP_PERCENTILES)
+    return {"low": float(low), "high": float(high), "n_bootstrap": len(values), "n_clusters": len(blocks)}
+
+
+def _buyer_disjoint_split(
+    buyer_ids: Sequence[str], *, random_state: int, eval_share: float = _GROUP_EVAL_SHARE
+) -> tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]:
+    """Розбиття сукупності за замовниками: жоден buyer_id не потрапляє в обидві частини.
+
+    Відповідає на інше питання, ніж хронологічний фолд: чи переноситься модель на замовників, яких
+    вона не бачила. За спільних замовників частина якості пояснюється запам'ятовуванням їхнього
+    рівня ризику, а не узагальненням. Хронологічний тест цим не підміняється - там ділиться час,
+    тут сукупність (§14.5). Замовники перемішуються від заданого seed і додаються до вікна
+    оцінювання, доки воно не набере eval_share рядків, тому частка рядків приблизна.
+    """
+    unique = sorted(set(buyer_ids))
+    if len(unique) < 2:
+        raise ScoringError(
+            f"scoring protocol: розбиття за замовниками потребує щонайменше двох buyer_id, отримано {len(unique)}"
+        )
+    positions: dict[str, list[int]] = {buyer: [] for buyer in unique}
+    for position, buyer in enumerate(buyer_ids):
+        positions[buyer].append(position)
+    rng = np.random.default_rng(random_state)
+    target = max(1, int(round(eval_share * len(buyer_ids))))
+    selected: set[str] = set()
+    taken = 0
+    for index in rng.permutation(len(unique)):
+        if taken >= target:
+            break
+        buyer = unique[int(index)]
+        selected.add(buyer)
+        taken += len(positions[buyer])
+    train_index = np.array([i for i, buyer in enumerate(buyer_ids) if buyer not in selected], dtype=np.intp)
+    eval_index = np.array([i for i, buyer in enumerate(buyer_ids) if buyer in selected], dtype=np.intp)
+    if train_index.size == 0 or eval_index.size == 0:
+        raise ScoringError(
+            f"scoring protocol: розбиття за замовниками лишило порожню частину "
+            f"({train_index.size} навчальних і {eval_index.size} оцінюваних рядків)"
+        )
+    return train_index, eval_index
+
+
+@dataclass(slots=True, frozen=True)
+class PairedDelta:
+    """Парна різниця AUC двох кандидатів на тому самому міченому перетині."""
+
+    model_a: str
+    model_b: str
+    n_labeled: int
+    auc_a: float | None
+    auc_b: float | None
+    delta_auc: float | None
+    exceeds_practical_threshold: bool
+    delta_precision_at_k: Mapping[str, float]
+
+    def as_dict(self) -> dict[str, Any]:
+        """Рядок парного порівняння для звіту протоколу."""
+        return {
+            "model_a": self.model_a,
+            "model_b": self.model_b,
+            "n_labeled": self.n_labeled,
+            "auc_a": self.auc_a,
+            "auc_b": self.auc_b,
+            "delta_auc": self.delta_auc,
+            "practical_threshold": PRACTICAL_DEV_DELTA_AUC,
+            "exceeds_practical_threshold": self.exceeds_practical_threshold,
+            "delta_precision_at_k": dict(self.delta_precision_at_k),
+        }
+
+
+def paired_delta(
+    y_true: npt.NDArray[np.int8],
+    scores_a: npt.NDArray[np.float64],
+    scores_b: npt.NDArray[np.float64],
+    tender_ids: Sequence[str],
+    *,
+    model_a: str,
+    model_b: str,
+    ks: Sequence[int] = _PRECISION_KS,
+) -> PairedDelta:
+    """Різниця AUC (A - B) на спільних рядках разом із прапорцем практичної користі.
+
+    Обидва бали приходять уже звуженими до міченого перетину, тому різниця не змішується з різницею
+    складу вибірки. Прапорець порівнює модуль різниці з PRACTICAL_DEV_DELTA_AUC: перевага в будь-який
+    бік однаково варта уваги. Він не є твердженням про статистичну значущість і не замінює довірчого
+    інтервалу - той подається окремо для кожної моделі. P@k рахується тим самим tie-break _rank_order,
+    інакше різниця в топ-k залежала б від порядку читання рядків, а не від моделей.
+    """
+    auc_a, auc_b = _auc_roc(y_true, scores_a), _auc_roc(y_true, scores_b)
+    delta = None if auc_a is None or auc_b is None else auc_a - auc_b
+    precision_a = _precision_at_k(y_true, scores_a, tender_ids, ks)
+    precision_b = _precision_at_k(y_true, scores_b, tender_ids, ks)
+    return PairedDelta(
+        model_a=model_a,
+        model_b=model_b,
+        n_labeled=len(y_true),
+        auc_a=auc_a,
+        auc_b=auc_b,
+        delta_auc=delta,
+        exceeds_practical_threshold=delta is not None and abs(delta) >= PRACTICAL_DEV_DELTA_AUC,
+        delta_precision_at_k={k: precision_a[k] - precision_b[k] for k in precision_a},
+    )
+
+
+@dataclass(slots=True, frozen=True)
+class ModelEvaluation:
+    """Один кандидат у межах блоку: уніфіковані метрики плюс кластерний інтервал як sensitivity."""
+
+    model: str
+    metrics: UnifiedMetrics
+    buyer_cluster_auc_ci: Mapping[str, float | int] | None
+
+    def as_dict(self) -> dict[str, Any]:
+        """Метрики кандидата разом із кластерним інтервалом для звіту."""
+        payload = self.metrics.as_dict()
+        payload["buyer_cluster_auc_ci"] = None if self.buyer_cluster_auc_ci is None else dict(self.buyer_cluster_auc_ci)
+        return payload
+
+
+@dataclass(slots=True, frozen=True)
+class EvaluationBlock:
+    """Результат одного розбиття протоколу: хронологічного фолду або sensitivity за замовниками.
+
+    cohort_status переноситься з FoldSpec і визначає, чи можна на цьому блоці ще приймати рішення;
+    train_label_cutoff показує, якою межею доступності обрізані навчальні мітки (None - блок не
+    хронологічний, і часової межі в ньому немає).
+    """
+
+    block_id: str
+    block_kind: BlockKind
+    cohort_status: CohortStatus
+    train_label_cutoff: datetime | None
+    n_train_rows: int
+    n_train_labeled: int
+    n_train_buyers: int
+    n_evaluation_rows: int
+    n_evaluation_buyers: int
+    n_labeled_intersection: int
+    models: Mapping[str, ModelEvaluation]
+    paired_deltas: tuple[PairedDelta, ...]
+
+    def as_dict(self) -> dict[str, Any]:
+        """Блок метрик для JSON/markdown-звіту протоколу."""
+        return {
+            "block_id": self.block_id,
+            "block_kind": self.block_kind,
+            "cohort_status": self.cohort_status,
+            "train_label_cutoff": None if self.train_label_cutoff is None else self.train_label_cutoff.isoformat(),
+            "n_train_rows": self.n_train_rows,
+            "n_train_labeled": self.n_train_labeled,
+            "n_train_buyers": self.n_train_buyers,
+            "n_evaluation_rows": self.n_evaluation_rows,
+            "n_evaluation_buyers": self.n_evaluation_buyers,
+            "n_labeled_intersection": self.n_labeled_intersection,
+            "models": {name: evaluation.as_dict() for name, evaluation in self.models.items()},
+            "paired_deltas": [delta.as_dict() for delta in self.paired_deltas],
+        }
+
+
+@dataclass(slots=True, frozen=True)
+class ProtocolReport:
+    """Підсумок замороженого протоколу: маніфест, блоки метрик і умови їх читання."""
+
+    feature_names: tuple[str, ...]
+    manifest: tuple[FoldSpec, ...]
+    blocks: tuple[EvaluationBlock, ...]
+    practical_delta_auc: float
+    evaluation_label_basis: str
+    tuning_by_block: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
+    input_sha256: Mapping[str, str] = field(default_factory=dict)
+
+    def as_dict(self) -> dict[str, Any]:
+        """Структура для reports/tables/model_evaluation_protocol.md і супутнього JSON."""
+        return {
+            "feature_names": list(self.feature_names),
+            "manifest": [fold.as_dict() for fold in self.manifest],
+            "blocks": [block.as_dict() for block in self.blocks],
+            "practical_delta_auc": self.practical_delta_auc,
+            "evaluation_label_basis": self.evaluation_label_basis,
+            "tuning_by_block": {name: dict(record) for name, record in self.tuning_by_block.items()},
+            "input_sha256": dict(self.input_sha256),
+        }
+
+
+def _fit_block_scaler(train: pl.DataFrame, feature_names: Sequence[str], *, block_id: str) -> RobustScalerParams:
+    """Робастний скейлер блоку, підібраний лише на його навчальному вікні (§14.5).
+
+    Спільний на всю сукупність скейлер переніс би медіану й розмах вікна оцінювання в перетворення
+    навчальних ознак - невеликий, але справжній витік. Бінарні ознаки в підбір не входять:
+    _impute_and_scale обробляє їх окремо.
+    """
+    scaled = [name for name in feature_names if FEATURES[name].dtype is not FeatureDtype.BINARY]
+    return fit_robust_scaler(train.select(scaled).iter_rows(named=True), scaled, version=f"protocol_{block_id}")
+
+
+def _evaluate_block(
+    train: pl.DataFrame,
+    evaluation: pl.DataFrame,
+    *,
+    block_id: str,
+    block_kind: BlockKind,
+    cohort_status: CohortStatus,
+    train_label_cutoff: datetime | None,
+    train_labels: Mapping[str, int],
+    evaluation_labels: Mapping[str, int],
+    feature_names: Sequence[str],
+    signed_weights: Mapping[str, float],
+    random_state: int,
+    gbm_params: Mapping[str, Any],
+    bootstrap_repeats: int,
+) -> EvaluationBlock:
+    """Три кандидати на одному розбитті: навчання на train, однакові метрики на міченому перетині.
+
+    Непридатне розбиття зупиняє прогін типізованою помилкою з назвою блоку: однокласова навчальна
+    або оцінювана частина не має визначеного AUC, і мовчазне 0,5 у звіті видавало б відсутність
+    даних за результат моделі (§14.5).
+    """
+    if not train_labels:
+        raise ScoringError(
+            f"scoring protocol: блок {block_id} - на момент навчання не доступна жодна мітка, "
+            f"навчати три кандидати нема на чому"
+        )
+    label_expr = pl.col("tender_id").replace_strict(dict(train_labels), default=None, return_dtype=pl.Int8)
+    train_labeled = train.with_columns(label_expr.alias("label")).filter(pl.col("label").is_not_null())
+    y_train = train_labeled.get_column("label").to_numpy().astype(np.int8)
+    if len(np.unique(y_train)) < 2:
+        raise ScoringError(
+            f"scoring protocol: блок {block_id} - навчальна вибірка з {train.height} рядків дає "
+            f"{train_labeled.height} зрілих мічених рядків без обох класів"
+        )
+
+    scaler = _fit_block_scaler(train, feature_names, block_id=block_id)
+    train_scaled = _impute_and_scale(train, feature_names, scaler)
+    evaluation_scaled = _impute_and_scale(evaluation, feature_names, scaler)
+    scores: dict[str, npt.NDArray[np.float64]] = {
+        "weighted_index": WeightedIndexScorer(feature_names, signed_weights).fit(train_scaled).score(evaluation_scaled),
+        "isolation_forest": IsolationForestScorer(feature_names, random_state=random_state)
+        .fit(train_scaled)
+        .score(evaluation_scaled),
+        "gbm": GBMScorer(
+            feature_names,
+            random_state=random_state,
+            scale_pos_weight=_scale_pos_weight(y_train),
+            monotone_constraints=_monotone_constraints(feature_names, signed_weights),
+            **gbm_params,
+        )
+        .fit(
+            _raw_matrix(train_labeled, feature_names), y_train, dates=train_labeled.get_column("regime_date").to_list()
+        )
+        .score(_raw_matrix(evaluation, feature_names)),
+    }
+
+    evaluation_ids = evaluation.get_column("tender_id").to_list()
+    evaluation_buyers = evaluation.get_column("buyer_id").to_list()
+    keep = _labeled_intersection([evaluation_labels.get(tender_id) for tender_id in evaluation_ids], scores)
+    y_eval = np.array([evaluation_labels[evaluation_ids[i]] for i in keep], dtype=np.int8)
+    if len(np.unique(y_eval)) < 2:
+        raise ScoringError(
+            f"scoring protocol: блок {block_id} - мічений перетин вікна оцінювання ({len(keep)} рядків) "
+            f"не містить обох класів, AUC на ньому невизначений"
+        )
+    kept_ids = [evaluation_ids[i] for i in keep]
+    kept_buyers = [evaluation_buyers[i] for i in keep]
+    models = {
+        name: ModelEvaluation(
+            model=name,
+            metrics=_unified_metrics(
+                y_eval, scores[name][keep], kept_ids, random_state=random_state, bootstrap_repeats=bootstrap_repeats
+            ),
+            buyer_cluster_auc_ci=_bootstrap_auc_ci_by_buyer(
+                y_eval, scores[name][keep], kept_buyers, random_state=random_state, repeats=bootstrap_repeats
+            ),
+        )
+        for name in _PROTOCOL_MODELS
+    }
+    return EvaluationBlock(
+        block_id=block_id,
+        block_kind=block_kind,
+        cohort_status=cohort_status,
+        train_label_cutoff=train_label_cutoff,
+        n_train_rows=train.height,
+        n_train_labeled=train_labeled.height,
+        n_train_buyers=train.get_column("buyer_id").n_unique(),
+        n_evaluation_rows=evaluation.height,
+        n_evaluation_buyers=evaluation.get_column("buyer_id").n_unique(),
+        n_labeled_intersection=len(keep),
+        models=models,
+        paired_deltas=tuple(
+            paired_delta(y_eval, scores[a][keep], scores[b][keep], kept_ids, model_a=a, model_b=b)
+            for a, b in _PROTOCOL_PAIRS
+        ),
+    )
+
+
+def run_evaluation_protocol(
+    population: pl.DataFrame,
+    labels: pl.DataFrame,
+    *,
+    feature_names: Sequence[str],
+    signed_weights: Mapping[str, float],
+    random_state: int,
+    label_column: str = "primary_label",
+    gbm_params: Mapping[str, Any] | None = None,
+    tuning_by_block: Mapping[str, Mapping[str, Any]] | None = None,
+    input_sha256: Mapping[str, str] | None = None,
+    bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
+) -> ProtocolReport:
+    """Єдиний прогін замороженого протоколу SCR-1e над уже відібраною сукупністю.
+
+    population - неконкурентна сукупність із tender_id, regime_date, buyer_id і колонками простору
+    ознак; читання файлів, фільтр сегмента й вибір версії ваг лишаються у викликача, тому функція
+    детермінована й не залежить від стану диска. Кожен фолд маніфесту навчає три кандидати на
+    мітках, доступних на його train_end, і міряє їх однаковим набором метрик на міченому перетині
+    вікна оцінювання. До хронологічних фолдів додається один sensitivity-блок - розбиття
+    development-вікна за замовниками; він не замінює хронологічного тесту, а перевіряє перенос на
+    замовників, яких модель не бачила. Кластерний бутстреп-інтервал іде поруч із рядковим у кожному
+    блоці. Скейлер підбирається всередині блоку на його навчальній частині.
+    """
+    missing = [name for name in (*_PROTOCOL_POPULATION_COLUMNS, *feature_names) if name not in population.columns]
+    if missing:
+        raise SchemaError(f"scoring protocol: у сукупності бракує колонок {', '.join(missing)}")
+
+    manifest = build_split_manifest(population, labels, label_column=label_column)
+    # Повне впорядкування (дата, потім tender_id): IsolationForestScorer семплить позиції рядків,
+    # тож той самий набір у різному порядку дав би інші дерева й інші бали (див. compute_scoring).
+    ordered = population.sort(["regime_date", "tender_id"])
+    final_labels = binary_labels_from_audit(labels, label_column=label_column)
+    if tuning_by_block is not None and any(fold.fold_id not in tuning_by_block for fold in manifest):
+        raise ScoringError("scoring protocol: бракує запису підбору для хронологічного фолду")
+    if tuning_by_block is not None and _GROUP_BLOCK_ID not in tuning_by_block:
+        raise ScoringError("scoring protocol: бракує запису підбору для розбиття за замовниками")
+    shared: dict[str, Any] = {
+        "evaluation_labels": final_labels,
+        "feature_names": feature_names,
+        "signed_weights": signed_weights,
+        "random_state": random_state,
+        "bootstrap_repeats": bootstrap_repeats,
+    }
+
+    blocks = [
+        _evaluate_block(
+            ordered.filter(pl.col("regime_date").is_between(fold.train_start, fold.train_end)),
+            ordered.filter(pl.col("regime_date").is_between(fold.eval_start, fold.eval_end)),
+            block_id=fold.fold_id,
+            block_kind="chronological_fold",
+            cohort_status=fold.cohort_status,
+            train_label_cutoff=_fold_training_cutoff(fold),
+            train_labels=training_labels_for_fold(labels, fold, label_column=label_column),
+            gbm_params=dict(tuning_by_block[fold.fold_id]["selected"] if tuning_by_block else gbm_params or {}),
+            **shared,
+        )
+        for fold in manifest
+    ]
+
+    development = ordered.filter(pl.col("regime_date").is_between(_ADR_010_TRAIN_FLOOR, _DEVELOPMENT_END))
+    _, eval_index = _buyer_disjoint_split(development.get_column("buyer_id").to_list(), random_state=random_state)
+    # Маска, а не індексація полярса позиціями: доповнення до вікна оцінювання - рівно навчальна
+    # частина того самого розбиття, тож два зрізи не можуть розійтися.
+    in_evaluation = np.zeros(development.height, dtype=bool)
+    in_evaluation[eval_index] = True
+    group_cutoff = _fit_cutoff(_DEVELOPMENT_END) - _CUTOFF_EPSILON
+    blocks.append(
+        _evaluate_block(
+            development.filter(pl.Series(~in_evaluation)),
+            development.filter(pl.Series(in_evaluation)),
+            block_id=_GROUP_BLOCK_ID,
+            block_kind="buyer_disjoint",
+            cohort_status="development",
+            # Розбиття за замовниками перевіряє перенос, але навчання все одно обмежене
+            # висновками, доступними на кінець development-вікна.
+            train_label_cutoff=group_cutoff,
+            train_labels=binary_labels_from_audit(labels, label_column=label_column, available_by=group_cutoff),
+            gbm_params=dict(tuning_by_block[_GROUP_BLOCK_ID]["selected"] if tuning_by_block else gbm_params or {}),
+            **shared,
+        )
+    )
+    return ProtocolReport(
+        feature_names=tuple(feature_names),
+        manifest=manifest,
+        blocks=tuple(blocks),
+        practical_delta_auc=PRACTICAL_DEV_DELTA_AUC,
+        evaluation_label_basis=_EVALUATION_LABEL_BASIS,
+        tuning_by_block=dict(tuning_by_block or {}),
+        input_sha256=dict(input_sha256 or {}),
+    )
+
+
+def _read_protocol_labels(path: Path, label_column: str) -> pl.DataFrame:
+    """Мітки версійованого accepted-шару: без label_available_at часової межі навчання не існує."""
+    scan = pl.scan_parquet(path)
+    present = set(scan.collect_schema().names())
+    missing = [name for name in ("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN) if name not in present]
+    if missing:
+        raise SchemaError(f"scoring protocol: у мітках бракує колонок {', '.join(missing)}")
+    return scan.select("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN).collect()
+
+
+def _select_protocol_gbm_params(
+    population: pl.DataFrame,
+    labels: pl.DataFrame,
+    *,
+    feature_names: Sequence[str],
+    signed_weights: Mapping[str, float],
+    grid: TuningGrid,
+    random_state: int,
+    train_end: date = _DEVELOPMENT_END,
+    label_column: str = "primary_label",
+    n_iter: int = _SEARCH_N_ITER,
+) -> dict[str, Any]:
+    """Підбір гіперпараметрів GBM на development-вікні протоколу; запис пошуку для артефакту.
+
+    Вікно обрізане з обох боків: знизу - порогом ADR-010, зверху - кінцем development-вікна, тому
+    2025 рік у вибір конфігурації не входить взагалі (§14.5: на повторно використаному тесті не
+    робиться жоден вибір). Мітки беруться зрілими на кінець того самого вікна - висновок,
+    опублікований пізніше, обрав би гіперпараметри за інформацією, якої на момент вибору не було.
+    n_iter параметризований із продакшн-дефолтом: ParameterSampler попереджає, коли бюджет
+    перевищує простір сітки, тож фікстура з однією комбінацією інакше непридатна.
+    """
+    development = population.filter(pl.col("regime_date").is_between(_ADR_010_TRAIN_FLOOR, train_end)).sort(
+        ["regime_date", "tender_id"]
+    )
+    mature = binary_labels_from_audit(
+        labels, label_column=label_column, available_by=_fit_cutoff(train_end) - _CUTOFF_EPSILON
+    )
+    labeled = (
+        development.with_columns(
+            pl.col("tender_id").replace_strict(mature, default=None, return_dtype=pl.Int8).alias("label")
+        )
+        .filter(pl.col("label").is_not_null())
+        .join(labels.select("tender_id", _LABEL_AVAILABILITY_COLUMN), on="tender_id", how="left")
+    )
+    if labeled.height == 0:
+        raise ScoringError(
+            f"scoring protocol: у development-вікні ({development.height} процедур) немає жодної мітки, "
+            f"зрілої на {train_end.isoformat()} - підбирати гіперпараметри нема на чому"
+        )
+    return _search_gbm_params(
+        _raw_matrix(labeled, feature_names),
+        labeled.get_column("label").to_numpy().astype(np.int8),
+        labeled.get_column("regime_date").to_list(),
+        available_at=labeled.get_column(_LABEL_AVAILABILITY_COLUMN).to_list(),
+        feature_names=feature_names,
+        random_state=random_state,
+        monotone_constraints=_monotone_constraints(feature_names, signed_weights),
+        grid=grid,
+        n_iter=n_iter,
+    )
+
+
+def _file_sha256(path: Path) -> str:
+    """Відбиток фактичних байтів входу, щоб маніфест однозначно називав використаний snapshot."""
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def _validate_protocol_spec(path: Path) -> None:
+    """Зупиняє прогін, якщо версійований опис протоколу розійшовся з реалізацією."""
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    expected = {
+        "version": "v1",
+        "label_target": "dasu_conclusion_v1.primary_label",
+        "evaluation_label_basis": _EVALUATION_LABEL_BASIS,
+        "development_window": [_ADR_010_TRAIN_FLOOR.isoformat(), _DEVELOPMENT_END.isoformat()],
+        "folds": [fold.as_dict() for fold in _planned_folds()],
+        "group_sensitivity": "buyer_disjoint_development",
+        "tuning_max_configurations": _SEARCH_N_ITER,
+        "tuning_seed": "pipeline_seed",
+        "selection_metric": "mean_inner_forward_roc_auc",
+        "practical_delta_auc": PRACTICAL_DEV_DELTA_AUC,
+        "ranking_tie_break": ["score_desc", "tender_id_asc"],
+        "tuning_scope": "separate_train_of_each_evaluation_block",
+        "inner_train_label_cutoff": "end_of_own_kyiv_day",
+        "reused_test_decision_policy": "report_only",
+    }
+    mismatched = [name for name, value in expected.items() if spec.get(name) != value]
+    if mismatched:
+        raise ScoringError(f"scoring protocol: {path.name} не збігається з кодом: {', '.join(mismatched)}")
+
+
+def build_evaluation_protocol_report(
+    indicators_path: Path,
+    silver_path: Path,
+    monitoring_index_path: Path,
+    weights_path: Path,
+    tuning_grid_path: Path,
+    *,
+    random_state: int,
+    label_column: str = "primary_label",
+    bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
+    tuning_n_iter: int = _SEARCH_N_ITER,
+) -> ProtocolReport:
+    """Вхід протоколу SCR-1e з диска: сукупність, мітки й сітка підбору -> звіт порівняння кандидатів.
+
+    Увесь I/O зібраний тут, щоб run_evaluation_protocol лишався детермінованою функцією над даними.
+    Правило підбору й бюджет однакові, але кожен блок підбирає GBM лише на власному train.
+    Параметри, обрані на пізнішому development-вікні, не можуть впливати на попередній фолд.
+    """
+    inputs = {
+        "indicators": indicators_path,
+        "silver": silver_path,
+        "monitoring_index": monitoring_index_path,
+        "weights": weights_path,
+        "tuning_grid": tuning_grid_path,
+        "protocol_spec": _PROTOCOL_SPEC_PATH,
+    }
+    missing = [f"{name}={path}" for name, path in inputs.items() if not path.exists()]
+    if missing:
+        raise IngestError(f"Scoring protocol: не знайдено вхідних файлів: {', '.join(missing)}")
+    _validate_protocol_spec(_PROTOCOL_SPEC_PATH)
+    if label_column != "primary_label":
+        raise ScoringError("scoring protocol v1: заморожена ціль — primary_label; іншу ціль версіонуйте окремо")
+    if not 1 <= tuning_n_iter <= _SEARCH_N_ITER:
+        raise ScoringError(f"scoring protocol v1: бюджет підбору має бути в межах 1…{_SEARCH_N_ITER}")
+
+    _, signed_weights = load_scoring_weights(weights_path)
+    feature_names = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+    population, _ = _noncompetitive_population(indicators_path, silver_path, feature_names, extra_columns=("buyer_id",))
+    labels = _read_protocol_labels(monitoring_index_path, label_column)
+    build_split_manifest(population, labels, label_column=label_column)
+    grid = load_tuning_grid(tuning_grid_path)
+    ordered = population.sort(["regime_date", "tender_id"])
+    search_args: dict[str, Any] = {
+        "feature_names": feature_names,
+        "signed_weights": signed_weights,
+        "grid": grid,
+        "random_state": random_state,
+        "label_column": label_column,
+        "n_iter": tuning_n_iter,
+    }
+    tuning_by_block = {
+        fold.fold_id: _select_protocol_gbm_params(
+            ordered.filter(pl.col("regime_date").is_between(fold.train_start, fold.train_end)),
+            labels,
+            train_end=fold.train_end,
+            **search_args,
+        )
+        for fold in _planned_folds()
+    }
+    development = ordered.filter(pl.col("regime_date").is_between(_ADR_010_TRAIN_FLOOR, _DEVELOPMENT_END))
+    train_index, _ = _buyer_disjoint_split(development.get_column("buyer_id").to_list(), random_state=random_state)
+    in_group_train = np.zeros(development.height, dtype=bool)
+    in_group_train[train_index] = True
+    tuning_by_block[_GROUP_BLOCK_ID] = _select_protocol_gbm_params(
+        development.filter(pl.Series(in_group_train)), labels, train_end=_DEVELOPMENT_END, **search_args
+    )
+    return run_evaluation_protocol(
+        population,
+        labels,
+        feature_names=feature_names,
+        signed_weights=signed_weights,
+        random_state=random_state,
+        label_column=label_column,
+        tuning_by_block=tuning_by_block,
+        input_sha256={name: _file_sha256(path) for name, path in inputs.items()},
+        bootstrap_repeats=bootstrap_repeats,
+    )
+
+
+# ── артефакти протоколу: markdown-таблиця, маніфест і відбиток конфігурації ──
+
+_BLOCK_KIND_LABELS: Final[Mapping[str, str]] = {
+    "chronological_fold": "хронологічний фолд",
+    "buyer_disjoint": "розбиття за замовниками",
+}
+_COHORT_LABELS: Final[Mapping[str, str]] = {
+    "development": "розробка",
+    "reused_test": "повторно використаний тест",
+    "confirmatory": "конфірмаційна когорта",
+}
+_THRESHOLD_NOTE: Final = (
+    "Межу узгоджено до прогону, і вона фіксує лише те, яку різницю визнано вартою зміни моделі. "
+    "Це не критерій статистичної значущості: поріг не контролює помилку першого роду й не робить "
+    "різницю значущою. Довірчі інтервали читаються окремо від цього прапорця."
+)
+_REUSED_COHORT_NOTE: Final = (
+    "Вікно вже переглядалося, тому воно лишається контрольною точкою: жоден вибір ваг, ознак, "
+    "підтипів чи порогів на ньому не робиться. Без окремої, жодного разу не переглянутої когорти "
+    "сила висновку обмежена."
+)
+_REUSED_BLOCK_NOTE: Final = (
+    "Когорта повторно використаного тесту: рішення на цьому блоці не ухвалюються, він лишається контрольною точкою."
+)
+_METRIC_HEADER: Final = (
+    "| Модель | Мічених | Позитивних | Частка | AUC-ROC | ДІ 95 % (рядки) | ДІ 95 % (замовники) "
+    "| AUC-PR | P@k | Ліфт@k |"
+)
+_METRIC_DIVIDER: Final = "|---|---:|---:|---:|---:|---|---|---:|---|---|"
+_DELTA_HEADER: Final = "| Порівняння | Мічених | AUC A | AUC B | ΔAUC | Робочий поріг | ΔP@k |"
+_DELTA_DIVIDER: Final = "|---|---:|---:|---:|---:|---|---|"
+_EMPTY_CELL: Final = "—"
+
+
+def _md_number(value: float | None) -> str:
+    """Число метрики у фіксованому форматі; відсутнє значення не підмінюється нулем."""
+    return _EMPTY_CELL if value is None else f"{value:.4f}"
+
+
+def _md_interval(interval: Mapping[str, float | int] | None) -> str:
+    """Довірчий інтервал із кількістю ресемплів; для кластерної схеми - ще й кількістю замовників."""
+    if interval is None:
+        return _EMPTY_CELL
+    text = f"[{float(interval['low']):.4f}; {float(interval['high']):.4f}] n={int(interval['n_bootstrap'])}"
+    clusters = interval.get("n_clusters")
+    return text if clusters is None else f"{text}, кластерів {int(clusters)}"
+
+
+def _md_at_k(values: Mapping[str, float], *, signed: bool = False) -> str:
+    """Метрики топ-k одним осередком; k впорядковані числом, щоб текст не залежав від порядку ключів."""
+    if not values:
+        return _EMPTY_CELL
+    pattern = "{0}: {1:+.4f}" if signed else "{0}: {1:.4f}"
+    return "; ".join(pattern.format(k, values[k]) for k in sorted(values, key=int))
+
+
+def _render_block(block: EvaluationBlock) -> list[str]:
+    """Розділ markdown-звіту для одного блоку: обсяги, таблиця кандидатів і парні різниці."""
+    cutoff = (
+        "немає (розбиття ділить сукупність, а не час)"
+        if block.train_label_cutoff is None
+        else block.train_label_cutoff.isoformat()
+    )
+    lines = [
+        "",
+        f"## Блок `{block.block_id}` ({_BLOCK_KIND_LABELS[block.block_kind]}, {_COHORT_LABELS[block.cohort_status]})",
+        "",
+        f"- Навчання: {block.n_train_rows} рядків, мічених {block.n_train_labeled}, замовників {block.n_train_buyers}",
+        f"- Оцінювання: {block.n_evaluation_rows} рядків, замовників {block.n_evaluation_buyers}; "
+        f"мічений перетин {block.n_labeled_intersection} рядків",
+        f"- Межа доступності навчальних міток: {cutoff}",
+    ]
+    if block.cohort_status == "reused_test":
+        lines.extend(["", _REUSED_BLOCK_NOTE])
+    lines.extend(["", _METRIC_HEADER, _METRIC_DIVIDER])
+    for name, evaluation in block.models.items():
+        metrics = evaluation.metrics
+        lines.append(
+            f"| `{name}` | {metrics.n_labeled} | {metrics.n_positive} | {metrics.positive_rate:.4f} "
+            f"| {_md_number(metrics.auc_roc)} | {_md_interval(metrics.auc_roc_ci)} "
+            f"| {_md_interval(evaluation.buyer_cluster_auc_ci)} | {_md_number(metrics.average_precision)} "
+            f"| {_md_at_k(metrics.precision_at_k)} | {_md_at_k(metrics.lift_at_k)} |"
+        )
+    lines.extend(["", "### Парні різниці AUC", "", _DELTA_HEADER, _DELTA_DIVIDER])
+    for delta in block.paired_deltas:
+        verdict = (
+            _EMPTY_CELL
+            if delta.delta_auc is None
+            else ("перевищено" if delta.exceeds_practical_threshold else "не перевищено")
+        )
+        signed_delta = _EMPTY_CELL if delta.delta_auc is None else f"{delta.delta_auc:+.4f}"
+        lines.append(
+            f"| `{delta.model_a}` проти `{delta.model_b}` | {delta.n_labeled} | {_md_number(delta.auc_a)} "
+            f"| {_md_number(delta.auc_b)} | {signed_delta} | {verdict} "
+            f"| {_md_at_k(delta.delta_precision_at_k, signed=True)} |"
+        )
+    return lines
+
+
+def render_evaluation_protocol_markdown(report: ProtocolReport) -> str:
+    """Звіт протоколу для reports/tables/model_evaluation_protocol.md; чиста функція без I/O.
+
+    Вивід детермінований: порядок фолдів, блоків і кандидатів береться зі звіту, а метрики топ-k
+    упорядковуються числом k. Повторно використаний тест позначається двічі - у маніфесті й у
+    власному блоці, бо саме звідти читаються числа, які інакше сприймаються як незалежна перевірка.
+    """
+    features = ", ".join(f"`{name}`" for name in report.feature_names)
+    lines = [
+        "# Протокол розвитку та оцінки моделей (SCR-1e)",
+        "",
+        "Протокол зафіксовано до порівняння кандидатів: межі фолдів, склад метрик і робочий поріг "
+        "користі не переглядаються за результатами прогону.",
+        "",
+        f"- Простір ознак ({len(report.feature_names)}): {features}",
+        f"- Мітки вікна оцінювання: `{report.evaluation_label_basis}` - фінальні висновки незалежно "
+        "від дати появи; навчальні мітки кожного блоку обрізані його межею доступності",
+        "- GBM підбирається окремо на train кожного блоку; inner train містить лише мітки, "
+        "доступні на кінець його власного часового вікна",
+        f"- Робочий поріг практичної користі: ΔAUC = {report.practical_delta_auc:.3f}. {_THRESHOLD_NOTE}",
+        "",
+        "## Маніфест фолдів",
+        "",
+        "| Фолд | Навчання | Оцінювання | Статус когорти |",
+        "|---|---|---|---|",
+    ]
+    lines.extend(
+        f"| `{fold.fold_id}` | {fold.train_start.isoformat()} - {fold.train_end.isoformat()} "
+        f"| {fold.eval_start.isoformat()} - {fold.eval_end.isoformat()} "
+        f"| {_COHORT_LABELS[fold.cohort_status]} (`{fold.cohort_status}`) |"
+        for fold in report.manifest
+    )
+    reused = [fold.fold_id for fold in report.manifest if fold.cohort_status == "reused_test"]
+    if reused:
+        folds = ", ".join(f"`{fold_id}`" for fold_id in reused)
+        lines.extend(["", f"Фолди зі статусом `reused_test`: {folds}. {_REUSED_COHORT_NOTE}"])
+    for block in report.blocks:
+        lines.extend(_render_block(block))
+        search = report.tuning_by_block.get(block.block_id)
+        if search is not None:
+            lines.extend(
+                [
+                    "",
+                    f"Підбір GBM: selected=`{json.dumps(search['selected'], sort_keys=True)}`; "
+                    f"inner-фолдів з AUC {search['n_folds_scored']}/{search['n_folds']}; "
+                    f"fingerprint=`{search['config_fingerprint']}`.",
+                ]
+            )
+    return "\n".join(lines) + "\n"
+
+
+def render_split_manifest_json(report: ProtocolReport) -> str:
+    """Артефакт split/cohort-маніфесту: межі фолдів і фактичні обсяги блоків, без метрик.
+
+    Метрики лишаються в markdown-звіті навмисно: два подання тих самих чисел розходяться при першій
+    же зміні, а маніфест потрібен саме для звірки того, на яких рядках рахувалося порівняння.
+    """
+    payload = {
+        "practical_delta_auc": report.practical_delta_auc,
+        "evaluation_label_basis": report.evaluation_label_basis,
+        "feature_names": list(report.feature_names),
+        "input_sha256": dict(report.input_sha256),
+        "tuning_by_block": {name: dict(record) for name, record in report.tuning_by_block.items()},
+        "folds": [fold.as_dict() for fold in report.manifest],
+        "blocks": [
+            {
+                "block_id": block.block_id,
+                "block_kind": block.block_kind,
+                "cohort_status": block.cohort_status,
+                "train_label_cutoff": (
+                    None if block.train_label_cutoff is None else block.train_label_cutoff.isoformat()
+                ),
+                "n_train_rows": block.n_train_rows,
+                "n_train_labeled": block.n_train_labeled,
+                "n_train_buyers": block.n_train_buyers,
+                "n_evaluation_rows": block.n_evaluation_rows,
+                "n_evaluation_buyers": block.n_evaluation_buyers,
+                "n_labeled_intersection": block.n_labeled_intersection,
+            }
+            for block in report.blocks
+        ],
+    }
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+
+
+def render_tuning_fingerprint_json(
+    grid: TuningGrid, *, seed: int, n_iter: int = _SEARCH_N_ITER, report: ProtocolReport | None = None
+) -> str:
+    """Артефакт відбитка конфігурації: версія сітки, seed, бюджет і фактичні кандидати підбору.
+
+    Кандидати відтворюються тим самим семплером із тим самим seed, що й у _search_gbm_params, тому
+    відбиток артефакту дорівнює записаному самим підбором; звіряння цієї рівності - окремий тест.
+    """
+    configurations = _sample_configurations(grid, n_iter=n_iter, random_state=seed)
+    payload = {
+        "grid_version": grid.version,
+        "seed": seed,
+        "n_iter": n_iter,
+        "n_configurations": len(configurations),
+        "config_fingerprint": tuning_fingerprint(grid.source, seed=seed, configurations=configurations),
+        "params": {name: list(values) for name, values in grid.params.items()},
+    }
+    if report is not None:
+        payload["input_sha256"] = dict(report.input_sha256)
+        payload["tuning_by_block"] = {name: dict(record) for name, record in report.tuning_by_block.items()}
+    return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"

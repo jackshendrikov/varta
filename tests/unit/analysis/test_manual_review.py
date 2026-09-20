@@ -141,6 +141,19 @@ def test_export_blind_review_when_top_group_then_rank_matches_score_order(tmp_pa
     assert control_key.get_column("rank").is_null().all()
 
 
+def test_export_blind_review_when_scores_tie_then_top_list_breaks_tie_by_tender_id(tmp_path: Path) -> None:
+    # Arrange: три процедури з однаковим балом 0,9 при top_n=2 - від порядку в зв'язці залежить сам
+    # склад топу, а отже й вибірка на ручну перевірку. Єдиний tie-break протоколу SCR-1e:
+    # бал спадає, за рівних балів tender_id зростає, тож беруться "1" і "2", а не "3".
+    rows = [_row("3", 0.9), _row("1", 0.9), _row("2", 0.9), *(_row(str(i), 0.1) for i in range(4, 10))]
+    path = _write_mart(tmp_path, *rows)
+
+    export = export_blind_review(path, top_n=2, control_n=2, seed=_SEED)
+
+    top_key = export.key_frame.filter(pl.col("group") == "top").sort("rank")
+    assert top_key.get_column("tender_id").to_list() == ["1", "2"]
+
+
 def test_top_contributors_when_indicators_json_then_top_three_by_abs_contribution() -> None:
     indicators = json.dumps(
         {
