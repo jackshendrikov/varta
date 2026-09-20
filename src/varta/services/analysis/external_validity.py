@@ -14,9 +14,10 @@ from varta.services.analysis.scoring import binary_labels_from_monitoring
 __all__ = ["DecileBin", "ExternalValidityReport", "binary_labels_from_monitoring", "compute_external_validity"]
 
 _SCORES_COLUMNS: Final = ("tender_id", "score_final")
-_MONITORING_COLUMNS: Final = ("tender_id", "status")
+_LEGACY_MONITORING_COLUMNS: Final = ("tender_id", "status")
+_CONCLUSION_LABEL_COLUMNS: Final = ("tender_id", "primary_label", "label_available_at")
 _SCORES_SOURCE: Final = "gold/scores.parquet"
-_MONITORING_SOURCE: Final = "bronze/audit/monitoring_index.parquet"
+_MONITORING_SOURCE: Final = "silver/audit_labels_v1.parquet"
 
 _RANK_KEY: Final = ("score_final", "tender_id")
 
@@ -39,9 +40,9 @@ _COVERAGE_NOTE: Final = (
 )
 
 _LABEL_RULE_NOTE: Final = (
-    "Мітка рівня процедури (`binary_labels_from_monitoring`, спільна зі SCR-1): `addressed` хоча б в одному "
-    "моніторингу - 1; `declined` без `addressed` - 0; `active` без `addressed` виключає процедуру з бази часток, "
-    "бо вирок не винесено; лише `completed`/`closed`/`stopped` - теж виключення."
+    "ING-7b primary label: будь-який conclusion.violationOccurred=true дає 1; 0 можливий лише за явно "
+    "опублікованим false без невирішеного моніторингу; missing/invalid conclusion лишається unknown. "
+    "Дата доступності - conclusion.datePublished; target-поля не входять до predictors."
 )
 
 
@@ -110,7 +111,13 @@ def compute_external_validity(
         raise SchemaError(f"external_validity: кількість бінів має бути додатною, отримано {n_bins}")
 
     ranked = _ranked_population(scores_path, n_bins)
-    monitoring = _scan(monitoring_index_path, _MONITORING_COLUMNS, _MONITORING_SOURCE).collect()
+    source_scan = pl.scan_parquet(monitoring_index_path)
+    columns = (
+        _CONCLUSION_LABEL_COLUMNS
+        if "primary_label" in source_scan.collect_schema().names()
+        else _LEGACY_MONITORING_COLUMNS
+    )
+    monitoring = _scan(monitoring_index_path, columns, _MONITORING_SOURCE).collect()
     labels = binary_labels_from_monitoring(monitoring)
     labeled = _labeled_subset(ranked, labels)
 

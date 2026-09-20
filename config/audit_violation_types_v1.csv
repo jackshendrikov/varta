@@ -1,0 +1,20 @@
+violation_type,procurement_relevant,note
+administrativePenalties,false,адміністративний наслідок поза порушенням стадії закупівлі
+contractsWithoutProcurement,true,договір укладено без обов'язкової процедури закупівлі
+corruptionAwarded,true,порушення на стадії визначення переможця
+corruptionBidSecurity,true,порушення щодо забезпечення пропозиції
+corruptionBiddingDocuments,true,порушення у тендерній документації
+corruptionChanges,true,порушення під час зміни договору
+corruptionConsideration,true,порушення під час розгляду пропозиції
+corruptionContracting,true,порушення на стадії укладення договору
+corruptionDescription,true,порушення в описі закупівлі
+corruptionFailureDocuments,true,відсутність обов'язкових документів
+corruptionPublicDisclosure,true,порушення оприлюднення закупівлі
+corruptionUntimely,true,порушення строків закупівлі
+deadlineForThePublicationDocumentation,true,порушення строку публікації документації
+inaccuratePersonalData,false,неточність персональних даних поза ціллю закупівельного ризику
+notComplyDecisionACU,true,невиконання рішення органу оскарження закупівель
+rejectionOfBidsNotByLaw,true,неправомірне відхилення пропозиції
+servicesWithoutProcurementProcedure,true,послуги придбано без обов'язкової процедури
+useProceduresNotByLaw,true,неправомірний вибір процедури закупівлі
+other,false,невизначений тип виключено з вузького secondary positive класу

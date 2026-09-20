@@ -1,5 +1,5 @@
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -268,6 +268,28 @@ def test_binary_labels_when_completed_alone_then_row_excluded() -> None:
     labels = binary_labels_from_monitoring(monitoring)
 
     assert "t1" not in labels
+
+
+def test_binary_labels_when_conclusion_target_present_then_never_infers_status() -> None:
+    labels = binary_labels_from_monitoring(
+        pl.DataFrame(
+            {
+                "tender_id": ["t1", "t2"],
+                # Deliberately opposite statuses: the versioned conclusion target must win.
+                "status": ["declined", "addressed"],
+                "primary_label": [1, None],
+                "label_available_at": [datetime(2026, 8, 1, tzinfo=UTC), None],
+            },
+            schema={
+                "tender_id": pl.String,
+                "status": pl.String,
+                "primary_label": pl.Int8,
+                "label_available_at": pl.Datetime("us", "UTC"),
+            },
+        )
+    )
+
+    assert labels == {"t1": 1}
 
 
 # ── завантажувач ваг CRI ─────────────────────────────────────────────────────

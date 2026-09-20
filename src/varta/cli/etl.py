@@ -492,7 +492,11 @@ def score(ctx: typer.Context) -> None:
     settings: Settings = ctx.obj
     indicators_path = _gold_dir(settings) / "indicators.parquet"
     silver_path = _layer_path(settings, "silver")
-    monitoring_index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    # Fallback лишається видимим лише для відтворення історії до появи перевірених conclusions ING-7b.
+    # Нові accepted-прогони завжди вибирають версійні labels.
+    monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
     metrics_path = settings.paths.reports_dir / "metrics" / "scoring_models.json"
 

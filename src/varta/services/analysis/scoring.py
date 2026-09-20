@@ -26,6 +26,7 @@ from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, GBMScorer
 from varta.domain.scoring.isolation import IsolationForestScorer
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.domain.segments import Segment
+from varta.services.analysis.audit_labels import binary_labels_from_audit
 
 # Сегмент A (звіт про прямий договір, переговорна процедура) - той самий перелік, що й
 # _NONCOMPETITIVE в audit_client.py, звірений з data/external/procurement_segments.csv
@@ -130,11 +131,15 @@ def load_scoring_weights(path: Path) -> tuple[str, dict[str, float]]:
 
 
 def binary_labels_from_monitoring(monitoring: pl.DataFrame) -> dict[str, int]:
-    """Мітка на рівні tender_id за станами всіх його моніторингів (виправляє дедуп-дефект SCR-5).
+    """Читає conclusion labels ING-7b, зберігаючи стару status policy для сумісності.
 
-    Порядок правил: addressed переважає все інше (1); active без addressed виключає рядок з вибірки
-    (вирок не винесено); declined без addressed/active дає 0; лише completed/closed/stopped - виключення.
+    Нові accepted-входи містять ``primary_label`` і не виводять outcome зі status. Старий
+    monitoring index підтримується лише для відтворення історичних звітів і тестів.
     """
+    if "primary_label" in monitoring.columns:
+        return binary_labels_from_audit(monitoring)
+    if not {"tender_id", "status"}.issubset(monitoring.columns):
+        raise SchemaError("scoring labels: потрібні primary_label або tender_id,status")
     grouped = monitoring.group_by("tender_id").agg(pl.col("status").unique().alias("statuses"))
     labels: dict[str, int] = {}
     for row in grouped.iter_rows(named=True):
@@ -648,7 +653,14 @@ def compute_scoring(
     if test_population.height == 0:
         raise ScoringError(f"scoring: неконкурентна тестова популяція {test_year} року порожня")
 
-    monitoring = pl.scan_parquet(monitoring_index_path).select("tender_id", "status").collect()
+    label_scan = pl.scan_parquet(monitoring_index_path)
+    label_columns = set(label_scan.collect_schema().names())
+    selected_label_columns = (
+        ("tender_id", "primary_label", "label_available_at")
+        if "primary_label" in label_columns
+        else ("tender_id", "status")
+    )
+    monitoring = label_scan.select(selected_label_columns).collect()
     labels = binary_labels_from_monitoring(monitoring)
 
     label_expr = pl.col("tender_id").replace_strict(labels, default=None, return_dtype=pl.Int8).alias("label")
