@@ -1,7 +1,7 @@
 import json
 import shutil
 from collections.abc import Iterator
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -16,6 +16,7 @@ from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
 from varta.domain.features import FEATURES, FeatureDtype, LabelProvenance, feature_space
+from varta.services.analysis.scoring import EvaluationBlock, FoldSpec, ModelEvaluation, ProtocolReport, UnifiedMetrics
 from varta.services.etl import accepted_snapshot
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
@@ -549,3 +550,129 @@ def test_score_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
     result = CliRunner().invoke(app, ["etl", "score"])
 
     assert result.exit_code == 1
+
+
+# ── evaluate-protocol: заморожений протокол SCR-1e (SCR-1e) ─────────────────
+# Домен build_evaluation_protocol_report/run_evaluation_protocol і рендер артефактів уже вичерпно
+# перевірені в tests/unit/analysis/test_scoring.py на реальних вагах і сітці; тут - лише плюмбінг
+# CLI: резолв шляхів, guard відсутніх файлів і те, що три артефакти справді записуються на диск.
+
+
+def _fake_protocol_report() -> ProtocolReport:
+    metrics = UnifiedMetrics(
+        n_labeled=6,
+        n_positive=2,
+        positive_rate=2 / 6,
+        auc_roc=0.8123,
+        auc_roc_ci={"low": 0.6, "high": 0.95, "n_bootstrap": 50},
+        average_precision=0.5,
+        precision_at_k={"10": 0.6},
+        lift_at_k={"10": 1.8},
+    )
+    models = {
+        name: ModelEvaluation(
+            model=name,
+            metrics=metrics,
+            buyer_cluster_auc_ci={"low": 0.55, "high": 0.97, "n_bootstrap": 50, "n_clusters": 2},
+        )
+        for name in ("weighted_index", "isolation_forest", "gbm")
+    }
+    block = EvaluationBlock(
+        block_id="dev_2024h1",
+        block_kind="chronological_fold",
+        cohort_status="development",
+        train_label_cutoff=datetime(2023, 12, 31, 21, 59, 59, 999999, tzinfo=UTC),
+        n_train_rows=10,
+        n_train_labeled=8,
+        n_train_buyers=3,
+        n_evaluation_rows=6,
+        n_evaluation_buyers=2,
+        n_labeled_intersection=6,
+        models=models,
+        paired_deltas=(),
+    )
+    fold = FoldSpec(
+        fold_id="dev_2024h1",
+        train_start=date(2022, 10, 19),
+        train_end=date(2023, 12, 31),
+        eval_start=date(2024, 1, 1),
+        eval_end=date(2024, 6, 30),
+        cohort_status="development",
+    )
+    return ProtocolReport(
+        feature_names=("distance_to_salient_threshold",),
+        manifest=(fold,),
+        blocks=(block,),
+        practical_delta_auc=0.02,
+        evaluation_label_basis="retrospective_final",
+    )
+
+
+def _seed_evaluate_protocol_inputs(home: Path) -> None:
+    gold_dir = home / "data" / "gold"
+    silver_dir = home / "data" / "silver"
+    gold_dir.mkdir(parents=True, exist_ok=True)
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (gold_dir / "indicators.parquet").touch()
+    (silver_dir / "tenders.parquet").touch()
+    (silver_dir / "audit_labels_v1.parquet").touch()
+
+
+def test_evaluate_protocol_when_labels_missing_then_exit_code_is_one(cli_home: Path):
+    # Arrange: без audit_labels_v1 (ING-7b) немає legacy fallback - протокол не має мовчки з'їхати
+    # на застарілий monitoring_index
+    result = CliRunner().invoke(app, ["etl", "evaluate-protocol"])
+
+    assert result.exit_code == 1
+    assert "audit_labels_v1" in result.output
+
+
+def test_evaluate_protocol_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
+    silver_dir = cli_home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (silver_dir / "audit_labels_v1.parquet").touch()
+
+    result = CliRunner().invoke(app, ["etl", "evaluate-protocol"])
+
+    assert result.exit_code == 1
+
+
+def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed_evaluate_protocol_inputs(cli_home)
+    captured: dict[str, Any] = {}
+
+    def fake_build(
+        indicators_path: Path,
+        silver_path: Path,
+        monitoring_index_path: Path,
+        weights_path: Path,
+        tuning_grid_path: Path,
+        *,
+        random_state: int,
+    ) -> ProtocolReport:
+        captured.update(
+            indicators_path=indicators_path,
+            silver_path=silver_path,
+            monitoring_index_path=monitoring_index_path,
+            weights_path=weights_path,
+            tuning_grid_path=tuning_grid_path,
+            random_state=random_state,
+        )
+        return _fake_protocol_report()
+
+    monkeypatch.setattr("varta.cli.etl.build_evaluation_protocol_report", fake_build)
+
+    result = CliRunner().invoke(app, ["etl", "evaluate-protocol"])
+
+    assert result.exit_code == 0, result.output
+    tables_dir = cli_home / "reports" / "tables"
+    protocol_md = (tables_dir / "model_evaluation_protocol.md").read_text(encoding="utf-8")
+    assert "dev_2024h1" in protocol_md
+    manifest = json.loads((tables_dir / "split_cohort_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["folds"][0]["fold_id"] == "dev_2024h1"
+    fingerprint = json.loads((tables_dir / "gbm_tuning_fingerprint.json").read_text(encoding="utf-8"))
+    assert fingerprint["grid_version"]
+    assert captured["monitoring_index_path"] == cli_home / "data" / "silver" / "audit_labels_v1.parquet"
+    assert "dev_2024h1=0.8123" in result.output

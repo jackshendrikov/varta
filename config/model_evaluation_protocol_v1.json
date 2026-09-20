@@ -1,0 +1,20 @@
+{
+  "version": "v1",
+  "label_target": "dasu_conclusion_v1.primary_label",
+  "evaluation_label_basis": "retrospective_final",
+  "development_window": ["2022-10-19", "2024-12-31"],
+  "folds": [
+    {"fold_id": "dev_2024h1", "train_start": "2022-10-19", "train_end": "2023-12-31", "eval_start": "2024-01-01", "eval_end": "2024-06-30", "cohort_status": "development"},
+    {"fold_id": "dev_2024h2", "train_start": "2022-10-19", "train_end": "2024-06-30", "eval_start": "2024-07-01", "eval_end": "2024-12-31", "cohort_status": "development"},
+    {"fold_id": "reused_2025", "train_start": "2022-10-19", "train_end": "2024-12-31", "eval_start": "2025-01-01", "eval_end": "2025-12-31", "cohort_status": "reused_test"}
+  ],
+  "group_sensitivity": "buyer_disjoint_development",
+  "tuning_scope": "separate_train_of_each_evaluation_block",
+  "inner_train_label_cutoff": "end_of_own_kyiv_day",
+  "tuning_max_configurations": 24,
+  "tuning_seed": "pipeline_seed",
+  "selection_metric": "mean_inner_forward_roc_auc",
+  "practical_delta_auc": 0.02,
+  "ranking_tie_break": ["score_desc", "tender_id_asc"],
+  "reused_test_decision_policy": "report_only"
+}

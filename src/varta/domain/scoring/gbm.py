@@ -4,7 +4,7 @@ from typing import Final, Self
 
 import numpy as np
 import numpy.typing as npt
-from lightgbm import LGBMClassifier
+from lightgbm import LGBMClassifier, early_stopping
 
 from varta.core.exceptions import ScoringError
 from varta.domain.features import FEATURES, LabelProvenance, feature_space
@@ -26,6 +26,9 @@ _POSITIVE_CLASS_COLUMN: Final = 1
 # якщо межу можна передати ззовні, її можна й забути передати (SCR-1, рев'ю) - викликач, що обходить
 # сервісний шар (нова CLI-команда, ноутбук, інтеграційний тест), тоді пройшов би без жодної перевірки.
 _ADR_010_TRAIN_FLOOR: Final = date(2022, 10, 19)
+# Ранжувальна метрика: поріг відбору топ-k не фіксований, тож logloss зупиняв би за калібруванням,
+# а не за якістю впорядкування. first_metric_only відсікає дефолтний binary_logloss LightGBM.
+_EVAL_METRIC: Final = "auc"
 
 # Ті самі дефолти як дані: коли підбір гіперпараметрів пропущено, сервісний шар звітує саме ці
 # значення як фактично використані у фінальному фіті (SCR-1c), а порожній словник у звіті не давав
@@ -74,6 +77,7 @@ class GBMScorer:
                 f"scoring: monotone_constraints на {len(monotone_constraints)} позицій при {len(names)} ознаках"
             )
         self._feature_names = names
+        self._best_iteration: int | None = None
         self._model = LGBMClassifier(
             n_estimators=n_estimators,
             learning_rate=learning_rate,
@@ -95,21 +99,54 @@ class GBMScorer:
         """Порядок ознак, у якому очікуються колонки матриці."""
         return self._feature_names
 
-    def fit(self, X: npt.NDArray[np.float64], y: npt.NDArray[np.int8] | None = None, *, dates: Sequence[date]) -> Self:
-        """Навчання на промоніторених процедурах; dates потрібні, щоб звірити вибірку з вікном ADR-010."""
+    @property
+    def best_iteration_(self) -> int | None:
+        """Фактична кількість дерев після зупинки; None - коли early stopping не вмикали."""
+        return self._best_iteration
+
+    def fit(
+        self,
+        X: npt.NDArray[np.float64],
+        y: npt.NDArray[np.int8] | None = None,
+        *,
+        dates: Sequence[date],
+        eval_X: npt.NDArray[np.float64] | None = None,
+        eval_y: npt.NDArray[np.int8] | None = None,
+        eval_dates: Sequence[date] | None = None,
+        early_stopping_rounds: int | None = None,
+    ) -> Self:
+        """Навчання на промоніторених процедурах; dates потрібні, щоб звірити вибірку з вікном ADR-010.
+
+        Валідаційний набір (inner forward-фолд, SCR-1e) вирішує лише момент зупинки: у градієнт він не
+        входить, а scale_pos_weight і monotone_constraints лишаються пріорами конструктора.
+        """
         self._check_shape(X)
         if y is None:
             raise ScoringError("scoring: GBM навчається на зовнішній мітці, вибірка без міток неприйнятна")
-        if len(dates) != X.shape[0]:
-            raise ScoringError(f"scoring: дат {len(dates)} на {X.shape[0]} рядків навчальної вибірки")
-        # До 19.10.2022 правила оприлюднення змінювалися двічі, тож такий рядок навчив би модель артефакту закону.
-        early = sorted({d for d in dates if d < _ADR_010_TRAIN_FLOOR})
-        if early:
+        self._check_dates(dates, X.shape[0], part="навчальної")
+        validation = (eval_X, eval_y, eval_dates, early_stopping_rounds)
+        # Часткова конфігурація зупинки мовчки навчила б модель на всіх n_estimators деревах.
+        if any(part is not None for part in validation) and any(part is None for part in validation):
             raise ScoringError(
-                f"scoring: рядки з датою до {_ADR_010_TRAIN_FLOOR.isoformat()}: "
-                f"{', '.join(d.isoformat() for d in early)}"
+                "scoring: early stopping вимагає разом eval_X, eval_y, eval_dates і early_stopping_rounds"
             )
-        self._model.fit(X, y)
+        if eval_X is None or eval_y is None or eval_dates is None or early_stopping_rounds is None:
+            self._model.fit(X, y)
+            return self
+        if early_stopping_rounds <= 0:
+            raise ScoringError(f"scoring: early_stopping_rounds має бути додатним, отримано {early_stopping_rounds}")
+        self._check_shape(eval_X)
+        self._check_dates(eval_dates, eval_X.shape[0], part="валідаційної")
+        self._model.fit(
+            X,
+            y,
+            eval_X=eval_X,
+            eval_y=eval_y,
+            eval_metric=_EVAL_METRIC,
+            callbacks=[early_stopping(early_stopping_rounds, first_metric_only=True, verbose=False)],
+        )
+        # LightGBM обрізає бустер до best_iteration, тож score() рахується саме на цих деревах.
+        self._best_iteration = self._model.best_iteration_
         return self
 
     def score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
@@ -117,6 +154,17 @@ class GBMScorer:
         self._check_shape(X)
         proba: npt.NDArray[np.float64] = np.asarray(self._model.predict_proba(X), dtype=np.float64)
         return proba[:, _POSITIVE_CLASS_COLUMN]
+
+    def _check_dates(self, dates: Sequence[date], rows: int, *, part: str) -> None:
+        """До 19.10.2022 правила оприлюднення змінювалися двічі: такий рядок дає модель артефакту закону."""
+        if len(dates) != rows:
+            raise ScoringError(f"scoring: дат {len(dates)} на {rows} рядків {part} вибірки")
+        early = sorted({d for d in dates if d < _ADR_010_TRAIN_FLOOR})
+        if early:
+            raise ScoringError(
+                f"scoring: рядки {part} вибірки з датою до {_ADR_010_TRAIN_FLOOR.isoformat()}: "
+                f"{', '.join(d.isoformat() for d in early)}"
+            )
 
     def _check_shape(self, X: npt.NDArray[np.float64]) -> None:
         """Кількість колонок має збігатися з переліком ознак, інакше перевірка витоку нічого не означає."""

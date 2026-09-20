@@ -16,6 +16,9 @@ _NAMES = _EXTERNAL[:3]
 # ззовні, можна й забути передати).
 _MIN_TRAIN_DATE = date(2022, 10, 19)
 _ROWS = 120
+_VAL_ROWS = 60
+_ES_ROUNDS = 5
+_ES_N_ESTIMATORS = 50
 
 
 def _separable():
@@ -42,6 +45,22 @@ def _ascending_grid(n_points: int = 40):
 def _dates(on: date = date(2023, 6, 1), n_rows: int = _ROWS):
     """Однакова дата процедури для всіх рядків навчальної вибірки."""
     return [on] * n_rows
+
+
+def _holdout(n_rows: int = _VAL_ROWS):
+    """Валідаційний зріз із тим самим правилом мітки, що й _separable, але з іншого сіда."""
+    x = np.random.default_rng(101).normal(size=(n_rows, len(_NAMES)))
+    y = (x[:, 0] > 0.0).astype(np.int8)
+    return x, y
+
+
+def _conjunction(n_rows: int = 80):
+    """Мітка - кон'юнкція двох бінарних ознак: пеньок бере лише одну, тож потрібні рівно два дерева."""
+    quarter = n_rows // 4
+    x = np.zeros((n_rows, len(_NAMES)), dtype=np.float64)
+    x[:, 0] = np.repeat([-1.0, -1.0, 1.0, 1.0], quarter)
+    x[:, 1] = np.repeat([-1.0, 1.0, -1.0, 1.0], quarter)
+    return x, ((x[:, 0] > 0.0) & (x[:, 1] > 0.0)).astype(np.int8)
 
 
 def test_gbm_when_feature_names_from_external_space_then_constructed():
@@ -333,3 +352,279 @@ def test_gbm_when_score_matrix_has_missing_column_then_scoring_error():
     # Act / Assert
     with pytest.raises(ScoringError):
         scorer.score(narrow)
+
+
+# ── early stopping на inner-фолді (SCR-1e) ──────────────────────────────────
+
+
+def test_gbm_early_stopping_when_validation_auc_saturates_then_best_iteration_is_second_tree():
+    # Arrange: num_leaves=2 робить кожне дерево пеньком на одній ознаці. Перший пеньок ранжує групу
+    # першої ознаки вище, але всередині неї позитивні не відокремлені - AUC менший за 1,0. Другий
+    # бере другу ознаку кон'юнкції й дає рівно 1,0, далі покращуватись нікуди. Отже, найкраща
+    # ітерація - друга, а зупинка настає на 2 + 5 раундах без покращення.
+    x, y = _conjunction()
+    val_x, val_y = _conjunction(40)
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS, num_leaves=2)
+
+    # Act
+    fitted = scorer.fit(
+        x,
+        y,
+        dates=_dates(n_rows=80),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=40),
+        early_stopping_rounds=_ES_ROUNDS,
+    )
+
+    # Assert
+    assert fitted.best_iteration_ == 2
+
+
+def test_gbm_early_stopping_when_enabled_then_scores_stay_probabilities_ranking_positive_class_higher():
+    # Arrange
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS)
+
+    # Act
+    scores = scorer.fit(
+        x,
+        y,
+        dates=_dates(),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=_VAL_ROWS),
+        early_stopping_rounds=_ES_ROUNDS,
+    ).score(x)
+
+    # Assert
+    assert scores.shape == (_ROWS,) and float(scores.min()) >= 0.0 and float(scores.max()) <= 1.0
+    assert scores[y == 1].mean() > scores[y == 0].mean()
+
+
+def test_gbm_early_stopping_when_same_random_state_then_scores_identical():
+    # Arrange: зупинка не має вносити недетермінованості - протокол порівнює прогони між собою.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    es = {"eval_X": val_x, "eval_y": val_y, "eval_dates": _dates(n_rows=_VAL_ROWS), "early_stopping_rounds": _ES_ROUNDS}
+    first = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS).fit(x, y, dates=_dates(), **es)
+    second = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS).fit(x, y, dates=_dates(), **es)
+
+    # Act
+    scores_first, scores_second = first.score(x), second.score(x)
+
+    # Assert
+    assert np.array_equal(scores_first, scores_second)
+    assert first.best_iteration_ == second.best_iteration_
+
+
+def test_gbm_early_stopping_when_fit_completes_then_returns_self_with_best_iteration_for_protocol_log():
+    # Arrange: протокол логує фактичну кількість дерев, тож вона має бути читабельною після fit().
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS)
+
+    # Act
+    fitted = scorer.fit(
+        x,
+        y,
+        dates=_dates(),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=_VAL_ROWS),
+        early_stopping_rounds=_ES_ROUNDS,
+    )
+
+    # Assert
+    assert fitted is scorer
+    assert fitted.best_iteration_ is not None and 1 <= fitted.best_iteration_ <= _ES_N_ESTIMATORS
+
+
+def test_gbm_early_stopping_when_validation_given_then_monotone_constraints_stay_from_constructor():
+    # Arrange: напрям ознаки - вбудований пріор конструктора; валідаційний набір вирішує лише
+    # момент зупинки й не може його переважити, попри протилежний сигнал у даних.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS, monotone_constraints=(-1, 0, 0))
+
+    # Act
+    scores = scorer.fit(
+        x,
+        y,
+        dates=_dates(),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=_VAL_ROWS),
+        early_stopping_rounds=_ES_ROUNDS,
+    ).score(_ascending_grid())
+
+    # Assert
+    assert np.all(np.diff(scores) <= 0.0)
+
+
+def test_gbm_early_stopping_when_validation_given_then_scale_pos_weight_stays_from_constructor():
+    # Arrange: вага класу рахується зовні на навчальній вибірці; поява валідаційного набору
+    # не переобчислює її, тому ефект ваги має лишитися тим самим, що й без зупинки.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    es = {"eval_X": val_x, "eval_y": val_y, "eval_dates": _dates(n_rows=_VAL_ROWS), "early_stopping_rounds": _ES_ROUNDS}
+    plain = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS).fit(x, y, dates=_dates(), **es)
+    weighted = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS, scale_pos_weight=9.0).fit(
+        x, y, dates=_dates(), **es
+    )
+
+    # Act
+    plain_scores, weighted_scores = plain.score(x), weighted.score(x)
+
+    # Assert
+    assert weighted_scores.mean() > plain_scores.mean()
+
+
+def test_gbm_early_stopping_when_validation_labels_inverted_then_train_signal_still_learned():
+    # Arrange: валідаційні мітки не входять у градієнт, тому їх інверсія може змінити лише момент
+    # зупинки, але не напрям вивченого сигналу.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS)
+
+    # Act
+    scores = scorer.fit(
+        x,
+        y,
+        dates=_dates(),
+        eval_X=val_x,
+        eval_y=(1 - val_y).astype(np.int8),
+        eval_dates=_dates(n_rows=_VAL_ROWS),
+        early_stopping_rounds=_ES_ROUNDS,
+    ).score(x)
+
+    # Assert
+    assert scores[y == 1].mean() > scores[y == 0].mean()
+
+
+def test_gbm_when_validation_row_predates_min_train_date_then_scoring_error():
+    # Arrange: валідація від межі ADR-010 не звільнена - законодавчий артефакт зіпсував би
+    # рішення про зупинку, а через нього й кількість дерев у фінальній моделі.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    val_dates = [date(2022, 10, 18), *_dates(n_rows=_VAL_ROWS - 1)]
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError, match="2022-10-18"):
+        scorer.fit(
+            x, y, dates=_dates(), eval_X=val_x, eval_y=val_y, eval_dates=val_dates, early_stopping_rounds=_ES_ROUNDS
+        )
+
+
+def test_gbm_when_early_stopping_rounds_given_without_validation_set_then_scoring_error():
+    # Arrange: половинчаста конфігурація мовчки навчила б модель на всіх n_estimators деревах.
+    x, y = _separable()
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        scorer.fit(x, y, dates=_dates(), early_stopping_rounds=_ES_ROUNDS)
+
+
+def test_gbm_when_validation_set_given_without_early_stopping_rounds_then_scoring_error():
+    # Arrange
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        scorer.fit(x, y, dates=_dates(), eval_X=val_x, eval_y=val_y, eval_dates=_dates(n_rows=_VAL_ROWS))
+
+
+def test_gbm_when_validation_dates_shorter_than_validation_matrix_then_scoring_error():
+    # Arrange: неповний перелік дат лишив би частину валідаційних рядків без перевірки межі.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        scorer.fit(
+            x,
+            y,
+            dates=_dates(),
+            eval_X=val_x,
+            eval_y=val_y,
+            eval_dates=_dates(n_rows=_VAL_ROWS - 1),
+            early_stopping_rounds=_ES_ROUNDS,
+        )
+
+
+def test_gbm_when_validation_matrix_has_extra_column_then_scoring_error():
+    # Arrange: валідація живе в тому самому просторі ознак, що й навчання
+    x, y = _separable()
+    _, val_y = _holdout()
+    wide = np.zeros((_VAL_ROWS, len(_NAMES) + 1), dtype=np.float64)
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        scorer.fit(
+            x,
+            y,
+            dates=_dates(),
+            eval_X=wide,
+            eval_y=val_y,
+            eval_dates=_dates(n_rows=_VAL_ROWS),
+            early_stopping_rounds=_ES_ROUNDS,
+        )
+
+
+def test_gbm_when_early_stopping_rounds_is_zero_then_scoring_error():
+    # Arrange: нуль як «вимкнено» - конфігураційна пастка, зупинка з нульовим терпінням не має сенсу
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    scorer = GBMScorer(_NAMES, random_state=42)
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        scorer.fit(
+            x,
+            y,
+            dates=_dates(),
+            eval_X=val_x,
+            eval_y=val_y,
+            eval_dates=_dates(n_rows=_VAL_ROWS),
+            early_stopping_rounds=0,
+        )
+
+
+def test_gbm_early_stopping_when_earliest_validation_date_equals_min_train_date_then_fit_succeeds():
+    # Arrange: межа включно - 19.10.2022 належить і валідаційному вікну.
+    x, y = _separable()
+    val_x, val_y = _holdout()
+    val_dates = [_MIN_TRAIN_DATE, *_dates(n_rows=_VAL_ROWS - 1)]
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS)
+
+    # Act
+    scores = scorer.fit(
+        x, y, dates=_dates(), eval_X=val_x, eval_y=val_y, eval_dates=val_dates, early_stopping_rounds=_ES_ROUNDS
+    ).score(x)
+
+    # Assert
+    assert scores.shape == (_ROWS,)
+
+
+def test_gbm_when_early_stopping_kwargs_omitted_then_fit_identical_to_explicit_none():
+    # Arrange: без параметрів зупинки n_estimators лишається фіксованою кількістю дерев -
+    # інакше прогони до і після SCR-1e непорівнянні між собою.
+    x, y = _separable()
+    implicit = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
+    explicit = GBMScorer(_NAMES, random_state=42).fit(
+        x, y, dates=_dates(), eval_X=None, eval_y=None, eval_dates=None, early_stopping_rounds=None
+    )
+
+    # Act
+    implicit_scores, explicit_scores = implicit.score(x), explicit.score(x)
+
+    # Assert
+    assert np.array_equal(implicit_scores, explicit_scores)
+    assert implicit.best_iteration_ is None and explicit.best_iteration_ is None

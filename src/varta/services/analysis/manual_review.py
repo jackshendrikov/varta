@@ -103,7 +103,10 @@ def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) 
     scored = pl.scan_parquet(mart_path).select(_MART_COLUMNS).filter(pl.col("score_final").is_not_null())
     total_scored_rows = int(scored.select(pl.len()).collect().item())
 
-    top = scored.sort("score_final", descending=True).head(top_n).collect()
+    # Єдиний tie-break протоколу: бал спадає, за рівних балів tender_id зростає. Сортування
+    # лише за балом лишало склад топу на волю порядку читання parquet, а від нього залежить сама
+    # вибірка на ручну перевірку.
+    top = scored.sort(["score_final", "tender_id"], descending=[True, False]).head(top_n).collect()
     top = top.with_columns(pl.int_range(1, top.height + 1).alias("rank"), pl.lit(_GROUP_TOP).alias("group"))
 
     top_ids = frozenset(top.get_column("tender_id").to_list())
