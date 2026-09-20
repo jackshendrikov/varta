@@ -600,6 +600,7 @@ def test_feature_spec_when_concentration_window_then_dating_annotated():
     # Assert
     assert dated == {"buyer_hhi_window", "top_supplier_share_window", "top_supplier_share_cpv5_window"}
     assert all(FEATURES[name].dating and "regime_date" in FEATURES[name].dating for name in dated)
+    assert all(FEATURES[name].dating and "діагностик" in FEATURES[name].dating for name in dated)
 
 
 def test_render_feature_registry_when_feature_dated_then_column_and_note_present():
@@ -610,6 +611,7 @@ def test_render_feature_registry_when_feature_dated_then_column_and_note_present
     assert "| dating |" in text
     assert "Колонка `dating`" in text
     assert "buyer_hhi_window" in text.split("Колонка `dating`", 1)[1].split("\n", 1)[0]
+    assert "reports/metrics/dating_sensitivity.json" in text
 
 
 def test_render_feature_registry_when_registry_empty_then_header_without_rows():

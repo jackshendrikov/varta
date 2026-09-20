@@ -463,6 +463,81 @@ def test_load_when_step_fails_then_journal_does_not_contain_db_password(
     assert "change_me" not in json.dumps(record)
 
 
+# ── indicators: артефакти кроку, включно з діагностикою датування ────
+
+_IND_SILVER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
+    "id": pl.String,
+    "buyer_id": pl.String,
+    "supplier_id": pl.String,
+    "cpv5": pl.String,
+    "currency": pl.String,
+    "regime_date": pl.Date,
+    "category": pl.String,
+    "tender_value_kop": pl.Int64,
+    "award_value_kop": pl.Int64,
+    "value_source": pl.String,
+    "n_lots": pl.Int64,
+    "contract_date_signed": pl.Date,
+    "published_date": pl.Datetime("us", "UTC"),
+    "supplier_region": pl.String,
+    "procuring_entity_region": pl.String,
+    "segment": pl.String,
+    "threshold_ambiguous": pl.Boolean,
+}
+
+
+def _seed_indicators_inputs(home: Path) -> None:
+    """silver у навчальному вікні (дві дати підпису - щоб focal-зріз діагностики датування не був порожнім)."""
+    silver_dir = home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(Path(__file__).resolve().parents[3] / "data" / "external", home / "data" / "external")
+    rows = [
+        {
+            "id": f"i{i}",
+            "buyer_id": "10000000",
+            "supplier_id": f"2000000{i}",
+            "cpv5": "45000",
+            "currency": "UAH",
+            "regime_date": date(2023, 6, 1 + i),
+            "category": "goods",
+            "tender_value_kop": 4_000_000,
+            "award_value_kop": 4_000_000 + i,
+            "value_source": "tender",
+            "n_lots": 0,
+            "contract_date_signed": date(2023, 6, 1 + i),
+            "published_date": datetime(2023, 6, 1 + i, 9, tzinfo=UTC),
+            "supplier_region": "м. Київ",
+            "procuring_entity_region": "м. Київ",
+            "segment": "C",
+            "threshold_ambiguous": False,
+        }
+        for i in range(4)
+    ]
+    pl.DataFrame(rows, schema=_IND_SILVER_SCHEMA).write_parquet(silver_dir / "tenders.parquet")
+
+
+def test_indicators_when_inputs_present_then_writes_dating_sensitivity_metrics_and_table(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: models/ репозиторію незмінний, тож версійний scaler кроку відводиться в tmp
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", cli_home / "models")
+    _seed_indicators_inputs(cli_home)
+
+    # Act
+    result = CliRunner().invoke(app, ["etl", "indicators"])
+
+    # Assert: діагностика датування - артефакт того самого кроку, окремого прогону не потребує
+    assert result.exit_code == 0, result.output
+    assert (cli_home / "reports" / "metrics" / "indicators.json").exists()
+    payload = json.loads((cli_home / "reports" / "metrics" / "dating_sensitivity.json").read_text(encoding="utf-8"))
+    assert payload["window_days"] == 365
+    assert payload["focal_by_regime_year"]["2023"] == 4
+    assert payload["focal_by_regime_year"]["2025"] == 0
+    assert "не утворюють адитивного розкладу" in payload["interpretation"]
+    table = (cli_home / "reports" / "tables" / "dating_sensitivity.md").read_text(encoding="utf-8")
+    assert "Спільних для axis_effect" in table
+
+
 # ── score: ind_tender + мітка ДАСУ -> WeightedIndex/IsolationForest/GBM ──────
 
 _SCORE_FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
