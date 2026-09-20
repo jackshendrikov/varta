@@ -864,7 +864,9 @@ def external_validity(
     """Зовнішня критеріальна валідація: чи концентруються встановлені ДАСУ порушення у верхніх бінах рангу."""
     settings: Settings = ctx.obj
     scores_path = settings.paths.data_dir / "gold" / "scores.parquet"
-    monitoring_index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
 
     missing = [path for path in (scores_path, monitoring_index_path) if not path.exists()]

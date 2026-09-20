@@ -19,6 +19,7 @@ from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, T
 from varta.core.config import PipelineSettings, ProzorroSettings, Settings
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
+from varta.services.analysis.audit_labels import build_audit_labels
 from varta.services.analysis.scope import (
     NIGHT_BUDGET_HOURS,
     ScopeReport,
@@ -28,7 +29,12 @@ from varta.services.analysis.scope import (
     compute_scope,
     render_markdown,
 )
-from varta.services.prozorro.audit_client import AuditClient, MonitoringIndex, audit_coverage
+from varta.services.prozorro.audit_client import (
+    AuditClient,
+    MonitoringIndex,
+    audit_coverage,
+    collect_monitoring_conclusions,
+)
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
 from varta.services.prozorro.feed_census import FeedCensus, summarise
@@ -500,6 +506,8 @@ def census(
 
 # Перепис стрічки станом на 2026-08; фактичне число лише зростає.
 _MONITORING_CENSUS_FLOOR = 82_486
+_AUDIT_LABEL_VERSION = "v1"
+_AUDIT_TYPE_MAPPING_PATH = Path("config/audit_violation_types_v1.csv")
 
 
 async def _run_audit_index(prozorro: ProzorroSettings, index_path: Path) -> None:
@@ -559,4 +567,65 @@ def audit(
         f"зіставлено {result['matched']}, поза переписом {result['unmatched']}; неконкурентний сегмент "
         f"{nc['total']} (addressed {nc['addressed']}, declined {nc['declined']}, completed {nc['completed']}, "
         f"closed {nc['closed']}, інші {nc['other']}); пар для навчання {result['binary_label_pairs']}"
+    )
+
+
+async def _run_audit_details(
+    prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
+) -> dict[str, int]:
+    """Збирає conclusions за monitoring ID, відібраними з accepted segment A."""
+    async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
+        return await collect_monitoring_conclusions(
+            AuditClient(client), index_path, cohort_path, cache_dir, details_path, concurrency=prozorro.concurrency
+        )
+
+
+@pipeline_step("crawl-audit-details")
+def _crawl_audit_details(
+    prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
+) -> dict[str, int]:
+    return asyncio.run(_run_audit_details(prozorro, index_path, cohort_path, cache_dir, details_path))
+
+
+@app.command("audit-details")
+def audit_details(
+    ctx: typer.Context,
+    cohort: Annotated[
+        Path | None, typer.Option("--cohort", help="accepted silver із id, segment; дефолт data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Адресно збирає conclusions ДАСУ для segment A і будує versioned target Parquet."""
+    settings: Settings = ctx.obj
+    index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    cohort_path = cohort or settings.paths.data_dir / "silver" / "tenders.parquet"
+    cache_dir = settings.paths.raw_api_dir.parent / "audit" / "monitorings"
+    details_path = settings.paths.bronze_dir / "audit" / f"monitoring_details_{_AUDIT_LABEL_VERSION}.parquet"
+    labels_path = settings.paths.data_dir / "silver" / f"audit_labels_{_AUDIT_LABEL_VERSION}.parquet"
+    audit_metrics_path = settings.paths.reports_dir / "metrics" / "label_audit.json"
+    sensitivity_metrics_path = settings.paths.reports_dir / "metrics" / "label_sensitivity.json"
+
+    missing = [path for path in (index_path, cohort_path, _AUDIT_TYPE_MAPPING_PATH) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+    try:
+        crawl_result = _crawl_audit_details(settings.prozorro, index_path, cohort_path, cache_dir, details_path)
+        label_result = build_audit_labels(
+            details_path,
+            _AUDIT_TYPE_MAPPING_PATH,
+            labels_path,
+            audit_metrics_path,
+            sensitivity_metrics_path,
+            cohort_path=cohort_path,
+            collection_metrics=crawl_result,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    primary = label_result.sensitivity["policies"]["primary_label"]
+    typer.echo(
+        f"Висновки ДАСУ: selected {crawl_result['selected']}, fetched {crawl_result['fetched']}, "
+        f"cache {crawl_result['cached']}, failed {crawl_result['failed']}; primary labels "
+        f"+{primary['positive']}/-{primary['negative']}/?{primary['unknown']} -> {labels_path}"
     )
