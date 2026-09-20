@@ -33,7 +33,7 @@ from varta.services.etl.contracts import (
     validate_layer,
 )
 from varta.services.etl.gold import GoldReport, build_gold
-from varta.services.etl.indicators import IndicatorsReport, build_ind_tender
+from varta.services.etl.indicators import IndicatorsReport, build_ind_tender, render_dating_sensitivity_markdown
 from varta.services.etl.silver import SilverReport, build_silver
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
@@ -433,6 +433,10 @@ def indicators(ctx: typer.Context) -> None:
     scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
     registry_path = settings.paths.reports_dir / "tables" / "feature_registry.md"
     metrics_path = settings.paths.reports_dir / "metrics" / "indicators.json"
+    # Діагностика датування HHI лишається артефактом того самого кроку - вона рахується з тих
+    # самих портфелів, і окрема команда означала б другий важкий прохід по silver заради тих самих чисел
+    dating_metrics_path = settings.paths.reports_dir / "metrics" / "dating_sensitivity.json"
+    dating_table_path = settings.paths.reports_dir / "tables" / "dating_sensitivity.md"
 
     if not silver_path.exists():
         typer.echo(f"Не знайдено Parquet silver: {silver_path}", err=True)
@@ -460,12 +464,20 @@ def indicators(ctx: typer.Context) -> None:
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
         json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    with dating_metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.dating_sensitivity.to_dict(), handle, ensure_ascii=False, indent=2)
+    dating_table_path.parent.mkdir(parents=True, exist_ok=True)
+    dating_table_path.write_text(
+        render_dating_sensitivity_markdown(report.dating_sensitivity), encoding="utf-8", newline="\n"
+    )
 
     typer.echo(
         f"Indicators: {report.total_rows} рядків ind_tender, навчальне вікно {report.train_window_rows}; "
         f"концентрація ліво-цензурована у {report.concentration_left_censored_share:.1%}; "
         f"scaler на {report.scaler_n_fit_rows} рядках -> {scaler_path.name}; "
-        f"пікова пам'ять {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. Метрики у {metrics_path}"
+        f"пікова пам'ять {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. Метрики у {metrics_path}; "
+        f"діагностика датування ({report.dating_sensitivity.focal_rows} рядків фокуса) "
+        f"у {dating_metrics_path} і {dating_table_path}"
     )
 
 

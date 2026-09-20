@@ -10,9 +10,9 @@ from varta.core.exceptions import SchemaError
 _MIN_QUANTILE_POINTS: Final = 2
 _SCALER_KEYS: Final[tuple[str, ...]] = ("centers", "feature_names", "n_fit_rows", "n_observed", "scales", "version")
 
-# Віконні ознаки концентрації датуються regime_date процедури-award, а не датою підпису договору:
-# contract_date_signed відомий лише для збагачених рядків, тож проксі лишає ознаку ярусом 0.
-_WINDOW_DATING: Final = "regime_date proxy, зсув виміряно в IND-5"
+# Віконні ознаки концентрації датуються regime_date процедури-award, а не датою підпису договору.
+# Діагностика датування розділяє зміну часової осі й неповне покриття датами підпису.
+_WINDOW_DATING: Final = "regime_date proxy; чутливість до осі та покриття виміряно діагностикою датування"
 
 
 class FeatureGroup(StrEnum):
@@ -453,7 +453,8 @@ def render_feature_registry(registry: Mapping[str, FeatureSpec] = FEATURES) -> s
         ),
         "",
         f"Колонка `dating`: ознака датована проксі-подією, а не власною. Стосується: {dated}. "
-        "Зсув датування виміряно в IND-5 (reports/metrics/indicators.json, блок `dating_shift`).",
+        "Чутливість до осі та покриття виміряно діагностикою датування "
+        "(`reports/metrics/dating_sensitivity.json`); дати підпису відомі не для всього портфеля.",
         "",
         "## Виключення з простору навчання",
         "",

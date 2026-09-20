@@ -2,6 +2,7 @@ import hashlib
 import hmac
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from random import Random
 from typing import Any
 
 import polars as pl
@@ -21,6 +22,7 @@ from varta.services.etl.indicators import (
     _supplier_filter_sql,
     _temporal_features,
     build_ind_tender,
+    render_dating_sensitivity_markdown,
 )
 
 _PEPPER_TEXT = "test-pepper"
@@ -117,6 +119,28 @@ def _silver_path(tmp_path: Path, rows: list[dict[str, Any]], name: str = "silver
 
 def _conc_by_id(frame: pl.DataFrame) -> dict[str, dict[str, Any]]:
     return {row["tender_id"]: row for row in frame.iter_rows(named=True)}
+
+
+# Обсяг, на якому Polars уже ріже відсортований фрейм на кілька чанків: менші фрейми йдуть одним
+# чанком і недетермінізму паралельного кодування категорій не виявляють
+_CONC_LOAD_ROWS = 8_000
+
+
+def _concentration_load(size: int) -> list[dict[str, Any]]:
+    """Детермінований (seed у коді) багатозамовниковий silver для перевірок відтворюваності _concentration_sweep."""
+    rng = Random(20260920)
+    base = date(2023, 1, 1)
+    return [
+        _row(
+            id=f"t{i:06d}",
+            buyer_id=f"{rng.randrange(400):08d}",
+            supplier_id=f"3{rng.randrange(900):07d}",
+            cpv5=f"{rng.randrange(100, 999)}00",
+            regime_date=base + timedelta(days=rng.randrange(700)),
+            award_value_kop=rng.randrange(1, 10_000_000),
+        )
+        for i in range(size)
+    ]
 
 
 # ── happy path ──────────────────────────────────────────────────────────────
@@ -423,6 +447,96 @@ def test_concentration_sweep_when_award_value_is_zero_then_no_keyerror_on_exit(t
     assert target["top_supplier_share_window"] is None
 
 
+def test_concentration_sweep_when_buyer_absent_from_awards_then_portfolio_not_borrowed_from_next_buyer(
+    tmp_path: Path,
+) -> None:
+    # Arrange: BA1 має єдину процедуру не в гривні - у портфелі award його немає взагалі, тоді як BA2 має
+    # власний портфель S1 60 % / S2 40 %. Набори замовників у tenders і awards різні, тож будь-яке
+    # покодове зіставлення двох фреймів зсувається на одного замовника
+    rows = [
+        _row(id="ta", buyer_id="BA1", currency="EUR", regime_date=date(2024, 6, 1)),
+        _row(id="ab1", buyer_id="BA2", supplier_id="30000001", regime_date=date(2024, 3, 1), award_value_kop=6_000),
+        _row(id="ab2", buyer_id="BA2", supplier_id="30000002", regime_date=date(2024, 4, 1), award_value_kop=4_000),
+        _row(id="tb", buyer_id="BA2", regime_date=date(2024, 6, 1)),
+    ]
+    silver_path = _silver_path(tmp_path, rows)
+
+    # Act
+    frame = _concentration_sweep(silver_path, 365, frozenset(), ())
+
+    # Assert: BA1 лишається порожнім, а портфель BA2 дістається саме BA2
+    by_id = _conc_by_id(frame)
+    assert by_id["ta"]["buyer_hhi_window"] is None
+    assert by_id["ta"]["top_supplier_share_window"] is None
+    assert by_id["tb"]["buyer_hhi_window"] == pytest.approx(0.52)
+    assert by_id["tb"]["top_supplier_share_window"] == pytest.approx(0.6)
+
+
+def test_concentration_sweep_when_tender_cpv5_missing_from_awards_then_own_cpv5_group_still_found(
+    tmp_path: Path,
+) -> None:
+    # Arrange: cpv5 00100 є лише серед процедур (рядок не в гривні), але не серед award - набори cpv5
+    # у tenders і awards різні, і зіставлення груп за кодом категорії зсувається на одну позицію
+    rows = [
+        _row(id="cx", buyer_id="BC1", cpv5="00100", currency="EUR", regime_date=date(2024, 1, 1)),
+        _row(
+            id="ca1",
+            buyer_id="BC1",
+            supplier_id="30000001",
+            cpv5="45000",
+            regime_date=date(2024, 3, 1),
+            award_value_kop=6_000,
+        ),
+        _row(
+            id="ca2",
+            buyer_id="BC1",
+            supplier_id="30000002",
+            cpv5="45000",
+            regime_date=date(2024, 4, 1),
+            award_value_kop=4_000,
+        ),
+        _row(id="cf", buyer_id="BC1", cpv5="45000", regime_date=date(2024, 6, 1)),
+    ]
+    silver_path = _silver_path(tmp_path, rows)
+
+    # Act
+    frame = _concentration_sweep(silver_path, 365, frozenset(), ())
+
+    # Assert
+    target = _conc_by_id(frame)["cf"]
+    assert target["buyer_hhi_window"] == pytest.approx(0.52)
+    assert target["top_supplier_share_cpv5_window"] == pytest.approx(0.6)
+
+
+def test_concentration_sweep_when_called_three_times_then_byte_identical_frames(tmp_path: Path) -> None:
+    # Arrange: обсяг достатній, щоб Polars розбив відсортований фрейм на кілька чанків і кастував їх паралельно
+    silver_path = _silver_path(tmp_path, _concentration_load(_CONC_LOAD_ROWS))
+
+    # Act
+    frames = [_concentration_sweep(silver_path, 365, frozenset(), ()) for _ in range(3)]
+
+    # Assert
+    assert frames[0].equals(frames[1])
+    assert frames[0].equals(frames[2])
+    assert frames[0].get_column("buyer_hhi_window").null_count() < _CONC_LOAD_ROWS
+
+
+def test_concentration_sweep_when_input_rows_permuted_then_same_values_per_tender_id(tmp_path: Path) -> None:
+    # Arrange: ті самі рядки в іншому фізичному порядку - результат індикатора від порядку зберігання не залежить
+    rows = _concentration_load(_CONC_LOAD_ROWS)
+    shuffled = list(rows)
+    Random(4242).shuffle(shuffled)
+    straight_path = _silver_path(tmp_path, rows, "silver_straight.parquet")
+    shuffled_path = _silver_path(tmp_path, shuffled, "silver_shuffled.parquet")
+
+    # Act
+    straight = _concentration_sweep(straight_path, 365, frozenset(), ()).sort("tender_id")
+    permuted = _concentration_sweep(shuffled_path, 365, frozenset(), ()).sort("tender_id")
+
+    # Assert
+    assert straight.equals(permuted)
+
+
 def test_concentration_sweep_when_compared_to_duckdb_join_then_matches_on_synthetic_frame(tmp_path: Path) -> None:
     # Arrange: суміш звичайних, ліво-цензурованих, cpv5-розбіжних і заглушкових рядків кількох замовників -
     # regression проти старого DuckDB-шляху; малий обсяг - порівняння на повному масиві недосяжне за пам'яттю
@@ -727,6 +841,429 @@ def test_dating_shift_when_no_signed_rows_then_slice_empty_and_insufficient_n_ma
     # #11: явний маркер замість None - розрізняє «мало точок» і «сталий ряд»
     assert shift["buyer_hhi_window_dating_agreement"]["pearson"] == "insufficient_n"
     assert shift["buyer_hhi_window_dating_agreement"]["spearman"] == "insufficient_n"
+
+
+# ── діагностика датування HHI на однакових портфелях ────────────────
+
+
+def _focal_only(**overrides: Any) -> dict[str, Any]:
+    """Рядок-фокус, свідомо виключений із портфелів: заглушковий код постачальника не проходить supplier-фільтр."""
+    return _row(supplier_id=_HASHED_ZERO, **overrides)
+
+
+def test_dating_sensitivity_when_axes_coincide_then_matched_pearson_is_one(tmp_path: Path) -> None:
+    # Arrange: у кожного award regime_date = дата підпису, тож вісь режиму й вісь підпису дають ті самі вікна.
+    # Портфель BD: p1 (2023-02-01, 100 000 коп) і p2 (2023-02-02, 100 000 коп).
+    # f1 (фокус 2023-03-01) бачить обидва -> HHI = 0,5^2 + 0,5^2 = 0,5; f2 і p2 (фокус 2023-02-02) бачать
+    # лише p1 -> HHI = 1,0; p1 (фокус 2023-02-01) не бачить нічого -> HHI не визначений.
+    rows = [
+        _row(
+            id="p1",
+            buyer_id="BD",
+            supplier_id="30000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 1),
+            contract_date_signed=date(2023, 2, 1),
+        ),
+        _row(
+            id="p2",
+            buyer_id="BD",
+            supplier_id="30000002",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 2),
+            contract_date_signed=date(2023, 2, 2),
+        ),
+        _focal_only(id="f1", buyer_id="BD", regime_date=date(2023, 3, 1), contract_date_signed=date(2023, 3, 1)),
+        _focal_only(id="f2", buyer_id="BD", regime_date=date(2023, 2, 2), contract_date_signed=date(2023, 2, 2)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    payload = report.dating_sensitivity.to_dict()
+
+    # Assert
+    assert payload["focal_rows"] == 4
+    assert payload["focal_by_regime_year"]["2023"] == 4
+    assert payload["focal_by_regime_year"]["2025"] == 0
+    assert payload["comparable_by_regime_year"]["axis_effect"]["2023"] == 3
+    assert "не узагальнюється на процедури 2025" in payload["scope"]
+    assert "не утворюють адитивного розкладу" in payload["interpretation"]
+    axis = payload["comparisons"]["axis_effect"]
+    assert axis["n"] == 3
+    assert axis["pearson"] == pytest.approx(1.0)
+    assert axis["spearman"] == pytest.approx(1.0)
+    assert payload["top_k"]["matched"]["1pct"]["jaccard"] == 1.0
+
+
+def test_dating_sensitivity_when_axes_diverge_then_matched_pearson_is_minus_one(tmp_path: Path) -> None:
+    # Arrange: два дзеркальні замовники на однаковому портфелі M.
+    # BX/fx: вісь режиму бачить q1 (100 000) і q2 (300 000) -> 0,25^2 + 0,75^2 = 0,625;
+    #        вісь підпису (фокус 2023-04-01) бачить лише q1 -> 1,0.
+    # BY/fy: вісь режиму бачить лише r1 -> 1,0; вісь підпису бачить r1 (100 000) і r2 (300 000) -> 0,625.
+    rows = [
+        _row(
+            id="q1",
+            buyer_id="BX",
+            supplier_id="31000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _row(
+            id="q2",
+            buyer_id="BX",
+            supplier_id="31000002",
+            award_value_kop=300_000,
+            regime_date=date(2023, 3, 1),
+            contract_date_signed=date(2023, 5, 1),
+        ),
+        _focal_only(id="fx", buyer_id="BX", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 4, 1)),
+        _row(
+            id="r1",
+            buyer_id="BY",
+            supplier_id="32000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _row(
+            id="r2",
+            buyer_id="BY",
+            supplier_id="32000002",
+            award_value_kop=300_000,
+            regime_date=date(2022, 5, 1),
+            contract_date_signed=date(2023, 3, 15),
+        ),
+        _focal_only(id="fy", buyer_id="BY", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 4, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    axis = report.dating_sensitivity.to_dict()["comparisons"]["axis_effect"]
+
+    # Assert
+    assert axis["n"] == 2
+    assert axis["pearson"] == pytest.approx(-1.0)
+    assert axis["spearman"] == pytest.approx(-1.0)
+
+
+def test_dating_sensitivity_top_k_when_axes_rank_differently_then_intersection_is_empty(tmp_path: Path) -> None:
+    # Arrange: ті самі дзеркальні замовники - найконцентрованіший за віссю режиму fy, за віссю підпису fx
+    rows = [
+        _row(
+            id="q1",
+            buyer_id="BX",
+            supplier_id="31000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _row(
+            id="q2",
+            buyer_id="BX",
+            supplier_id="31000002",
+            award_value_kop=300_000,
+            regime_date=date(2023, 3, 1),
+            contract_date_signed=date(2023, 5, 1),
+        ),
+        _focal_only(id="fx", buyer_id="BX", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 4, 1)),
+        _row(
+            id="r1",
+            buyer_id="BY",
+            supplier_id="32000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _row(
+            id="r2",
+            buyer_id="BY",
+            supplier_id="32000002",
+            award_value_kop=300_000,
+            regime_date=date(2022, 5, 1),
+            contract_date_signed=date(2023, 3, 15),
+        ),
+        _focal_only(id="fy", buyer_id="BY", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 4, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    top_k = report.dating_sensitivity.to_dict()["top_k"]["matched"]["1pct"]
+
+    # Assert: n = 2, тож k = 1 для 1 % після округлення вгору; перетин порожній
+    assert top_k["k"] == 1
+    assert top_k["n"] == 2
+    assert top_k["intersection"] == 0
+    assert top_k["jaccard"] == 0.0
+
+
+def test_dating_sensitivity_when_coverage_differs_then_full_and_matched_anticorrelated(tmp_path: Path) -> None:
+    # Arrange: BC1 - award без дати підпису вирівнює портфель (full 0,5), matched лишає одного (1,0);
+    # BC2 - award без дати підпису домінує (full = 0,8^2 + 0,1^2 + 0,1^2 = 0,66), matched лишає двох рівних (0,5)
+    rows = [
+        _row(
+            id="c1",
+            buyer_id="BC1",
+            supplier_id="35000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 1),
+            contract_date_signed=date(2023, 2, 1),
+        ),
+        _row(
+            id="c2",
+            buyer_id="BC1",
+            supplier_id="35000002",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 5),
+            contract_date_signed=None,
+        ),
+        _focal_only(id="fc1", buyer_id="BC1", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 6, 1)),
+        _row(
+            id="d3",
+            buyer_id="BC2",
+            supplier_id="36000003",
+            award_value_kop=800_000,
+            regime_date=date(2023, 2, 1),
+            contract_date_signed=None,
+        ),
+        _row(
+            id="d1",
+            buyer_id="BC2",
+            supplier_id="36000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 5),
+            contract_date_signed=date(2023, 2, 5),
+        ),
+        _row(
+            id="d2",
+            buyer_id="BC2",
+            supplier_id="36000002",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 5),
+            contract_date_signed=date(2023, 2, 5),
+        ),
+        _focal_only(id="fc2", buyer_id="BC2", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 6, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    coverage = report.dating_sensitivity.to_dict()["comparisons"]["coverage_effect"]
+
+    # Assert
+    assert coverage["n_left"] == 4
+    assert coverage["n_right"] == 2
+    assert coverage["n"] == 2
+    assert coverage["pearson"] == pytest.approx(-1.0)
+
+
+def test_dating_sensitivity_when_award_signed_after_focal_regime_date_then_counted_as_future_pair(
+    tmp_path: Path,
+) -> None:
+    # Arrange: w1 потрапляє у вікно фокуса за regime_date (2023-05-01), але підписаний 2023-07-01 - після фокуса
+    rows = [
+        _row(
+            id="w1",
+            buyer_id="BF",
+            supplier_id="34000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 7, 1),
+        ),
+        _focal_only(id="ff", buyer_id="BF", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 6, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    future = report.dating_sensitivity.to_dict()["future_pairs"]
+
+    # Assert
+    assert future["pairs_known"] == 1
+    assert future["pairs_future"] == 1
+    assert future["share"] == 1.0
+
+
+def test_dating_sensitivity_missingness_when_half_of_awards_lack_sign_date_then_share_is_one_half(
+    tmp_path: Path,
+) -> None:
+    # Arrange: чотири активні UAH-award - два з датою підпису (2023), два без (2023 і 2024)
+    rows = [
+        _row(
+            id="m1",
+            buyer_id="BM",
+            supplier_id="39000001",
+            regime_date=date(2023, 3, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _row(
+            id="m2",
+            buyer_id="BM",
+            supplier_id="39000002",
+            regime_date=date(2023, 4, 1),
+            contract_date_signed=date(2023, 4, 1),
+        ),
+        _row(id="m3", buyer_id="BM", supplier_id="39000003", regime_date=date(2023, 5, 1)),
+        _row(id="m4", buyer_id="BM", supplier_id="39000004", regime_date=date(2024, 5, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    missingness = report.dating_sensitivity.to_dict()["missingness"]
+
+    # Assert
+    assert missingness["active_uah_awards"] == 4
+    assert missingness["with_contract_date_signed"] == 2
+    assert missingness["missing_share"] == 0.5
+    assert missingness["by_regime_year"]["2023"]["missing_share"] == pytest.approx(1 / 3)
+    assert missingness["by_regime_year"]["2024"]["missing_share"] == 1.0
+
+
+def test_dating_sensitivity_markdown_when_rendered_then_lists_three_comparisons_and_scope(tmp_path: Path) -> None:
+    # Arrange
+    rows = [
+        _row(
+            id="q1",
+            buyer_id="BX",
+            supplier_id="31000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 5, 1),
+            contract_date_signed=date(2023, 3, 1),
+        ),
+        _focal_only(id="fx", buyer_id="BX", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 4, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    text = render_dating_sensitivity_markdown(report.dating_sensitivity)
+
+    # Assert
+    assert "regime_matched" in text
+    assert "signed_matched" in text
+    assert "regime_full" in text
+    assert "signed_observed" in text
+    assert "Jaccard" in text
+    assert report.dating_sensitivity.scope in text
+    assert "Причина залишкової різниці" in text
+    assert "не утворюють адитивного розкладу" in text
+    assert "Спільних для axis_effect" in text
+
+
+def test_dating_sensitivity_when_2025_focal_has_sign_date_then_scope_includes_that_year(tmp_path: Path) -> None:
+    # Застереження про відсутність 2025 має походити з даних, а не бути незмінним текстом звіту.
+    rows = [
+        _row(
+            id="a24",
+            buyer_id="B25",
+            supplier_id="39000001",
+            regime_date=date(2024, 3, 1),
+            contract_date_signed=date(2024, 3, 1),
+        ),
+        _focal_only(id="f25", buyer_id="B25", regime_date=date(2025, 3, 1), contract_date_signed=date(2025, 3, 1)),
+    ]
+    report, _, _, _ = _build(tmp_path, rows)
+    payload = report.dating_sensitivity.to_dict()
+
+    assert payload["focal_by_regime_year"]["2025"] == 1
+    assert "не узагальнюється на процедури 2025" not in payload["scope"]
+
+
+def test_dating_sensitivity_when_sign_date_missing_then_not_replaced_by_published_date(tmp_path: Path) -> None:
+    # Arrange: u1 має published_date у вікні фокуса, але не має дати договору - у M він не входить
+    rows = [
+        _row(
+            id="u1",
+            buyer_id="BN",
+            supplier_id="33000001",
+            award_value_kop=100_000,
+            regime_date=date(2023, 2, 1),
+            contract_date_signed=None,
+            published_date=datetime(2023, 2, 1, 9, tzinfo=UTC),
+        ),
+        _focal_only(id="fn", buyer_id="BN", regime_date=date(2023, 6, 1), contract_date_signed=date(2023, 6, 1)),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    payload = report.dating_sensitivity.to_dict()
+
+    # Assert: full-proxy бачить u1, matched - ні; публікація дату договору не заміняє
+    assert payload["focal_rows"] == 1
+    assert payload["comparisons"]["coverage_effect"]["n_left"] == 1
+    assert payload["comparisons"]["coverage_effect"]["n_right"] == 0
+    assert payload["comparisons"]["axis_effect"]["pearson"] == "insufficient_n"
+    assert payload["missingness"]["with_contract_date_signed"] == 0
+
+
+def test_dating_sensitivity_when_focal_sign_date_out_of_span_then_row_not_in_focal_slice(tmp_path: Path) -> None:
+    # Arrange: стрічна дата 2021-12-31 поза каркасом 2022-2025 - брудна, у фокус не входить
+    rows = [
+        _row(
+            id="x1",
+            buyer_id="BO",
+            supplier_id="38000001",
+            regime_date=date(2023, 6, 1),
+            contract_date_signed=date(2021, 12, 31),
+        ),
+        _row(
+            id="x2",
+            buyer_id="BO",
+            supplier_id="38000002",
+            regime_date=date(2023, 6, 1),
+            contract_date_signed=date(2023, 6, 1),
+        ),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    payload = report.dating_sensitivity.to_dict()
+
+    # Assert
+    assert payload["focal_rows"] == 1
+    assert payload["missingness"]["with_contract_date_signed"] == 1
+
+
+def test_dating_sensitivity_when_no_signed_rows_then_every_comparison_insufficient_n(tmp_path: Path) -> None:
+    # Arrange
+    rows = [_row(id=f"t{i}", supplier_id=f"2000000{i}") for i in range(3)]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    payload = report.dating_sensitivity.to_dict()
+
+    # Assert
+    assert payload["focal_rows"] == 0
+    assert payload["future_pairs"]["share"] is None
+    assert all(block["pearson"] == "insufficient_n" for block in payload["comparisons"].values())
+    assert payload["missingness"]["missing_share"] == 1.0
+
+
+def test_dating_sensitivity_when_focal_window_opens_before_2022_then_focal_left_censored(tmp_path: Path) -> None:
+    # Arrange: вікно 365 днів від 2022-06-01 починається до 2022-01-01, від 2023-06-01 - ні
+    rows = [
+        _row(
+            id="g1",
+            buyer_id="BL",
+            supplier_id="37000001",
+            regime_date=date(2022, 6, 1),
+            contract_date_signed=date(2022, 6, 1),
+        ),
+        _row(
+            id="g2",
+            buyer_id="BL",
+            supplier_id="37000002",
+            regime_date=date(2023, 6, 1),
+            contract_date_signed=date(2023, 6, 1),
+        ),
+    ]
+
+    # Act
+    report, _, _, _ = _build(tmp_path, rows)
+    censoring = report.dating_sensitivity.to_dict()["left_censoring"]
+
+    # Assert
+    assert censoring["regime_axis_rows"] == 1
+    assert censoring["regime_axis_share"] == 0.5
+    assert censoring["signed_axis_rows"] == 1
+    assert censoring["signed_axis_share"] == 0.5
 
 
 def test_deferred_calendar_months_when_real_reference_book_then_february_to_october_2022() -> None:

@@ -4,10 +4,10 @@ import json
 import re
 import threading
 import time
-import uuid
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from math import ceil
 from pathlib import Path
 from statistics import StatisticsError, correlation, median, quantiles
 from tempfile import TemporaryDirectory
@@ -130,6 +130,8 @@ class IndicatorsReport:
     features_outside_internal_space: list[str]
     # Зсув датування віконної концентрації: regime_date-проксі проти справжньої дати підпису договору
     dating_shift: dict[str, Any]
+    # Той самий зсув, але розкладений на ефект осі й ефект покриття портфеля
+    dating_sensitivity: "DatingSensitivityReport"
     out_path: str
     scaler_path: str
     registry_path: str
@@ -161,6 +163,128 @@ class IndicatorsReport:
             "peak_memory_bytes": self.peak_memory_bytes,
             "peak_memory_mb": self.peak_memory_bytes / 1024 / 1024,
         }
+
+
+@dataclass(slots=True, frozen=True)
+class DatingSensitivityReport:
+    """Діагностика датування HHI: осі на однаковому портфелі, покриття портфеля, поточна пара, знаменники."""
+
+    window_days: int
+    focal_rows: int
+    focal_by_regime_year: dict[str, int]
+    comparable_by_regime_year: dict[str, dict[str, int]]
+    left_censoring: dict[str, int | float | None]
+    missingness: dict[str, Any]
+    future_pairs: dict[str, int | float | str | None]
+    comparisons: dict[str, dict[str, Any]]
+    top_k: dict[str, dict[str, dict[str, int | float | None]]]
+    scope: str
+    interpretation: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """Метрики у форматі reports/metrics/dating_sensitivity.json."""
+        return {
+            "window_days": self.window_days,
+            "focal_rows": self.focal_rows,
+            "focal_by_regime_year": self.focal_by_regime_year,
+            "comparable_by_regime_year": self.comparable_by_regime_year,
+            "left_censoring": self.left_censoring,
+            "missingness": self.missingness,
+            "future_pairs": self.future_pairs,
+            "comparisons": self.comparisons,
+            "top_k": self.top_k,
+            "scope": self.scope,
+            "interpretation": self.interpretation,
+        }
+
+
+def render_dating_sensitivity_markdown(report: DatingSensitivityReport) -> str:
+    """reports/tables/dating_sensitivity.md: три порівняння датувань, знаменники й стійкість top-k."""
+    lines = [
+        "# Діагностика датування HHI",
+        "",
+        f"Вікно портфеля: {report.window_days} днів. Рядків фокуса: {report.focal_rows}.",
+        "",
+        f"Область узагальнення: {report.scope}.",
+        "",
+        report.interpretation,
+        "",
+        "### Рядки фокуса за роком regime_date",
+        "",
+        "| Рік | Рядків фокуса | Спільних для axis_effect | Спільних для current_pair |",
+        "|---|---|---|---|",
+    ]
+    for year, count in report.focal_by_regime_year.items():
+        lines.append(
+            f"| {year} | {count} | {report.comparable_by_regime_year['axis_effect'][year]} | "
+            f"{report.comparable_by_regime_year['current_pair'][year]} |"
+        )
+    lines += [
+        "",
+        "## Порівняння датувань",
+        "",
+        "| Порівняння | Ліва вісь | Права вісь | n ліва | n права | n пар | Pearson | Spearman |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for name, block in report.comparisons.items():
+        lines.append(
+            f"| {name} | {block['left']} | {block['right']} | {block['n_left']} | {block['n_right']} | "
+            f"{block['n']} | {_dating_cell(block['pearson'])} | {_dating_cell(block['spearman'])} |"
+        )
+    lines += [
+        "",
+        "## Знаменники",
+        "",
+        "| Показник | Значення |",
+        "|---|---|",
+        f"| Активні UAH-award | {report.missingness['active_uah_awards']} |",
+        f"| З них із датою договору | {report.missingness['with_contract_date_signed']} |",
+        f"| Частка без дати договору | {_dating_cell(report.missingness['missing_share'])} |",
+        f"| Фокус ліво-цензурований за віссю режиму | {_dating_cell(report.left_censoring['regime_axis_share'])} |",
+        f"| Фокус ліво-цензурований за віссю підпису | {_dating_cell(report.left_censoring['signed_axis_share'])} |",
+        f"| Пари портфеля з відомою датою підпису | {report.future_pairs['pairs_known']} |",
+        f"| З них підписані після дати фокуса | {report.future_pairs['pairs_future']} |",
+        f"| Частка таких пар | {_dating_cell(report.future_pairs['share'])} |",
+        "",
+        "### Частка без дати договору за роком regime_date",
+        "",
+        "| Рік | Активні UAH-award | З датою договору | Частка без дати |",
+        "|---|---|---|---|",
+    ]
+    for year, cell in report.missingness["by_regime_year"].items():
+        lines.append(
+            f"| {year} | {cell['awards']} | {cell['with_contract_date_signed']} | "
+            f"{_dating_cell(cell['missing_share'])} |"
+        )
+    lines += [
+        "",
+        "## Стійкість top-k до зміни осі",
+        "",
+        "| Набір | Частка | k | n | Перетин | Jaccard |",
+        "|---|---|---|---|---|---|",
+    ]
+    for pair_name, blocks in report.top_k.items():
+        for label, cell in blocks.items():
+            lines.append(
+                f"| {pair_name} | {label} | {cell['k']} | {cell['n']} | {cell['intersection']} | "
+                f"{_dating_cell(cell['jaccard'])} |"
+            )
+    lines += [
+        "",
+        "Це top-k самих значень HHI на спільній підтримці, із розв'язанням рівних значень за tender_id. "
+        "Вплив концентрації на підсумковий модельний рейтинг цією діагностикою не оцінюється.",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def _dating_cell(value: float | int | str | None) -> str:
+    """Клітинка таблиці: число з шістьма знаками, текстовий маркер причини або прочерк для невизначеного."""
+    if value is None:
+        return "—"
+    if isinstance(value, str):
+        return value
+    return f"{value:.6f}"
 
 
 class _MemorySampler:
@@ -281,6 +405,12 @@ def build_ind_tender(
             supplier_filter,
             concentration.select("tender_id", "buyer_hhi_window"),
         )
+        dating_sensitivity = _dating_sensitivity(
+            silver_path,
+            concentration_window_days,
+            supplier_filter,
+            concentration.select("tender_id", "buyer_hhi_window"),
+        )
 
         # Повний silver вантажиться востаннє - для temporal і join, коли важка одноразова робота
         # попередніх кроків уже завершена й звільнена.
@@ -373,6 +503,7 @@ def build_ind_tender(
             post_scaling_train_medians=post_medians,
             features_outside_internal_space=[name for name in _EMITTED if name not in internal],
             dating_shift=dating_shift,
+            dating_sensitivity=dating_sensitivity,
             out_path=str(out_path),
             scaler_path=str(scaler_path),
             registry_path=str(registry_path),
@@ -505,6 +636,17 @@ _EPOCH: Final = date(1970, 1, 1)
 _CONCENTRATION_FLOOR_ORDINAL: Final = (_CONCENTRATION_FLOOR - _EPOCH).days
 
 
+def _shared_enum(*columns: pl.Series) -> pl.Enum:
+    """Спільний словник категорій для кількох колонок: фізичний код = індекс у відсортованому переліку значень."""
+    values = pl.concat([column.rename("v").drop_nulls().unique() for column in columns]).unique().sort()
+    return pl.Enum(values)
+
+
+def _enum_code(column: str, categories: pl.Enum) -> pl.Expr:
+    """Рядкову колонку -> цілий код спільного словника; фізичний тип Enum звужується до UInt16, тож нормалізуємо."""
+    return pl.col(column).cast(categories).to_physical().cast(pl.UInt32).fill_null(_NULL_CODE)
+
+
 def _concentration_sweep(
     silver_path: Path, window_days: int, placeholder_literals: frozenset[str], placeholder_patterns: tuple[str, ...]
 ) -> pl.DataFrame:
@@ -521,7 +663,7 @@ def _concentration_sweep(
     """
     frame = pl.scan_parquet(silver_path).select(_CONCENTRATION_COLUMNS).collect()
 
-    tenders = frame.select("id", "buyer_id", "cpv5", "regime_date").sort(["buyer_id", "regime_date", "id"])
+    tenders = frame.select("id", "buyer_id", "cpv5", "regime_date")
 
     eligible = frame.filter(
         (pl.col("currency") == _UAH)
@@ -561,35 +703,30 @@ def _concentration_sweep(
         eligible.join(placeholder_lookup, on="supplier_id", how="left")
         .filter(~pl.col("is_placeholder"))
         .drop("is_placeholder")
-        .sort(["buyer_id", "award_date"])
     )
     del eligible, placeholder_lookup
 
-    # buyer_id і cpv5 - спільне фізичне кодування tenders+awards (іменовані Categories, той самий фізичний
-    # код для того самого рядка в обох фреймах), щоб порівняння в гарячому циклі йшло по int, а не по
-    # рядках; supplier_id кодується окремо - лише як ключ словника, не порівнюється з tenders. Ім'я містить
-    # UUID виклику - інакше пусте/дефолтне ім'я означало б глобальний реєстр категорій (як deprecated
-    # StringCache), спільний і такий, що росте між незалежними викликами в одному процесі
-    call_id = uuid.uuid4().hex
-    buyer_categories = pl.Categories(name=f"concentration_buyer_{call_id}")
-    cpv5_categories = pl.Categories(name=f"concentration_cpv5_{call_id}")
+    # buyer_id і cpv5 порівнюються між tenders і awards, тож код має бути спільним для обох фреймів.
+    # Categorical.to_physical() цього не дає: код призначається в порядку першої появи, а cast іде
+    # паралельно по чанках відсортованого фрейму, тож порядок появи гонковий - той самий buyer_id
+    # діставав різні коди в tenders і в awards (і різні коди між викликами в одному процесі), через
+    # що замовник зіставлявся з чужим діапазоном award. pl.Enum з явним відсортованим переліком
+    # значень дає код = індекс у переліку: однаковий в обох фреймах і відтворюваний між викликами.
+    buyer_enum = _shared_enum(tenders.get_column("buyer_id"), awards.get_column("buyer_id"))
+    cpv5_enum = _shared_enum(tenders.get_column("cpv5"), awards.get_column("award_cpv5"))
+    supplier_enum = _shared_enum(awards.get_column("supplier_id"))
     tenders = tenders.with_columns(
-        pl.col("buyer_id")
-        .cast(pl.Categorical(buyer_categories))
-        .to_physical()
-        .fill_null(_NULL_CODE)
-        .alias("buyer_code"),
-        pl.col("cpv5").cast(pl.Categorical(cpv5_categories)).to_physical().fill_null(_NULL_CODE).alias("cpv5_code"),
-    )
+        _enum_code("buyer_id", buyer_enum).alias("buyer_code"),
+        _enum_code("cpv5", cpv5_enum).alias("cpv5_code"),
+        # Ключ сортування повний: id унікальний у silver, тож порядок рядків однозначний
+    ).sort(["buyer_code", "regime_date", "id"])
     awards = awards.with_columns(
-        pl.col("buyer_id").cast(pl.Categorical(buyer_categories)).to_physical().alias("buyer_code"),
-        pl.col("award_cpv5")
-        .cast(pl.Categorical(cpv5_categories))
-        .to_physical()
-        .fill_null(_NULL_CODE)
-        .alias("cpv5_code"),
-        pl.col("supplier_id").cast(pl.Categorical).to_physical().alias("supplier_code"),
-    )
+        _enum_code("buyer_id", buyer_enum).alias("buyer_code"),
+        _enum_code("award_cpv5", cpv5_enum).alias("cpv5_code"),
+        _enum_code("supplier_id", supplier_enum).alias("supplier_code"),
+        # Ключ сортування покриває всі поля, які читає цикл: рядки, що лишилися рівними, для нього
+        # взаємозамінні, тож порядок вставки в active однозначний і HHI відтворюється побітово
+    ).sort(["buyer_code", "award_date", "cpv5_code", "supplier_code", "award_value_kop"])
 
     tender_id = tenders.get_column("id")
     tender_buyer = tenders.get_column("buyer_code").to_list()
@@ -840,6 +977,327 @@ def _dating_shift(
             "spearman": _correlation_or_marker(regime_values, signed_values, method="ranked"),
         },
     }
+
+
+# Чотири датування HHI на одному й тому самому focal-зрізі. M (matched) - awards із відомою
+# датою підпису в каркасі 2022-2025; кожна вісь відсікає портфель строго до своєї дати фокуса тим самим
+# вікном, тож різниця між regime_matched і signed_matched - чистий ефект осі, а не різниця покриття.
+# sgn_o повторює поточне визначення дослівно (вісь підпису, дата фокуса - regime_date), щоб пара
+# regime_full/signed_observed відтворювала вже опубліковане число.
+_DATING_SENSITIVITY_SQL: Final = """
+SET TimeZone='Europe/Kyiv';
+COPY (
+    WITH s AS (SELECT * FROM read_parquet('__SILVER__')),
+    base AS (
+        SELECT buyer_id, supplier_id, regime_date AS ad_regime,
+               CAST(contract_date_signed AS DATE) AS ad_signed,
+               CAST(award_value_kop AS HUGEINT) AS v
+        FROM s
+        WHERE currency = 'UAH' AND regime_date IS NOT NULL
+          AND award_value_kop IS NOT NULL AND award_value_kop >= 0
+          AND __SUPPLIER_FILTER__
+    ),
+    matched AS (
+        SELECT * FROM base
+        WHERE ad_signed IS NOT NULL
+          AND ad_signed BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
+    ),
+    focal AS (
+        SELECT id, buyer_id, regime_date, CAST(contract_date_signed AS DATE) AS cds
+        FROM s
+        WHERE regime_date IS NOT NULL AND contract_date_signed IS NOT NULL
+          AND CAST(contract_date_signed AS DATE) BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
+    ),
+    reg_m AS (
+        SELECT f.id AS id, a.supplier_id AS supplier_id, SUM(a.v) AS sv
+        FROM focal f JOIN matched a
+          ON a.buyer_id = f.buyer_id
+         AND a.ad_regime < f.regime_date
+         AND a.ad_regime >= f.regime_date - __WINDOW__
+        GROUP BY 1, 2
+    ),
+    reg_m_h AS (
+        SELECT id, CAST(SUM(sv * sv) AS DOUBLE) / (CAST(SUM(sv) AS DOUBLE) * CAST(SUM(sv) AS DOUBLE)) AS hhi
+        FROM reg_m GROUP BY id HAVING SUM(sv) > 0
+    ),
+    sgn_m AS (
+        SELECT f.id AS id, a.supplier_id AS supplier_id, SUM(a.v) AS sv
+        FROM focal f JOIN matched a
+          ON a.buyer_id = f.buyer_id
+         AND a.ad_signed < f.cds
+         AND a.ad_signed >= f.cds - __WINDOW__
+        GROUP BY 1, 2
+    ),
+    sgn_m_h AS (
+        SELECT id, CAST(SUM(sv * sv) AS DOUBLE) / (CAST(SUM(sv) AS DOUBLE) * CAST(SUM(sv) AS DOUBLE)) AS hhi
+        FROM sgn_m GROUP BY id HAVING SUM(sv) > 0
+    ),
+    sgn_o AS (
+        SELECT f.id AS id, a.supplier_id AS supplier_id, SUM(a.v) AS sv
+        FROM focal f JOIN base a
+          ON a.buyer_id = f.buyer_id
+         AND a.ad_signed IS NOT NULL
+         AND a.ad_signed < f.regime_date
+         AND a.ad_signed >= f.regime_date - __WINDOW__
+        GROUP BY 1, 2
+    ),
+    sgn_o_h AS (
+        SELECT id, CAST(SUM(sv * sv) AS DOUBLE) / (CAST(SUM(sv) AS DOUBLE) * CAST(SUM(sv) AS DOUBLE)) AS hhi
+        FROM sgn_o GROUP BY id HAVING SUM(sv) > 0
+    ),
+    fut AS (
+        SELECT f.id AS id,
+               COUNT(*) AS pairs_known,
+               COUNT(*) FILTER (WHERE a.ad_signed > f.regime_date) AS pairs_future
+        FROM focal f JOIN matched a
+          ON a.buyer_id = f.buyer_id
+         AND a.ad_regime < f.regime_date
+         AND a.ad_regime >= f.regime_date - __WINDOW__
+        GROUP BY 1
+    )
+    SELECT f.id AS tender_id,
+           CAST(EXTRACT(year FROM f.regime_date) AS INTEGER) AS regime_year,
+           (f.regime_date - DATE '2022-01-01') < __WINDOW__ AS regime_censored,
+           (f.cds - DATE '2022-01-01') < __WINDOW__ AS signed_censored,
+           rm.hhi AS regime_matched,
+           sm.hhi AS signed_matched,
+           so.hhi AS signed_observed,
+           COALESCE(fp.pairs_known, 0) AS pairs_known,
+           COALESCE(fp.pairs_future, 0) AS pairs_future
+    FROM focal f
+    LEFT JOIN reg_m_h rm ON rm.id = f.id
+    LEFT JOIN sgn_m_h sm ON sm.id = f.id
+    LEFT JOIN sgn_o_h so ON so.id = f.id
+    LEFT JOIN fut fp ON fp.id = f.id
+) TO '__STAGE__' (FORMAT PARQUET, CODEC 'zstd');
+"""
+
+# Знаменник missingness - активні UAH-award (той самий предикат, що й base вище), у розрізі року regime_date
+_DATING_MISSINGNESS_SQL: Final = """
+SELECT CAST(EXTRACT(year FROM regime_date) AS INTEGER) AS y,
+       COUNT(*) AS awards,
+       COUNT(*) FILTER (
+           WHERE contract_date_signed IS NOT NULL
+             AND CAST(contract_date_signed AS DATE) BETWEEN DATE '2022-01-01' AND DATE '2025-12-31'
+       ) AS signed_known
+FROM read_parquet('__SILVER__')
+WHERE currency = 'UAH' AND regime_date IS NOT NULL
+  AND award_value_kop IS NOT NULL AND award_value_kop >= 0
+  AND __SUPPLIER_FILTER__
+GROUP BY 1 ORDER BY 1
+"""
+
+# Частки top-k, на яких перевіряється стійкість рангу до зміни осі датування
+_TOP_K_SHARES: Final[tuple[tuple[str, float], ...]] = (("1pct", 0.01), ("5pct", 0.05), ("10pct", 0.10))
+_DATING_SCOPE: Final = (
+    "focal-зріз - лише рядки silver із заповненою contract_date_signed у каркасі 2022-2025; "
+    "розкриття дати договору самовідібране, тому результат узагальнюється на сукупність розкритих "
+    "договорів, а не на всі процедури"
+)
+
+
+def _dating_scope(focal_by_regime_year: Mapping[str, int]) -> str:
+    """Область узагальнення з фактичним покриттям 2025 року, а не лише з номінальним каркасом дат."""
+    scope = _DATING_SCOPE
+    if focal_by_regime_year.get("2025", 0) == 0:
+        scope += (
+            "; у focal-зрізі немає процедур із regime_date 2025 року, тому висновок про осі "
+            "не узагальнюється на процедури 2025 року"
+        )
+    return scope
+
+
+def _dating_sensitivity(
+    silver_path: Path, window_days: int, supplier_filter: str, concentration: pl.DataFrame
+) -> DatingSensitivityReport:
+    """Діагностика датування HHI за осями й покриттям портфеля.
+
+    Три порівняння на одному focal-зрізі: axis_effect (regime_matched проти signed_matched - однаковий
+    портфель M, різні осі), coverage_effect (regime_full проти regime_matched - одна вісь, різне покриття)
+    і current_pair (regime_full проти signed_observed - поточне визначення, у якому змішані обидва
+    чинники). regime_full береться з уже порахованого _concentration_sweep, тож current_pair відтворює
+    опубліковане число один-в-один; решта трьох датувань рахуються в DuckDB однаковою формулою.
+    Відсутня дата договору ніколи не підміняється published_date: published_date у Prozorro фактично
+    dateModified, тож така підстановка видавала б факт публікації за факт договору.
+    """
+    with TemporaryDirectory() as tmp_dir:
+        stage_path = Path(tmp_dir) / "dating_sensitivity.parquet"
+        sql = (
+            _DATING_SENSITIVITY_SQL.replace("__SILVER__", _as_literal(silver_path))
+            .replace("__STAGE__", _as_literal(stage_path))
+            .replace("__SUPPLIER_FILTER__", supplier_filter)
+            .replace("__WINDOW__", str(int(window_days)))
+        )
+        missingness_sql = _DATING_MISSINGNESS_SQL.replace("__SILVER__", _as_literal(silver_path)).replace(
+            "__SUPPLIER_FILTER__", supplier_filter
+        )
+        connection = _bounded_connection(tmp_dir)
+        try:
+            connection.execute(sql)
+            missingness_rows = connection.execute(missingness_sql).fetchall()
+        finally:
+            connection.close()
+        frame = pl.read_parquet(stage_path)
+
+    frame = frame.join(concentration.rename({"buyer_hhi_window": "regime_full"}), on="tender_id", how="left")
+    # Ліве цензурування однакове для всіх осей: вікно, що починається до 2022-01-01, неповне за побудовою
+    # каркаса, тому HHI на ньому не визначений. Вісь підпису цензурується за своєю датою фокуса (cds),
+    # regime_full/signed_observed - за regime_date, бо саме вона лишається датою фокуса в їхньому вікні.
+    frame = frame.with_columns(
+        pl.when(pl.col("regime_censored"))
+        .then(pl.lit(None, dtype=pl.Float64))
+        .otherwise(pl.col("regime_matched"))
+        .alias("regime_matched"),
+        pl.when(pl.col("signed_censored"))
+        .then(pl.lit(None, dtype=pl.Float64))
+        .otherwise(pl.col("signed_matched"))
+        .alias("signed_matched"),
+        pl.when(pl.col("regime_censored"))
+        .then(pl.lit(None, dtype=pl.Float64))
+        .otherwise(pl.col("signed_observed"))
+        .alias("signed_observed"),
+    )
+
+    rows = frame.height
+    observed_years = frame.group_by("regime_year").len().iter_rows()
+    focal_by_regime_year = {str(year): count for year, count in observed_years}
+    focal_by_regime_year = {
+        str(year): focal_by_regime_year.get(str(year), 0)
+        for year in sorted({2022, 2023, 2024, 2025} | {int(year) for year in focal_by_regime_year})
+    }
+    comparable_by_regime_year = {
+        name: {
+            year: frame.filter(
+                (pl.col("regime_year") == int(year)) & pl.col(left).is_not_null() & pl.col(right).is_not_null()
+            ).height
+            for year in focal_by_regime_year
+        }
+        for name, left, right in (
+            ("axis_effect", "regime_matched", "signed_matched"),
+            ("current_pair", "regime_full", "signed_observed"),
+        )
+    }
+    regime_censored = int(frame.get_column("regime_censored").sum() or 0)
+    signed_censored = int(frame.get_column("signed_censored").sum() or 0)
+    pairs_known = int(frame.get_column("pairs_known").sum() or 0)
+    pairs_future = int(frame.get_column("pairs_future").sum() or 0)
+
+    return DatingSensitivityReport(
+        window_days=window_days,
+        focal_rows=rows,
+        focal_by_regime_year=focal_by_regime_year,
+        comparable_by_regime_year=comparable_by_regime_year,
+        left_censoring={
+            "regime_axis_rows": regime_censored,
+            "regime_axis_share": regime_censored / rows if rows else None,
+            "signed_axis_rows": signed_censored,
+            "signed_axis_share": signed_censored / rows if rows else None,
+        },
+        missingness=_dating_missingness(missingness_rows),
+        future_pairs={
+            "pairs_known": pairs_known,
+            "pairs_future": pairs_future,
+            "share": pairs_future / pairs_known if pairs_known else None,
+            "note": (
+                "знаменник - пари (фокус, award) портфеля regime_matched, у яких дата підпису відома "
+                "за побудовою M; future - award, підписаний уже після дати фокуса"
+            ),
+        },
+        comparisons={
+            "axis_effect": _dating_pair(frame, "regime_matched", "signed_matched"),
+            "coverage_effect": _dating_pair(frame, "regime_full", "regime_matched"),
+            "current_pair": _dating_pair(frame, "regime_full", "signed_observed"),
+        },
+        top_k={
+            "matched": _dating_top_k(frame, "regime_matched", "signed_matched"),
+            "full_observed": _dating_top_k(frame, "regime_full", "signed_observed"),
+        },
+        scope=_dating_scope(focal_by_regime_year),
+        interpretation=(
+            "M — договори з відомою датою підпису в каркасі 2022–2025. Сукупність M однакова, "
+            f"але склад {window_days}-денного вікна за двома осями може відрізнятися. "
+            "`axis_effect` змінює також дату фокуса; `current_pair` для обох сторін зберігає "
+            "дату фокуса `regime_date`. Кореляції мають різні спільні підтримки й не утворюють "
+            "адитивного розкладу. Причина залишкової різниці між ними без окремого аналізу невідома."
+        ),
+    )
+
+
+def _dating_missingness(rows: list[Any]) -> dict[str, Any]:
+    """Частка активних UAH-award без дати договору - загалом і по роках regime_date."""
+    by_year: dict[str, dict[str, int | float | None]] = {}
+    total_awards = total_signed = 0
+    for year, awards, signed in rows:
+        total_awards += int(awards)
+        total_signed += int(signed)
+        by_year[str(int(year))] = {
+            "awards": int(awards),
+            "with_contract_date_signed": int(signed),
+            "missing_share": (int(awards) - int(signed)) / int(awards) if int(awards) else None,
+        }
+    return {
+        "active_uah_awards": total_awards,
+        "with_contract_date_signed": total_signed,
+        "missing_share": (total_awards - total_signed) / total_awards if total_awards else None,
+        "by_regime_year": by_year,
+        "note": (
+            "активний UAH-award: відома regime_date, сума невід'ємна, код постачальника не заглушковий; "
+            "дата підпису поза каркасом 2022-2025 рахується відсутньою"
+        ),
+    }
+
+
+def _dating_pair(frame: pl.DataFrame, left: str, right: str) -> dict[str, Any]:
+    """Одне порівняння двох датувань: покриття кожної осі окремо, спільні пари й кореляції на них."""
+    left_values: list[float] = []
+    right_values: list[float] = []
+    for a, b in zip(frame.get_column(left).to_list(), frame.get_column(right).to_list(), strict=True):
+        if a is not None and b is not None:
+            left_values.append(float(a))
+            right_values.append(float(b))
+    return {
+        "left": left,
+        "right": right,
+        "n_left": int(frame.get_column(left).is_not_null().sum()),
+        "n_right": int(frame.get_column(right).is_not_null().sum()),
+        "n": len(left_values),
+        "pearson": _correlation_or_marker(left_values, right_values, method="linear"),
+        "spearman": _correlation_or_marker(left_values, right_values, method="ranked"),
+    }
+
+
+def _dating_top_k(frame: pl.DataFrame, left: str, right: str) -> dict[str, dict[str, int | float | None]]:
+    """Перетин і Жаккар top-k двох датувань на спільній підтримці; tie-break (HHI спадно, tender_id зростно).
+
+    Кореляція описує весь ряд, а рішення приймаються за верхівкою списку - якщо зміна осі перемішує саме
+    її, майже нульова кореляція вже не є достатньою підставою вважати датування взаємозамінними.
+    """
+    common = frame.filter(pl.col(left).is_not_null() & pl.col(right).is_not_null())
+    n = common.height
+    result: dict[str, dict[str, int | float | None]] = {}
+    for label, share in _TOP_K_SHARES:
+        # Непорожня підтримка завжди дає щонайменше один рядок: k=0 читалося б як "перетину немає"
+        k = min(max(ceil(n * share), 1), n) if n else 0
+        if k == 0:
+            result[label] = {"k": 0, "n": 0, "intersection": 0, "jaccard": None}
+            continue
+        left_top = set(_dating_top_ids(common, left, k))
+        right_top = set(_dating_top_ids(common, right, k))
+        intersection = len(left_top & right_top)
+        union = len(left_top | right_top)
+        result[label] = {
+            "k": k,
+            "n": n,
+            "intersection": intersection,
+            "jaccard": intersection / union if union else None,
+        }
+    return result
+
+
+def _dating_top_ids(frame: pl.DataFrame, column: str, k: int) -> list[str]:
+    """k найконцентрованіших tender_id за однією віссю; порядок повністю детермінований."""
+    ordered = frame.sort([column, "tender_id"], descending=[True, False]).head(k)
+    return [str(value) for value in ordered.get_column("tender_id").to_list()]
 
 
 def _summary_stats(values: list[int]) -> dict[str, float | int | None]:
