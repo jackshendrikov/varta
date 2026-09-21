@@ -14,6 +14,12 @@ from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
+from varta.services.analysis.model_development import (
+    DevelopmentReport,
+    build_model_development_report,
+    render_model_ablation_markdown,
+    render_model_development_trials_json,
+)
 from varta.services.analysis.scoring import (
     ProtocolReport,
     ScoringReport,
@@ -68,6 +74,8 @@ _CONFIG_DIR: Final = _REPO_ROOT / "config"
 _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
 # SCR-1e: сітка підбору GBM заморожена разом із протоколом, версія в назві файлу
 _TUNING_GRID_PATH: Final = _CONFIG_DIR / "gbm_tuning_grid_v1.csv"
+# Реєстр кандидатів абляції: перелік порівнюваних моделей - дані довідника, а не код команди
+_CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -798,6 +806,101 @@ def evaluate_protocol(
     typer.echo(
         f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків; "
         f"GBM AUC-ROC {auc_summary}. Артефакти у {tables_dir}"
+    )
+
+
+@pipeline_step("model_development")
+def _model_development(
+    indicators_path: Path,
+    silver_path: Path,
+    labels_path: Path,
+    weights_path: Path,
+    tuning_grid_path: Path,
+    registry_path: Path,
+    random_state: int,
+    feature_set_version: FeatureSetVersion,
+) -> DevelopmentReport:
+    """Крок конвеєра: обмежене порівняння кандидатів на міченій development-матриці без 2025 року."""
+    return build_model_development_report(
+        indicators_path,
+        silver_path,
+        labels_path,
+        weights_path,
+        tuning_grid_path,
+        registry_path,
+        random_state=random_state,
+        feature_set_version=feature_set_version,
+    )
+
+
+@app.command("model-development")
+def model_development(
+    ctx: typer.Context,
+    feature_set_version: Annotated[
+        FeatureSetVersion,
+        typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
+    ] = FeatureSetVersion.V3,
+) -> None:
+    """ind_tender + audit_labels_v1 -> абляція кандидатів: метрики, парні різниці, журнал підбору й бали."""
+    settings: Settings = ctx.obj
+    indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", feature_set_version)
+    silver_path = _layer_path(settings, "silver")
+    labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    metrics_dir = settings.paths.reports_dir / "metrics"
+    tables_dir = settings.paths.reports_dir / "tables"
+
+    inputs = (indicators_path, silver_path, labels_path, _SCORING_WEIGHTS_PATH, _TUNING_GRID_PATH, _CANDIDATES_PATH)
+    missing = [str(path) for path in inputs if not path.exists()]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        report = _model_development(
+            indicators_path,
+            silver_path,
+            labels_path,
+            _SCORING_WEIGHTS_PATH,
+            _TUNING_GRID_PATH,
+            _CANDIDATES_PATH,
+            settings.pipeline.pipeline_seed,
+            feature_set_version,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    # Артефакти пізніших версій набору пишуться під власними іменами: результат v2 не перезаписує v3
+    metrics_path = versioned_artifact_path(metrics_dir / "model_development.json", feature_set_version)
+    ablation_path = versioned_artifact_path(tables_dir / "model_ablation.md", feature_set_version)
+    trials_path = versioned_artifact_path(tables_dir / "model_development_trials.json", feature_set_version)
+    predictions_path = versioned_artifact_path(
+        tables_dir / "model_development_predictions.parquet", feature_set_version
+    )
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    with ablation_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_model_ablation_markdown(report))
+    with trials_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_model_development_trials_json(report))
+    report.predictions.write_parquet(predictions_path, compression="zstd")
+
+    best = "; ".join(
+        f"{block.block_id}: "
+        + "; ".join(
+            f"{name}={result.metrics.auc_roc:.4f}"
+            for name, result in block.candidates.items()
+            if result.metrics.auc_roc is not None
+        )
+        for block in report.blocks
+        if block.block_kind == "chronological_fold"
+    )
+    typer.echo(
+        f"Model-development: {len(report.blocks)} блоків, кандидатів {len(report.blocks[0].candidates)}, "
+        f"без метрик {len(report.skipped)}; рішення {report.go_no_go.decision}. AUC-ROC {best}. "
+        f"Метрики у {metrics_path}"
     )
 
 

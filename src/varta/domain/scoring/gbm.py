@@ -1,5 +1,6 @@
 from collections.abc import Mapping, Sequence
 from datetime import date
+from enum import StrEnum
 from typing import Final, Self
 
 import numpy as np
@@ -14,6 +15,7 @@ from varta.domain.features import (
     LabelProvenance,
     feature_space,
 )
+from varta.domain.scoring.categorical import categorical_column_indices
 
 _MATRIX_NDIM: Final = 2
 _N_ESTIMATORS: Final = 200
@@ -49,12 +51,36 @@ GBM_DEFAULT_PARAMS: Final[Mapping[str, float | int]] = {
 }
 
 
+class ClassWeight(StrEnum):
+    """Режим ваги класу: без ваги або відношення класів навчальної вибірки як scale_pos_weight."""
+
+    NONE = "none"
+    BALANCED = "balanced"
+
+
+def balanced_scale_pos_weight(y: npt.NDArray[np.int8]) -> float:
+    """Відношення негативних до позитивних міток; на однокласовій вибірці - нейтральна 1.0.
+
+    Дисбаланс зовнішньої мітки інакше зміщує бустинг у бік більшості. Однокласову вибірку зупиняє
+    fit моделі, тут вона лише не ділиться на нуль.
+    """
+    n_positive = int(np.count_nonzero(y == 1))
+    n_negative = int(len(y) - n_positive)
+    if n_positive == 0 or n_negative == 0:
+        return 1.0
+    return n_negative / n_positive
+
+
 class GBMScorer:
     """Градієнтний бустинг на зовнішній мітці ДАСУ: бал процедури - ймовірність класу порушення.
 
     Гіперпараметри параметризовані (SCR-1c) з дефолтами, рівними константам модуля, тому підбір
     на крос-валідації живе в сервісному шарі, а не тут. scale_pos_weight (дисбаланс класів) і
     monotone_constraints (напрям ознаки з довідника ваг) - вбудований пріор, а не предмет підбору.
+
+    categorical_features називає колонки, які LightGBM має ділити як множини кодів, а не за порогом:
+    коди словника номінальні, числова відстань між ними змісту не має. class_weight=balanced - той
+    самий scale_pos_weight, лише порахований із міток навчальної частини замість передання ззовні.
     """
 
     def __init__(
@@ -70,6 +96,8 @@ class GBMScorer:
         reg_lambda: float = _REG_LAMBDA,
         scale_pos_weight: float | None = None,
         monotone_constraints: Sequence[int] | None = None,
+        categorical_features: Sequence[str] = (),
+        class_weight: ClassWeight = ClassWeight.NONE,
         feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
     ) -> None:
         names = tuple(feature_names)
@@ -83,7 +111,17 @@ class GBMScorer:
             raise ScoringError(
                 f"scoring: monotone_constraints на {len(monotone_constraints)} позицій при {len(names)} ознаках"
             )
+        categorical = tuple(categorical_features)
+        indices = categorical_column_indices(names, categorical)
+        self._check_constraint_directions(indices, names, monotone_constraints)
+        # Два джерела однієї величини дали б розбіжність між звітованою вагою і застосованою.
+        if class_weight is ClassWeight.BALANCED and scale_pos_weight is not None:
+            raise ScoringError("scoring: class_weight=balanced рахує scale_pos_weight сам, окремо його не задають")
         self._feature_names = names
+        self._categorical_features = categorical
+        self._categorical_indices = list(indices)
+        self._class_weight = class_weight
+        self._scale_pos_weight = scale_pos_weight
         self._best_iteration: int | None = None
         self._model = LGBMClassifier(
             n_estimators=n_estimators,
@@ -105,6 +143,16 @@ class GBMScorer:
     def feature_names(self) -> tuple[str, ...]:
         """Порядок ознак, у якому очікуються колонки матриці."""
         return self._feature_names
+
+    @property
+    def categorical_features(self) -> tuple[str, ...]:
+        """Колонки, подані в LightGBM як категорійні; перелік іде у звіт прогону."""
+        return self._categorical_features
+
+    @property
+    def scale_pos_weight_(self) -> float | None:
+        """Вага позитивного класу, фактично застосована у фіті; None - вибірка зважена не була."""
+        return self._scale_pos_weight
 
     @property
     def best_iteration_(self) -> int | None:
@@ -131,6 +179,10 @@ class GBMScorer:
         if y is None:
             raise ScoringError("scoring: GBM навчається на зовнішній мітці, вибірка без міток неприйнятна")
         self._check_dates(dates, X.shape[0], part="навчальної")
+        # Вага рахується з міток навчальної частини: валідаційна має іншу частку класів і сюди не входить.
+        if self._class_weight is ClassWeight.BALANCED:
+            self._scale_pos_weight = balanced_scale_pos_weight(y)
+            self._model.set_params(scale_pos_weight=self._scale_pos_weight)
         validation = (eval_X, eval_y, eval_dates, early_stopping_rounds)
         # Часткова конфігурація зупинки мовчки навчила б модель на всіх n_estimators деревах.
         if any(part is not None for part in validation) and any(part is None for part in validation):
@@ -138,7 +190,7 @@ class GBMScorer:
                 "scoring: early stopping вимагає разом eval_X, eval_y, eval_dates і early_stopping_rounds"
             )
         if eval_X is None or eval_y is None or eval_dates is None or early_stopping_rounds is None:
-            self._model.fit(X, y)
+            self._model.fit(X, y, categorical_feature=self._categorical_indices)
             return self
         if early_stopping_rounds <= 0:
             raise ScoringError(f"scoring: early_stopping_rounds має бути додатним, отримано {early_stopping_rounds}")
@@ -150,6 +202,7 @@ class GBMScorer:
             eval_X=eval_X,
             eval_y=eval_y,
             eval_metric=_EVAL_METRIC,
+            categorical_feature=self._categorical_indices,
             callbacks=[early_stopping(early_stopping_rounds, first_metric_only=True, verbose=False)],
         )
         # LightGBM обрізає бустер до best_iteration, тож score() рахується саме на цих деревах.
@@ -161,6 +214,16 @@ class GBMScorer:
         self._check_shape(X)
         proba: npt.NDArray[np.float64] = np.asarray(self._model.predict_proba(X), dtype=np.float64)
         return proba[:, _POSITIVE_CLASS_COLUMN]
+
+    def _check_constraint_directions(
+        self, indices: Sequence[int], names: tuple[str, ...], monotone_constraints: Sequence[int] | None
+    ) -> None:
+        """Напрям для коду словника змісту не має: LightGBM на такій парі падає вже під час навчання."""
+        if monotone_constraints is None:
+            return
+        constrained = [names[index] for index in indices if monotone_constraints[index] != 0]
+        if constrained:
+            raise ScoringError(f"scoring: категорійні ознаки не приймають напряму: {', '.join(constrained)}")
 
     def _check_dates(self, dates: Sequence[date], rows: int, *, part: str) -> None:
         """До 19.10.2022 правила оприлюднення змінювалися двічі: такий рядок дає модель артефакту закону."""
