@@ -81,6 +81,45 @@ _CURRENT_12: tuple[str, ...] = (
     "is_cross_region",
 )
 
+# Приріст версії v2: контекст закупівлі й спостережена історія постачальника.
+_V2_ADDED: tuple[str, ...] = (
+    "log_amount",
+    "amount_to_threshold_ratio",
+    "category_code",
+    "cpv2_code",
+    "cpv4_code",
+    "method_code",
+    "entity_kind_code",
+    "disclosure_code",
+    "month",
+    "buyer_region_code",
+    "context_not_enriched",
+    "supplier_observed_age_days",
+    "supplier_history_support",
+    "supplier_left_censored",
+    "supplier_no_previous_history",
+)
+
+# Приріст версії v3: історія взаємодії поточної пари (замовник, постачальник).
+_V3_ADDED: tuple[str, ...] = (
+    "pair_prior_count_90d",
+    "pair_prior_value_kop_90d",
+    "supplier_share_in_buyer_90d",
+    "buyer_supplier_diversity_90d",
+    "supplier_buyer_diversity_90d",
+    "buyer_history_support_90d",
+    "pair_window_censored_90d",
+    "pair_prior_count_365d",
+    "pair_prior_value_kop_365d",
+    "supplier_share_in_buyer_365d",
+    "buyer_supplier_diversity_365d",
+    "supplier_buyer_diversity_365d",
+    "buyer_history_support_365d",
+    "pair_window_censored_365d",
+    "pair_first_time",
+    "pair_days_since_last",
+)
+
 
 def _rows(values: list[float | None], name: str = "x") -> list[dict[str, float | None]]:
     """Набір рядків з єдиною ознакою name."""
@@ -705,24 +744,70 @@ def test_feature_space_when_real_registry_and_version_next_then_adds_context_and
     names = feature_space(label, version=FeatureSetVersion.V2)
 
     # Assert
-    assert names == (
-        *_CURRENT_12,
-        "log_amount",
-        "amount_to_threshold_ratio",
-        "category_code",
-        "cpv2_code",
-        "cpv4_code",
-        "method_code",
-        "entity_kind_code",
-        "disclosure_code",
-        "month",
-        "buyer_region_code",
-        "context_not_enriched",
-        "supplier_observed_age_days",
-        "supplier_history_support",
-        "supplier_left_censored",
-        "supplier_no_previous_history",
-    )
+    assert names == (*_CURRENT_12, *_V2_ADDED)
+
+
+def test_feature_space_when_real_registry_and_version_v3_then_adds_pair_history_block():
+    # Arrange
+    label = LabelProvenance.EXTERNAL
+
+    # Act
+    names = feature_space(label, version=FeatureSetVersion.V3)
+
+    # Assert
+    assert names == (*_CURRENT_12, *_V2_ADDED, *_V3_ADDED)
+
+
+def test_feature_space_when_version_v2_then_pair_history_block_absent():
+    # Arrange
+    label = LabelProvenance.EXTERNAL
+
+    # Act
+    names = set(feature_space(label, version=FeatureSetVersion.V2))
+
+    # Assert: склад уже випущеної версії від появи записів v3 не зсувається
+    assert not names & set(_V3_ADDED)
+    assert not set(feature_space(label)) & set(_V3_ADDED)
+
+
+def test_feature_space_when_version_v3_and_internal_then_pair_history_block_kept():
+    # Arrange
+    label = LabelProvenance.INTERNAL
+
+    # Act
+    names = set(feature_space(label, version=FeatureSetVersion.V3))
+
+    # Assert: жодна ознака пакета не є джерелом внутрішньої проксі-мітки
+    assert set(_V3_ADDED) <= names
+
+
+def test_pair_history_specs_when_registered_then_integer_money_and_no_enrichment():
+    # Arrange
+    specs = [FEATURES[name] for name in _V3_ADDED]
+
+    # Act
+    money = FEATURES["pair_prior_value_kop_90d"]
+
+    # Assert: сума пари - цілі копійки, тому шкала лічильна, а не неперервна
+    assert money.dtype is FeatureDtype.COUNT
+    assert "копійк" in money.description
+    assert all(spec.since is FeatureSetVersion.V3 for spec in specs)
+    assert all(spec.group is FeatureGroup.PAIR_HISTORY for spec in specs)
+    assert all(spec.requires_enrichment is False for spec in specs)
+    assert all(spec.may_be_label_source is False for spec in specs)
+    assert all(spec.source is FeatureSource.COMPUTED for spec in specs)
+
+
+def test_pair_history_specs_when_share_and_gap_registered_then_continuous_scale():
+    # Arrange / Act
+    share = FEATURES["supplier_share_in_buyer_90d"]
+    gap = FEATURES["pair_days_since_last"]
+
+    # Assert
+    assert share.dtype is FeatureDtype.CONTINUOUS
+    assert gap.dtype is FeatureDtype.CONTINUOUS
+    assert FEATURES["pair_first_time"].dtype is FeatureDtype.BINARY
+    assert FEATURES["pair_window_censored_365d"].dtype is FeatureDtype.BINARY
 
 
 def test_feature_space_when_real_registry_and_version_next_and_internal_then_drops_threshold_ratio():
