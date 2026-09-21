@@ -17,8 +17,13 @@ from sklearn.model_selection import ParameterSampler
 
 from varta.core.exceptions import IngestError, SchemaError, ScoringError
 from varta.domain.features import (
+    DEFAULT_FEATURE_SET_VERSION,
     FEATURES,
+    FIRST_FITTED_CATEGORY_CODE,
+    RESERVED_CATEGORY_CODES,
+    CategoryState,
     FeatureDtype,
+    FeatureSetVersion,
     LabelProvenance,
     RobustScalerParams,
     feature_space,
@@ -425,7 +430,7 @@ def _noncompetitive_population(
 
 
 def _raw_matrix(frame: pl.DataFrame, feature_names: Sequence[str]) -> npt.NDArray[np.float64]:
-    """Матриця у сирій шкалі: None -> NaN, без імпутації. Придатна лише для GBM (LightGBM трактує NaN нативно)."""
+    """Матриця у сирій шкалі: None -> NaN, без імпутації; категорійні коди йдуть числами. Придатна лише для GBM."""
     return frame.select([pl.col(name).cast(pl.Float64) for name in feature_names]).to_numpy()
 
 
@@ -465,12 +470,56 @@ def _impute_and_scale(
             expr = pl.when(magnitude <= _SCALED_KNEE).then(scaled).otherwise(scaled.sign() * saturated).fill_null(0.0)
         elif FEATURES[name].dtype is FeatureDtype.BINARY:
             expr = col.fill_null(0.0)
+        elif FEATURES[name].dtype is FeatureDtype.CATEGORICAL:
+            # Код - ідентифікатор, а не величина: шкалювання змішало б відстані між кодами зі змістом.
+            # Порожній код читається як невідоме значення.
+            expr = col.fill_null(float(_UNKNOWN_CATEGORY_CODE))
         else:
             raise ScoringError(
                 f"scoring: ознака '{name}' поза скейлером і не бінарна - простір ознак розійшовся з _SCALED_FEATURES"
             )
         exprs.append(expr.alias(name))
     return frame.select(exprs).to_numpy()
+
+
+_UNKNOWN_CATEGORY_CODE: Final = RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN]
+# Категорійні й бінарні ознаки нормалізації не підлягають
+_UNSCALED_DTYPES: Final = (FeatureDtype.BINARY, FeatureDtype.CATEGORICAL)
+
+
+def _baseline_feature_names(feature_names: Sequence[str]) -> tuple[str, ...]:
+    """Підмножина простору, доступна індексній моделі й лісу: ознаки, випущені з першою версією набору."""
+    return tuple(name for name in feature_names if FEATURES[name].since is FeatureSetVersion.V1)
+
+
+def missingness_matrix(frame: pl.DataFrame, feature_names: Sequence[str]) -> npt.NDArray[np.float64]:
+    """Матриця маркерів заповненості для базової моделі лише за пропусками: 1.0 - значення є, 0.0 - його немає.
+
+    Модель на такій матриці не бачить самих значень, тож її якість вимірює, скільки сигналу несе сама
+    структура пропусків (хто збагачений, у кого є історія). Для категорійної ознаки код станів
+    (невідоме, не збагачено, порожньо) - теж відсутність значення, бо у словнику він не стоїть.
+    """
+    exprs: list[pl.Expr] = []
+    for name in feature_names:
+        column = pl.col(name)
+        filled = column.is_not_null()
+        if FEATURES[name].dtype is FeatureDtype.CATEGORICAL:
+            filled = filled & (column >= FIRST_FITTED_CATEGORY_CODE)
+        exprs.append(filled.cast(pl.Float64).alias(name))
+    return frame.select(exprs).to_numpy()
+
+
+def feature_set_fingerprint(feature_names: Sequence[str], version: FeatureSetVersion) -> str:
+    """sha256 від упорядкованих імен, шкал і версій випуску ознак та версії набору.
+
+    Імена поза реєстром входять із позначкою, а не відкидаються: відбиток має відрізняти набори, навіть
+    коли реєстр ще не знає нової колонки.
+    """
+    lines = [f"version={version.value}"]
+    for name in feature_names:
+        spec = FEATURES.get(name)
+        lines.append(f"{name}|{spec.dtype.value}|{spec.since.value}" if spec else f"{name}|unregistered|-")
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
 def _null_share(frame: pl.DataFrame, feature_names: Sequence[str]) -> dict[str, float]:
@@ -581,10 +630,15 @@ def _monotone_constraints(feature_names: Sequence[str], signed_weights: Mapping[
     підбору: на 2126 мічених рядках обмеження працює як регуляризація й виключає підгонку під шум
     у зворотний бік. Нульова вага означає невизначений напрям, тобто відсутність обмеження.
     """
-    missing = [name for name in feature_names if name not in signed_weights]
+    # Ознаки пізніших версій довідник ваг не покриває: для них напряму немає, тож вони без обмеження.
+    missing = [
+        name
+        for name in feature_names
+        if name not in signed_weights and (name not in FEATURES or FEATURES[name].since is FeatureSetVersion.V1)
+    ]
     if missing:
         raise ScoringError(f"scoring: у довіднику ваг немає напряму для ознак: {', '.join(missing)}")
-    return tuple(int(np.sign(signed_weights[name])) for name in feature_names)
+    return tuple(int(np.sign(signed_weights.get(name, 0.0))) for name in feature_names)
 
 
 def _scale_pos_weight(y: npt.NDArray[np.int8]) -> float:
@@ -690,6 +744,7 @@ def _search_gbm_params(
     n_iter: int = _SEARCH_N_ITER,
     max_estimators: int = _SEARCH_MAX_ESTIMATORS,
     early_stopping_rounds: int = _EARLY_STOPPING_ROUNDS,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> dict[str, Any]:
     """Підбір гіперпараметрів на inner forward-фолдах **лише навчальної вибірки**; запис для звіту.
 
@@ -788,6 +843,7 @@ def _search_gbm_params(
                 n_estimators=max_estimators,
                 scale_pos_weight=_scale_pos_weight(y_train),
                 monotone_constraints=monotone_constraints,
+                feature_set_version=feature_set_version,
                 **candidate,
             )
             scorer.fit(
@@ -1498,10 +1554,18 @@ class ProtocolReport:
     evaluation_label_basis: str
     tuning_by_block: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
     input_sha256: Mapping[str, str] = field(default_factory=dict)
+    feature_set_version: str = DEFAULT_FEATURE_SET_VERSION.value
+
+    @property
+    def feature_fingerprint(self) -> str:
+        """Відбиток складу простору ознак: імена, шкали, версії випуску й версія набору."""
+        return feature_set_fingerprint(self.feature_names, FeatureSetVersion(self.feature_set_version))
 
     def as_dict(self) -> dict[str, Any]:
         """Структура для reports/tables/model_evaluation_protocol.md і супутнього JSON."""
         return {
+            "feature_set_version": self.feature_set_version,
+            "feature_fingerprint": self.feature_fingerprint,
             "feature_names": list(self.feature_names),
             "manifest": [fold.as_dict() for fold in self.manifest],
             "blocks": [block.as_dict() for block in self.blocks],
@@ -1519,7 +1583,7 @@ def _fit_block_scaler(train: pl.DataFrame, feature_names: Sequence[str], *, bloc
     навчальних ознак - невеликий, але справжній витік. Бінарні ознаки в підбір не входять:
     _impute_and_scale обробляє їх окремо.
     """
-    scaled = [name for name in feature_names if FEATURES[name].dtype is not FeatureDtype.BINARY]
+    scaled = [name for name in feature_names if FEATURES[name].dtype not in _UNSCALED_DTYPES]
     return fit_robust_scaler(train.select(scaled).iter_rows(named=True), scaled, version=f"protocol_{block_id}")
 
 
@@ -1538,6 +1602,7 @@ def _evaluate_block(
     random_state: int,
     gbm_params: Mapping[str, Any],
     bootstrap_repeats: int,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> EvaluationBlock:
     """Три кандидати на одному розбитті: навчання на train, однакові метрики на міченому перетині.
 
@@ -1559,12 +1624,17 @@ def _evaluate_block(
             f"{train_labeled.height} зрілих мічених рядків без обох класів"
         )
 
-    scaler = _fit_block_scaler(train, feature_names, block_id=block_id)
-    train_scaled = _impute_and_scale(train, feature_names, scaler)
-    evaluation_scaled = _impute_and_scale(evaluation, feature_names, scaler)
+    # Індексна модель і ліс лишаються на V1-сумісному наборі: довідник ваг не має напряму для нових ознак,
+    # а різниця між кандидатами має вимірювати лише GBM на розширеному наборі
+    baseline_names = _baseline_feature_names(feature_names)
+    scaler = _fit_block_scaler(train, baseline_names, block_id=block_id)
+    train_scaled = _impute_and_scale(train, baseline_names, scaler)
+    evaluation_scaled = _impute_and_scale(evaluation, baseline_names, scaler)
     scores: dict[str, npt.NDArray[np.float64]] = {
-        "weighted_index": WeightedIndexScorer(feature_names, signed_weights).fit(train_scaled).score(evaluation_scaled),
-        "isolation_forest": IsolationForestScorer(feature_names, random_state=random_state)
+        "weighted_index": WeightedIndexScorer(baseline_names, signed_weights)
+        .fit(train_scaled)
+        .score(evaluation_scaled),
+        "isolation_forest": IsolationForestScorer(baseline_names, random_state=random_state)
         .fit(train_scaled)
         .score(evaluation_scaled),
         "gbm": GBMScorer(
@@ -1572,6 +1642,7 @@ def _evaluate_block(
             random_state=random_state,
             scale_pos_weight=_scale_pos_weight(y_train),
             monotone_constraints=_monotone_constraints(feature_names, signed_weights),
+            feature_set_version=feature_set_version,
             **gbm_params,
         )
         .fit(
@@ -1634,6 +1705,7 @@ def run_evaluation_protocol(
     tuning_by_block: Mapping[str, Mapping[str, Any]] | None = None,
     input_sha256: Mapping[str, str] | None = None,
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> ProtocolReport:
     """Єдиний прогін замороженого протоколу SCR-1e над уже відібраною сукупністю.
 
@@ -1665,6 +1737,7 @@ def run_evaluation_protocol(
         "signed_weights": signed_weights,
         "random_state": random_state,
         "bootstrap_repeats": bootstrap_repeats,
+        "feature_set_version": feature_set_version,
     }
 
     blocks = [
@@ -1712,6 +1785,7 @@ def run_evaluation_protocol(
         evaluation_label_basis=_EVALUATION_LABEL_BASIS,
         tuning_by_block=dict(tuning_by_block or {}),
         input_sha256=dict(input_sha256 or {}),
+        feature_set_version=feature_set_version.value,
     )
 
 
@@ -1736,6 +1810,7 @@ def _select_protocol_gbm_params(
     train_end: date = _DEVELOPMENT_END,
     label_column: str = "primary_label",
     n_iter: int = _SEARCH_N_ITER,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> dict[str, Any]:
     """Підбір гіперпараметрів GBM на development-вікні протоколу; запис пошуку для артефакту.
 
@@ -1774,6 +1849,7 @@ def _select_protocol_gbm_params(
         monotone_constraints=_monotone_constraints(feature_names, signed_weights),
         grid=grid,
         n_iter=n_iter,
+        feature_set_version=feature_set_version,
     )
 
 
@@ -1818,6 +1894,7 @@ def build_evaluation_protocol_report(
     label_column: str = "primary_label",
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
     tuning_n_iter: int = _SEARCH_N_ITER,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> ProtocolReport:
     """Вхід протоколу SCR-1e з диска: сукупність, мітки й сітка підбору -> звіт порівняння кандидатів.
 
@@ -1843,7 +1920,7 @@ def build_evaluation_protocol_report(
         raise ScoringError(f"scoring protocol v1: бюджет підбору має бути в межах 1…{_SEARCH_N_ITER}")
 
     _, signed_weights = load_scoring_weights(weights_path)
-    feature_names = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+    feature_names = feature_space(LabelProvenance.EXTERNAL, version=feature_set_version, registry=FEATURES)
     population, _ = _noncompetitive_population(indicators_path, silver_path, feature_names, extra_columns=("buyer_id",))
     labels = _read_protocol_labels(monitoring_index_path, label_column)
     build_split_manifest(population, labels, label_column=label_column)
@@ -1856,6 +1933,7 @@ def build_evaluation_protocol_report(
         "random_state": random_state,
         "label_column": label_column,
         "n_iter": tuning_n_iter,
+        "feature_set_version": feature_set_version,
     }
     tuning_by_block = {
         fold.fold_id: _select_protocol_gbm_params(
@@ -1883,6 +1961,7 @@ def build_evaluation_protocol_report(
         tuning_by_block=tuning_by_block,
         input_sha256={name: _file_sha256(path) for name, path in inputs.items()},
         bootstrap_repeats=bootstrap_repeats,
+        feature_set_version=feature_set_version,
     )
 
 
@@ -2045,6 +2124,8 @@ def render_split_manifest_json(report: ProtocolReport) -> str:
     payload = {
         "practical_delta_auc": report.practical_delta_auc,
         "evaluation_label_basis": report.evaluation_label_basis,
+        "feature_set_version": report.feature_set_version,
+        "feature_fingerprint": report.feature_fingerprint,
         "feature_names": list(report.feature_names),
         "input_sha256": dict(report.input_sha256),
         "tuning_by_block": {name: dict(record) for name, record in report.tuning_by_block.items()},

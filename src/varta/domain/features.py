@@ -9,6 +9,7 @@ from varta.core.exceptions import SchemaError
 # Квартилі потребують щонайменше двох точок; на одній statistics.quantiles кидає помилку.
 _MIN_QUANTILE_POINTS: Final = 2
 _SCALER_KEYS: Final[tuple[str, ...]] = ("centers", "feature_names", "n_fit_rows", "n_observed", "scales", "version")
+_VOCABULARY_KEYS: Final[tuple[str, ...]] = ("codes", "feature_name", "n_fit_rows", "n_observed", "reserved", "version")
 
 # Віконні ознаки концентрації датуються regime_date процедури-award, а не датою підпису договору.
 # Діагностика датування розділяє зміну часової осі й неповне покриття датами підпису.
@@ -25,6 +26,8 @@ class FeatureGroup(StrEnum):
     COUNTERPARTY = "counterparty"
     PRICE = "price"
     CAUSE = "cause"
+    CONTEXT = "context"
+    SUPPLIER_HISTORY = "supplier_history"
 
 
 class FeatureSource(StrEnum):
@@ -36,11 +39,48 @@ class FeatureSource(StrEnum):
 
 
 class FeatureDtype(StrEnum):
-    """Шкала ознаки; бінарні ознаки нормалізації не підлягають."""
+    """Шкала ознаки; бінарні й категорійні ознаки нормалізації не підлягають.
+
+    CATEGORICAL - цілий код зі словника CategoryVocabulary, а не сире значення й не порядкова величина:
+    відстані між кодами змісту не мають, тому такі колонки не масштабуються. У матриці лишається число,
+    бо три причини відсутності значення мають власні зарезервовані коди й не потребують NaN.
+    """
 
     CONTINUOUS = "continuous"
     COUNT = "count"
     BINARY = "binary"
+    CATEGORICAL = "categorical"
+
+
+class FeatureSetVersion(StrEnum):
+    """Версія складу простору ознак; випущена версія не змінюється від появи нових записів у реєстрі."""
+
+    V1 = "v1"
+    V2 = "v2"
+
+
+# Порядок випуску версій: ознака входить у простір версії, не ранішої за названу в її since.
+_VERSION_ORDER: Final[tuple[FeatureSetVersion, ...]] = (FeatureSetVersion.V1, FeatureSetVersion.V2)
+# Версія за замовчуванням змінюється тільки явним рішенням: інакше додавання запису в реєстр мовчки
+# змінило б простір навчання всіх наявних моделей і зробило б їхні метрики непорівнянними.
+DEFAULT_FEATURE_SET_VERSION: Final = FeatureSetVersion.V1
+
+
+class CategoryState(StrEnum):
+    """Три різні причини, чому категорійна ознака не має значення; кожна дістає власний код."""
+
+    UNKNOWN = "unknown"
+    NOT_ENRICHED = "not_enriched"
+    ABSENT = "absent"
+
+
+# Коди станів фіксовані й спільні для всіх категорійних ознак: значення зі словника починаються після них.
+RESERVED_CATEGORY_CODES: Final[Mapping[CategoryState, int]] = {
+    CategoryState.UNKNOWN: 0,
+    CategoryState.NOT_ENRICHED: 1,
+    CategoryState.ABSENT: 2,
+}
+FIRST_FITTED_CATEGORY_CODE: Final = 3
 
 
 class LabelProvenance(StrEnum):
@@ -67,6 +107,39 @@ class FeatureSpec:
     deferred: bool = False
     # Непорожнє - ознака датована проксі (не власною подією); текст називає проксі й де виміряно зсув.
     dating: str | None = None
+    # Версія набору, з якої ознака входить у простір навчання; ранішим версіям вона не належить.
+    since: FeatureSetVersion = FeatureSetVersion.V1
+
+
+@dataclass(slots=True, frozen=True)
+class CategoryVocabulary:
+    """Словник однієї категорійної ознаки, підібраний на навчальному вікні: значення - цілий код."""
+
+    version: str
+    feature_name: str
+    codes: Mapping[str, int]
+    # Скільки рядків подано в підбір і скільки з них мали непорожнє значення: словник із трьох значень,
+    # підібраний на сотні рядків, і той самий словник на сотні тисяч - різної надійності.
+    n_fit_rows: int
+    n_observed: int
+
+    def encode(self, value: str | None, *, enriched: bool) -> int:
+        """Код значення або код стану; три причини відсутності значення розрізняються, а не зливаються в один пропуск.
+
+        enriched описує сам рядок, а не поле: незбагачений рядок не має поля структурно, тому значення в
+        ньому не існує за побудовою, і передане разом із enriched=False значення - розбіжність виклику,
+        а не дані. Порожній рядок прирівнюється до відсутнього поля: пробіли категорією не є.
+        """
+        if not enriched:
+            if value is not None and value.strip():
+                raise SchemaError(
+                    f"features: ознака '{self.feature_name}' має значення '{value}' у незбагаченому рядку - "
+                    "поле там відсутнє структурно"
+                )
+            return RESERVED_CATEGORY_CODES[CategoryState.NOT_ENRICHED]
+        if value is None or not value.strip():
+            return RESERVED_CATEGORY_CODES[CategoryState.ABSENT]
+        return self.codes.get(value, RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN])
 
 
 @dataclass(slots=True, frozen=True)
@@ -230,6 +303,180 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
             "на збагаченому зрізі."
         ),
     ),
+    "log_amount": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Логарифм очікуваної вартості: log1p суми у гривнях. Визначений лише для процедур у гривні - "
+            "суми в різних валютах непорівнянні, і курс на дату процедури довіднику невідомий."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "amount_to_threshold_ratio": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Відношення очікуваної вартості до застосовного на дату порога. Визначене лише там, де поріг "
+            "застосовний і додатний, поза режимом відкладеного розкриття: нульова підлога драбини дала б "
+            "ділення на нуль, а не нескінченне відношення."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "category_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Категорія предмета закупівлі як код зі словника навчального вікна; на незбагачених рядках "
+            "походить із дивізіону CPV, тому доступна на всій сукупності."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "cpv2_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Дивізіон CPV (дві цифри) як код зі словника навчального вікна.",
+        since=FeatureSetVersion.V2,
+    ),
+    "cpv4_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Група CPV (чотири цифри) як код зі словника навчального вікна.",
+        since=FeatureSetVersion.V2,
+    ),
+    "method_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Тип процедури (procurementMethodType) як код зі словника навчального вікна.",
+        since=FeatureSetVersion.V2,
+    ),
+    "entity_kind_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Тип замовника як код зі словника навчального вікна. Поле приходить лише зі збагаченням, а "
+            "перелік його значень відкритий, тому значення поза словником дістає код невідомого."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "disclosure_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Режим розкриття смуги на дату відліку (mandatory, voluntary, deferred) як код зі словника "
+            "навчального вікна. Період чинності правил у предиктори не входить і зберігається окремо як "
+            "ознака когорти, бо на наявних межах він сталий у межах кожного вікна оцінювання."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "month": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Календарний місяць процедури як код зі словника навчального вікна; береться з regime_date, "
+            "яка вже виражена в київському календарі, бо бюджетний рік локальний."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "buyer_region_code": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CATEGORICAL,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Регіон замовника як код зі словника навчального вікна; поле відоме лише на збагаченому "
+            "зрізі, тому решта рядків дістає код структурної відсутності."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "context_not_enriched": FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Рядок не збагачений через API: поля збагаченого зрізу відсутні в ньому структурно, а не як "
+            "пропуск значення. Відокремлює причину пропуску від самого пропуску."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "supplier_observed_age_days": FeatureSpec(
+        group=FeatureGroup.SUPPLIER_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Дні від першої спостереженої появи постачальника в каркасі до ретроспективної дати відліку "
+            "рядка. Попередні появи рахуються строго раніше за неї, тому величина описує спостережену "
+            "участь, а не вік юридичної особи: до початку каркаса дані відсутні."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "supplier_history_support": FeatureSpec(
+        group=FeatureGroup.SUPPLIER_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Кількість попередніх спостережень постачальника в каркасі строго до ретроспективної дати "
+            "відліку рядка; відрізняє коротку історію від спостереженого нуля."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "supplier_left_censored": FeatureSpec(
+        group=FeatureGroup.SUPPLIER_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Найраніша видима рядкові поява потрапляє у вікно від початку каркаса до кінця смуги "
+            "відкладеного розкриття, тому вік постачальника є нижньою оцінкою."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
+    "supplier_no_previous_history": FeatureSpec(
+        group=FeatureGroup.SUPPLIER_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Постачальник до ретроспективної дати відліку в каркасі не спостерігався, тому вік не "
+            "визначений; це інша причина пропуску, ніж відсутність збагачення."
+        ),
+        since=FeatureSetVersion.V2,
+    ),
     "competitive_rate": FeatureSpec(
         group=FeatureGroup.CONCENTRATION,
         source=FeatureSource.PRECOMPUTED,
@@ -281,23 +528,32 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
 }
 
 
-def feature_space(label: LabelProvenance, *, registry: Mapping[str, FeatureSpec] = FEATURES) -> tuple[str, ...]:
-    """Імена ознак, допустимі для навчання під задане походження мітки, у порядку реєстру.
+def feature_space(
+    label: LabelProvenance,
+    *,
+    version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    registry: Mapping[str, FeatureSpec] = FEATURES,
+) -> tuple[str, ...]:
+    """Імена ознак, допустимі для навчання під задане походження мітки й версію набору, у порядку реєстру.
 
-    Три правила. Перше безумовне: precomputed-агрегати Kaggle пораховані за весь період 2022-2025, тож у
+    Чотири правила. Перше безумовне: precomputed-агрегати Kaggle пораховані за весь період 2022-2025, тож у
     рядку ранішої дати містять майбутнє й виключаються за будь-якої мітки. Друге теж безумовне: deferred -
     це колонка контракту, яку конвеєр емітує тотожно NULL, і подавати її моделі означало б додати вимір
     без жодної інформації. Третє відносне: may_be_label_source прибирається лише за внутрішньої мітки, бо
     тоді ознака й мітка описують ту саму поведінку. Зовнішня мітка (моніторинг ДАСУ) і відсутність мітки
     такого збігу не мають, тому для них пороговий, дробильний і концентраційний блоки лишаються - інакше
-    модель втратила б саме ті ознаки, заради яких будувалися індикатори.
+    модель втратила б саме ті ознаки, заради яких будувалися індикатори. Четверте відсікає майбутні версії:
+    ознака входить у простір лише з версії, названої в since, тому поява нового запису в реєстрі не змінює
+    складу вже випущеної версії й не робить метрики навчених на ній моделей непорівнянними.
     """
     drop_label_sources = label is LabelProvenance.INTERNAL
+    released = _released_versions(version)
     return tuple(
         name
         for name, spec in registry.items()
         if spec.source is not FeatureSource.PRECOMPUTED
         and not spec.deferred
+        and spec.since in released
         and not (drop_label_sources and spec.may_be_label_source)
     )
 
@@ -319,6 +575,65 @@ def tier0_names(registry: Mapping[str, FeatureSpec] = FEATURES) -> tuple[str, ..
     Допустимість вирішує лише feature_space, тому простір ознак яруса 1 - перетин двох переліків.
     """
     return tuple(name for name, spec in registry.items() if not spec.requires_enrichment and not spec.deferred)
+
+
+def fit_category_vocabulary(values: Iterable[str | None], *, feature_name: str, version: str) -> CategoryVocabulary:
+    """Коди значень категорійної ознаки, підібрані на навчальному вікні.
+
+    Підбір іде тільки по навчальних значеннях: значення, яке вперше трапилося поза навчальним вікном, у
+    словник не потрапляє й дістає код невідомого - інакше модель отримала б вимір, недоступний на момент
+    навчання. Упорядкування лексикографічне, а не за частотою чи порядком появи: перестановка вхідних
+    рядків не має міняти коди, бо словник зберігається поруч із моделлю й має відтворюватися дослівно.
+    Порожні значення категорією не є й коду не отримують - їх покривають зарезервовані коди станів.
+    """
+    observed = 0
+    n_fit_rows = 0
+    distinct: set[str] = set()
+    for value in values:
+        n_fit_rows += 1
+        if value is not None and value.strip():
+            observed += 1
+            distinct.add(value)
+    codes = {value: index for index, value in enumerate(sorted(distinct), start=FIRST_FITTED_CATEGORY_CODE)}
+    return CategoryVocabulary(
+        version=version, feature_name=feature_name, codes=codes, n_fit_rows=n_fit_rows, n_observed=observed
+    )
+
+
+def category_vocabulary_to_dict(vocabulary: CategoryVocabulary) -> dict[str, Any]:
+    """JSON-безпечний вигляд словника; розкладка станів пишеться поруч, бо без неї коди не читаються."""
+    return {
+        "codes": {value: vocabulary.codes[value] for value in sorted(vocabulary.codes)},
+        "feature_name": vocabulary.feature_name,
+        "n_fit_rows": vocabulary.n_fit_rows,
+        "n_observed": vocabulary.n_observed,
+        "reserved": {str(state): code for state, code in RESERVED_CATEGORY_CODES.items()},
+        "version": vocabulary.version,
+    }
+
+
+def category_vocabulary_from_dict(data: Mapping[str, Any]) -> CategoryVocabulary:
+    """Відновлення словника з JSON; неузгоджений вміст - SchemaError, а не мовчазне перекодування."""
+    missing = [key for key in _VOCABULARY_KEYS if key not in data]
+    if missing:
+        raise SchemaError(f"features: у словнику категорій бракує ключів {', '.join(missing)}")
+    reserved = {str(state): int(code) for state, code in data["reserved"].items()}
+    # Словник, підібраний за іншою розкладкою станів, мовчки переплутав би причини пропуску між собою.
+    if reserved != {str(state): code for state, code in RESERVED_CATEGORY_CODES.items()}:
+        raise SchemaError("features: словник категорій підібрано за іншою розкладкою кодів стану")
+    codes = {str(value): int(code) for value, code in data["codes"].items()}
+    collisions = sorted(value for value, code in codes.items() if code < FIRST_FITTED_CATEGORY_CODE)
+    if collisions:
+        raise SchemaError(f"features: коди значень {', '.join(collisions)} зарезервовані під стани пропуску")
+    if len(set(codes.values())) != len(codes):
+        raise SchemaError("features: коди значень у словнику категорій повторюються")
+    return CategoryVocabulary(
+        version=str(data["version"]),
+        feature_name=str(data["feature_name"]),
+        codes=codes,
+        n_fit_rows=int(data["n_fit_rows"]),
+        n_observed=int(data["n_observed"]),
+    )
 
 
 def fit_robust_scaler(
@@ -423,6 +738,7 @@ def render_feature_registry(registry: Mapping[str, FeatureSpec] = FEATURES) -> s
             _flag(spec.deferred),
             _flag(spec.may_be_label_source),
             spec.dating or "-",
+            spec.since.value,
             spec.description,
         ]
         for name, spec in registry.items()
@@ -432,6 +748,8 @@ def render_feature_registry(registry: Mapping[str, FeatureSpec] = FEATURES) -> s
     external = feature_space(LabelProvenance.EXTERNAL, registry=registry)
     internal = feature_space(LabelProvenance.INTERNAL, registry=registry)
     dropped_by_label = [name for name in external if name not in set(internal)]
+    released = _released_versions(DEFAULT_FEATURE_SET_VERSION)
+    later = tuple(name for name, spec in registry.items() if spec.since not in released)
     lines = [
         "# Реєстр ознак",
         "",
@@ -447,6 +765,7 @@ def render_feature_registry(registry: Mapping[str, FeatureSpec] = FEATURES) -> s
                 "deferred",
                 "may_be_label_source",
                 "dating",
+                "since",
                 "description",
             ],
             rows,
@@ -468,10 +787,29 @@ def render_feature_registry(registry: Mapping[str, FeatureSpec] = FEATURES) -> s
         "бо внутрішня проксі-мітка будується з тієї самої поведінки, яку ознака описує. Для "
         "`LabelProvenance.EXTERNAL` (моніторинг Держаудитслужби) і `LabelProvenance.NONE` вони лишаються. "
         f"Прибирає додатково: {_listing(tuple(dropped_by_label))}.",
+        "- Правило 4: ознака входить у простір навчання лише з версії набору, названої в колонці `since`. "
+        "Склад уже випущеної версії від появи нового запису в реєстрі не змінюється, інакше метрики "
+        f"навчених на ній моделей стали б непорівнянними. Версія за замовчуванням - "
+        f"`{DEFAULT_FEATURE_SET_VERSION.value}`; прибирає з неї: {_listing(later)}.",
         "",
         f"Розмір простору: external - {len(external)}, internal - {len(internal)}, none - {len(external)}.",
+        "",
+        "Розмір простору за версіями: "
+        + "; ".join(
+            f"{item.value} - external {len(feature_space(LabelProvenance.EXTERNAL, version=item, registry=registry))}, "
+            f"internal {len(feature_space(LabelProvenance.INTERNAL, version=item, registry=registry))}"
+            for item in _VERSION_ORDER
+        )
+        + ".",
     ]
     return "\n".join(lines) + "\n"
+
+
+def _released_versions(version: FeatureSetVersion) -> frozenset[FeatureSetVersion]:
+    """Версії, випущені не пізніше за задану; ознака належить простору, якщо її since серед них."""
+    if version not in _VERSION_ORDER:
+        raise SchemaError(f"features: невідома версія набору ознак '{version}'")
+    return frozenset(_VERSION_ORDER[: _VERSION_ORDER.index(version) + 1])
 
 
 def _center_scale(values: list[float]) -> tuple[float, float]:

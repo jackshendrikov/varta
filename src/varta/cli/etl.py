@@ -12,6 +12,7 @@ from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
+from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
 from varta.services.analysis.scoring import (
     ProtocolReport,
     ScoringReport,
@@ -33,7 +34,13 @@ from varta.services.etl.contracts import (
     validate_layer,
 )
 from varta.services.etl.gold import GoldReport, build_gold
-from varta.services.etl.indicators import IndicatorsReport, build_ind_tender, render_dating_sensitivity_markdown
+from varta.services.etl.indicators import (
+    IndicatorsReport,
+    build_feature_coverage,
+    build_ind_tender,
+    render_dating_sensitivity_markdown,
+    versioned_artifact_path,
+)
 from varta.services.etl.silver import SilverReport, build_silver
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
@@ -391,6 +398,22 @@ def silver(
     )
 
 
+def _labeled_tender_ids(settings: "Settings") -> list[str] | None:
+    """Ідентифікатори процедур із міткою для зрізу покриття; None - версійних міток немає, зріз не будується."""
+    labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    if not labels_path.exists():
+        return None
+    return (
+        pl.scan_parquet(labels_path)
+        .filter(pl.col("primary_label").is_not_null())
+        .select("tender_id")
+        .unique()
+        .collect()
+        .get_column("tender_id")
+        .to_list()
+    )
+
+
 @pipeline_step("indicators")
 def _indicators(
     silver_path: Path,
@@ -405,6 +428,7 @@ def _indicators(
     concentration_window_days: int,
     scaler_version: str,
     pii_hash_pepper: SecretStr,
+    feature_set_version: FeatureSetVersion,
 ) -> IndicatorsReport:
     """Крок конвеєра: silver -> вектор ознак ind_tender + робастний scaler навчального вікна."""
     return build_ind_tender(
@@ -420,19 +444,33 @@ def _indicators(
         concentration_window_days=concentration_window_days,
         scaler_version=scaler_version,
         pii_hash_pepper=pii_hash_pepper,
+        feature_set_version=feature_set_version,
     )
 
 
 @app.command()
-def indicators(ctx: typer.Context) -> None:
+def indicators(
+    ctx: typer.Context,
+    feature_set_version: Annotated[
+        FeatureSetVersion,
+        typer.Option(
+            "--feature-set-version", help="версія набору ознак; пізніші за v1 пишуться в окремі файли з суфіксом версії"
+        ),
+    ] = DEFAULT_FEATURE_SET_VERSION,
+) -> None:
     """silver -> вектор ознак ind_tender (gold/indicators.parquet), scaler і реєстр ознак; вітрини не торкається."""
     settings: Settings = ctx.obj
     silver_path = _layer_path(settings, "silver")
     external_dir = settings.paths.data_dir / "external"
-    out_path = _gold_dir(settings) / "indicators.parquet"
-    scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
+    out_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", feature_set_version)
+    scaler_path = versioned_artifact_path(
+        _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json", feature_set_version
+    )
     registry_path = settings.paths.reports_dir / "tables" / "feature_registry.md"
-    metrics_path = settings.paths.reports_dir / "metrics" / "indicators.json"
+    metrics_path = versioned_artifact_path(
+        settings.paths.reports_dir / "metrics" / "indicators.json", feature_set_version
+    )
+    coverage_path = settings.paths.reports_dir / "metrics" / "feature_coverage.json"
     # Діагностика датування HHI лишається артефактом того самого кроку - вона рахується з тих
     # самих портфелів, і окрема команда означала б другий важкий прохід по silver заради тих самих чисел
     dating_metrics_path = settings.paths.reports_dir / "metrics" / "dating_sensitivity.json"
@@ -456,12 +494,20 @@ def indicators(ctx: typer.Context) -> None:
             settings.pipeline.concentration_window_days,
             settings.pipeline.scaler_version,
             settings.pipeline.pii_hash_pepper,
+            feature_set_version,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    if feature_set_version is not FeatureSetVersion.V1:
+        # Покриття нових ознак - той самий крок: розкриває, скільки в них справжніх значень, а не станів пропуску
+        coverage = build_feature_coverage(
+            out_path, silver_path, version=feature_set_version, labeled_ids=_labeled_tender_ids(settings)
+        )
+        with coverage_path.open("w", encoding="utf-8", newline="\n") as handle:
+            json.dump(coverage, handle, ensure_ascii=False, indent=2)
     with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
         json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
     with dating_metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -573,19 +619,41 @@ def _evaluate_protocol(
     weights_path: Path,
     tuning_grid_path: Path,
     random_state: int,
+    feature_set_version: FeatureSetVersion,
 ) -> ProtocolReport:
     """Крок конвеєра: заморожений протокол SCR-1e - WeightedIndex/IsolationForest/GBM на трьох
     хронологічних фолдах development/reused_test плюс sensitivity-блок за замовниками."""
+    if feature_set_version is DEFAULT_FEATURE_SET_VERSION:
+        return build_evaluation_protocol_report(
+            indicators_path,
+            silver_path,
+            monitoring_index_path,
+            weights_path,
+            tuning_grid_path,
+            random_state=random_state,
+        )
     return build_evaluation_protocol_report(
-        indicators_path, silver_path, monitoring_index_path, weights_path, tuning_grid_path, random_state=random_state
+        indicators_path,
+        silver_path,
+        monitoring_index_path,
+        weights_path,
+        tuning_grid_path,
+        random_state=random_state,
+        feature_set_version=feature_set_version,
     )
 
 
 @app.command("evaluate-protocol")
-def evaluate_protocol(ctx: typer.Context) -> None:
+def evaluate_protocol(
+    ctx: typer.Context,
+    feature_set_version: Annotated[
+        FeatureSetVersion,
+        typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
+    ] = DEFAULT_FEATURE_SET_VERSION,
+) -> None:
     """ind_tender + audit_labels_v1 -> заморожений протокол SCR-1e: маніфест, блоки метрик, fingerprint підбору."""
     settings: Settings = ctx.obj
-    indicators_path = _gold_dir(settings) / "indicators.parquet"
+    indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", feature_set_version)
     silver_path = _layer_path(settings, "silver")
     monitoring_index_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     tables_dir = settings.paths.reports_dir / "tables"
@@ -615,17 +683,22 @@ def evaluate_protocol(ctx: typer.Context) -> None:
             _SCORING_WEIGHTS_PATH,
             _TUNING_GRID_PATH,
             settings.pipeline.pipeline_seed,
+            feature_set_version,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
     tables_dir.mkdir(parents=True, exist_ok=True)
-    with (tables_dir / "model_evaluation_protocol.md").open("w", encoding="utf-8", newline="\n") as handle:
+    # Артефакти пізніших версій набору пишуться під власними іменами: таблиці v1 не перезаписуються
+    protocol_path = versioned_artifact_path(tables_dir / "model_evaluation_protocol.md", feature_set_version)
+    manifest_path = versioned_artifact_path(tables_dir / "split_cohort_manifest.json", feature_set_version)
+    fingerprint_path = versioned_artifact_path(tables_dir / "gbm_tuning_fingerprint.json", feature_set_version)
+    with protocol_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render_evaluation_protocol_markdown(report))
-    with (tables_dir / "split_cohort_manifest.json").open("w", encoding="utf-8", newline="\n") as handle:
+    with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render_split_manifest_json(report))
-    with (tables_dir / "gbm_tuning_fingerprint.json").open("w", encoding="utf-8", newline="\n") as handle:
+    with fingerprint_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(
             render_tuning_fingerprint_json(
                 load_tuning_grid(_TUNING_GRID_PATH), seed=settings.pipeline.pipeline_seed, report=report

@@ -4,14 +4,22 @@ import pytest
 
 from varta.core.exceptions import SchemaError
 from varta.domain.features import (
+    DEFAULT_FEATURE_SET_VERSION,
     FEATURES,
+    RESERVED_CATEGORY_CODES,
+    CategoryState,
+    CategoryVocabulary,
     FeatureDtype,
     FeatureGroup,
+    FeatureSetVersion,
     FeatureSource,
     FeatureSpec,
     LabelProvenance,
     apply_robust_scaler,
+    category_vocabulary_from_dict,
+    category_vocabulary_to_dict,
     feature_space,
+    fit_category_vocabulary,
     fit_robust_scaler,
     label_source_names,
     precomputed_names,
@@ -28,6 +36,7 @@ def _spec(
     requires_enrichment: bool = False,
     may_be_label_source: bool = False,
     deferred: bool = False,
+    since: FeatureSetVersion = FeatureSetVersion.V1,
 ) -> FeatureSpec:
     """Синтетична специфікація: значущі лише прапорці, які перевіряє тест."""
     return FeatureSpec(
@@ -38,6 +47,7 @@ def _spec(
         may_be_label_source=may_be_label_source,
         description="синтетична ознака",
         deferred=deferred,
+        since=since,
     )
 
 
@@ -52,9 +62,34 @@ _SYNTHETIC: dict[str, FeatureSpec] = {
 }
 
 
+# Той самий реєстр плюс запис наступної версії: доводить, що склад уже випущеної версії від нього не зсувається.
+_SYNTHETIC_NEXT: dict[str, FeatureSpec] = _SYNTHETIC | {"eta_next": _spec(since=FeatureSetVersion.V2)}
+
+# Простір ознак версії v1 - контракт, зафіксований до появи контексту й історії постачальника.
+_CURRENT_12: tuple[str, ...] = (
+    "distance_to_salient_threshold",
+    "in_salient_band_1pct",
+    "series_length",
+    "series_sum_crosses_threshold",
+    "buyer_hhi_window",
+    "top_supplier_share_window",
+    "top_supplier_share_cpv5_window",
+    "december_weight",
+    "q4_weight",
+    "days_to_award",
+    "supplier_age_days",
+    "is_cross_region",
+)
+
+
 def _rows(values: list[float | None], name: str = "x") -> list[dict[str, float | None]]:
     """Набір рядків з єдиною ознакою name."""
     return [{name: value} for value in values]
+
+
+def _vocabulary() -> CategoryVocabulary:
+    """Словник, підібраний на трьох значеннях навчального вікна."""
+    return fit_category_vocabulary(["services", "goods", "works", "goods"], feature_name="category_code", version="v1")
 
 
 def test_feature_space_when_label_external_then_keeps_label_source_features():
@@ -217,6 +252,7 @@ def test_label_source_names_when_real_registry_then_lists_structural_features():
         "buyer_hhi_window",
         "top_supplier_share_window",
         "top_supplier_share_cpv5_window",
+        "amount_to_threshold_ratio",
         "competitive_rate",
         "single_bidder_rate",
         "avg_discount_pct",
@@ -612,6 +648,324 @@ def test_render_feature_registry_when_feature_dated_then_column_and_note_present
     assert "Колонка `dating`" in text
     assert "buyer_hhi_window" in text.split("Колонка `dating`", 1)[1].split("\n", 1)[0]
     assert "reports/metrics/dating_sensitivity.json" in text
+
+
+def test_feature_space_when_default_version_then_matches_current_twelve():
+    # Arrange
+    label = LabelProvenance.EXTERNAL
+
+    # Act
+    names = feature_space(label)
+
+    # Assert
+    assert names == _CURRENT_12
+    assert DEFAULT_FEATURE_SET_VERSION is FeatureSetVersion.V1
+
+
+def test_feature_space_when_next_version_registered_then_default_version_unchanged():
+    # Arrange
+    registry = _SYNTHETIC_NEXT
+
+    # Act
+    names = feature_space(LabelProvenance.EXTERNAL, registry=registry)
+
+    # Assert
+    assert names == ("alpha_plain", "beta_leaky", "epsilon_enriched")
+    assert feature_space(LabelProvenance.EXTERNAL, registry=_SYNTHETIC) == names
+
+
+def test_feature_space_when_version_requested_explicitly_then_next_feature_included():
+    # Arrange
+    registry = _SYNTHETIC_NEXT
+
+    # Act
+    names = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=registry)
+
+    # Assert
+    assert names == ("alpha_plain", "beta_leaky", "epsilon_enriched", "eta_next")
+
+
+def test_feature_space_when_version_next_and_registry_precomputed_then_still_excluded():
+    # Arrange
+    registry = _SYNTHETIC_NEXT
+
+    # Act
+    names = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=registry)
+
+    # Assert
+    assert "gamma_precomputed" not in names
+    assert "delta_frozen" not in names
+
+
+def test_feature_space_when_real_registry_and_version_next_then_adds_context_and_history():
+    # Arrange
+    label = LabelProvenance.EXTERNAL
+
+    # Act
+    names = feature_space(label, version=FeatureSetVersion.V2)
+
+    # Assert
+    assert names == (
+        *_CURRENT_12,
+        "log_amount",
+        "amount_to_threshold_ratio",
+        "category_code",
+        "cpv2_code",
+        "cpv4_code",
+        "method_code",
+        "entity_kind_code",
+        "disclosure_code",
+        "month",
+        "buyer_region_code",
+        "context_not_enriched",
+        "supplier_observed_age_days",
+        "supplier_history_support",
+        "supplier_left_censored",
+        "supplier_no_previous_history",
+    )
+
+
+def test_feature_space_when_real_registry_and_version_next_and_internal_then_drops_threshold_ratio():
+    # Arrange
+    label = LabelProvenance.INTERNAL
+
+    # Act
+    names = feature_space(label, version=FeatureSetVersion.V2)
+
+    # Assert
+    assert "amount_to_threshold_ratio" not in names
+    assert "log_amount" in names
+    assert "supplier_observed_age_days" in names
+
+
+def test_feature_space_when_real_registry_then_old_supplier_age_kept_separately():
+    # Arrange
+    names = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2)
+
+    # Assert
+    assert "supplier_age_days" in names
+    assert "supplier_observed_age_days" in names
+    assert FEATURES["supplier_age_days"].requires_enrichment is True
+    assert FEATURES["supplier_observed_age_days"].requires_enrichment is False
+
+
+def test_feature_spec_when_since_not_given_then_first_version():
+    # Arrange / Act
+    spec = FEATURES["distance_to_salient_threshold"]
+
+    # Assert
+    assert spec.since is FeatureSetVersion.V1
+
+
+def test_fit_category_vocabulary_when_train_values_given_then_codes_follow_reserved():
+    # Arrange
+    values = ["services", "goods", "works", "goods"]
+
+    # Act
+    vocabulary = fit_category_vocabulary(values, feature_name="category_code", version="v1")
+
+    # Assert
+    assert vocabulary.codes == {"goods": 3, "services": 4, "works": 5}
+    assert vocabulary.n_fit_rows == 4
+    assert vocabulary.n_observed == 4
+    assert vocabulary.feature_name == "category_code"
+    assert vocabulary.version == "v1"
+
+
+def test_fit_category_vocabulary_when_input_order_differs_then_codes_identical():
+    # Arrange
+    forward = ["goods", "services", "works"]
+    backward = ["works", "services", "goods"]
+
+    # Act
+    first = fit_category_vocabulary(forward, feature_name="category_code", version="v1")
+    second = fit_category_vocabulary(backward, feature_name="category_code", version="v1")
+
+    # Assert
+    assert first.codes == second.codes
+
+
+def test_fit_category_vocabulary_when_values_missing_then_not_in_dictionary():
+    # Arrange: порожнє значення - стан, а не категорія, тому коду в словнику не отримує
+    values = ["goods", None, "", "   ", "goods"]
+
+    # Act
+    vocabulary = fit_category_vocabulary(values, feature_name="category_code", version="v1")
+
+    # Assert
+    assert vocabulary.codes == {"goods": 3}
+    assert vocabulary.n_fit_rows == 5
+    assert vocabulary.n_observed == 2
+
+
+def test_fit_category_vocabulary_when_no_values_then_empty_dictionary():
+    # Arrange
+    values: list[str | None] = []
+
+    # Act
+    vocabulary = fit_category_vocabulary(values, feature_name="category_code", version="v1")
+
+    # Assert
+    assert vocabulary.codes == {}
+    assert vocabulary.n_fit_rows == 0
+    assert vocabulary.n_observed == 0
+
+
+def test_encode_when_value_in_dictionary_then_fitted_code():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    code = vocabulary.encode("works", enriched=True)
+
+    # Assert
+    assert code == 5
+
+
+def test_encode_when_value_unseen_then_unknown_code():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    code = vocabulary.encode("current_repair", enriched=True)
+
+    # Assert
+    assert code == RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN]
+
+
+def test_encode_when_field_absent_in_enriched_row_then_absent_code():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    code = vocabulary.encode(None, enriched=True)
+
+    # Assert
+    assert code == RESERVED_CATEGORY_CODES[CategoryState.ABSENT]
+
+
+def test_encode_when_value_blank_in_enriched_row_then_absent_code():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    code = vocabulary.encode("   ", enriched=True)
+
+    # Assert
+    assert code == RESERVED_CATEGORY_CODES[CategoryState.ABSENT]
+
+
+def test_encode_when_row_not_enriched_then_structural_code():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    code = vocabulary.encode(None, enriched=False)
+
+    # Assert
+    assert code == RESERVED_CATEGORY_CODES[CategoryState.NOT_ENRICHED]
+
+
+def test_encode_when_three_missing_reasons_then_codes_differ():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    codes = {
+        vocabulary.encode("current_repair", enriched=True),
+        vocabulary.encode(None, enriched=True),
+        vocabulary.encode(None, enriched=False),
+    }
+
+    # Assert
+    assert len(codes) == 3
+    assert codes.isdisjoint(set(vocabulary.codes.values()))
+
+
+def test_encode_when_value_given_for_not_enriched_row_then_schema_error():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="незбагаченому"):
+        vocabulary.encode("goods", enriched=False)
+
+
+def test_category_vocabulary_to_dict_when_fitted_then_json_safe_and_sorted():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    payload = category_vocabulary_to_dict(vocabulary)
+
+    # Assert
+    assert list(payload) == ["codes", "feature_name", "n_fit_rows", "n_observed", "reserved", "version"]
+    assert list(payload["codes"]) == ["goods", "services", "works"]
+    assert json.loads(json.dumps(payload)) == payload
+
+
+def test_category_vocabulary_from_dict_when_round_trip_then_identical():
+    # Arrange
+    vocabulary = _vocabulary()
+
+    # Act
+    restored = category_vocabulary_from_dict(json.loads(json.dumps(category_vocabulary_to_dict(vocabulary))))
+
+    # Assert
+    assert restored == vocabulary
+
+
+def test_category_vocabulary_from_dict_when_key_missing_then_schema_error():
+    # Arrange
+    payload = {"codes": {"goods": 3}, "feature_name": "category_code", "version": "v1"}
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="n_fit_rows"):
+        category_vocabulary_from_dict(payload)
+
+
+def test_category_vocabulary_from_dict_when_code_collides_with_reserved_then_schema_error():
+    # Arrange
+    payload = category_vocabulary_to_dict(_vocabulary())
+    payload["codes"] = {"goods": RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN]}
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="зарезервован"):
+        category_vocabulary_from_dict(payload)
+
+
+def test_category_vocabulary_from_dict_when_reserved_layout_changed_then_schema_error():
+    # Arrange: словник, підібраний за іншою розкладкою станів, мовчки переплутав би причини пропуску
+    payload = category_vocabulary_to_dict(_vocabulary())
+    payload["reserved"] = {"unknown": 1, "not_enriched": 0, "absent": 2}
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="стан"):
+        category_vocabulary_from_dict(payload)
+
+
+def test_category_vocabulary_from_dict_when_codes_duplicated_then_schema_error():
+    # Arrange
+    payload = category_vocabulary_to_dict(_vocabulary())
+    payload["codes"] = {"goods": 3, "services": 3}
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="повторюються"):
+        category_vocabulary_from_dict(payload)
+
+
+def test_render_feature_registry_when_versioned_registry_then_version_column_and_rule():
+    # Arrange
+    registry = _SYNTHETIC_NEXT
+
+    # Act
+    text = render_feature_registry(registry)
+
+    # Assert
+    rule_four = next(line for line in text.splitlines() if line.startswith("- Правило 4"))
+    assert "| since |" in text
+    assert "eta_next" in rule_four
+    assert "alpha_plain" not in rule_four
 
 
 def test_render_feature_registry_when_registry_empty_then_header_without_rows():

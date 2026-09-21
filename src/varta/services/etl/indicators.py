@@ -5,7 +5,7 @@ import re
 import threading
 import time
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from math import ceil
 from pathlib import Path
@@ -20,13 +20,22 @@ from pydantic import SecretStr
 
 from varta.core.exceptions import IngestError, SchemaError
 from varta.domain.features import (
+    DEFAULT_FEATURE_SET_VERSION,
     FEATURES,
+    RESERVED_CATEGORY_CODES,
+    CategoryState,
+    CategoryVocabulary,
     FeatureDtype,
+    FeatureGroup,
+    FeatureSetVersion,
     FeatureSource,
     LabelProvenance,
     RobustScalerParams,
     apply_robust_scaler,
+    category_vocabulary_from_dict,
+    category_vocabulary_to_dict,
     feature_space,
+    fit_category_vocabulary,
     fit_robust_scaler,
     render_feature_registry,
     robust_scaler_from_dict,
@@ -36,6 +45,7 @@ from varta.domain.indicators.bunching import proximity
 from varta.domain.indicators.concentration import herfindahl
 from varta.domain.indicators.splitting import crosses_threshold as splitting_crosses
 from varta.domain.indicators.splitting import exclusions as splitting_exclusions
+from varta.domain.indicators.supplier_history import left_censor_window
 from varta.domain.indicators.temporal import TemporalRecord
 from varta.domain.indicators.temporal import features as temporal_features
 from varta.domain.thresholds import ThresholdResolver, ThresholdRow
@@ -78,32 +88,89 @@ _SILVER_COLUMNS: Final = (
     "threshold_ambiguous",
 )
 
-_DATING_SEGMENTS: Final[tuple[str, ...]] = ("A", "B", "C")
-
-# Колонки ind_tender - усі ознаки FEATURES, крім precomputed-агрегатів Kaggle.
-_EMITTED: Final[tuple[str, ...]] = tuple(
-    name for name, spec in FEATURES.items() if spec.source is not FeatureSource.PRECOMPUTED
+# Колонки silver, потрібні лише набору V2: без них збірка V1 працює на старіших silver-файлах.
+_V2_SILVER_COLUMNS: Final = (
+    "cpv2",
+    "cpv4",
+    "procurement_method_type",
+    "procuring_entity_kind",
+    "threshold_applied_kop",
+    "threshold_applicable",
+    "disclosure",
+    "enriched",
 )
+_SUPPLIER_HISTORY_SQL: Final = Path(__file__).resolve().parents[4] / "sql" / "supplier_history.sql"
+
+_DATING_SEGMENTS: Final[tuple[str, ...]] = ("A", "B", "C")
+_VERSIONS: Final[tuple[FeatureSetVersion, ...]] = tuple(FeatureSetVersion)
+_KOPIYKY_PER_UAH: Final = 100
+_UNKNOWN_CODE: Final = RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN]
+_NOT_ENRICHED_CODE: Final = RESERVED_CATEGORY_CODES[CategoryState.NOT_ENRICHED]
+_ABSENT_CODE: Final = RESERVED_CATEGORY_CODES[CategoryState.ABSENT]
+# Ознаки, чиє поле існує лише на збагаченому зрізі: на решті рядків вони відсутні структурно, а не як пропуск
+_STRUCTURAL_CATEGORICALS: Final[frozenset[str]] = frozenset({"entity_kind_code", "buyer_region_code"})
+
+
+def _released(version: FeatureSetVersion) -> frozenset[FeatureSetVersion]:
+    """Версії, випущені не пізніше за задану, у порядку випуску."""
+    return frozenset(_VERSIONS[: _VERSIONS.index(version) + 1])
+
+
+def _emitted(version: FeatureSetVersion) -> tuple[str, ...]:
+    """Колонки ind_tender версії: усі не-precomputed ознаки реєстру, що входять до версії (з deferred-колонками)."""
+    released = _released(version)
+    return tuple(
+        name
+        for name, spec in FEATURES.items()
+        if spec.source is not FeatureSource.PRECOMPUTED and spec.since in released
+    )
+
+
+def _scaled_features(version: FeatureSetVersion) -> tuple[str, ...]:
+    """Ознаки під робастний скейлер версії; категорійні й бінарні нормалізації не підлягають."""
+    released = _released(version)
+    return tuple(
+        name
+        for name, spec in FEATURES.items()
+        if spec.source is FeatureSource.COMPUTED
+        and spec.dtype in (FeatureDtype.CONTINUOUS, FeatureDtype.COUNT)
+        and not spec.deferred
+        and spec.since in released
+    )
+
+
+def _silver_columns(version: FeatureSetVersion) -> tuple[str, ...]:
+    """Колонки silver, які читає збірка версії."""
+    return _SILVER_COLUMNS if version is FeatureSetVersion.V1 else (*_SILVER_COLUMNS, *_V2_SILVER_COLUMNS)
+
+
+def versioned_artifact_path(path: Path, version: FeatureSetVersion) -> Path:
+    """Шлях артефакту версії набору: V1 лишається як є, пізніші версії дістають суфікс _<версія> перед розширенням."""
+    if version is FeatureSetVersion.V1:
+        return path
+    return path.with_name(f"{path.stem}_{version.value}{path.suffix}")
+
+
+# Колонки ind_tender за замовчуванням (V1) - усі ознаки FEATURES версії V1, крім precomputed-агрегатів Kaggle.
+_EMITTED: Final[tuple[str, ...]] = _emitted(FeatureSetVersion.V1)
 # Масштабується: computed + неперервна/лічильник + не відкладена. Збагачені ознаки (days_to_award,
 # supplier_age_days) теж входять - fit_robust_scaler фітується лише на train_input (навчальне вікно),
 # тож розрідженість не є витоком; охоплення n_observed фіксується окремо для кожної ознаки.
-_SCALED_FEATURES: Final[tuple[str, ...]] = tuple(
-    name
-    for name, spec in FEATURES.items()
-    if spec.source is FeatureSource.COMPUTED
-    and spec.dtype in (FeatureDtype.CONTINUOUS, FeatureDtype.COUNT)
-    and not spec.deferred
-)
+_SCALED_FEATURES: Final[tuple[str, ...]] = _scaled_features(FeatureSetVersion.V1)
 _STAGE_ERRORS: Final[tuple[type[Exception], ...]] = (pl.exceptions.PolarsError, duckdb.Error)
 
 
-def _parquet_schema() -> dict[str, pl.DataType | type[pl.DataType]]:
-    """Явна схема gold/indicators.parquet: бінарні - Int8 (0/1), лічильник - Int64, решта ознак - Float64."""
+def _parquet_schema(
+    version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+) -> dict[str, pl.DataType | type[pl.DataType]]:
+    """Явна схема gold/indicators.parquet: бінарні - Int8, категорійні - Int32, лічильник - Int64, решта - Float64."""
     schema: dict[str, pl.DataType | type[pl.DataType]] = {"tender_id": pl.String}
-    for name in _EMITTED:
+    for name in _emitted(version):
         spec = FEATURES[name]
         if spec.dtype is FeatureDtype.BINARY:
             schema[name] = pl.Int8
+        elif spec.dtype is FeatureDtype.CATEGORICAL:
+            schema[name] = pl.Int32
         elif spec.dtype is FeatureDtype.COUNT:
             schema[name] = pl.Int64
         else:
@@ -137,6 +204,8 @@ class IndicatorsReport:
     registry_path: str
     duration_s: float
     peak_memory_bytes: int
+    feature_set_version: str = DEFAULT_FEATURE_SET_VERSION.value
+    vocabulary_path: str | None = None
 
     def as_metrics(self) -> dict[str, Any]:
         """Метрики у форматі reports/metrics/indicators.json."""
@@ -162,6 +231,8 @@ class IndicatorsReport:
             "duration_s": self.duration_s,
             "peak_memory_bytes": self.peak_memory_bytes,
             "peak_memory_mb": self.peak_memory_bytes / 1024 / 1024,
+            "feature_set_version": self.feature_set_version,
+            "vocabulary_path": self.vocabulary_path,
         }
 
 
@@ -328,14 +399,33 @@ def build_ind_tender(
     concentration_window_days: int,
     scaler_version: str,
     pii_hash_pepper: SecretStr,
+    feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    supplier_history_sql: Path = _SUPPLIER_HISTORY_SQL,
 ) -> IndicatorsReport:
-    """silver -> вектор ознак ind_tender (gold/indicators.parquet) + models/scaler_<version>.json + реєстр ознак."""
+    """silver -> вектор ознак ind_tender + models/scaler_<version>.json + реєстр ознак; склад задає версія набору.
+
+    Версія V1 відтворює наявний склад колонок; пізніші версії пишуться в окремі файли
+    (versioned_artifact_path), тож випущений артефакт не перезаписується.
+    """
+    emitted = _emitted(feature_set_version)
+    scaled_features = _scaled_features(feature_set_version)
+    schema = _parquet_schema(feature_set_version)
+    is_v1 = feature_set_version is FeatureSetVersion.V1
+    if not is_v1:
+        suffix = f"_{feature_set_version.value}"
+        unversioned = [p.name for p in (out_path, scaler_path) if not p.stem.endswith(suffix)]
+        if unversioned:
+            raise IngestError(
+                f"Indicators: артефакти версії {feature_set_version.value} мають закінчуватися на {suffix} "
+                f"(versioned_artifact_path): {', '.join(unversioned)}"
+            )
     thresholds_csv = external_dir / "thresholds.csv"
     placeholders_csv = external_dir / "edrpou_placeholders.csv"
     inputs = {
         "silver": silver_path,
         "splitting_sql": splitting_sql,
         "concentration_sql": concentration_sql,
+        **({} if is_v1 else {"supplier_history_sql": supplier_history_sql}),
         "thresholds": thresholds_csv,
         "edrpou_placeholders": placeholders_csv,
     }
@@ -358,7 +448,7 @@ def build_ind_tender(
     started = time.perf_counter()
     sampler.start()
     try:
-        _check_silver_schema(silver_path)
+        _check_silver_schema(silver_path, feature_set_version)
         lazy_silver = pl.scan_parquet(silver_path)
         n_rows = int(lazy_silver.select(pl.len()).collect().item())
 
@@ -367,6 +457,33 @@ def build_ind_tender(
         # тут лише швидкий фільтр найчастішого випадку (інший обсяг даних під тією самою версією),
         # щоб не спалювати десятки хвилин на прогін, приречений впасти на останньому кроці запису.
         _check_scaler_version_early(scaler_path, lazy_silver, train_start, train_end)
+        # Словники категорій підбираються лише на навчальному вікні й перевіряються одразу: розбіжність із
+        # уже записаним файлом версії має зупинити прогін до важких обчислень
+        vocabularies: dict[str, CategoryVocabulary] = {}
+        vocabulary_path: Path | None = None
+        if not is_v1:
+            vocabularies = _fit_vocabularies(lazy_silver, train_start, train_end, scaler_version)
+            vocabulary_path = scaler_path.with_name(
+                f"category_vocabulary_{scaler_version}_{feature_set_version.value}.json"
+            )
+            _write_vocabularies(vocabulary_path, vocabularies)
+
+        # V2-кадри обчислюємо до важких splitting/concentration і відразу скидаємо на диск.
+        # Інакше вони додали б мільйони рядків до вже майже граничного піку пам'яті V1.
+        v2_stage: TemporaryDirectory[str] | None = None
+        v2_paths: list[Path] = []
+        if not is_v1:
+            v2_stage = TemporaryDirectory()
+            history_path = Path(v2_stage.name) / "supplier_history.parquet"
+            history_frame = _supplier_history_frame(silver_path, supplier_history_sql, resolver, supplier_filter)
+            history_frame.write_parquet(history_path, compression="zstd")
+            v2_paths.append(history_path)
+            del history_frame
+            context_path = Path(v2_stage.name) / "context.parquet"
+            context_frame = _context_frame(silver_path, vocabularies)
+            context_frame.write_parquet(context_path, compression="zstd")
+            v2_paths.append(context_path)
+            del context_frame
 
         # Драбини, режим розкриття й multi_lot_rows рахуються ліниво лише з потрібних колонок: повний
         # 17-колонковий silver вантажиться нижче (_read_silver) лише один раз, безпосередньо перед
@@ -414,7 +531,7 @@ def build_ind_tender(
 
         # Повний silver вантажиться востаннє - для temporal і join, коли важка одноразова робота
         # попередніх кроків уже завершена й звільнена.
-        silver = _read_silver(silver_path)
+        silver = _read_silver(silver_path, feature_set_version)
         temporal_df, out_of_span_rows, signed_rows = _temporal_features(silver, floors, blackout_months)
 
         # Три векторизовані left-join замість трьох Python dict на 12,9 млн ключів (split_map/conc_map/
@@ -430,7 +547,7 @@ def build_ind_tender(
         # Ознаки, спроєктовані в реєстрі, але ще не реалізовані (IND-1 категорійний варіант, local density) -
         # конвеєр емітує їх тотожно NULL, щоб контракт ind_tender лишався повним.
         joined = joined.with_columns(
-            [pl.lit(None, dtype=_parquet_schema()[name]).alias(name) for name in _EMITTED if FEATURES[name].deferred]
+            [pl.lit(None, dtype=schema[name]).alias(name) for name in emitted if FEATURES[name].deferred]
         )
 
         # Порогова ознака єдина лишається Python-циклом по рядках: резолвінг залежить від ladders/floors,
@@ -455,6 +572,18 @@ def build_ind_tender(
         )
         del distances, bands
 
+        if not is_v1:
+            # До широких V2 join прибираємо сирі silver-колонки: пороговий розрахунок їх уже
+            # використав, а скейлерові та кінцевому Parquet потрібні лише ознаки і дата відбору.
+            joined = joined.select("id", "regime_date", *_emitted(FeatureSetVersion.V1))
+            for stage_path in v2_paths:
+                v2_frame = pl.read_parquet(stage_path)
+                joined = joined.join(v2_frame, left_on="id", right_on="tender_id", how="left")
+                del v2_frame
+        if v2_stage is not None:
+            v2_stage.cleanup()
+        del v2_paths
+
         # regime_date відсутній у фінальній схемі ind_tender (лише tender_id + ознаки), тому навчальне
         # вікно фільтрується тут, поки joined ще має колонку, а не на вже звуженому frame нижче. Реальне
         # вікно (train_start=2022-10-19..train_end=2024-12-31) покриває ~80% усього масиву, а не малу
@@ -463,23 +592,23 @@ def build_ind_tender(
         # колонок ДО фільтра-матеріалізації; .iter_rows(named=True) стрімить по одному dict-у за раз і
         # викликається двічі (для fit і для post-медіан) - трохи дорожче по CPU, дешево по пам'яті.
         train_selection = joined.filter(pl.col("regime_date").is_between(train_start, train_end)).select(
-            _SCALED_FEATURES
+            scaled_features
         )
         train_input_height = train_selection.height
 
-        params = fit_robust_scaler(train_selection.iter_rows(named=True), _SCALED_FEATURES, version=scaler_version)
+        params = fit_robust_scaler(train_selection.iter_rows(named=True), scaled_features, version=scaler_version)
         post_medians = _post_scaling_medians(train_selection.iter_rows(named=True), params)
         del train_selection
         _write_scaler(scaler_path, params)
 
-        frame = joined.select(pl.col("id").alias("tender_id"), *_EMITTED)
+        frame = joined.select(pl.col("id").alias("tender_id"), *emitted)
         del joined
-        _write_parquet(frame, out_path)
+        _write_parquet(frame, out_path, feature_set_version)
         registry_path.parent.mkdir(parents=True, exist_ok=True)
         registry_path.write_text(render_feature_registry(), encoding="utf-8", newline="\n")
 
         null_counts = frame.null_count().row(0, named=True)
-        null_share = {name: (int(null_counts[name]) / n_rows if n_rows else 0.0) for name in _EMITTED}
+        null_share = {name: (int(null_counts[name]) / n_rows if n_rows else 0.0) for name in emitted}
         internal = set(feature_space(LabelProvenance.INTERNAL))
         duration_s = time.perf_counter() - started
         return IndicatorsReport(
@@ -497,11 +626,11 @@ def build_ind_tender(
                     "scale": params.scales[name],
                     "n_observed": params.n_observed[name],
                 }
-                for name in _SCALED_FEATURES
+                for name in scaled_features
             },
             scaler_n_fit_rows=params.n_fit_rows,
             post_scaling_train_medians=post_medians,
-            features_outside_internal_space=[name for name in _EMITTED if name not in internal],
+            features_outside_internal_space=[name for name in emitted if name not in internal],
             dating_shift=dating_shift,
             dating_sensitivity=dating_sensitivity,
             out_path=str(out_path),
@@ -509,6 +638,8 @@ def build_ind_tender(
             registry_path=str(registry_path),
             duration_s=duration_s,
             peak_memory_bytes=sampler.peak,
+            feature_set_version=feature_set_version.value,
+            vocabulary_path=None if vocabulary_path is None else str(vocabulary_path),
         )
     except _STAGE_ERRORS as exc:
         raise SchemaError(f"Indicators: не вдалося побудувати ind_tender ({_brief(exc)})") from exc
@@ -516,21 +647,24 @@ def build_ind_tender(
         sampler.stop()
 
 
-def _check_silver_schema(path: Path) -> None:
+def _check_silver_schema(path: Path, version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION) -> None:
     """Наявність усіх колонок silver до будь-яких обчислень - brak колонки має спинити конвеєр одразу,
     а не після того, як splitting/concentration/dating_shift уже відпрацювали на неповній схемі."""
     try:
         present = set(pl.scan_parquet(path).collect_schema().names())
     except pl.exceptions.PolarsError as exc:
         raise SchemaError(f"{path.name}: не вдалося прочитати ({_brief(exc)})") from exc
-    absent = [name for name in _SILVER_COLUMNS if name not in present]
+    absent = [name for name in _silver_columns(version) if name not in present]
     if absent:
         raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(absent)}")
 
 
-def _read_silver(path: Path) -> pl.DataFrame:
-    """Читає потрібні колонки silver; брак колонки - SchemaError до будь-яких обчислень."""
-    _check_silver_schema(path)
+def _read_silver(path: Path, version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION) -> pl.DataFrame:
+    """Читає потрібні колонки silver; брак колонки - SchemaError до будь-яких обчислень.
+
+    Колонки V2 сюди не входять: вони читаються вузькими кадрами (контекст, історія), а не повним silver.
+    """
+    _check_silver_schema(path, version)
     return pl.scan_parquet(path).select(_SILVER_COLUMNS).collect()
 
 
@@ -1520,12 +1654,287 @@ def _write_scaler(path: Path, params: RobustScalerParams) -> None:
     path.write_text(payload, encoding="utf-8", newline="\n")
 
 
-def _write_parquet(frame: pl.DataFrame, out_path: Path) -> None:
-    """Атомарний запис gold/indicators.parquet: tmp -> replace, щоб повторний прогін не лишав недописаний файл."""
+def _write_parquet(
+    frame: pl.DataFrame, out_path: Path, version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION
+) -> None:
+    """Атомарний запис gold/indicators.parquet: tmp -> replace; версія набору ознак іде в метадані файлу."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = out_path.with_name(out_path.name + ".tmp")
-    frame.write_parquet(tmp_path, compression="zstd")
+    frame.write_parquet(tmp_path, compression="zstd", metadata={"varta_feature_set_version": version.value})
     tmp_path.replace(out_path)
+
+
+def _fit_vocabularies(
+    lazy_silver: pl.LazyFrame, train_start: date, train_end: date, version: str
+) -> dict[str, CategoryVocabulary]:
+    """Словники категорійних ознак V2, підібрані лише на рядках навчального вікна.
+
+    Різні значення й лічильники рахує Polars, а не Python-цикл по мільйонах рядків; самі коди призначає
+    fit_category_vocabulary, тож правило упорядкування залишається в одному місці. Кожен кадр тут - унікальні
+    значення однієї колонки (сотні), тобто агрегат, а не копія масиву.
+    """
+    train = lazy_silver.filter(pl.col("regime_date").is_between(train_start, train_end))
+    n_train = int(train.select(pl.len()).collect().item())
+    vocabularies: dict[str, CategoryVocabulary] = {}
+    for feature, source in _CATEGORY_SOURCES.items():
+        values = train.select(source().alias("v")).filter(_is_filled(pl.col("v")))
+        distinct = values.unique().collect().get_column("v").to_list()
+        observed = int(values.select(pl.len()).collect().item())
+        fitted = fit_category_vocabulary(distinct, feature_name=feature, version=version)
+        vocabularies[feature] = replace(fitted, n_fit_rows=n_train, n_observed=observed)
+    return vocabularies
+
+
+def _is_filled(column: pl.Expr) -> pl.Expr:
+    """Значення непорожнє: NULL і рядок із самих пробілів категорією не є."""
+    return column.is_not_null() & (column.str.strip_chars() != "")
+
+
+def _pad_code(column: str, width: int) -> pl.Expr:
+    """Код CPV як рядок, доповнений нулями зліва до заданої ширини; NULL лишається NULL."""
+    return pl.col(column).cast(pl.String).str.pad_start(width, "0")
+
+
+# Джерело кожної категорійної ознаки V2: вираз рядкового значення до кодування
+_CATEGORY_SOURCES: Final[dict[str, Any]] = {
+    "category_code": lambda: pl.col("category"),
+    "cpv2_code": lambda: _pad_code("cpv2", 2),
+    "cpv4_code": lambda: _pad_code("cpv4", 4),
+    "method_code": lambda: pl.col("procurement_method_type"),
+    "entity_kind_code": lambda: pl.col("procuring_entity_kind"),
+    "disclosure_code": lambda: pl.col("disclosure"),
+    "month": lambda: pl.col("regime_date").dt.strftime("%m"),
+    "buyer_region_code": lambda: pl.col("procuring_entity_region"),
+}
+
+
+def _encode_category(feature: str, vocabulary: CategoryVocabulary) -> pl.Expr:
+    """Код категорії: зі словника; невідоме -> UNKNOWN, порожнє -> ABSENT, структурно відсутнє -> NOT_ENRICHED."""
+    value = _CATEGORY_SOURCES[feature]()
+    if vocabulary.codes:
+        mapped = value.replace_strict(
+            list(vocabulary.codes), list(vocabulary.codes.values()), default=_UNKNOWN_CODE, return_dtype=pl.Int32
+        )
+    else:
+        mapped = pl.lit(_UNKNOWN_CODE, dtype=pl.Int32)
+    expr = pl.when(_is_filled(value)).then(mapped).otherwise(pl.lit(_ABSENT_CODE, dtype=pl.Int32))
+    if feature in _STRUCTURAL_CATEGORICALS:
+        expr = (
+            pl.when(pl.col("enriched").fill_null(value=False))
+            .then(expr)
+            .otherwise(pl.lit(_NOT_ENRICHED_CODE, dtype=pl.Int32))
+        )
+    return expr.alias(feature)
+
+
+def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> pl.DataFrame:
+    """Ознаки контексту V2 (tender_id + 11 колонок): сума, відношення до порога, категорійні коди, маркер збагачення.
+
+    Суми - лише гривня (курсу на дату процедури в даних немає). Відношення до порога NULL для сум кількох
+    лотів (той самий виняток, що й у порогових ознак), для невизначеного вікна типу замовника й незастосовного
+    порога; log_amount лишається для multi-lot і ambiguous - сума процедури від порога не залежить.
+    Від'ємна сума дає NULL, а не помилку: прогін на повному масиві не має падати на одному брудному рядку.
+    """
+    value = pl.col("tender_value_kop")
+    uah_value = (pl.col("currency") == _UAH) & value.is_not_null() & (value >= 0)
+    multi_lot = ((pl.col("value_source") == _LOT_VALUE_SOURCE) & (pl.col("n_lots") > 1)).fill_null(value=False)
+    threshold = pl.col("threshold_applied_kop")
+    ratio_ok = (
+        uah_value
+        & pl.col("threshold_applicable").fill_null(value=False)
+        & ~pl.col("threshold_ambiguous").fill_null(value=False)
+        & ~multi_lot
+        & ~(pl.col("disclosure") == _DEFERRED).fill_null(value=False)
+        & (threshold > 0).fill_null(value=False)
+    )
+    columns = (
+        "id",
+        "regime_date",
+        "currency",
+        "tender_value_kop",
+        "value_source",
+        "n_lots",
+        "threshold_ambiguous",
+        "threshold_applied_kop",
+        "threshold_applicable",
+        "enriched",
+        "category",
+        "cpv2",
+        "cpv4",
+        "procurement_method_type",
+        "procuring_entity_kind",
+        "procuring_entity_region",
+        "disclosure",
+    )
+    return (
+        pl.scan_parquet(silver_path)
+        .select(columns)
+        .select(
+            pl.col("id").alias("tender_id"),
+            pl.when(uah_value)
+            .then((value.cast(pl.Float64) / _KOPIYKY_PER_UAH).log1p())
+            .otherwise(pl.lit(None, dtype=pl.Float64))
+            .alias("log_amount"),
+            pl.when(ratio_ok)
+            .then(value.cast(pl.Float64) / threshold.cast(pl.Float64))
+            .otherwise(pl.lit(None, dtype=pl.Float64))
+            .alias("amount_to_threshold_ratio"),
+            *(_encode_category(feature, vocabularies[feature]) for feature in _CATEGORY_SOURCES),
+            (~pl.col("enriched").fill_null(value=False)).cast(pl.Int8).alias("context_not_enriched"),
+        )
+        .collect()
+    )
+
+
+def _supplier_history_frame(
+    silver_path: Path, sql_path: Path, resolver: ThresholdResolver, supplier_filter: str
+) -> pl.DataFrame:
+    """Спостережена історія постачальника (tender_id + 4 колонки) віконними функціями DuckDB по всьому silver.
+
+    Історія береться з усього silver, а не з сегмента A чи збагаченого зрізу: вужчий набір вкорочував би
+    видиму історію. Заглушкові коди постачальника й рядки без дати в результат не входять, тож після
+    join мають NULL у всіх чотирьох колонках, а не хибний нуль історії. Збігається з
+    varta.domain.indicators.supplier_history.observed_history (перевіряється тестом на малій вибірці).
+    """
+    window_start, window_end = left_censor_window(resolver)
+    template = sql_path.read_text(encoding="utf-8")
+    with TemporaryDirectory() as tmp_dir:
+        stage_path = Path(tmp_dir) / "supplier_history.parquet"
+        sql = (
+            template.replace("__SILVER__", _as_literal(silver_path))
+            .replace("__STAGE__", _as_literal(stage_path))
+            .replace("__SUPPLIER_FILTER__", supplier_filter)
+            .replace("__CENSOR_START__", window_start.isoformat())
+            .replace("__CENSOR_END__", window_end.isoformat())
+        )
+        connection = _bounded_connection(tmp_dir, memory_limit=_SUPPLIER_HISTORY_MEMORY_LIMIT)
+        try:
+            connection.execute(sql)
+        finally:
+            connection.close()
+        return pl.read_parquet(stage_path).select(
+            pl.col("id").alias("tender_id"),
+            pl.col("observed_age_days").cast(pl.Float64).alias("supplier_observed_age_days"),
+            pl.col("support").cast(pl.Int64).alias("supplier_history_support"),
+            pl.col("left_censored").cast(pl.Int8).alias("supplier_left_censored"),
+            pl.col("no_previous_history").cast(pl.Int8).alias("supplier_no_previous_history"),
+        )
+
+
+def _write_vocabularies(path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> None:
+    """Словники категорій поруч зі скейлером; той самий вміст - файл не переписуємо, інший - IngestError."""
+    payload = json.dumps(
+        {name: category_vocabulary_to_dict(vocabulary) for name, vocabulary in sorted(vocabularies.items())},
+        ensure_ascii=False,
+        indent=2,
+    )
+    if path.exists():
+        if path.read_text(encoding="utf-8") == payload:
+            return
+        raise IngestError(f"Indicators: {path.name} уже існує з іншими словниками - підніми SCALER_VERSION")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(payload, encoding="utf-8", newline="\n")
+
+
+def read_vocabularies(path: Path) -> dict[str, CategoryVocabulary]:
+    """Читає словники категорій, збережені збіркою V2."""
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return {name: category_vocabulary_from_dict(data) for name, data in raw.items()}
+
+
+# Частка кожного стану пропуску в колонці ознаки: категорійні - за зарезервованими кодами
+_STATE_SHARES: Final[tuple[tuple[str, CategoryState], ...]] = (
+    ("unknown_share", CategoryState.UNKNOWN),
+    ("not_enriched_share", CategoryState.NOT_ENRICHED),
+    ("absent_share", CategoryState.ABSENT),
+)
+
+
+def _coverage_exprs(names: Sequence[str]) -> list[pl.Expr]:
+    """Вирази часток по кожній новій ознаці; аліас <ознака>|<показник>, бо група й агрегат мають плоский вигляд."""
+    exprs: list[pl.Expr] = []
+    for name in names:
+        spec = FEATURES[name]
+        column = pl.col(name)
+        exprs.append(column.is_null().mean().alias(f"{name}|null_share"))
+        if spec.dtype is FeatureDtype.CATEGORICAL:
+            exprs.extend(
+                (column == RESERVED_CATEGORY_CODES[state]).mean().alias(f"{name}|{stat}")
+                for stat, state in _STATE_SHARES
+            )
+        if spec.group is FeatureGroup.SUPPLIER_HISTORY:
+            exprs.append(
+                (pl.col("supplier_no_previous_history") == 1).mean().alias(f"{name}|no_previous_history_share")
+            )
+            exprs.append((pl.col("supplier_left_censored") == 1).mean().alias(f"{name}|left_censored_share"))
+    return exprs
+
+
+def _nest_shares(row: Mapping[str, Any], names: Sequence[str]) -> dict[str, Any]:
+    """Плоский рядок агрегату -> {ознака: {показник: частка}} з лічильником рядків."""
+    features: dict[str, dict[str, float | None]] = {name: {} for name in names}
+    for key, value in row.items():
+        if "|" in key:
+            feature, stat = key.split("|", 1)
+            features[feature][stat] = None if value is None else float(value)
+    return {"n_rows": int(row["__n"]), "features": features}
+
+
+def _sliced_shares(frame: pl.LazyFrame, key: str, names: Sequence[str]) -> dict[str, dict[str, Any]]:
+    """Частки по значеннях ключа зрізу; NULL-ключ іде під назвою unknown."""
+    grouped = (
+        frame.group_by(key)
+        .agg(*_coverage_exprs(names), pl.len().alias("__n"))
+        .sort(key, nulls_last=True)
+        .collect(engine="streaming")
+    )
+    return {
+        "unknown" if row[key] is None else str(row[key]): _nest_shares(row, names)
+        for row in grouped.iter_rows(named=True)
+    }
+
+
+def build_feature_coverage(
+    indicators_path: Path, silver_path: Path, *, version: FeatureSetVersion, labeled_ids: Iterable[str] | None = None
+) -> dict[str, Any]:
+    """Покриття нових ознак версії: частки NULL і станів пропуску загалом та за роками, збагаченням, наявністю мітки.
+
+    Читає лише колонки нових ознак із готового ind_tender і три вузькі колонки silver (id, regime_date,
+    enriched): результат - агрегат зі сотень чисел, кадр у пам'яті - ~15 колонок цілих і дробових. Рік -
+    за regime_date (уже київський календар). labeled_ids - ідентифікатори процедур із наявною міткою;
+    без них зріз за міткою не будується (by_label = None), а не підміняється порожнім.
+    """
+    baseline = set(_emitted(FeatureSetVersion.V1))
+    names = tuple(name for name in _emitted(version) if name not in baseline and not FEATURES[name].deferred)
+    indicators = pl.scan_parquet(indicators_path).select("tender_id", *names)
+    silver = pl.scan_parquet(silver_path).select(
+        pl.col("id").alias("tender_id"),
+        pl.col("regime_date").dt.year().alias("year"),
+        pl.when(pl.col("enriched").fill_null(value=False))
+        .then(pl.lit("enriched"))
+        .otherwise(pl.lit("not_enriched"))
+        .alias("enrichment"),
+    )
+    frame = indicators.join(silver, on="tender_id", how="left")
+    labeled: set[str] | None = None if labeled_ids is None else set(labeled_ids)
+    if labeled is not None:
+        frame = frame.with_columns(
+            pl.when(pl.col("tender_id").is_in(list(labeled)))
+            .then(pl.lit("labeled"))
+            .otherwise(pl.lit("unlabeled"))
+            .alias("label_state")
+        )
+    overall = (
+        frame.select(*_coverage_exprs(names), pl.len().alias("__n")).collect(engine="streaming").row(0, named=True)
+    )
+    return {
+        "feature_set_version": version.value,
+        "features": list(names),
+        "overall": _nest_shares(overall, names),
+        "by_year": _sliced_shares(frame, "year", names),
+        "by_enrichment": _sliced_shares(frame, "enrichment", names),
+        "by_label": None if labeled is None else _sliced_shares(frame, "label_state", names),
+    }
 
 
 def _hash_code(code: str, pepper: str) -> str:
@@ -1539,9 +1948,10 @@ def _sql_quote(value: str) -> str:
 
 
 _DUCKDB_MEMORY_LIMIT: Final = "1GB"
+_SUPPLIER_HISTORY_MEMORY_LIMIT: Final = "4GB"
 
 
-def _bounded_connection(tmp_dir: str) -> duckdb.DuckDBPyConnection:
+def _bounded_connection(tmp_dir: str, *, memory_limit: str = _DUCKDB_MEMORY_LIMIT) -> duckdb.DuckDBPyConnection:
     """З'єднання DuckDB з явним лімітом пам'яті й каталогом скиду на диск для self-join'ів по silver.
 
     Дефолтне `duckdb.connect()` бере ~80% ОЗУ як memory_limit і на self-join `indicators_concentration.sql`
@@ -1559,7 +1969,7 @@ def _bounded_connection(tmp_dir: str) -> duckdb.DuckDBPyConnection:
     _concentration_sweep) і лишає реальний запас над тим, що вже живе в процесі.
     """
     connection = duckdb.connect()
-    connection.execute(f"SET memory_limit='{_DUCKDB_MEMORY_LIMIT}'")
+    connection.execute(f"SET memory_limit='{memory_limit}'")
     connection.execute(f"SET temp_directory='{_as_literal(Path(tmp_dir))}'")
     return connection
 
