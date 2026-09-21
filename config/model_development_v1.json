@@ -1,0 +1,227 @@
+{
+  "version": "v1",
+  "reference_candidate": "context_only",
+  "importance_candidate": "package_ab",
+  "practical_delta_auc": 0.02,
+  "excluded_cohorts": ["reused_2025"],
+  "logistic_c_grid": [0.01, 0.1, 1.0, 10.0],
+  "extra_pairs": [["package_ab", "package_a"]],
+  "candidates": [
+    {
+      "name": "random",
+      "family": "random",
+      "feature_scope": "none",
+      "variant": "native",
+      "monotone": "none",
+      "class_weight": "none",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Негативний контроль: бал не залежить від жодної ознаки."
+    },
+    {
+      "name": "threshold_only",
+      "family": "gbm",
+      "feature_scope": "threshold",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Базова лінія лише на пороговому блоці індикаторів."
+    },
+    {
+      "name": "context_only",
+      "family": "gbm",
+      "feature_scope": "context",
+      "variant": "native",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v2",
+      "note": "Опорний кандидат порівнянь: лише контекст процедури, без поведінкових індикаторів."
+    },
+    {
+      "name": "current12",
+      "family": "gbm",
+      "feature_scope": "v1",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Наявний GBM протоколу на дванадцяти ознаках першої версії набору."
+    },
+    {
+      "name": "package_a",
+      "family": "gbm",
+      "feature_scope": "v2",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v2",
+      "note": "Пакет A: контекст закупівлі та спостережена історія постачальника поверх набору V1."
+    },
+    {
+      "name": "package_ab",
+      "family": "gbm",
+      "feature_scope": "v3",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Пакети A і B: додано історію пари замовник-постачальник; вага класу balanced."
+    },
+    {
+      "name": "drop_dead_date",
+      "family": "gbm",
+      "feature_scope": "v3_without_dead_date",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Те саме без ознак, датованих обірваним contract_date_signed."
+    },
+    {
+      "name": "no_concentration",
+      "family": "gbm",
+      "feature_scope": "v3_without_concentration",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Те саме без концентраційного блоку HHI і часток найбільшого постачальника."
+    },
+    {
+      "name": "drop_context_not_enriched",
+      "family": "gbm",
+      "feature_scope": "v3_without_context_not_enriched",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Фіксована абляція прапорця збагачення: відрізняє сигнал процедури від артефакту збору."
+    },
+    {
+      "name": "missingness_only",
+      "family": "gbm_missingness",
+      "feature_scope": "v3_without_context_not_enriched",
+      "variant": "native",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Модель лише на матриці заповненості: міряє сигнал структури пропусків, а не значень."
+    },
+    {
+      "name": "weighted_index_native",
+      "family": "weighted_index",
+      "feature_scope": "v1",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "none",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Експертний індекс у власній конфігурації: ознаки V1 і ваги довідника."
+    },
+    {
+      "name": "weighted_index_common",
+      "family": "weighted_index",
+      "feature_scope": "v3",
+      "variant": "common",
+      "monotone": "reference",
+      "class_weight": "none",
+      "categorical": false,
+      "requires_version": "v3",
+      "note": "Той самий індекс на спільному наборі; для ознак поза довідником ваги немає, вага нульова."
+    },
+    {
+      "name": "isolation_forest_native",
+      "family": "isolation_forest",
+      "feature_scope": "v1",
+      "variant": "native",
+      "monotone": "none",
+      "class_weight": "none",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Ліс ізоляції у власній конфігурації: ознаки V1."
+    },
+    {
+      "name": "isolation_forest_common",
+      "family": "isolation_forest",
+      "feature_scope": "v3",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "none",
+      "categorical": false,
+      "requires_version": "v3",
+      "note": "Той самий ліс на спільному наборі ознак."
+    },
+    {
+      "name": "learned_additive_index",
+      "family": "logistic",
+      "feature_scope": "v3",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v3",
+      "note": "Логістична регресія з L2: числові ознаки скейлюються, номінальні коди one-hot кодуються за train-словником, додаються прапорці пропуску; C і preprocessing підбираються лише в inner-forward."
+    },
+    {
+      "name": "gbm_unconstrained",
+      "family": "gbm",
+      "feature_scope": "v3",
+      "variant": "native",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Той самий набір без жодного обмеження монотонності."
+    },
+    {
+      "name": "gbm_selected_monotone",
+      "family": "gbm",
+      "feature_scope": "v3",
+      "variant": "native",
+      "monotone": "selected",
+      "class_weight": "balanced",
+      "categorical": true,
+      "monotone_features": [
+        "distance_to_salient_threshold",
+        "in_salient_band_1pct",
+        "series_length",
+        "series_sum_crosses_threshold"
+      ],
+      "requires_version": "v3",
+      "note": "Обмеження лише на пороговий і дробильний блоки: їхній напрям заданий визначенням індикатора, тоді як напрям концентрації, сезонності й контрагента для будь-якого порушення ДАСУ не доведений."
+    },
+    {
+      "name": "gbm_class_weight_none",
+      "family": "gbm",
+      "feature_scope": "v3",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "none",
+      "categorical": true,
+      "requires_version": "v3",
+      "note": "Той самий набір без зважування класів; пара до package_ab, який зважує вибірку balanced."
+    },
+    {
+      "name": "category_threshold_package_c",
+      "family": "gbm",
+      "feature_scope": "v3",
+      "variant": "native",
+      "monotone": "reference",
+      "class_weight": "balanced",
+      "categorical": true,
+      "requires_version": "v3",
+      "implemented": false,
+      "note": "Пакет C: категорійні пороги, смуги й локальна густина позначені deferred у реєстрі ознак і конвеєром емітуються тотожно NULL."
+    }
+  ]
+}

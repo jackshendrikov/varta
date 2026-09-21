@@ -30,7 +30,8 @@ from varta.domain.features import (
     fit_robust_scaler,
     robust_scaler_from_dict,
 )
-from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, GBMScorer
+from varta.domain.scoring.categorical import fold_seen_category_codes, map_unseen_categories_to_unknown
+from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, ClassWeight, GBMScorer, balanced_scale_pos_weight
 from varta.domain.scoring.isolation import IsolationForestScorer
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.domain.segments import Segment
@@ -214,6 +215,24 @@ def _validate_fold(frame: pl.DataFrame, fold: FoldSpec, *, label_column: str) ->
     _require_both_classes(evaluation, fold, label_column=label_column, part="вікно оцінювання")
 
 
+def _checked_folds(
+    population: pl.DataFrame, labels: pl.DataFrame, folds: tuple[FoldSpec, ...], *, label_column: str
+) -> tuple[FoldSpec, ...]:
+    """Перевіряє придатність кожного переданого фолду на цих даних і повертає їх без змін."""
+    missing = [name for name in _MANIFEST_POPULATION_COLUMNS if name not in population.columns] + [
+        name for name in ("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN) if name not in labels.columns
+    ]
+    if missing:
+        raise SchemaError(f"scoring manifest: бракує колонок {', '.join(missing)}")
+
+    joined = population.select(_MANIFEST_POPULATION_COLUMNS).join(
+        labels.select("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN), on="tender_id", how="left"
+    )
+    for fold in folds:
+        _validate_fold(joined, fold, label_column=label_column)
+    return folds
+
+
 def build_split_manifest(
     population: pl.DataFrame, labels: pl.DataFrame, *, label_column: str = "primary_label"
 ) -> tuple[FoldSpec, ...]:
@@ -225,19 +244,21 @@ def build_split_manifest(
     видавало б відсутність даних за результат моделі. Функція детермінована: той самий вхід дає
     рівні за значенням FoldSpec, тому маніфест придатний для fingerprint конфігурації.
     """
-    missing = [name for name in _MANIFEST_POPULATION_COLUMNS if name not in population.columns] + [
-        name for name in ("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN) if name not in labels.columns
-    ]
-    if missing:
-        raise SchemaError(f"scoring manifest: бракує колонок {', '.join(missing)}")
+    return _checked_folds(population, labels, _planned_folds(), label_column=label_column)
 
-    joined = population.select(_MANIFEST_POPULATION_COLUMNS).join(
-        labels.select("tender_id", label_column, _LABEL_AVAILABILITY_COLUMN), on="tender_id", how="left"
-    )
-    folds = _planned_folds()
-    for fold in folds:
-        _validate_fold(joined, fold, label_column=label_column)
-    return folds
+
+def development_folds(
+    population: pl.DataFrame, labels: pl.DataFrame, *, label_column: str = "primary_label"
+) -> tuple[FoldSpec, ...]:
+    """Ті самі межі, але лише фолди зі статусом development: на них ухвалюються рішення про модель.
+
+    Повторно використаний тест 2025 року сюди не входить і на цих даних не перевіряється - жоден
+    вибір ознак, конфігурації чи порога на ньому не робиться (§14.3), тому його придатність не має
+    зупиняти порівняння кандидатів. Оцінка на ньому лишається окремим прогоном протоколу
+    з уже обраною моделлю.
+    """
+    folds = tuple(fold for fold in _planned_folds() if fold.cohort_status == "development")
+    return _checked_folds(population, labels, folds, label_column=label_column)
 
 
 def _parse_grid_value(token: str, param: str, file_name: str) -> float | int:
@@ -641,19 +662,6 @@ def _monotone_constraints(feature_names: Sequence[str], signed_weights: Mapping[
     return tuple(int(np.sign(signed_weights.get(name, 0.0))) for name in feature_names)
 
 
-def _scale_pos_weight(y: npt.NDArray[np.int8]) -> float:
-    """Відношення негативних до позитивних міток; на однокласовій вибірці - нейтральна 1.0.
-
-    Дисбаланс зовнішньої мітки (SCR-1: 81 % позитивного класу в тестовій вибірці) інакше зміщує
-    бустинг у бік більшості. Однокласову вибірку зупиняє fit моделі, тут вона лише не ділиться на нуль.
-    """
-    n_positive = int(np.count_nonzero(y == 1))
-    n_negative = int(len(y) - n_positive)
-    if n_positive == 0 or n_negative == 0:
-        return 1.0
-    return n_negative / n_positive
-
-
 def _forward_block_splits(
     dates: Sequence[date], *, n_splits: int
 ) -> list[tuple[npt.NDArray[np.intp], npt.NDArray[np.intp]]]:
@@ -689,6 +697,25 @@ def _forward_block_splits(
     return splits
 
 
+def _fold_local_categories(
+    X_train: npt.NDArray[np.float64],  # noqa: N803 - X: усталена назва матриці ознак
+    X_other: npt.NDArray[np.float64],  # noqa: N803 - X: усталена назва матриці ознак
+    *,
+    feature_names: Sequence[str],
+    categorical_features: Sequence[str],
+) -> npt.NDArray[np.float64]:
+    """Копія другої матриці, у якій коди, не бачені в train цього фолду, зведені до UNKNOWN.
+
+    Словник категорій підібраний на всьому development-вікні, тому код, уперше вжитий пізніше за
+    навчальне вікно фолду, приніс би в його оцінювання майбутнє. Без категорійних колонок матриця
+    повертається без копіювання - жодної роботи тут немає.
+    """
+    if not categorical_features:
+        return X_other
+    seen = fold_seen_category_codes(X_train, feature_names=feature_names, categorical_features=categorical_features)
+    return map_unseen_categories_to_unknown(X_other, feature_names=feature_names, seen_codes=seen)
+
+
 def _skipped_search(
     reason: str,
     *,
@@ -699,13 +726,20 @@ def _skipped_search(
     duration_s: float,
     config_fingerprint: str | None = None,
     n_configurations: int = 0,
+    categorical_features: Sequence[str] = (),
+    class_weight: ClassWeight = ClassWeight.BALANCED,
+    collect_trials: bool = False,
 ) -> dict[str, Any]:
     """Запис звіту для випадку, коли підбір не дав результату; гіперпараметри при цьому все одно відомі.
 
     Пропуск підбору не означає невідомих гіперпараметрів: фінальний фіт усе одно робиться з
-    дефолтами GBMScorer, і звіт має називати їх, а не лишати порожній словник.
+    дефолтами GBMScorer, і звіт має називати їх, а не лишати порожній словник. Склад ключів той
+    самий, що й в успішного запису, інакше звіт довелося б читати двома різними способами.
     """
     return {
+        "categorical_features": list(categorical_features),
+        "class_weight": class_weight.value,
+        **({"trials": []} if collect_trials else {}),
         "skipped": True,
         "reason": reason,
         "grid_version": grid_version,
@@ -745,6 +779,9 @@ def _search_gbm_params(
     max_estimators: int = _SEARCH_MAX_ESTIMATORS,
     early_stopping_rounds: int = _EARLY_STOPPING_ROUNDS,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    categorical_features: Sequence[str] = (),
+    class_weight: ClassWeight = ClassWeight.BALANCED,
+    collect_trials: bool = False,
 ) -> dict[str, Any]:
     """Підбір гіперпараметрів на inner forward-фолдах **лише навчальної вибірки**; запис для звіту.
 
@@ -771,6 +808,12 @@ def _search_gbm_params(
     Отриманий best_in_time_cv_auc_roc - **in-time CV на навчальному вікні**. З out-of-time auc_roc
     тестового року він не порівнюється напряму: різні популяції, різні режими, а сусідні рядки
     віконних ознак лишаються по різні боки стиків блоків.
+
+    categorical_features називає номінальні колонки: коди, не бачені в навчальній частині фолду,
+    зводяться у його валідації до UNKNOWN, бо глобальний словник підібраний на всьому development і
+    сам по собі train-only для раннього фолду не є. class_weight=balanced відтворює вагу класу,
+    пораховану на навчальній частині кожного фолду; none лишає вибірку незваженою. collect_trials
+    додає в запис кожен оцінений кандидат - без цього у звіті лишався б тільки переможець.
     """
     if _N_ESTIMATORS_PARAM in grid.params:
         raise ScoringError(
@@ -788,6 +831,9 @@ def _search_gbm_params(
             n_splits=None,
             scoring=None,
             duration_s=0.0,
+            categorical_features=categorical_features,
+            class_weight=class_weight,
+            collect_trials=collect_trials,
         )
 
     started = time.perf_counter()
@@ -814,12 +860,17 @@ def _search_gbm_params(
             duration_s=time.perf_counter() - started,
             config_fingerprint=fingerprint,
             n_configurations=len(candidates),
+            categorical_features=categorical_features,
+            class_weight=class_weight,
+            collect_trials=collect_trials,
         )
 
     best_params: dict[str, Any] = {}
     best_score: float | None = None
     best_iterations: list[int] = []
     n_folds_scored = 0
+    trials: list[dict[str, Any]] = []
+    categorical = tuple(categorical_features)
     for candidate in candidates:
         fold_scores: list[float] = []
         fold_iterations: list[int] = []
@@ -837,26 +888,41 @@ def _search_gbm_params(
             # навчання дало б модель без другого стовпця ймовірності. Такий фолд випадає з усереднення.
             if len(np.unique(y_valid)) < 2 or len(np.unique(y_train)) < 2:
                 continue
+            X_train = X_sorted[train_index]  # noqa: N806 - X: усталена назва матриці ознак
+            X_valid = _fold_local_categories(  # noqa: N806 - X: усталена назва матриці ознак
+                X_train, X_sorted[valid_index], feature_names=feature_names, categorical_features=categorical
+            )
             scorer = GBMScorer(
                 feature_names,
                 random_state=random_state,
                 n_estimators=max_estimators,
-                scale_pos_weight=_scale_pos_weight(y_train),
+                scale_pos_weight=(balanced_scale_pos_weight(y_train) if class_weight is ClassWeight.BALANCED else None),
                 monotone_constraints=monotone_constraints,
+                categorical_features=categorical,
                 feature_set_version=feature_set_version,
                 **candidate,
             )
             scorer.fit(
-                X_sorted[train_index],
+                X_train,
                 y_train,
                 dates=[dates_sorted[i] for i in train_index],
-                eval_X=X_sorted[valid_index],
+                eval_X=X_valid,
                 eval_y=y_valid,
                 eval_dates=[dates_sorted[i] for i in valid_index],
                 early_stopping_rounds=early_stopping_rounds,
             )
-            fold_scores.append(float(roc_auc_score(y_valid, scorer.score(X_sorted[valid_index]))))
+            fold_scores.append(float(roc_auc_score(y_valid, scorer.score(X_valid))))
             fold_iterations.append(scorer.best_iteration_ or max_estimators)
+        if collect_trials:
+            trials.append(
+                {
+                    "params": dict(candidate),
+                    "mean_inner_forward_roc_auc": float(np.mean(fold_scores)) if fold_scores else None,
+                    "fold_roc_auc": list(fold_scores),
+                    "n_folds_scored": len(fold_scores),
+                    "best_iterations": list(fold_iterations),
+                }
+            )
         if not fold_scores:
             continue
         mean_auc = float(np.mean(fold_scores))
@@ -876,6 +942,9 @@ def _search_gbm_params(
             duration_s=time.perf_counter() - started,
             config_fingerprint=fingerprint,
             n_configurations=len(candidates),
+            categorical_features=categorical,
+            class_weight=class_weight,
+            collect_trials=collect_trials,
         )
 
     selected = dict(best_params)
@@ -898,11 +967,16 @@ def _search_gbm_params(
         "early_stopping_rounds": early_stopping_rounds,
         "n_estimators_cap": max_estimators,
         "selected": selected,
+        # Перелік колонок, поданих LightGBM як номінальні, іде у звіт прогону: без нього не видно,
+        # чи код словника ділився як множина, чи за числовим порогом
+        "categorical_features": list(categorical),
+        "class_weight": class_weight.value,
         # Назва фіксує, що це in-time CV навчального вікна, а не out-of-time результат тестового року
         "best_in_time_cv_auc_roc": best_score,
         # Ціна підбору (n_iter*n_folds фітів) окремо від fit_duration_s фінальної моделі: інакше
         # у звіті лишається лише час одного фіту, і вартість прогону в журналі занижена.
         "duration_s": time.perf_counter() - started,
+        **({"trials": trials} if collect_trials else {}),
     }
 
 
@@ -1130,7 +1204,7 @@ def compute_scoring(
     # у сітку пошуку не входить і застосовується в кожному кандидаті. Глобальна вага класу коректна
     # лише для фінального фіту на всьому train; усередині CV кожен фолд рахує свою (_search_gbm_params).
     monotone_constraints = _monotone_constraints(feature_names, signed_weights)
-    scale_pos_weight = _scale_pos_weight(train_gbm_labels)
+    scale_pos_weight = balanced_scale_pos_weight(train_gbm_labels)
     search = _search_gbm_params(
         train_gbm,
         train_gbm_labels,
@@ -1640,7 +1714,7 @@ def _evaluate_block(
         "gbm": GBMScorer(
             feature_names,
             random_state=random_state,
-            scale_pos_weight=_scale_pos_weight(y_train),
+            scale_pos_weight=balanced_scale_pos_weight(y_train),
             monotone_constraints=_monotone_constraints(feature_names, signed_weights),
             feature_set_version=feature_set_version,
             **gbm_params,

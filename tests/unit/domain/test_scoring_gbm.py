@@ -5,11 +5,17 @@ import numpy as np
 import pytest
 
 from varta.core.exceptions import ScoringError
-from varta.domain.features import FEATURES, LabelProvenance, feature_space
-from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, GBMScorer
+from varta.domain.features import FEATURES, FeatureSetVersion, LabelProvenance, feature_space
+from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, ClassWeight, GBMScorer, balanced_scale_pos_weight
 
 _EXTERNAL = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
 _NAMES = _EXTERNAL[:3]
+# Категорійні коди живуть у блоці контексту, тобто в другій версії простору ознак.
+_CAT_NAMES = ("distance_to_salient_threshold", "cpv2_code", "in_salient_band_1pct")
+_CODE_COLUMN = 1
+_N_CODES = 10
+_ROWS_PER_CODE = 100
+_CODE_ROWS = _N_CODES * _ROWS_PER_CODE
 
 # ADR-010: навчальне вікно починається 19.10.2022 - та сама дата, що захардкоджена в gbm.py
 # як _ADR_010_TRAIN_FLOOR (не параметр конструктора, рев'ю SCR-1: межу, яку можна передати
@@ -52,6 +58,56 @@ def _holdout(n_rows: int = _VAL_ROWS):
     x = np.random.default_rng(101).normal(size=(n_rows, len(_NAMES)))
     y = (x[:, 0] > 0.0).astype(np.int8)
     return x, y
+
+
+def _dictionary_codes(n_rows_per_code: int = _ROWS_PER_CODE):
+    """Десять кодів словника рівними групами; мітка - непарність коду, тобто підмножина без порядку.
+
+    Одним числовим порогом {1,3,5,7,9} не виділяється, тому результат одного пенька прямо показує,
+    чи дійшла колонка до LightGBM як категорійна.
+    """
+    codes = np.repeat(np.arange(_N_CODES, dtype=np.float64), n_rows_per_code)
+    x = np.zeros((codes.size, len(_CAT_NAMES)), dtype=np.float64)
+    x[:, _CODE_COLUMN] = codes
+    return x, (codes.astype(np.int64) % 2 == 1).astype(np.int8)
+
+
+def _one_positive_in_ten():
+    """Рівно 12 позитивних міток на 120 рядків: відношення класів 108/12 = 9,0 рахується руками."""
+    x = np.random.default_rng(23).normal(size=(_ROWS, len(_NAMES)))
+    y = np.zeros(_ROWS, dtype=np.int8)
+    y[np.argsort(x[:, 0])[-12:]] = 1
+    return x, y
+
+
+def _balanced_holdout(n_rows: int = _VAL_ROWS):
+    """Валідаційний зріз із рівним поділом класів - інша частка позитивних, ніж у навчальній вибірці."""
+    x = np.random.default_rng(101).normal(size=(n_rows, len(_NAMES)))
+    y = np.zeros(n_rows, dtype=np.int8)
+    y[np.argsort(x[:, 0])[n_rows // 2 :]] = 1
+    return x, y
+
+
+def _mixed_direction(per_cell: int = 40):
+    """Перша ознака монотонно підвищує мітку, друга діє U-подібно: мітка 1 на обох краях її сітки."""
+    cells = [(first, second) for first in (-1.0, 1.0) for second in (-2.0, -1.0, 0.0, 1.0, 2.0)]
+    x = np.repeat(np.array([[first, second, 0.0] for first, second in cells], dtype=np.float64), per_cell, axis=0)
+    return x, ((x[:, 0] > 0.0) | (np.abs(x[:, 1]) >= 2.0)).astype(np.int8)
+
+
+def _free_feature_grid():
+    """Сітка другої ознаки при зафіксованій першій - для ознаки з нульовим обмеженням."""
+    grid = np.zeros((5, len(_NAMES)), dtype=np.float64)
+    grid[:, 0] = -1.0
+    grid[:, 1] = [-2.0, -1.0, 0.0, 1.0, 2.0]
+    return grid
+
+
+def _constrained_feature_grid():
+    """Сітка першої ознаки при зафіксованій другій - для ознаки з обмеженням +1."""
+    grid = np.zeros((2, len(_NAMES)), dtype=np.float64)
+    grid[:, 0] = [-1.0, 1.0]
+    return grid
 
 
 def _conjunction(n_rows: int = 80):
@@ -628,3 +684,261 @@ def test_gbm_when_early_stopping_kwargs_omitted_then_fit_identical_to_explicit_n
     # Assert
     assert np.array_equal(implicit_scores, explicit_scores)
     assert implicit.best_iteration_ is None and explicit.best_iteration_ is None
+
+
+# ── категорійні ознаки, вага класу й часткова монотонність ──────────────────
+
+
+def test_gbm_when_column_declared_categorical_then_single_stump_separates_non_ordinal_subset():
+    # Arrange: мітка - непарний код; один числовий поріг таку підмножину виділити не може,
+    # а категорійний спліт групує коди довільно, тому одного пенька досить.
+    x, y = _dictionary_codes()
+    scorer = GBMScorer(
+        _CAT_NAMES,
+        random_state=42,
+        n_estimators=1,
+        num_leaves=2,
+        feature_set_version=FeatureSetVersion.V2,
+        categorical_features=("cpv2_code",),
+    )
+
+    # Act
+    scores = scorer.fit(x, y, dates=_dates(n_rows=_CODE_ROWS)).score(x)
+
+    # Assert
+    assert float(scores[y == 1].min()) > float(scores[y == 0].max())
+
+
+def test_gbm_when_column_left_ordinal_then_single_stump_does_not_separate_non_ordinal_subset():
+    # Arrange: негативний контроль до попереднього тесту - відрізняється лише оголошенням колонки
+    x, y = _dictionary_codes()
+    scorer = GBMScorer(
+        _CAT_NAMES, random_state=42, n_estimators=1, num_leaves=2, feature_set_version=FeatureSetVersion.V2
+    )
+
+    # Act
+    scores = scorer.fit(x, y, dates=_dates(n_rows=_CODE_ROWS)).score(x)
+
+    # Assert
+    assert float(scores[y == 1].min()) <= float(scores[y == 0].max())
+
+
+def test_gbm_when_declared_categorical_then_names_readable_for_run_manifest():
+    # Arrange: перелік категорійних колонок іде у звіт прогону, інакше метрики невідтворювані
+    names = _CAT_NAMES
+
+    # Act
+    scorer = GBMScorer(
+        names, random_state=42, feature_set_version=FeatureSetVersion.V2, categorical_features=("cpv2_code",)
+    )
+
+    # Assert
+    assert scorer.categorical_features == ("cpv2_code",)
+
+
+def test_gbm_when_categorical_feature_absent_from_feature_names_then_scoring_error():
+    # Arrange: ознака є в реєстрі, але не в матриці цього прогону
+    names = _CAT_NAMES
+
+    # Act / Assert
+    with pytest.raises(ScoringError, match="month"):
+        GBMScorer(names, random_state=42, feature_set_version=FeatureSetVersion.V2, categorical_features=("month",))
+
+
+def test_gbm_when_continuous_feature_declared_categorical_then_scoring_error():
+    # Arrange: неперервну величину LightGBM розбив би на категорії-значення, тобто на шум
+    names = _CAT_NAMES
+
+    # Act / Assert
+    with pytest.raises(ScoringError, match="distance_to_salient_threshold"):
+        GBMScorer(
+            names,
+            random_state=42,
+            feature_set_version=FeatureSetVersion.V2,
+            categorical_features=("distance_to_salient_threshold",),
+        )
+
+
+def test_gbm_when_categorical_feature_carries_monotone_constraint_then_scoring_error():
+    # Arrange: напрям для коду словника змісту не має; LightGBM падає на цьому вже під час fit
+    names = _CAT_NAMES
+
+    # Act / Assert
+    with pytest.raises(ScoringError, match="cpv2_code"):
+        GBMScorer(
+            names,
+            random_state=42,
+            feature_set_version=FeatureSetVersion.V2,
+            categorical_features=("cpv2_code",),
+            monotone_constraints=(0, 1, 0),
+        )
+
+
+def test_gbm_when_categorical_features_omitted_then_scores_match_explicit_empty_tuple():
+    # Arrange: без оголошених категорій модель має лишитися тією самою, що й до появи параметра
+    x, y = _separable()
+    implicit = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
+    explicit = GBMScorer(_NAMES, random_state=42, categorical_features=()).fit(x, y, dates=_dates())
+
+    # Act
+    implicit_scores, explicit_scores = implicit.score(x), explicit.score(x)
+
+    # Assert
+    assert np.array_equal(implicit_scores, explicit_scores)
+
+
+def test_gbm_early_stopping_when_column_declared_categorical_then_separation_preserved():
+    # Arrange: гілка з валідаційним набором має передавати той самий перелік категорійних колонок
+    x, y = _dictionary_codes()
+    val_x, val_y = _dictionary_codes(n_rows_per_code=10)
+    scorer = GBMScorer(
+        _CAT_NAMES,
+        random_state=42,
+        n_estimators=_ES_N_ESTIMATORS,
+        num_leaves=2,
+        feature_set_version=FeatureSetVersion.V2,
+        categorical_features=("cpv2_code",),
+    )
+
+    # Act
+    scores = scorer.fit(
+        x,
+        y,
+        dates=_dates(n_rows=_CODE_ROWS),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=_N_CODES * 10),
+        early_stopping_rounds=_ES_ROUNDS,
+    ).score(x)
+
+    # Assert
+    assert float(scores[y == 1].min()) > float(scores[y == 0].max())
+
+
+def test_balanced_scale_pos_weight_when_one_positive_in_ten_then_ratio_of_classes():
+    # Arrange: 12 позитивних на 120 рядків, отже 108/12
+    _, y = _one_positive_in_ten()
+
+    # Act
+    weight = balanced_scale_pos_weight(y)
+
+    # Assert
+    assert weight == 9.0
+
+
+def test_balanced_scale_pos_weight_when_all_labels_negative_then_neutral_one():
+    # Arrange: однокласову вибірку зупиняє fit моделі, тут вона лише не ділиться на нуль
+    y = np.zeros(_ROWS, dtype=np.int8)
+
+    # Act
+    weight = balanced_scale_pos_weight(y)
+
+    # Assert
+    assert weight == 1.0
+
+
+def test_balanced_scale_pos_weight_when_all_labels_positive_then_neutral_one():
+    # Arrange
+    y = np.ones(_ROWS, dtype=np.int8)
+
+    # Act
+    weight = balanced_scale_pos_weight(y)
+
+    # Assert
+    assert weight == 1.0
+
+
+def test_gbm_when_class_weight_balanced_then_scores_match_manually_computed_scale_pos_weight():
+    # Arrange: balanced - не окремий механізм, а той самий scale_pos_weight, порахований із y_train
+    x, y = _one_positive_in_ten()
+    balanced = GBMScorer(_NAMES, random_state=42, class_weight=ClassWeight.BALANCED).fit(x, y, dates=_dates())
+    manual = GBMScorer(_NAMES, random_state=42, scale_pos_weight=9.0).fit(x, y, dates=_dates())
+
+    # Act
+    balanced_scores, manual_scores = balanced.score(x), manual.score(x)
+
+    # Assert
+    assert np.array_equal(balanced_scores, manual_scores)
+
+
+def test_gbm_when_class_weight_omitted_then_scores_match_unweighted_fit():
+    # Arrange: дефолт режиму ваги не має змінювати попередні прогони
+    x, y = _one_positive_in_ten()
+    implicit = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
+    explicit = GBMScorer(_NAMES, random_state=42, class_weight=ClassWeight.NONE).fit(x, y, dates=_dates())
+
+    # Act
+    implicit_scores, explicit_scores = implicit.score(x), explicit.score(x)
+
+    # Assert
+    assert np.array_equal(implicit_scores, explicit_scores)
+    assert implicit.scale_pos_weight_ is None and explicit.scale_pos_weight_ is None
+
+
+def test_gbm_when_class_weight_balanced_then_effective_weight_readable_after_fit():
+    # Arrange: фактичну вагу звітує манифест прогону, тож після fit вона має бути читабельною
+    x, y = _one_positive_in_ten()
+    scorer = GBMScorer(_NAMES, random_state=42, class_weight=ClassWeight.BALANCED)
+
+    # Act
+    fitted = scorer.fit(x, y, dates=_dates())
+
+    # Assert
+    assert fitted.scale_pos_weight_ == 9.0
+
+
+def test_gbm_when_class_weight_balanced_then_positive_class_probability_grows():
+    # Arrange
+    x, y = _one_positive_in_ten()
+    plain = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
+    balanced = GBMScorer(_NAMES, random_state=42, class_weight=ClassWeight.BALANCED).fit(x, y, dates=_dates())
+
+    # Act
+    plain_scores, balanced_scores = plain.score(x), balanced.score(x)
+
+    # Assert
+    assert balanced_scores.mean() > plain_scores.mean()
+
+
+def test_gbm_when_class_weight_balanced_and_scale_pos_weight_given_then_scoring_error():
+    # Arrange: два джерела однієї величини - мовчазна розбіжність між звітованим і застосованим
+    names = _NAMES
+
+    # Act / Assert
+    with pytest.raises(ScoringError):
+        GBMScorer(names, random_state=42, class_weight=ClassWeight.BALANCED, scale_pos_weight=9.0)
+
+
+def test_gbm_when_class_weight_balanced_with_validation_then_weight_computed_from_train_labels_only():
+    # Arrange: валідаційний зріз поділений порівну, тож вага з нього дорівнювала б 1,0
+    x, y = _one_positive_in_ten()
+    val_x, val_y = _balanced_holdout()
+    scorer = GBMScorer(_NAMES, random_state=42, n_estimators=_ES_N_ESTIMATORS, class_weight=ClassWeight.BALANCED)
+
+    # Act
+    fitted = scorer.fit(
+        x,
+        y,
+        dates=_dates(),
+        eval_X=val_x,
+        eval_y=val_y,
+        eval_dates=_dates(n_rows=_VAL_ROWS),
+        early_stopping_rounds=_ES_ROUNDS,
+    )
+
+    # Assert
+    assert fitted.scale_pos_weight_ == 9.0
+
+
+def test_gbm_when_constraint_given_for_one_feature_then_remaining_feature_stays_unconstrained():
+    # Arrange: обмеження задано лише для першої ознаки, друга має U-подібний зв'язок із міткою
+    x, y = _mixed_direction()
+    scorer = GBMScorer(_NAMES, random_state=42, monotone_constraints=(1, 0, 0))
+
+    # Act
+    fitted = scorer.fit(x, y, dates=_dates(n_rows=x.shape[0]))
+    constrained_scores, free_scores = fitted.score(_constrained_feature_grid()), fitted.score(_free_feature_grid())
+
+    # Assert
+    assert np.all(np.diff(constrained_scores) >= 0.0)
+    assert bool((np.diff(free_scores) > 0.0).any()) and bool((np.diff(free_scores) < 0.0).any())

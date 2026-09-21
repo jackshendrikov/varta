@@ -17,6 +17,14 @@ from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
 from varta.domain.features import FEATURES, FeatureDtype, LabelProvenance, feature_space
+from varta.services.analysis.model_development import (
+    CandidateFamily,
+    CandidateResult,
+    DevelopmentBlock,
+    DevelopmentReport,
+    GoNoGo,
+    SkippedCandidate,
+)
 from varta.services.analysis.scoring import EvaluationBlock, FoldSpec, ModelEvaluation, ProtocolReport, UnifiedMetrics
 from varta.services.etl import accepted_snapshot
 
@@ -752,6 +760,165 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
     assert fingerprint["grid_version"]
     assert captured["monitoring_index_path"] == cli_home / "data" / "silver" / "audit_labels_v1.parquet"
     assert "dev_2024h1=0.8123" in result.output
+
+
+# ── model-development: абляція кандидатів ──────────────────────────
+# Логіка порівняння перевірена в tests/unit/analysis/test_model_development.py; тут - лише плюмбінг
+# CLI: резолв версійних шляхів, guard відсутніх файлів і запис чотирьох артефактів.
+
+
+def _fake_development_report() -> DevelopmentReport:
+    metrics = UnifiedMetrics(
+        n_labeled=8,
+        n_positive=3,
+        positive_rate=3 / 8,
+        auc_roc=0.7321,
+        auc_roc_ci={"low": 0.6, "high": 0.9, "n_bootstrap": 40},
+        average_precision=0.6,
+        precision_at_k={"4": 0.5},
+        lift_at_k={"4": 1.3333},
+    )
+    candidates = {
+        name: CandidateResult(
+            name=name,
+            family=CandidateFamily.GBM,
+            variant="native",
+            feature_names=("log_amount",),
+            categorical_features=(),
+            metrics=metrics,
+            buyer_cluster_auc_ci=None,
+            tuning={"selected": {"n_estimators": 5}, "trials": [{"params": {"num_leaves": 4}}]},
+        )
+        for name in ("context_only", "package_ab")
+    }
+    block = DevelopmentBlock(
+        block_id="dev_2024h1",
+        block_kind="chronological_fold",
+        cohort_status="development",
+        train_label_cutoff=datetime(2023, 12, 31, 21, 59, 59, 999999, tzinfo=UTC),
+        train_max_date=date(2023, 12, 20),
+        evaluation_min_date=date(2024, 1, 5),
+        n_train_labeled=20,
+        n_train_positive=9,
+        n_train_buyers=4,
+        n_evaluation_labeled=8,
+        n_evaluation_buyers=3,
+        n_labeled_intersection=8,
+        candidates=candidates,
+        paired_deltas=(),
+        group_importance=(),
+    )
+    fold = FoldSpec(
+        fold_id="dev_2024h1",
+        train_start=date(2022, 10, 19),
+        train_end=date(2023, 12, 31),
+        eval_start=date(2024, 1, 1),
+        eval_end=date(2024, 6, 30),
+        cohort_status="development",
+    )
+    return DevelopmentReport(
+        feature_set_version="v3",
+        feature_names=("log_amount",),
+        registry_version="v1",
+        registry_fingerprint="abc123",
+        reference_candidate="context_only",
+        practical_delta_auc=0.02,
+        evaluation_label_basis="retrospective_final",
+        excluded_cohorts=("reused_2025",),
+        manifest=(fold,),
+        blocks=(block,),
+        skipped=(SkippedCandidate(name="package_c", family=CandidateFamily.GBM, reason="ознаки не реалізовані"),),
+        go_no_go=GoNoGo(
+            decision="no_go",
+            reference="context_only",
+            practical_delta_auc=0.02,
+            blocks=("dev_2024h1",),
+            qualifying=(),
+            rule="ΔAUC ≥ 0,020",
+            note="робочий поріг",
+        ),
+        stability={
+            "package_ab": {
+                "auc_roc_by_block": {"dev_2024h1": 0.7321},
+                "auc_roc_buyer_disjoint": None,
+                "auc_roc_spread": 0.0,
+            }
+        },
+        predictions=pl.DataFrame(
+            {
+                "tender_id": ["t1"],
+                "block": ["dev_2024h1"],
+                "candidate": ["package_ab"],
+                "score": [0.5],
+                "label": pl.Series([1], dtype=pl.Int8),
+            }
+        ),
+        trials={"dev_2024h1": {"package_ab": {"trials": [{"params": {"num_leaves": 4}}]}}},
+        tuning_grid_version="v1",
+    )
+
+
+def test_model_development_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
+    silver_dir = cli_home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (silver_dir / "audit_labels_v1.parquet").touch()
+    (silver_dir / "tenders.parquet").touch()
+
+    result = CliRunner().invoke(app, ["etl", "model-development"])
+
+    assert result.exit_code == 1
+    assert "indicators_v3.parquet" in result.output
+
+
+def test_model_development_when_report_built_then_writes_four_versioned_artifacts(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gold_dir = cli_home / "data" / "gold"
+    silver_dir = cli_home / "data" / "silver"
+    gold_dir.mkdir(parents=True, exist_ok=True)
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (gold_dir / "indicators_v3.parquet").touch()
+    (silver_dir / "tenders.parquet").touch()
+    (silver_dir / "audit_labels_v1.parquet").touch()
+    captured: dict[str, Any] = {}
+
+    def fake_build(
+        indicators_path: Path,
+        silver_path: Path,
+        labels_path: Path,
+        weights_path: Path,
+        tuning_grid_path: Path,
+        registry_path: Path,
+        *,
+        random_state: int,
+        feature_set_version: Any,
+    ) -> DevelopmentReport:
+        captured.update(
+            indicators_path=indicators_path,
+            labels_path=labels_path,
+            registry_path=registry_path,
+            random_state=random_state,
+            feature_set_version=feature_set_version,
+        )
+        return _fake_development_report()
+
+    monkeypatch.setattr("varta.cli.etl.build_model_development_report", fake_build)
+
+    result = CliRunner().invoke(app, ["etl", "model-development", "--feature-set-version", "v3"])
+
+    assert result.exit_code == 0, result.output
+    tables_dir = cli_home / "reports" / "tables"
+    metrics = json.loads((cli_home / "reports" / "metrics" / "model_development_v3.json").read_text(encoding="utf-8"))
+    assert metrics["reference_candidate"] == "context_only"
+    assert metrics["go_no_go"]["decision"] == "no_go"
+    ablation = (tables_dir / "model_ablation_v3.md").read_text(encoding="utf-8")
+    assert "package_c" in ablation
+    trials = json.loads((tables_dir / "model_development_trials_v3.json").read_text(encoding="utf-8"))
+    assert trials["blocks"]["dev_2024h1"]["package_ab"]["trials"]
+    predictions = pl.read_parquet(tables_dir / "model_development_predictions_v3.parquet")
+    assert predictions.columns == ["tender_id", "block", "candidate", "score", "label"]
+    assert captured["indicators_path"] == gold_dir / "indicators_v3.parquet"
+    assert captured["registry_path"].name == "model_development_v1.json"
 
 
 def test_indicators_when_feature_set_v2_then_writes_versioned_artifacts_and_coverage_only(

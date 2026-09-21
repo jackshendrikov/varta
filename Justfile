@@ -137,6 +137,9 @@ score:
 evaluate-protocol:
     uv run varta etl evaluate-protocol
 
+model-development:
+    uv run varta etl model-development --feature-set-version v3
+
 gold:
     uv run varta etl gold --plan accepted
 

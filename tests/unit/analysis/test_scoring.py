@@ -12,13 +12,14 @@ from varta.core.exceptions import IngestError, SchemaError, ScoringError
 from varta.domain.features import (
     FEATURES,
     FeatureDtype,
+    FeatureSetVersion,
     LabelProvenance,
     RobustScalerParams,
     feature_space,
     fit_robust_scaler,
     robust_scaler_to_dict,
 )
-from varta.domain.scoring.gbm import _ADR_010_TRAIN_FLOOR, GBM_DEFAULT_PARAMS
+from varta.domain.scoring.gbm import _ADR_010_TRAIN_FLOOR, GBM_DEFAULT_PARAMS, ClassWeight, balanced_scale_pos_weight
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.services.analysis import scoring as scoring_module
 from varta.services.analysis.scoring import (
@@ -41,7 +42,6 @@ from varta.services.analysis.scoring import (
     _monotone_constraints,
     _noncompetitive_population,
     _precision_at_k,
-    _scale_pos_weight,
     _search_gbm_params,
     _select_protocol_gbm_params,
     _unified_metrics,
@@ -49,6 +49,7 @@ from varta.services.analysis.scoring import (
     build_evaluation_protocol_report,
     build_split_manifest,
     compute_scoring,
+    development_folds,
     load_scoring_weights,
     load_tuning_grid,
     paired_delta,
@@ -434,24 +435,6 @@ def test_monotone_constraints_when_feature_absent_from_weights_then_scoring_erro
 
     with pytest.raises(ScoringError):
         _monotone_constraints(names, {})
-
-
-def test_scale_pos_weight_when_negatives_outnumber_positives_then_ratio_returned() -> None:
-    # Arrange: 4 негативні на 2 позитивні -> 2.0
-    labels = np.array([1, 1, 0, 0, 0, 0], dtype=np.int8)
-
-    weight = _scale_pos_weight(labels)
-
-    assert weight == pytest.approx(2.0)
-
-
-def test_scale_pos_weight_when_class_is_single_then_neutral_one() -> None:
-    # Arrange: однокласова вибірка - вага класу невизначена, рішення лишається за fit моделі
-    labels = np.array([1, 1, 1], dtype=np.int8)
-
-    weight = _scale_pos_weight(labels)
-
-    assert weight == pytest.approx(1.0)
 
 
 # ── довірчий інтервал AUC і AUC-PR (SCR-1c) ──────────────────────────────────
@@ -1076,8 +1059,8 @@ def test_forward_block_splits_when_class_drifts_in_time_then_fold_weight_uses_on
 
     splits = _forward_block_splits(_ordered_dates(len(y)), n_splits=5)
 
-    fold_weights = [_scale_pos_weight(y[train_index]) for train_index, _ in splits]
-    assert _scale_pos_weight(y) == pytest.approx(0.6666666667)
+    fold_weights = [balanced_scale_pos_weight(y[train_index]) for train_index, _ in splits]
+    assert balanced_scale_pos_weight(y) == pytest.approx(0.6666666667)
     assert fold_weights == pytest.approx([1.0, 1.0, 1.0, 0.3333333333])
 
 
@@ -1262,7 +1245,7 @@ def test_search_gbm_params_when_class_balance_drifts_then_each_fold_uses_its_own
 
     _run_search(matrix, y, dates, _FLEXIBLE_GRID)
 
-    assert _scale_pos_weight(y) == pytest.approx(1.0)
+    assert balanced_scale_pos_weight(y) == pytest.approx(1.0)
     assert captured == pytest.approx([0.1111111111, 0.25, 0.5789473684])
 
 
@@ -3042,3 +3025,149 @@ def test_render_tuning_fingerprint_json_when_hyperparameters_change_then_fingerp
     assert baseline == repeated
     fingerprints = {json.loads(text)["config_fingerprint"] for text in (baseline, changed_values, changed_seed)}
     assert len(fingerprints) == 3
+
+
+# ── розширення підбору під порівняння кандидатів ───────────────────
+
+
+def test_development_folds_when_manifest_checked_then_reused_test_fold_excluded() -> None:
+    # Arrange: вибір кандидата робиться лише на development-вікні, тому 2025 рік у перелік не входить
+    population, labels = _manifest_frames()
+
+    folds = development_folds(population, labels)
+
+    assert [fold.fold_id for fold in folds] == ["dev_2024h1", "dev_2024h2"]
+    assert {fold.cohort_status for fold in folds} == {"development"}
+
+
+def test_development_folds_when_evaluation_window_has_one_class_then_scoring_error() -> None:
+    # Arrange: однокласове вікно оцінювання зупиняє прогін так само, як у замороженому маніфесті
+    population, labels = _manifest_frames(labels={"t21": 0, "t31": 0})
+
+    with pytest.raises(ScoringError, match="dev_2024h1"):
+        development_folds(population, labels)
+
+
+def test_development_folds_when_only_2025_is_broken_then_folds_still_returned() -> None:
+    # Arrange: повторно використаний тест у розвитку не бере участі, тому його придатність нічого
+    # не вирішує; build_split_manifest на тих самих даних зупинився б
+    population, labels = _manifest_frames(labels={"t61": 0, "t71": 0})
+
+    folds = development_folds(population, labels)
+
+    assert [fold.fold_id for fold in folds] == ["dev_2024h1", "dev_2024h2"]
+    with pytest.raises(ScoringError, match="reused_2025"):
+        build_split_manifest(population, labels)
+
+
+def test_search_gbm_params_when_trials_collected_then_every_configuration_recorded() -> None:
+    # Arrange: два кандидати сітки; журнал trial потрібен артефакту порівняння кандидатів, тому в записі мають
+    # бути обидва, а не лише переможець
+    matrix, y, dates = _drifting_search_fixture()
+
+    record = _search_gbm_params(
+        matrix,
+        y,
+        dates,
+        feature_names=_SEARCH_FEATURES,
+        random_state=42,
+        monotone_constraints=_SEARCH_CONSTRAINTS,
+        grid=_grid(_BASE_GRID | {"min_child_samples": (5, 1000)}),
+        n_splits=4,
+        n_iter=2,
+        max_estimators=_SEARCH_MAX_ESTIMATORS,
+        early_stopping_rounds=_SEARCH_ES_ROUNDS,
+        collect_trials=True,
+    )
+
+    trials = record["trials"]
+    assert len(trials) == 2
+    assert {trial["params"]["min_child_samples"] for trial in trials} == {5, 1000}
+    assert max(trial["mean_inner_forward_roc_auc"] for trial in trials) == record["best_in_time_cv_auc_roc"]
+    assert all(trial["n_folds_scored"] == 3 for trial in trials)
+
+
+def test_search_gbm_params_when_trials_not_requested_then_record_has_no_trials_key() -> None:
+    # Arrange: заморожений протокол пише той самий запис, що й раніше - зайвого ключа в ньому нема
+    matrix, y, dates = _drifting_search_fixture()
+
+    record = _run_search(matrix, y, dates, _FLEXIBLE_GRID)
+
+    assert "trials" not in record
+
+
+def test_search_gbm_params_when_class_weight_none_then_fold_weight_not_passed(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange: кандидат без зважування класів має отримати scale_pos_weight=None, а не вагу фолду
+    captured: list[float | None] = []
+    real_scorer = scoring_module.GBMScorer
+
+    def _spy(*args: Any, **kwargs: Any) -> Any:
+        captured.append(kwargs.get("scale_pos_weight"))
+        return real_scorer(*args, **kwargs)
+
+    monkeypatch.setattr(scoring_module, "GBMScorer", _spy)
+    matrix, y, dates = _drifting_search_fixture()
+
+    _search_gbm_params(
+        matrix,
+        y,
+        dates,
+        feature_names=_SEARCH_FEATURES,
+        random_state=42,
+        monotone_constraints=_SEARCH_CONSTRAINTS,
+        grid=_grid(_FLEXIBLE_GRID),
+        n_splits=4,
+        n_iter=1,
+        max_estimators=_SEARCH_MAX_ESTIMATORS,
+        early_stopping_rounds=_SEARCH_ES_ROUNDS,
+        class_weight=ClassWeight.NONE,
+    )
+
+    assert captured == [None, None, None]
+
+
+def test_search_gbm_params_when_validation_holds_code_absent_from_inner_train_then_mapped_to_unknown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: категорійна колонка, у якій кожен часовий блок має власний код (3,4,5,6,7). Глобальний
+    # словник підібраний на всьому development, тому без fold-local зведення валідація кожного
+    # inner-фолду отримала б код, якого на момент навчання цього фолду ще не існувало.
+    names = ("series_length", "cpv2_code")
+    rng = np.random.default_rng(11)
+    n = 200
+    y = np.array([i % 2 for i in range(n)], dtype=np.int8)
+    series = 2.0 + 6.0 * y + rng.normal(0.0, 1.0, n)
+    codes = np.array([3.0 + (i // 40) for i in range(n)], dtype=np.float64)
+    matrix = np.column_stack([series, codes])
+    dates = [date(2023, 1, 1) + timedelta(days=i) for i in range(n)]
+    seen: list[tuple[set[float], set[float]]] = []
+    real_scorer = scoring_module.GBMScorer
+
+    class _Spy(real_scorer):  # type: ignore[valid-type, misc] # spy лише фіксує подані матриці
+        def fit(self, X, y=None, **kwargs):  # noqa: ANN001, ANN003, ANN201, N803
+            seen.append((set(X[:, 1].tolist()), set(kwargs["eval_X"][:, 1].tolist())))
+            return super().fit(X, y, **kwargs)
+
+    monkeypatch.setattr(scoring_module, "GBMScorer", _Spy)
+
+    record = _search_gbm_params(
+        matrix,
+        y,
+        dates,
+        feature_names=names,
+        random_state=42,
+        monotone_constraints=(0, 0),
+        grid=_grid(_FLEXIBLE_GRID),
+        n_splits=5,
+        n_iter=1,
+        max_estimators=_SEARCH_MAX_ESTIMATORS,
+        early_stopping_rounds=_SEARCH_ES_ROUNDS,
+        feature_set_version=FeatureSetVersion.V2,
+        categorical_features=("cpv2_code",),
+    )
+
+    assert record["categorical_features"] == ["cpv2_code"]
+    assert len(seen) == 4
+    # Кожен фолд: у валідації лишаються тільки коди його власного train плюс UNKNOWN=0
+    assert all(validation <= train | {0.0} for train, validation in seen)
+    assert any(0.0 in validation for _, validation in seen)
