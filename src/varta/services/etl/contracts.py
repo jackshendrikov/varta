@@ -161,6 +161,7 @@ SILVER_CONTRACT: Final = LayerContract(
     name="silver",
     rules=(
         ColumnRule("id", nullable=False, dtype=pl.String),
+        ColumnRule("id", nullable=False, unique=True),
         ColumnRule("cpv5", dtype=pl.String, regex=_CPV5_RE),
         ColumnRule("cpv2", dtype=pl.String, regex=_CPV2_RE),
         ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),

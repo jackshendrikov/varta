@@ -1,4 +1,5 @@
 import json
+import tempfile
 from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
@@ -35,10 +36,13 @@ from varta.services.etl.contracts import (
 )
 from varta.services.etl.gold import GoldReport, build_gold
 from varta.services.etl.indicators import (
+    HistoryFeaturesReport,
     IndicatorsReport,
     build_feature_coverage,
     build_ind_tender,
+    build_pair_history,
     render_dating_sensitivity_markdown,
+    validate_pair_history_artifact,
     versioned_artifact_path,
 )
 from varta.services.etl.silver import SilverReport, build_silver
@@ -56,6 +60,7 @@ _SILVER_SQL: Final = _REPO_ROOT / "sql" / "silver_tenders.sql"
 _MART_TENDER_SQL: Final = _REPO_ROOT / "sql" / "mart_tender.sql"
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
 _CONCENTRATION_SQL: Final = _REPO_ROOT / "sql" / "indicators_concentration.sql"
+_PAIR_HISTORY_SQL: Final = _REPO_ROOT / "sql" / "pair_history.sql"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
 _CONFIG_DIR: Final = _REPO_ROOT / "config"
 # SCR-1c: дефолтний прогін іде на v2 (вага перерозподілена за виміряним покриттям ознак);
@@ -429,6 +434,7 @@ def _indicators(
     scaler_version: str,
     pii_hash_pepper: SecretStr,
     feature_set_version: FeatureSetVersion,
+    pair_history_path: Path | None = None,
 ) -> IndicatorsReport:
     """Крок конвеєра: silver -> вектор ознак ind_tender + робастний scaler навчального вікна."""
     return build_ind_tender(
@@ -445,6 +451,7 @@ def _indicators(
         scaler_version=scaler_version,
         pii_hash_pepper=pii_hash_pepper,
         feature_set_version=feature_set_version,
+        pair_history_path=pair_history_path,
     )
 
 
@@ -475,10 +482,19 @@ def indicators(
     # самих портфелів, і окрема команда означала б другий важкий прохід по silver заради тих самих чисел
     dating_metrics_path = settings.paths.reports_dir / "metrics" / "dating_sensitivity.json"
     dating_table_path = settings.paths.reports_dir / "tables" / "dating_sensitivity.md"
-
     if not silver_path.exists():
         typer.echo(f"Не знайдено Parquet silver: {silver_path}", err=True)
         raise typer.Exit(1)
+
+    pair_history_path: Path | None = None
+    if feature_set_version is FeatureSetVersion.V3:
+        pair_history_path = _gold_dir(settings) / "pair_history_v3.parquet"
+        history_metrics_path = settings.paths.reports_dir / "metrics" / "history_features.json"
+        try:
+            validate_pair_history_artifact(pair_history_path, history_metrics_path, silver_path)
+        except VartaError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
 
     try:
         report = _indicators(
@@ -495,6 +511,7 @@ def indicators(
             settings.pipeline.scaler_version,
             settings.pipeline.pii_hash_pepper,
             feature_set_version,
+            pair_history_path,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
@@ -524,6 +541,72 @@ def indicators(
         f"пікова пам'ять {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. Метрики у {metrics_path}; "
         f"діагностика датування ({report.dating_sensitivity.focal_rows} рядків фокуса) "
         f"у {dating_metrics_path} і {dating_table_path}"
+    )
+
+
+@pipeline_step("history_features")
+def _history_features(
+    silver_path: Path,
+    external_dir: Path,
+    sql_path: Path,
+    out_path: Path,
+    pii_hash_pepper: SecretStr,
+    focal_ids_path: Path | None,
+) -> HistoryFeaturesReport:
+    """Крок конвеєра: silver -> таблиця ознак історії пари (повна сукупність або labeled pilot)."""
+    return build_pair_history(
+        silver_path, external_dir, sql_path, out_path, pii_hash_pepper=pii_hash_pepper, focal_ids_path=focal_ids_path
+    )
+
+
+@app.command("history-features")
+def history_features(
+    ctx: typer.Context,
+    pilot: Annotated[
+        bool, typer.Option("--pilot", help="лише рядки з відомою primary-міткою; історія все одно з повного silver")
+    ] = False,
+) -> None:
+    """silver -> ознаки історії пари замовник-постачальник (gold/pair_history_v3.parquet) і history_features.json."""
+    settings: Settings = ctx.obj
+    silver_path = _layer_path(settings, "silver")
+    external_dir = settings.paths.data_dir / "external"
+    suffix = "_pilot" if pilot else ""
+    out_path = _gold_dir(settings) / f"pair_history_v3{suffix}.parquet"
+    metrics_path = settings.paths.reports_dir / "metrics" / f"history_features{suffix}.json"
+
+    if not silver_path.exists():
+        typer.echo(f"Не знайдено Parquet silver: {silver_path}", err=True)
+        raise typer.Exit(1)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        focal_ids_path: Path | None = None
+        if pilot:
+            labeled = _labeled_tender_ids(settings)
+            if labeled is None:
+                typer.echo("Не знайдено версійних міток audit_labels_v1: pilot не має списку id", err=True)
+                raise typer.Exit(1)
+            focal_ids_path = Path(tmp_dir) / "focal_ids.parquet"
+            pl.DataFrame({"tender_id": labeled}, schema={"tender_id": pl.String}).write_parquet(focal_ids_path)
+        try:
+            report = _history_features(
+                silver_path,
+                external_dir,
+                _PAIR_HISTORY_SQL,
+                out_path,
+                settings.pipeline.pii_hash_pepper,
+                focal_ids_path,
+            )
+        except VartaError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(1) from None
+
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    typer.echo(
+        f"HistoryFeatures ({report.scope}): {report.n_rows} рядків, deferred {report.deferred_share:.1%}, "
+        f"{report.duration_s:.0f} с, пік {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. "
+        f"Таблиця {out_path}, метрики {metrics_path}"
     )
 
 

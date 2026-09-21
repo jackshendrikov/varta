@@ -786,6 +786,22 @@ def test_indicators_when_feature_set_v2_then_writes_versioned_artifacts_and_cove
     assert coverage["by_label"] is None
 
 
+def test_indicators_when_feature_set_v3_without_full_history_then_stops_before_expensive_build(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", cli_home / "models")
+    _seed_indicators_inputs(cli_home)
+
+    # Act
+    result = CliRunner().invoke(app, ["etl", "indicators", "--feature-set-version", "v3"])
+
+    # Assert
+    assert result.exit_code == 1
+    assert "спочатку виконайте `varta etl history-features`" in result.output
+    assert not (cli_home / "data" / "gold" / "indicators_v3.parquet").exists()
+
+
 def test_labeled_tender_ids_when_unknown_label_then_excludes_it(cli_home: Path) -> None:
     labels_path = cli_home / "data" / "silver" / "audit_labels_v1.parquet"
     labels_path.parent.mkdir(parents=True, exist_ok=True)

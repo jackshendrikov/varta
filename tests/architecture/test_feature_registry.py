@@ -112,7 +112,7 @@ def test_every_declared_feature_set_version_resolves_to_a_space():
     sizes = {version: len(feature_space(LabelProvenance.EXTERNAL, version=version)) for version in versions}
 
     # Assert
-    assert sizes == {FeatureSetVersion.V1: 12, FeatureSetVersion.V2: 27}
+    assert sizes == {FeatureSetVersion.V1: 12, FeatureSetVersion.V2: 27, FeatureSetVersion.V3: 43}
 
 
 def test_categorical_features_belong_to_context_and_are_dictionary_coded():
@@ -168,3 +168,47 @@ def test_supplier_history_block_available_without_enrichment():
     # Ознака не стверджує вік юрособи: відлік іде від першої появи в каркасі, а не від реєстрації.
     assert "спостереженої появи" in FEATURES["supplier_observed_age_days"].description
     assert FEATURES["supplier_age_days"].group is FeatureGroup.COUNTERPARTY
+
+
+def test_pair_history_block_available_without_enrichment_and_released_in_third_version():
+    # Arrange
+    pair = {name for name, spec in FEATURES.items() if spec.group is FeatureGroup.PAIR_HISTORY}
+
+    # Act
+    tier0 = set(tier0_names())
+
+    # Assert
+    assert pair == {
+        "pair_prior_count_90d",
+        "pair_prior_value_kop_90d",
+        "supplier_share_in_buyer_90d",
+        "buyer_supplier_diversity_90d",
+        "supplier_buyer_diversity_90d",
+        "buyer_history_support_90d",
+        "pair_window_censored_90d",
+        "pair_prior_count_365d",
+        "pair_prior_value_kop_365d",
+        "supplier_share_in_buyer_365d",
+        "buyer_supplier_diversity_365d",
+        "supplier_buyer_diversity_365d",
+        "buyer_history_support_365d",
+        "pair_window_censored_365d",
+        "pair_first_time",
+        "pair_days_since_last",
+    }
+    assert pair <= tier0
+    assert all(FEATURES[name].since is FeatureSetVersion.V3 for name in pair)
+    assert not pair & set(label_source_names())
+
+
+def test_pair_history_money_features_are_integer_kopecks():
+    # Arrange
+    money = {name for name in FEATURES if name.startswith("pair_prior_value_kop_")}
+
+    # Act
+    dtypes = {FEATURES[name].dtype for name in money}
+
+    # Assert: ціла шкала в реєстрі фіксує, що сума пари не стає float ні в матриці, ні у вітрині
+    assert money == {"pair_prior_value_kop_90d", "pair_prior_value_kop_365d"}
+    assert dtypes == {FeatureDtype.COUNT}
+    assert all("копійк" in FEATURES[name].description for name in money)

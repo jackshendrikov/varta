@@ -100,6 +100,7 @@ _V2_SILVER_COLUMNS: Final = (
     "enriched",
 )
 _SUPPLIER_HISTORY_SQL: Final = Path(__file__).resolve().parents[4] / "sql" / "supplier_history.sql"
+_PAIR_HISTORY_SQL: Final = Path(__file__).resolve().parents[4] / "sql" / "pair_history.sql"
 
 _DATING_SEGMENTS: Final[tuple[str, ...]] = ("A", "B", "C")
 _VERSIONS: Final[tuple[FeatureSetVersion, ...]] = tuple(FeatureSetVersion)
@@ -401,6 +402,8 @@ def build_ind_tender(
     pii_hash_pepper: SecretStr,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
     supplier_history_sql: Path = _SUPPLIER_HISTORY_SQL,
+    pair_history_sql: Path = _PAIR_HISTORY_SQL,
+    pair_history_path: Path | None = None,
 ) -> IndicatorsReport:
     """silver -> вектор ознак ind_tender + models/scaler_<version>.json + реєстр ознак; склад задає версія набору.
 
@@ -411,6 +414,7 @@ def build_ind_tender(
     scaled_features = _scaled_features(feature_set_version)
     schema = _parquet_schema(feature_set_version)
     is_v1 = feature_set_version is FeatureSetVersion.V1
+    has_pair_history = FeatureSetVersion.V3 in _released(feature_set_version)
     if not is_v1:
         suffix = f"_{feature_set_version.value}"
         unversioned = [p.name for p in (out_path, scaler_path) if not p.stem.endswith(suffix)]
@@ -426,6 +430,13 @@ def build_ind_tender(
         "splitting_sql": splitting_sql,
         "concentration_sql": concentration_sql,
         **({} if is_v1 else {"supplier_history_sql": supplier_history_sql}),
+        **(
+            {"pair_history": pair_history_path}
+            if has_pair_history and pair_history_path is not None
+            else {"pair_history_sql": pair_history_sql}
+            if has_pair_history
+            else {}
+        ),
         "thresholds": thresholds_csv,
         "edrpou_placeholders": placeholders_csv,
     }
@@ -484,6 +495,14 @@ def build_ind_tender(
             context_frame.write_parquet(context_path, compression="zstd")
             v2_paths.append(context_path)
             del context_frame
+            if has_pair_history:
+                if pair_history_path is None:
+                    pair_path = Path(v2_stage.name) / "pair_history.parquet"
+                    _write_pair_history(silver_path, pair_history_sql, resolver, supplier_filter, pair_path)
+                else:
+                    pair_path = pair_history_path
+                    _check_pair_history_artifact(pair_path, expected_rows=n_rows)
+                v2_paths.append(pair_path)
 
         # Драбини, режим розкриття й multi_lot_rows рахуються ліниво лише з потрібних колонок: повний
         # 17-колонковий silver вантажиться нижче (_read_silver) лише один раз, безпосередньо перед
@@ -1821,6 +1840,311 @@ def _supplier_history_frame(
         )
 
 
+def _pair_history_names() -> tuple[str, ...]:
+    """Колонки пакета історії пари в порядку реєстру; SQL віддає їх під тими самими іменами."""
+    return tuple(name for name, spec in FEATURES.items() if spec.group is FeatureGroup.PAIR_HISTORY)
+
+
+def _write_pair_history(
+    silver_path: Path,
+    sql_path: Path,
+    resolver: ThresholdResolver,
+    supplier_filter: str,
+    out_path: Path,
+    focal_ids_path: Path | None = None,
+) -> None:
+    """Історія пари замовник-постачальник (tender_id + ознаки пакета): DuckDB над повним silver -> Parquet.
+
+    Історія завжди береться з повного silver; focal_ids_path (Parquet із колонкою tender_id) звужує лише перелік
+    рядків-фокусів. Рядки без дати, замовника, валідного постачальника й режиму deferred мають NULL у всіх ознаках.
+    Збігається з varta.domain.indicators.pair_history (перевіряється тестом на малій вибірці).
+    """
+    window_start, window_end = left_censor_window(resolver)
+    focal_filter = (
+        "TRUE"
+        if focal_ids_path is None
+        else f"id IN (SELECT tender_id FROM read_parquet('{_as_literal(focal_ids_path)}'))"
+    )
+    template = sql_path.read_text(encoding="utf-8")
+    schema = _parquet_schema(FeatureSetVersion.V3)
+    with TemporaryDirectory() as tmp_dir:
+        stage_path = Path(tmp_dir) / "pair_history.parquet"
+        sql = (
+            template.replace("__SILVER__", _as_literal(silver_path))
+            .replace("__STAGE__", _as_literal(stage_path))
+            .replace("__SUPPLIER_FILTER__", supplier_filter)
+            .replace("__FOCAL_FILTER__", focal_filter)
+            .replace("__FRAME_START__", _CONCENTRATION_FLOOR.isoformat())
+            .replace("__CENSOR_START__", window_start.isoformat())
+            .replace("__CENSOR_END__", window_end.isoformat())
+        )
+        connection = _bounded_connection(tmp_dir, memory_limit=_PAIR_HISTORY_MEMORY_LIMIT)
+        try:
+            connection.execute(sql)
+        finally:
+            connection.close()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_out = out_path.with_name(out_path.name + ".tmp")
+        pl.scan_parquet(stage_path).select(
+            pl.col("id").alias("tender_id"), *(pl.col(name).cast(schema[name]) for name in _pair_history_names())
+        ).sink_parquet(tmp_out, compression="zstd", metadata={"varta_feature_set_version": FeatureSetVersion.V3.value})
+        tmp_out.replace(out_path)
+
+
+@dataclass(slots=True, frozen=True)
+class HistoryFeaturesReport:
+    """Покриття й ресурси побудови ознак історії пари; пишеться в reports/metrics/history_features.json."""
+
+    scope: str
+    n_rows: int
+    null_share: dict[str, float]
+    deferred_rows: int
+    deferred_share: float
+    deferred_all_null_share: float | None
+    ineligible_non_deferred_rows: int
+    censored_share: dict[str, float | None]
+    enriched_rows: int
+    enriched_multi_supplier_rows: int | None
+    enriched_multi_supplier_share: float | None
+    invariant_violations: dict[str, int]
+    input_sha256: dict[str, str]
+    out_sha256: str
+    out_path: str
+    out_bytes: int
+    duration_s: float
+    peak_memory_bytes: int
+    feature_set_version: str = FeatureSetVersion.V3.value
+
+    def as_metrics(self) -> dict[str, Any]:
+        """Метрики у форматі reports/metrics/history_features.json."""
+        return {
+            "feature_set_version": self.feature_set_version,
+            "scope": self.scope,
+            "n_rows": self.n_rows,
+            "null_share": self.null_share,
+            "deferred_rows": self.deferred_rows,
+            "deferred_share": self.deferred_share,
+            "deferred_all_null_share": self.deferred_all_null_share,
+            "ineligible_non_deferred_rows": self.ineligible_non_deferred_rows,
+            "censored_share_among_eligible": self.censored_share,
+            "enriched_rows": self.enriched_rows,
+            "enriched_multi_supplier_rows": self.enriched_multi_supplier_rows,
+            "enriched_multi_supplier_share": self.enriched_multi_supplier_share,
+            "invariant_violations": self.invariant_violations,
+            "input_sha256": self.input_sha256,
+            "out_sha256": self.out_sha256,
+            "out_path": self.out_path,
+            "out_bytes": self.out_bytes,
+            "duration_s": self.duration_s,
+            "peak_memory_bytes": self.peak_memory_bytes,
+            "peak_memory_mb": self.peak_memory_bytes / 1024 / 1024,
+        }
+
+
+def build_pair_history(
+    silver_path: Path,
+    external_dir: Path,
+    sql_path: Path,
+    out_path: Path,
+    *,
+    pii_hash_pepper: SecretStr,
+    focal_ids_path: Path | None = None,
+) -> HistoryFeaturesReport:
+    """silver -> таблиця ознак історії пари (tender_id + пакет B) і звіт покриття, ресурсів та відбитків входів.
+
+    Без focal_ids_path будується повна сукупність; з ним - лише рядки зі списку (labeled pilot), а історія
+    все одно береться з повного silver, тож значення збігаються з відповідними рядками повного прогону.
+    """
+    thresholds_csv = external_dir / "thresholds.csv"
+    placeholders_csv = external_dir / "edrpou_placeholders.csv"
+    inputs = {
+        "silver": silver_path,
+        "pair_history_sql": sql_path,
+        "thresholds": thresholds_csv,
+        "edrpou_placeholders": placeholders_csv,
+    }
+    if focal_ids_path is not None:
+        inputs["focal_ids"] = focal_ids_path
+    missing = [f"{name}={path}" for name, path in inputs.items() if not path.exists()]
+    if missing:
+        raise IngestError(f"PairHistory: не знайдено вхідних файлів: {', '.join(missing)}")
+
+    resolver = ThresholdResolver(load_threshold_rows(thresholds_csv))
+    hashed_zero = _hash_code(_ZERO_NATURAL_PERSON, pii_hash_pepper.get_secret_value())
+    literals, patterns = _placeholder_rules(load_edrpou_placeholders(placeholders_csv), hashed_zero)
+    supplier_filter = _supplier_filter_sql(literals, patterns)
+
+    sampler = _MemorySampler()
+    started = time.perf_counter()
+    sampler.start()
+    try:
+        _check_pair_history_silver(silver_path)
+        _write_pair_history(silver_path, sql_path, resolver, supplier_filter, out_path, focal_ids_path)
+        coverage = _pair_history_coverage(out_path, silver_path)
+        input_sha256 = {name: _sha256(path) for name, path in inputs.items()}
+        out_sha256 = _sha256(out_path)
+        duration_s = time.perf_counter() - started
+        return HistoryFeaturesReport(
+            scope="full" if focal_ids_path is None else "pilot",
+            **coverage,
+            input_sha256=input_sha256,
+            out_sha256=out_sha256,
+            out_path=str(out_path),
+            out_bytes=out_path.stat().st_size,
+            duration_s=duration_s,
+            peak_memory_bytes=sampler.peak,
+        )
+    except _STAGE_ERRORS as exc:
+        raise SchemaError(f"PairHistory: не вдалося побудувати ознаки історії пари ({_brief(exc)})") from exc
+    finally:
+        sampler.stop()
+
+
+def _check_pair_history_silver(path: Path) -> None:
+    """Наявність колонок silver, потрібних SQL історії пари, до запуску важкого запиту."""
+    present = set(pl.scan_parquet(path).collect_schema().names())
+    needed = ("id", "buyer_id", "supplier_id", "currency", "regime_date", "award_value_kop", "disclosure", "enriched")
+    absent = [name for name in needed if name not in present]
+    if absent:
+        raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(absent)}")
+
+
+def _check_pair_history_artifact(path: Path, *, expected_rows: int) -> None:
+    """Перевіряє схему й обсяг готової таблиці перед приєднанням до V3."""
+    expected = {"tender_id", *_pair_history_names()}
+    frame = pl.scan_parquet(path)
+    schema = frame.collect_schema()
+    present = set(schema.names())
+    if present != expected:
+        missing = sorted(expected - present)
+        extra = sorted(present - expected)
+        raise SchemaError(
+            f"pair_history_v3.parquet: неправильна схема (бракує: {missing or '—'}; зайві: {extra or '—'})"
+        )
+    rows = int(frame.select(pl.len()).collect().item())
+    if rows != expected_rows:
+        raise SchemaError(
+            f"pair_history_v3.parquet: {rows} рядків, очікувалося {expected_rows}; "
+            "перебудуйте `varta etl history-features` на поточному silver"
+        )
+
+
+def validate_pair_history_artifact(pair_path: Path, metrics_path: Path, silver_path: Path) -> None:
+    """Доводить, що повна таблиця історії відповідає поточному silver і не змінилася після побудови."""
+    missing = [str(path) for path in (pair_path, metrics_path) if not path.exists()]
+    if missing:
+        raise IngestError(
+            "Indicators V3: спочатку виконайте `varta etl history-features`; не знайдено " + ", ".join(missing)
+        )
+    try:
+        payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+        expected_silver = payload["input_sha256"]["silver"]
+        expected_out = payload["out_sha256"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise SchemaError(
+            "Indicators V3: history_features.json не містить повного контракту відтворюваності; "
+            "перебудуйте `varta etl history-features`"
+        ) from exc
+    if payload.get("scope") != "full" or payload.get("feature_set_version") != FeatureSetVersion.V3.value:
+        raise SchemaError("Indicators V3: потрібен повний history_features.json для feature set v3")
+    if not hmac.compare_digest(str(expected_silver), _sha256(silver_path)):
+        raise SchemaError(
+            "Indicators V3: pair_history_v3.parquet побудовано з іншого silver; повторіть `varta etl history-features`"
+        )
+    if not hmac.compare_digest(str(expected_out), _sha256(pair_path)):
+        raise SchemaError(
+            "Indicators V3: pair_history_v3.parquet не збігається з history_features.json; "
+            "повторіть `varta etl history-features`"
+        )
+
+
+def _pair_history_coverage(out_path: Path, silver_path: Path) -> dict[str, Any]:
+    """Агрегати покриття таблиці історії пари: один рядок часток і лічильників, стрімінговий прохід.
+
+    Результат - десятки чисел, не копія масиву. Multi-supplier діагностика читає supplier_ids, якщо колонка є.
+    """
+    names = _pair_history_names()
+    silver_columns = pl.scan_parquet(silver_path).collect_schema().names()
+    has_suppliers = "supplier_ids" in silver_columns
+    multi = (pl.col("supplier_ids").list.len() > 1).fill_null(value=False) if has_suppliers else pl.lit(value=False)
+    silver = pl.scan_parquet(silver_path).select(
+        pl.col("id").alias("tender_id"),
+        (pl.col("disclosure") == _DEFERRED).fill_null(value=False).alias("_deferred"),
+        pl.col("enriched").fill_null(value=False).alias("_enriched"),
+        multi.alias("_multi"),
+    )
+    frame = pl.scan_parquet(out_path).join(silver, on="tender_id", how="left")
+    censored = tuple(name for name in names if name.startswith("pair_window_censored_"))
+    all_null = pl.all_horizontal(pl.col(name).is_null() for name in names)
+    non_negative = tuple(
+        name
+        for name in names
+        if name.startswith(
+            (
+                "pair_prior_count_",
+                "pair_prior_value_kop_",
+                "buyer_supplier_diversity_",
+                "supplier_buyer_diversity_",
+                "buyer_history_support_",
+            )
+        )
+    )
+    shares = tuple(name for name in names if name.startswith("supplier_share_in_buyer_"))
+    binaries = (*censored, "pair_first_time")
+    violations: dict[str, pl.Expr] = {
+        **{f"negative_{name}": pl.col(name) < 0 for name in non_negative},
+        **{f"outside_unit_interval_{name}": (pl.col(name) < 0) | (pl.col(name) > 1) for name in shares},
+        **{f"invalid_binary_{name}": pl.col(name).is_not_null() & ~pl.col(name).is_in([0, 1]) for name in binaries},
+        "pair_count_90d_exceeds_365d": pl.col("pair_prior_count_90d") > pl.col("pair_prior_count_365d"),
+        "pair_value_90d_exceeds_365d": pl.col("pair_prior_value_kop_90d") > pl.col("pair_prior_value_kop_365d"),
+        "buyer_diversity_90d_exceeds_365d": pl.col("buyer_supplier_diversity_90d")
+        > pl.col("buyer_supplier_diversity_365d"),
+        "supplier_diversity_90d_exceeds_365d": pl.col("supplier_buyer_diversity_90d")
+        > pl.col("supplier_buyer_diversity_365d"),
+        "buyer_support_90d_exceeds_365d": pl.col("buyer_history_support_90d") > pl.col("buyer_history_support_365d"),
+        "first_time_with_last_day": (pl.col("pair_first_time") == 1) & pl.col("pair_days_since_last").is_not_null(),
+        "known_pair_without_last_day": (pl.col("pair_first_time") == 0) & pl.col("pair_days_since_last").is_null(),
+        "non_positive_days_since_last": pl.col("pair_days_since_last") <= 0,
+    }
+    row = (
+        frame.select(
+            pl.len().alias("n"),
+            *(pl.col(name).is_null().sum().alias(f"null|{name}") for name in names),
+            pl.col("_deferred").sum().alias("deferred"),
+            (pl.col("_deferred") & all_null).sum().alias("deferred_all_null"),
+            (~pl.col("_deferred") & all_null).sum().alias("ineligible"),
+            pl.col("_enriched").sum().alias("enriched"),
+            (pl.col("_enriched") & pl.col("_multi")).sum().alias("enriched_multi"),
+            *(pl.col(name).cast(pl.Float64).mean().alias(f"censored|{name}") for name in censored),
+            *(expr.fill_null(value=False).sum().alias(f"violation|{name}") for name, expr in violations.items()),
+        )
+        .collect(engine="streaming")
+        .row(0, named=True)
+    )
+    n = int(row["n"])
+    deferred = int(row["deferred"])
+    enriched = int(row["enriched"])
+    return {
+        "n_rows": n,
+        "null_share": {name: (int(row[f"null|{name}"]) / n if n else 0.0) for name in names},
+        "deferred_rows": deferred,
+        "deferred_share": deferred / n if n else 0.0,
+        "deferred_all_null_share": int(row["deferred_all_null"]) / deferred if deferred else None,
+        "ineligible_non_deferred_rows": int(row["ineligible"]),
+        "censored_share": {name: row[f"censored|{name}"] for name in censored},
+        "enriched_rows": enriched,
+        "enriched_multi_supplier_rows": int(row["enriched_multi"]) if has_suppliers else None,
+        "enriched_multi_supplier_share": int(row["enriched_multi"]) / enriched if has_suppliers and enriched else None,
+        "invariant_violations": {name: int(row[f"violation|{name}"]) for name in violations},
+    }
+
+
+def _sha256(path: Path) -> str:
+    """sha256 файлу потоково: silver може бути гігабайтним."""
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def _write_vocabularies(path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> None:
     """Словники категорій поруч зі скейлером; той самий вміст - файл не переписуємо, інший - IngestError."""
     payload = json.dumps(
@@ -1949,6 +2273,7 @@ def _sql_quote(value: str) -> str:
 
 _DUCKDB_MEMORY_LIMIT: Final = "1GB"
 _SUPPLIER_HISTORY_MEMORY_LIMIT: Final = "4GB"
+_PAIR_HISTORY_MEMORY_LIMIT: Final = "4GB"
 
 
 def _bounded_connection(tmp_dir: str, *, memory_limit: str = _DUCKDB_MEMORY_LIMIT) -> duckdb.DuckDBPyConnection:

@@ -28,6 +28,7 @@ class FeatureGroup(StrEnum):
     CAUSE = "cause"
     CONTEXT = "context"
     SUPPLIER_HISTORY = "supplier_history"
+    PAIR_HISTORY = "pair_history"
 
 
 class FeatureSource(StrEnum):
@@ -57,10 +58,15 @@ class FeatureSetVersion(StrEnum):
 
     V1 = "v1"
     V2 = "v2"
+    V3 = "v3"
 
 
 # Порядок випуску версій: ознака входить у простір версії, не ранішої за названу в її since.
-_VERSION_ORDER: Final[tuple[FeatureSetVersion, ...]] = (FeatureSetVersion.V1, FeatureSetVersion.V2)
+_VERSION_ORDER: Final[tuple[FeatureSetVersion, ...]] = (
+    FeatureSetVersion.V1,
+    FeatureSetVersion.V2,
+    FeatureSetVersion.V3,
+)
 # Версія за замовчуванням змінюється тільки явним рішенням: інакше додавання запису в реєстр мовчки
 # змінило б простір навчання всіх наявних моделей і зробило б їхні метрики непорівнянними.
 DEFAULT_FEATURE_SET_VERSION: Final = FeatureSetVersion.V1
@@ -476,6 +482,187 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
             "визначений; це інша причина пропуску, ніж відсутність збагачення."
         ),
         since=FeatureSetVersion.V2,
+    ),
+    "pair_prior_count_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Кількість попередніх взаємодій пари (замовник, постачальник) у вікні 90 днів до "
+            "ретроспективної дати відліку; події того самого дня в історію рядка не входять."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_prior_value_kop_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Сума попередніх договорів пари у вікні 90 днів, цілі копійки. Додаються лише суми у гривні: "
+            "події в іншій валюті або без суми лишаються в кількості, але не в сумі."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "supplier_share_in_buyer_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Частка суми пари в сумі портфеля замовника за вікно 90 днів. Портфель із нульовою сумою дає "
+            "NULL, а не нуль: невідомі суми вікна не є спостереженою відсутністю постачальника."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "buyer_supplier_diversity_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Кількість різних постачальників замовника у вікні 90 днів до ретроспективної дати відліку.",
+        since=FeatureSetVersion.V3,
+    ),
+    "supplier_buyer_diversity_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Кількість різних замовників постачальника у вікні 90 днів до ретроспективної дати відліку.",
+        since=FeatureSetVersion.V3,
+    ),
+    "buyer_history_support_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Кількість попередніх подій замовника у вікні 90 днів; відрізняє коротку історію від "
+            "спостереженого нуля в частці й різноманітності."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_window_censored_90d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Вікно 90 днів досягає початку каркаса або смуги відкладеного розкриття, тому нуль подій у "
+            "ньому є нижньою оцінкою, а не спостереженою відсутністю взаємодії."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_prior_count_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Кількість попередніх взаємодій пари (замовник, постачальник) у вікні 365 днів до "
+            "ретроспективної дати відліку; події того самого дня в історію рядка не входять."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_prior_value_kop_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Сума попередніх договорів пари у вікні 365 днів, цілі копійки. Додаються лише суми у гривні: "
+            "події в іншій валюті або без суми лишаються в кількості, але не в сумі."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "supplier_share_in_buyer_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Частка суми пари в сумі портфеля замовника за вікно 365 днів. Портфель із нульовою сумою дає "
+            "NULL, а не нуль: невідомі суми вікна не є спостереженою відсутністю постачальника."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "buyer_supplier_diversity_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Кількість різних постачальників замовника у вікні 365 днів до ретроспективної дати відліку.",
+        since=FeatureSetVersion.V3,
+    ),
+    "supplier_buyer_diversity_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description="Кількість різних замовників постачальника у вікні 365 днів до ретроспективної дати відліку.",
+        since=FeatureSetVersion.V3,
+    ),
+    "buyer_history_support_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Кількість попередніх подій замовника у вікні 365 днів; відрізняє коротку історію від "
+            "спостереженого нуля в частці й різноманітності."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_window_censored_365d": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Вікно 365 днів досягає початку каркаса або смуги відкладеного розкриття, тому нуль подій у "
+            "ньому є нижньою оцінкою, а не спостереженою відсутністю взаємодії."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_first_time": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Пара (замовник, постачальник) до ретроспективної дати відліку в допустимій історії не "
+            "спостерігалася. Рахується на всій історії, а не у вікні: подія поза вікном робить пару "
+            "знайомою, і нуль у вікні тоді описує паузу, а не початок взаємодії."
+        ),
+        since=FeatureSetVersion.V3,
+    ),
+    "pair_days_since_last": FeatureSpec(
+        group=FeatureGroup.PAIR_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=False,
+        description=(
+            "Дні від останньої попередньої взаємодії пари до ретроспективної дати відліку; NULL, якщо "
+            "попередніх взаємодій пари немає."
+        ),
+        since=FeatureSetVersion.V3,
     ),
     "competitive_rate": FeatureSpec(
         group=FeatureGroup.CONCENTRATION,
