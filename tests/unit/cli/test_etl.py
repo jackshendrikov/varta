@@ -12,6 +12,7 @@ import structlog
 import zstandard
 from typer.testing import CliRunner
 
+from varta.cli.etl import _labeled_tender_ids
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.pipeline import _git_state
@@ -751,3 +752,45 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
     assert fingerprint["grid_version"]
     assert captured["monitoring_index_path"] == cli_home / "data" / "silver" / "audit_labels_v1.parquet"
     assert "dev_2024h1=0.8123" in result.output
+
+
+def test_indicators_when_feature_set_v2_then_writes_versioned_artifacts_and_coverage_only(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: silver із V2-колонками; V1-артефакти не мають з'явитися під тими самими іменами
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", cli_home / "models")
+    _seed_indicators_inputs(cli_home)
+    silver_path = cli_home / "data" / "silver" / "tenders.parquet"
+    pl.read_parquet(silver_path).with_columns(
+        pl.lit("45").alias("cpv2"),
+        pl.lit("4500").alias("cpv4"),
+        pl.lit("reporting").alias("procurement_method_type"),
+        pl.lit("general").alias("procuring_entity_kind"),
+        pl.lit(10_000_000, dtype=pl.Int64).alias("threshold_applied_kop"),
+        pl.lit(value=True).alias("threshold_applicable"),
+        pl.lit("mandatory").alias("disclosure"),
+        pl.lit(value=True).alias("enriched"),
+    ).write_parquet(silver_path)
+
+    # Act
+    result = CliRunner().invoke(app, ["etl", "indicators", "--feature-set-version", "v2"])
+
+    # Assert
+    assert result.exit_code == 0, result.output
+    assert (cli_home / "data" / "gold" / "indicators_v2.parquet").exists()
+    assert not (cli_home / "data" / "gold" / "indicators.parquet").exists()
+    assert (cli_home / "reports" / "metrics" / "indicators_v2.json").exists()
+    coverage = json.loads((cli_home / "reports" / "metrics" / "feature_coverage.json").read_text(encoding="utf-8"))
+    assert coverage["feature_set_version"] == "v2"
+    assert coverage["overall"]["n_rows"] == 4
+    assert coverage["by_label"] is None
+
+
+def test_labeled_tender_ids_when_unknown_label_then_excludes_it(cli_home: Path) -> None:
+    labels_path = cli_home / "data" / "silver" / "audit_labels_v1.parquet"
+    labels_path.parent.mkdir(parents=True, exist_ok=True)
+    pl.DataFrame({"tender_id": ["positive", "negative", "unknown"], "primary_label": [1, 0, None]}).write_parquet(
+        labels_path
+    )
+
+    assert set(_labeled_tender_ids(get_settings()) or ()) == {"positive", "negative"}

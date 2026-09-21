@@ -1,7 +1,9 @@
 from varta.domain.features import (
+    DEFAULT_FEATURE_SET_VERSION,
     FEATURES,
     FeatureDtype,
     FeatureGroup,
+    FeatureSetVersion,
     FeatureSource,
     LabelProvenance,
     feature_space,
@@ -82,3 +84,87 @@ def test_registry_entries_wellformed():
         "total_value",
         "total_bids",
     }
+    assert all(isinstance(spec.since, FeatureSetVersion) for spec in registry.values())
+
+
+def test_released_feature_set_version_not_shifted_by_new_registry_entries():
+    # Arrange
+    released = {label: set(feature_space(label)) for label in LabelProvenance}
+
+    # Act
+    next_version = {label: set(feature_space(label, version=FeatureSetVersion.V2)) for label in LabelProvenance}
+
+    # Assert
+    assert len(released[LabelProvenance.EXTERNAL]) == 12
+    assert all(released[label] <= next_version[label] for label in LabelProvenance)
+    assert all(
+        name not in released[LabelProvenance.EXTERNAL]
+        for name, spec in FEATURES.items()
+        if spec.since is not DEFAULT_FEATURE_SET_VERSION
+    )
+
+
+def test_every_declared_feature_set_version_resolves_to_a_space():
+    # Arrange
+    versions = list(FeatureSetVersion)
+
+    # Act: оголошена, але не внесена в порядок випуску версія тут падає, а не тихо дає порожній простір
+    sizes = {version: len(feature_space(LabelProvenance.EXTERNAL, version=version)) for version in versions}
+
+    # Assert
+    assert sizes == {FeatureSetVersion.V1: 12, FeatureSetVersion.V2: 27}
+
+
+def test_categorical_features_belong_to_context_and_are_dictionary_coded():
+    # Arrange
+    categorical = {name for name, spec in FEATURES.items() if spec.dtype is FeatureDtype.CATEGORICAL}
+
+    # Act
+    groups = {FEATURES[name].group for name in categorical}
+
+    # Assert
+    assert categorical == {
+        "category_code",
+        "cpv2_code",
+        "cpv4_code",
+        "method_code",
+        "entity_kind_code",
+        "disclosure_code",
+        "month",
+        "buyer_region_code",
+    }
+    assert groups == {FeatureGroup.CONTEXT}
+    # Код категорійної колонки приходить зі словника; сирі значення в матрицю не потрапляють ніколи.
+    assert all("словник" in FEATURES[name].description for name in categorical)
+
+
+def test_rules_period_identifier_not_registered_as_predictor():
+    # Arrange
+    registry = FEATURES
+
+    # Act
+    names = set(registry) | set(feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2))
+
+    # Assert: ідентифікатор періоду правил - поле когорти; сталий у межах вікна, він описував би розбиття
+    assert "threshold_period_id" not in names
+    assert "regime_code" not in names
+
+
+def test_supplier_history_block_available_without_enrichment():
+    # Arrange
+    history = {name for name, spec in FEATURES.items() if spec.group is FeatureGroup.SUPPLIER_HISTORY}
+
+    # Act
+    tier0 = set(tier0_names())
+
+    # Assert
+    assert history == {
+        "supplier_observed_age_days",
+        "supplier_history_support",
+        "supplier_left_censored",
+        "supplier_no_previous_history",
+    }
+    assert history <= tier0
+    # Ознака не стверджує вік юрособи: відлік іде від першої появи в каркасі, а не від реєстрації.
+    assert "спостереженої появи" in FEATURES["supplier_observed_age_days"].description
+    assert FEATURES["supplier_age_days"].group is FeatureGroup.COUNTERPARTY

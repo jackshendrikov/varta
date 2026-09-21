@@ -7,7 +7,13 @@ import numpy.typing as npt
 from lightgbm import LGBMClassifier, early_stopping
 
 from varta.core.exceptions import ScoringError
-from varta.domain.features import FEATURES, LabelProvenance, feature_space
+from varta.domain.features import (
+    DEFAULT_FEATURE_SET_VERSION,
+    FEATURES,
+    FeatureSetVersion,
+    LabelProvenance,
+    feature_space,
+)
 
 _MATRIX_NDIM: Final = 2
 _N_ESTIMATORS: Final = 200
@@ -64,9 +70,10 @@ class GBMScorer:
         reg_lambda: float = _REG_LAMBDA,
         scale_pos_weight: float | None = None,
         monotone_constraints: Sequence[int] | None = None,
+        feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
     ) -> None:
         names = tuple(feature_names)
-        allowed = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+        allowed = feature_space(LabelProvenance.EXTERNAL, version=feature_set_version, registry=FEATURES)
         # Перевірка витоку - у конструкторі, а не у fit: недопустима ознака має зупинити модель до навчання.
         forbidden = [name for name in names if name not in set(allowed)]
         if forbidden:
