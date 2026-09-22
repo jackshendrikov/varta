@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -8,16 +9,26 @@ import polars as pl
 import pytest
 
 from varta.core.exceptions import ScoringError
-from varta.domain.features import FEATURES, FeatureDtype, FeatureSetVersion, LabelProvenance, feature_space
+from varta.domain.features import (
+    FEATURES,
+    FeatureDtype,
+    FeatureGroup,
+    FeatureSetVersion,
+    LabelProvenance,
+    feature_space,
+)
 from varta.services.analysis.model_development import (
     MODEL_DEVELOPMENT_REGISTRY_PATH,
     CandidateFamily,
     FeatureScope,
     MonotoneMode,
+    ScopeSelection,
+    ScopeStep,
     _delta_auc_ci,
     _fit_logistic_preprocessor,
     _gbm_matrices,
     _go_no_go,
+    _scope_selection,
     _search_logistic_c,
     candidate_feature_names,
     load_candidate_registry,
@@ -187,6 +198,24 @@ _TEST_REGISTRY: dict[str, Any] = {
 }
 
 
+_LADDER: tuple[str, str, str] = ("additive_context", "additive_v2", "additive_v3")
+
+
+def _additive_row(name: str, scope: str, *, family: str = "logistic") -> dict[str, Any]:
+    """Щабель драбини для тестового реєстру: той самий клас моделі на різних наборах ознак."""
+    return {
+        "name": name,
+        "family": family,
+        "feature_scope": scope,
+        "variant": "common",
+        "monotone": "none",
+        "class_weight": "balanced",
+        "categorical": False,
+        "requires_version": "v2",
+        "note": "Щабель драбини scope.",
+    }
+
+
 def _write_registry(path: Path, **overrides: Any) -> Path:
     payload = {**_TEST_REGISTRY, **overrides}
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -263,6 +292,92 @@ def test_load_candidate_registry_when_reference_absent_from_candidates_then_scor
 
     with pytest.raises(ScoringError, match="no_such_candidate"):
         load_candidate_registry(path)
+
+
+def test_load_candidate_registry_when_shipped_config_read_then_scope_ladder_is_logistic_and_ordered() -> None:
+    # Arrange: драбина порівнює той самий клас моделі на вкладених наборах ознак, тому сімейство одне
+    registry = load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH)
+    by_name = {spec.name: spec for spec in registry.candidates}
+
+    assert registry.scope_ladder == _LADDER
+    assert {by_name[name].family for name in registry.scope_ladder} == {CandidateFamily.LOGISTIC}
+    assert [by_name[name].scope for name in registry.scope_ladder] == [
+        FeatureScope.CONTEXT,
+        FeatureScope.V2,
+        FeatureScope.V3,
+    ]
+    assert "learned_additive_index" not in by_name
+
+
+def test_load_candidate_registry_when_shipped_config_read_then_every_ladder_pair_is_saved() -> None:
+    # Arrange: рішення драбини читає різниці з ДІ, тому кожна пара щаблів має бути виміряна явно
+    registry = load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH)
+
+    assert set(registry.extra_pairs) == {
+        ("package_ab", "package_a"),
+        ("additive_v2", "additive_context"),
+        ("additive_v3", "additive_v2"),
+        ("additive_v3", "additive_context"),
+    }
+
+
+def test_load_candidate_registry_when_ladder_names_unknown_candidate_then_scoring_error(tmp_path: Path) -> None:
+    path = _write_registry(tmp_path / "r.json", scope_ladder=["no_such_candidate"])
+
+    with pytest.raises(ScoringError, match="no_such_candidate"):
+        load_candidate_registry(path)
+
+
+def test_load_candidate_registry_when_ladder_rung_is_not_logistic_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: щабель із сімейством gbm змішав би різницю наборів ознак із різницею класів моделей
+    path = _write_registry(tmp_path / "r.json", scope_ladder=["context_only", "package_ab"])
+
+    with pytest.raises(ScoringError, match="context_only"):
+        load_candidate_registry(path)
+
+
+def test_load_candidate_registry_when_ladder_pair_absent_from_extra_pairs_then_scoring_error(tmp_path: Path) -> None:
+    candidates = [
+        *_TEST_REGISTRY["candidates"],
+        _additive_row("additive_context", "context"),
+        _additive_row("additive_v2", "v2"),
+    ]
+    path = _write_registry(tmp_path / "r.json", candidates=candidates, scope_ladder=["additive_context", "additive_v2"])
+
+    with pytest.raises(ScoringError, match="additive_v2"):
+        load_candidate_registry(path)
+
+
+def test_load_candidate_registry_when_ladder_pairs_declared_then_registry_keeps_order(tmp_path: Path) -> None:
+    candidates = [
+        *_TEST_REGISTRY["candidates"],
+        _additive_row("additive_context", "context"),
+        _additive_row("additive_v2", "v2"),
+    ]
+    path = _write_registry(
+        tmp_path / "r.json",
+        candidates=candidates,
+        scope_ladder=["additive_context", "additive_v2"],
+        extra_pairs=[["package_ab", "context_only"], ["additive_v2", "additive_context"]],
+    )
+
+    registry = load_candidate_registry(path)
+
+    assert registry.scope_ladder == ("additive_context", "additive_v2")
+
+
+def test_candidate_features_when_ladder_read_then_context_nested_in_v2_nested_in_v3() -> None:
+    # Arrange: щаблі мають бути вкладеними, інакше різниця між ними не є різницею обсягу набору
+    registry = load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH)
+    by_name = {spec.name: spec for spec in registry.candidates}
+
+    context = set(candidate_feature_names(by_name["additive_context"], _V3_NAMES))
+    v2 = set(candidate_feature_names(by_name["additive_v2"], _V3_NAMES))
+    v3 = set(candidate_feature_names(by_name["additive_v3"], _V3_NAMES))
+
+    assert context < v2 < v3
+    assert len(v3 - v2) == 16
+    assert {FEATURES[name].group for name in v3 - v2} == {FeatureGroup.PAIR_HISTORY}
 
 
 def test_candidate_features_when_scope_drops_dead_date_then_contract_signed_features_absent() -> None:
@@ -385,6 +500,108 @@ def test_go_no_go_when_delta_is_undefined_on_a_fold_then_candidate_does_not_qual
 
     assert decision.qualifying == ()
     assert decision.decision == "no_go"
+
+
+# ── драбина feature scope ───────────────────────────────────────────────────
+
+
+def _ladder_deltas(
+    pairs: dict[tuple[str, str], tuple[float | None, float | None]],
+) -> dict[str, dict[tuple[str, str], float | None]]:
+    """Різниці двох хронологічних фолдів у форматі, який читає правило драбини."""
+    return {
+        "dev_2024h1": {pair: values[0] for pair, values in pairs.items()},
+        "dev_2024h2": {pair: values[1] for pair, values in pairs.items()},
+    }
+
+
+def test_scope_selection_when_gain_below_threshold_on_one_fold_then_smaller_scope_kept() -> None:
+    # Arrange: +0,0300 на першому фолді, +0,0190 на другому; правило вимагає 0,020 на обох
+    deltas = _ladder_deltas({("additive_v2", "additive_context"): (0.03, 0.019)})
+
+    selection = _scope_selection(
+        deltas, ladder=("additive_context", "additive_v2"), practical_delta_auc=PRACTICAL_DEV_DELTA_AUC
+    )
+
+    assert selection is not None
+    assert selection.selected == "additive_context"
+    assert [step.accepted for step in selection.steps] == [False]
+
+
+def test_scope_selection_when_gain_equals_threshold_on_both_folds_then_larger_scope_accepted() -> None:
+    # Arrange: рівно 0,0200 на обох фолдах - межа правила включна
+    deltas = _ladder_deltas({("additive_v2", "additive_context"): (0.02, 0.02)})
+
+    selection = _scope_selection(
+        deltas, ladder=("additive_context", "additive_v2"), practical_delta_auc=PRACTICAL_DEV_DELTA_AUC
+    )
+
+    assert selection is not None
+    assert selection.selected == "additive_v2"
+    assert [step.accepted for step in selection.steps] == [True]
+
+
+def test_scope_selection_when_middle_rung_rejected_then_top_is_compared_with_current_choice() -> None:
+    # Arrange: v2 не дає приросту над контекстом, тому наступний щабель міряється проти контексту, а
+    # не проти відхиленого v2: різниця з v2 (+0,0010) тут у рішення не входить
+    deltas = _ladder_deltas(
+        {
+            ("additive_v2", "additive_context"): (0.01, 0.05),
+            ("additive_v3", "additive_context"): (0.04, 0.03),
+            ("additive_v3", "additive_v2"): (0.001, 0.001),
+        }
+    )
+
+    selection = _scope_selection(deltas, ladder=_LADDER, practical_delta_auc=PRACTICAL_DEV_DELTA_AUC)
+
+    assert selection is not None
+    assert selection.selected == "additive_v3"
+    assert [(step.candidate, step.incumbent, step.accepted) for step in selection.steps] == [
+        ("additive_v2", "additive_context", False),
+        ("additive_v3", "additive_context", True),
+    ]
+
+
+def test_scope_selection_when_both_rungs_clear_threshold_then_ladder_climbs_step_by_step() -> None:
+    deltas = _ladder_deltas(
+        {
+            ("additive_v2", "additive_context"): (0.05, 0.04),
+            ("additive_v3", "additive_v2"): (0.03, 0.06),
+            ("additive_v3", "additive_context"): (0.08, 0.1),
+        }
+    )
+
+    selection = _scope_selection(deltas, ladder=_LADDER, practical_delta_auc=PRACTICAL_DEV_DELTA_AUC)
+
+    assert selection is not None
+    assert selection.selected == "additive_v3"
+    assert [step.incumbent for step in selection.steps] == ["additive_context", "additive_v2"]
+
+
+def test_scope_selection_when_delta_undefined_on_a_fold_then_rung_is_rejected() -> None:
+    # Arrange: невизначена різниця (однокласовий перетин) нулем не замінюється й прийняттям не є
+    deltas = _ladder_deltas({("additive_v2", "additive_context"): (0.09, None)})
+
+    selection = _scope_selection(
+        deltas, ladder=("additive_context", "additive_v2"), practical_delta_auc=PRACTICAL_DEV_DELTA_AUC
+    )
+
+    assert selection is not None
+    assert selection.selected == "additive_context"
+    assert selection.steps[0].delta_auc_by_block["dev_2024h2"] is None
+
+
+def test_scope_selection_when_no_chronological_block_given_then_nothing_is_accepted() -> None:
+    # Arrange: порожній перелік фолдів не є виконаним правилом, інакше щабель приймався б без вимірювання
+    selection = _scope_selection({}, ladder=_LADDER, practical_delta_auc=PRACTICAL_DEV_DELTA_AUC)
+
+    assert selection is not None
+    assert selection.selected == "additive_context"
+    assert [step.accepted for step in selection.steps] == [False, False]
+
+
+def test_scope_selection_when_ladder_is_empty_then_no_selection() -> None:
+    assert _scope_selection(_ladder_deltas({}), ladder=(), practical_delta_auc=PRACTICAL_DEV_DELTA_AUC) is None
 
 
 # ── fold-local невідомі коди ────────────────────────────────────────────────
@@ -604,3 +821,55 @@ def test_render_model_ablation_markdown_when_candidate_not_evaluated_then_reason
 
 def test_render_model_ablation_markdown_when_rendered_twice_then_text_identical(report: Any) -> None:
     assert render_model_ablation_markdown(report) == render_model_ablation_markdown(report)
+
+
+def _selection_fixture() -> ScopeSelection:
+    """Готове рішення драбини: середній щабель відхилено, верхній прийнято проти контексту."""
+    return ScopeSelection(
+        selected="additive_v3",
+        ladder=_LADDER,
+        practical_delta_auc=PRACTICAL_DEV_DELTA_AUC,
+        blocks=("dev_2024h1", "dev_2024h2"),
+        steps=(
+            ScopeStep(
+                candidate="additive_v2",
+                incumbent="additive_context",
+                delta_auc_by_block={"dev_2024h1": 0.01, "dev_2024h2": 0.05},
+                accepted=False,
+            ),
+            ScopeStep(
+                candidate="additive_v3",
+                incumbent="additive_context",
+                delta_auc_by_block={"dev_2024h1": 0.04, "dev_2024h2": 0.03},
+                accepted=True,
+            ),
+        ),
+        rule="ΔAUC ≥ 0.020 над поточним щаблем на кожному з фолдів dev_2024h1, dev_2024h2",
+    )
+
+
+def test_run_model_development_when_registry_has_no_ladder_then_scope_selection_absent(report: Any) -> None:
+    assert report.scope_selection is None
+    assert report.as_metrics()["scope_selection"] is None
+
+
+def test_run_model_development_when_scope_selected_then_metrics_carry_rule_and_steps(report: Any) -> None:
+    metrics = replace(report, scope_selection=_selection_fixture()).as_metrics()
+
+    payload = metrics["scope_selection"]
+    assert payload["selected"] == "additive_v3"
+    assert payload["practical_delta_auc"] == PRACTICAL_DEV_DELTA_AUC
+    assert [step["accepted"] for step in payload["steps"]] == [False, True]
+    assert payload["steps"][1]["incumbent"] == "additive_context"
+    assert payload["blocks"] == ["dev_2024h1", "dev_2024h2"]
+
+
+def test_render_model_ablation_markdown_when_scope_selected_then_ladder_steps_listed(report: Any) -> None:
+    text = render_model_ablation_markdown(replace(report, scope_selection=_selection_fixture()))
+
+    assert "## Вибір feature scope" in text
+    rejected = next(line for line in text.splitlines() if "`additive_v2`" in line and "відхилено" in line)
+    accepted = next(line for line in text.splitlines() if "`additive_v3`" in line and "прийнято" in line)
+    assert "dev_2024h1: +0.0100" in rejected
+    assert "`additive_context`" in accepted
+    assert "+0.0400" in accepted

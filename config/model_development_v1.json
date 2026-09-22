@@ -5,7 +5,13 @@
   "practical_delta_auc": 0.02,
   "excluded_cohorts": ["reused_2025"],
   "logistic_c_grid": [0.01, 0.1, 1.0, 10.0],
-  "extra_pairs": [["package_ab", "package_a"]],
+  "scope_ladder": ["additive_context", "additive_v2", "additive_v3"],
+  "extra_pairs": [
+    ["package_ab", "package_a"],
+    ["additive_v2", "additive_context"],
+    ["additive_v3", "additive_v2"],
+    ["additive_v3", "additive_context"]
+  ],
   "candidates": [
     {
       "name": "random",
@@ -162,7 +168,29 @@
       "note": "Той самий ліс на спільному наборі ознак."
     },
     {
-      "name": "learned_additive_index",
+      "name": "additive_context",
+      "family": "logistic",
+      "feature_scope": "context",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Нижній щабель драбини scope: той самий адитивний індекс лише на контексті процедури, без поведінкових індикаторів."
+    },
+    {
+      "name": "additive_v2",
+      "family": "logistic",
+      "feature_scope": "v2",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Середній щабель драбини scope: той самий індекс на наборі V2, тобто без історії пари замовник-постачальник."
+    },
+    {
+      "name": "additive_v3",
       "family": "logistic",
       "feature_scope": "v3",
       "variant": "common",
@@ -170,7 +198,7 @@
       "class_weight": "balanced",
       "categorical": false,
       "requires_version": "v3",
-      "note": "Логістична регресія з L2: числові ознаки скейлюються, номінальні коди one-hot кодуються за train-словником, додаються прапорці пропуску; C і preprocessing підбираються лише в inner-forward."
+      "note": "Верхній щабель драбини scope. Логістична регресія з L2: числові ознаки скейлюються, номінальні коди one-hot кодуються за train-словником, додаються прапорці пропуску; C і preprocessing підбираються лише в inner-forward."
     },
     {
       "name": "gbm_unconstrained",
