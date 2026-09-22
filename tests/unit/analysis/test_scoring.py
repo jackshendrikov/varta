@@ -2469,7 +2469,13 @@ def test_paired_delta_when_gap_reaches_practical_threshold_then_flagged() -> Non
 # ── повний прогін протоколу оцінювання ───────────────────────────────────────
 
 _PROTOCOL_FEATURES: tuple[str, ...] = ("distance_to_salient_threshold", "series_length")
+# Той самий простір плюс контекстний блок V2: лише на ньому існують продуктовий скорер
+# (feature_scope=context) і опорна лінія за відношенням суми до порога
+_PROTOCOL_V2_FEATURES: tuple[str, ...] = (*_PROTOCOL_FEATURES, "log_amount", "amount_to_threshold_ratio")
 _PROTOCOL_WEIGHTS: dict[str, float] = {"series_length": 0.7, "distance_to_salient_threshold": -0.3}
+# Сила регуляризації й вага класу приходять із довідника замороженого скорера, а не з коду протоколу
+_PROTOCOL_ADDITIVE_C = 0.01
+_PROTOCOL_ADDITIVE_BALANCED = True
 _PROTOCOL_BUYERS: tuple[str, ...] = ("00000001", "00000002", "00000003", "00000004", "00000005", "00000006")
 _PROTOCOL_ROWS_PER_DATE = 10
 # Три дати навчального вікна першого фолду, по дві на кожне вікно оцінювання протоколу
@@ -2490,6 +2496,8 @@ _PROTOCOL_POPULATION_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "buyer_id": pl.String,
     "distance_to_salient_threshold": pl.Float64,
     "series_length": pl.Int64,
+    "log_amount": pl.Float64,
+    "amount_to_threshold_ratio": pl.Float64,
 }
 # Дефолтний min_child_samples=20 на 30 навчальних рядках першого фолду блокує будь-який поділ:
 # усі кандидати дали б константну модель і тест перевіряв би вироджений артефакт (той самий довід,
@@ -2504,8 +2512,19 @@ _PROTOCOL_GBM_PARAMS: dict[str, Any] = {
 _PROTOCOL_BOOTSTRAP = 50
 
 
+def _threshold_ratio(row_index: int) -> float:
+    """Відношення суми до порога у фікстурі: 6 позитивних вище, 4 нижче за всі негативні -> AUC 0,6.
+
+    Значення підібране так, щоб опорна лінія за однією ознакою була частково інформативною і її
+    AUC читався з рахунку пар руками, а не збігався з 0,5 чи 1,0, де помилку не видно.
+    """
+    if row_index < 3:
+        return 2.0
+    return 0.0 if row_index < _PROTOCOL_ROWS_PER_DATE // 2 else 1.0
+
+
 def _protocol_frames(
-    *, available_at: dict[str, datetime] | None = None, buyer_by_label: bool = False
+    *, available_at: dict[str, datetime] | None = None, buyer_by_label: bool = False, extra_dates: tuple[date, ...] = ()
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Сукупність із розділеним сигналом: series_length 10-14 у позитивних і 0-4 у негативних.
 
@@ -2514,7 +2533,7 @@ def _protocol_frames(
     """
     population_rows: list[dict[str, Any]] = []
     label_rows: list[dict[str, Any]] = []
-    for day_index, regime_date in enumerate(_PROTOCOL_DATES):
+    for day_index, regime_date in enumerate((*_PROTOCOL_DATES, *extra_dates)):
         for row_index in range(_PROTOCOL_ROWS_PER_DATE):
             label = 1 if row_index < _PROTOCOL_ROWS_PER_DATE // 2 else 0
             tender_id = f"p{day_index}{row_index}"
@@ -2527,6 +2546,8 @@ def _protocol_frames(
                     "buyer_id": _PROTOCOL_BUYERS[label] if buyer_by_label else rotating,
                     "distance_to_salient_threshold": float(row_index % 2),
                     "series_length": 10 + row_index if label else row_index - _PROTOCOL_ROWS_PER_DATE // 2,
+                    "log_amount": 15.0 + float(label) + 0.05 * row_index,
+                    "amount_to_threshold_ratio": _threshold_ratio(row_index),
                 }
             )
             label_rows.append(
@@ -2542,15 +2563,30 @@ def _protocol_frames(
     )
 
 
-def _run_protocol(population: pl.DataFrame, labels: pl.DataFrame) -> ProtocolReport:
+def _run_protocol(
+    population: pl.DataFrame,
+    labels: pl.DataFrame,
+    *,
+    feature_names: tuple[str, ...] = _PROTOCOL_FEATURES,
+    feature_set_version: FeatureSetVersion = FeatureSetVersion.V1,
+) -> ProtocolReport:
     return run_evaluation_protocol(
         population,
         labels,
-        feature_names=_PROTOCOL_FEATURES,
+        feature_names=feature_names,
         signed_weights=_PROTOCOL_WEIGHTS,
         random_state=7,
         gbm_params=_PROTOCOL_GBM_PARAMS,
         bootstrap_repeats=_PROTOCOL_BOOTSTRAP,
+        additive_c=_PROTOCOL_ADDITIVE_C,
+        additive_balanced=_PROTOCOL_ADDITIVE_BALANCED,
+        feature_set_version=feature_set_version,
+    )
+
+
+def _run_protocol_v2(population: pl.DataFrame, labels: pl.DataFrame) -> ProtocolReport:
+    return _run_protocol(
+        population, labels, feature_names=_PROTOCOL_V2_FEATURES, feature_set_version=FeatureSetVersion.V2
     )
 
 
@@ -2558,6 +2594,12 @@ def _run_protocol(population: pl.DataFrame, labels: pl.DataFrame) -> ProtocolRep
 def protocol_report() -> ProtocolReport:
     population, labels = _protocol_frames()
     return _run_protocol(population, labels)
+
+
+@pytest.fixture(scope="module")
+def protocol_report_v2() -> ProtocolReport:
+    population, labels = _protocol_frames()
+    return _run_protocol_v2(population, labels)
 
 
 def test_run_evaluation_protocol_when_signal_is_separable_then_every_fold_beats_random_ranking(
@@ -2615,7 +2657,9 @@ def test_run_evaluation_protocol_when_metrics_unified_then_every_model_reports_s
     for keys, rows, intersection in shapes:
         assert len(set(keys.values())) == 1, keys
         assert set(rows.values()) == {intersection}
-    assert set(blocks[0].models) == {"weighted_index", "isolation_forest", "gbm"}
+    # V1-простір не містить контекстного блоку й відношення до порога, тому продуктовий скорер і
+    # порогова опорна лінія на ньому не існують; випадкова опорна лінія ознак не потребує
+    assert set(blocks[0].models) == {"weighted_index", "isolation_forest", "gbm", "random_baseline"}
     # Склад набору зафіксовано літералом: зникнення інтервалу чи prevalence з одного з кандидатів
     # інакше лишилося б непоміченим, бо всі три однаково втратили б те саме поле
     assert tuple(sorted(blocks[0].models["weighted_index"].metrics.as_dict())) == (
@@ -2632,6 +2676,226 @@ def test_run_evaluation_protocol_when_metrics_unified_then_every_model_reports_s
         ("gbm", "weighted_index"),
         ("gbm", "isolation_forest"),
         ("isolation_forest", "weighted_index"),
+    ]
+
+
+# ── продуктовий скорер і дві опорні лінії в тому самому протоколі ────────────
+
+
+def test_protocol_models_when_context_block_absent_then_additive_and_threshold_baseline_skipped() -> None:
+    # Arrange: V1-простір не містить ані контекстних ознак, ані відношення суми до порога - кандидати,
+    # визначені лише на них, мають зникнути зі складу, а не рахуватися на порожній матриці
+    v1_models = scoring_module._protocol_models(_PROTOCOL_FEATURES, cohort_status="development")
+
+    v2_models = scoring_module._protocol_models(_PROTOCOL_V2_FEATURES, cohort_status="development")
+
+    assert v1_models == ("weighted_index", "isolation_forest", "gbm", "random_baseline")
+    assert v2_models == (
+        "additive_context",
+        "weighted_index",
+        "isolation_forest",
+        "gbm",
+        "random_baseline",
+        "amount_threshold_rank",
+    )
+
+
+def test_protocol_models_when_cohort_is_reused_test_then_production_scorer_excluded() -> None:
+    # Arrange: 2025 рік лишається закритим до окремої конфірмаційної задачі, тому продуктовий скорер
+    # не отримує на ньому жодного числа. Решта кандидатів там рахуються й далі - їхня оцінка на цій
+    # когорті вже прийнята як report_only
+    development = scoring_module._protocol_models(_PROTOCOL_V2_FEATURES, cohort_status="development")
+
+    reused = scoring_module._protocol_models(_PROTOCOL_V2_FEATURES, cohort_status="reused_test")
+
+    assert "additive_context" in development
+    assert reused == ("weighted_index", "isolation_forest", "gbm", "random_baseline", "amount_threshold_rank")
+
+
+def test_amount_threshold_rank_scores_when_ratio_missing_then_row_sinks_to_bottom_of_rank() -> None:
+    # Arrange: поріг не застосовний -> відношення порожнє. Такий рядок має лишитися в міченому
+    # перетині (інакше він випав би для ВСІХ кандидатів), але стати низом рангу
+    frame = pl.DataFrame(
+        {"amount_to_threshold_ratio": [2.0, None, 0.5]}, schema={"amount_to_threshold_ratio": pl.Float64}
+    )
+
+    scores = scoring_module._amount_threshold_rank_scores(frame)
+
+    assert scores.tolist() == [2.0, 0.0, 0.5]
+    assert scoring_module._rank_order(scores, ["a", "b", "c"]).tolist() == [0, 2, 1]
+
+
+def test_random_baseline_scores_when_seed_and_block_repeat_then_values_identical() -> None:
+    # Arrange: опорна лінія має бути відтворюваною між прогонами при тому самому pipeline_seed,
+    # інакше її AUC гуляв би від запуску до запуску й не був би контрольною точкою
+    first = scoring_module._random_baseline_scores(8, random_state=7, block_id="dev_2024h1")
+
+    second = scoring_module._random_baseline_scores(8, random_state=7, block_id="dev_2024h1")
+
+    assert first.tolist() == second.tolist()
+    assert len(first) == 8
+    assert all(0.0 <= value < 1.0 for value in first.tolist())
+
+
+def test_random_baseline_scores_when_block_differs_then_values_differ() -> None:
+    # Arrange: спільний ряд на всі блоки дав би однакове впорядкування там, де рядки збігаються,
+    # і різниця між блоками читалася б як властивість даних
+    first = scoring_module._random_baseline_scores(8, random_state=7, block_id="dev_2024h1")
+
+    second = scoring_module._random_baseline_scores(8, random_state=7, block_id="dev_2024h2")
+
+    assert first.tolist() != second.tolist()
+
+
+def test_run_evaluation_protocol_when_context_space_given_then_six_candidates_share_metric_keys(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: на V2-просторі порівнюються шість кандидатів; порівнювати їх можна лише за однаково
+    # порахованими числами на однакових рядках. На повторно використаному тесті продуктовий скорер
+    # зі складу вибуває, тому там кандидатів п'ять
+    blocks = protocol_report_v2.blocks
+
+    keys = {model: tuple(sorted(block.models[model].metrics.as_dict())) for block in blocks for model in block.models}
+
+    assert len(set(keys.values())) == 1, keys
+    rivals = {"weighted_index", "isolation_forest", "gbm", "random_baseline", "amount_threshold_rank"}
+    for block in blocks:
+        expected = rivals if block.cohort_status == "reused_test" else rivals | {"additive_context"}
+        assert set(block.models) == expected, block.block_id
+        assert {block.models[model].metrics.n_labeled for model in block.models} == {block.n_labeled_intersection}
+        assert all(block.models[model].buyer_cluster_auc_ci is not None for model in block.models)
+
+
+def test_run_evaluation_protocol_when_cohort_is_reused_test_then_production_scorer_absent_from_block(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: до окремої конфірмаційної задачі 2025 рік лишається закритим саме для продуктового
+    # скорера. Виключення має стояти на складі кандидатів блоку, а не бути фільтром виводу, тому
+    # перевіряється і склад моделей, і склад парних різниць
+    by_block = {block.block_id: block for block in protocol_report_v2.blocks}
+
+    reused = by_block["reused_2025"]
+
+    assert "additive_context" not in reused.models
+    assert {"weighted_index", "isolation_forest", "gbm", "random_baseline", "amount_threshold_rank"} <= set(
+        reused.models
+    )
+    assert all("additive_context" not in (delta.model_a, delta.model_b) for delta in reused.paired_deltas)
+    for block_id in ("dev_2024h1", "dev_2024h2", "dev_buyer_disjoint"):
+        assert "additive_context" in by_block[block_id].models, block_id
+
+
+def test_run_evaluation_protocol_when_context_space_given_then_production_scorer_paired_with_every_rival(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: парні різниці потрібні саме продуктового скорера проти трьох моделей
+    # порівняння та проти обох опорних ліній
+    pairs = [(delta.model_a, delta.model_b) for delta in protocol_report_v2.blocks[0].paired_deltas]
+
+    assert pairs == [
+        ("additive_context", "gbm"),
+        ("additive_context", "weighted_index"),
+        ("additive_context", "isolation_forest"),
+        ("additive_context", "random_baseline"),
+        ("additive_context", "amount_threshold_rank"),
+        ("gbm", "weighted_index"),
+        ("gbm", "isolation_forest"),
+        ("isolation_forest", "weighted_index"),
+    ]
+
+
+def test_run_evaluation_protocol_when_amount_threshold_rank_used_then_auc_matches_hand_counted_pairs(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: вікно оцінювання dev_2024h1 - дві дати по 10 рядків, 10 позитивних і 10 негативних.
+    # amount_to_threshold_ratio дає 6 позитивних зі значенням 2,0 (вище за всі негативні 1,0) і
+    # 4 позитивних зі значенням 0,0 (нижче за всі) -> конкордантних пар 60 зі 100
+    block = protocol_report_v2.blocks[0]
+
+    metrics = block.models["amount_threshold_rank"].metrics
+
+    assert block.n_labeled_intersection == 20
+    assert metrics.n_positive == 10
+    assert metrics.auc_roc == pytest.approx(0.6)
+
+
+def test_run_evaluation_protocol_when_random_baseline_measured_then_auc_stays_reproducible(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: два прогони на тих самих даних і тому самому seed мають дати той самий AUC опорної
+    # лінії; інакше вона не є контрольною точкою для решти кандидатів
+    population, labels = _protocol_frames()
+
+    repeated = _run_protocol_v2(population, labels)
+
+    first = [block.models["random_baseline"].metrics.auc_roc for block in protocol_report_v2.blocks]
+    second = [block.models["random_baseline"].metrics.auc_roc for block in repeated.blocks]
+    assert first == second
+
+
+def test_run_evaluation_protocol_when_future_rows_appended_then_forward_block_metrics_unchanged(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: продуктовий скорер фітиться заново на train кожного блоку. Якщо він бачив би всю
+    # сукупність (як заморожений артефакт, навчений до 2024-12-31), дописані пізніші рядки змінили б
+    # метрики forward-фолдів - append-future інваріант це й ловить
+    population, labels = _protocol_frames(extra_dates=(date(2025, 9, 1), date(2025, 11, 1)))
+
+    extended = _run_protocol_v2(population, labels)
+
+    forward = {"dev_2024h1", "dev_2024h2"}
+    before = {
+        (block.block_id, model): block.models[model].metrics.auc_roc
+        for block in protocol_report_v2.blocks
+        if block.block_id in forward
+        for model in block.models
+    }
+    after = {
+        (block.block_id, model): block.models[model].metrics.auc_roc
+        for block in extended.blocks
+        if block.block_id in forward
+        for model in block.models
+    }
+    assert before == after
+
+
+def test_run_evaluation_protocol_when_additive_fitted_then_training_rows_come_from_block_train_only(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: продуктовий скорер має бути навченим на тому самому train, що й решта кандидатів
+    # блоку; якщо мітка дозріває після межі доступності, він її не бачить
+    population, labels = _protocol_frames(available_at={"p20": datetime(2024, 1, 2, tzinfo=UTC)})
+
+    shifted = _run_protocol_v2(population, labels)
+
+    assert (protocol_report_v2.blocks[0].n_train_labeled, shifted.blocks[0].n_train_labeled) == (30, 29)
+    assert (
+        protocol_report_v2.blocks[0].models["additive_context"].metrics.auc_roc
+        != shifted.blocks[0].models["additive_context"].metrics.auc_roc
+        or protocol_report_v2.blocks[0].n_labeled_intersection == shifted.blocks[0].n_labeled_intersection
+    )
+
+
+def test_run_evaluation_protocol_when_report_serialised_then_names_additive_regularisation(
+    protocol_report_v2: ProtocolReport,
+) -> None:
+    # Arrange: сила регуляризації й вага класу продуктового скорера - параметри довідника, і прогін
+    # має назвати ті, з якими він насправді рахувався
+    payload = protocol_report_v2.as_dict()
+
+    serialised = json.loads(json.dumps(payload, ensure_ascii=False))
+
+    assert serialised["additive_logistic_c"] == pytest.approx(0.01)
+    assert serialised["additive_class_weight"] == "balanced"
+    # Склад прогону - об'єднання блоків: additive_context лишається названим, бо на трьох блоках із
+    # чотирьох він порахований, попри виключення саме на reused_test
+    assert serialised["models"] == [
+        "additive_context",
+        "weighted_index",
+        "isolation_forest",
+        "gbm",
+        "random_baseline",
+        "amount_threshold_rank",
     ]
 
 
@@ -2828,6 +3092,8 @@ def _build_from_disk(paths: dict[str, Path]) -> ProtocolReport:
         random_state=7,
         bootstrap_repeats=_PROTOCOL_BOOTSTRAP,
         tuning_n_iter=1,
+        additive_c=_PROTOCOL_ADDITIVE_C,
+        additive_balanced=_PROTOCOL_ADDITIVE_BALANCED,
     )
 
 
@@ -2972,6 +3238,8 @@ def test_build_evaluation_protocol_report_when_input_file_missing_then_ingest_er
             random_state=7,
             bootstrap_repeats=_PROTOCOL_BOOTSTRAP,
             tuning_n_iter=1,
+            additive_c=_PROTOCOL_ADDITIVE_C,
+            additive_balanced=_PROTOCOL_ADDITIVE_BALANCED,
         )
 
 
@@ -3138,6 +3406,8 @@ def _golden_report() -> ProtocolReport:
         blocks=(development, reused),
         practical_delta_auc=PRACTICAL_DEV_DELTA_AUC,
         evaluation_label_basis="retrospective_final",
+        additive_logistic_c=0.01,
+        additive_class_weight="balanced",
     )
 
 
@@ -3148,6 +3418,10 @@ _GOLDEN_MARKDOWN_LINES: list[str] = [
     "користі не переглядаються за результатами прогону.",
     "",
     "- Простір ознак (2): `series_length`, `distance_to_salient_threshold`",
+    "- Кандидати (2): `weighted_index`, `gbm`. Продуктовий скорер `additive_context` перенавчається "
+    "на train кожного блоку (C = 0.010, вага класу `balanced`) і на когорту «повторно використаний "
+    "тест» не виходить; опорні лінії - випадковий ранг від pipeline_seed і назви блоку та ранг за "
+    "єдиною ознакою `amount_to_threshold_ratio`",
     "- Мітки вікна оцінювання: `retrospective_final` - фінальні висновки незалежно від дати появи; "
     "навчальні мітки кожного блоку обрізані його межею доступності",
     "- GBM підбирається окремо на train кожного блоку; inner train містить лише мітки, "
@@ -3252,6 +3526,8 @@ def test_render_evaluation_protocol_markdown_when_no_reused_cohort_then_warning_
         blocks=(report.blocks[0],),
         practical_delta_auc=report.practical_delta_auc,
         evaluation_label_basis=report.evaluation_label_basis,
+        additive_logistic_c=report.additive_logistic_c,
+        additive_class_weight=report.additive_class_weight,
     )
 
     text = render_evaluation_protocol_markdown(development_only)

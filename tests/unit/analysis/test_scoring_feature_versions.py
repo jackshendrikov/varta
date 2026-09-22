@@ -148,6 +148,8 @@ def test_split_manifest_when_report_rendered_then_version_and_fingerprint_presen
         blocks=(),
         practical_delta_auc=0.02,
         evaluation_label_basis="retrospective_final",
+        additive_logistic_c=0.01,
+        additive_class_weight="balanced",
         feature_set_version=_V2.value,
     )
 

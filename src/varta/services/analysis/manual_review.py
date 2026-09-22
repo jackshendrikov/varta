@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections import Counter
 from collections.abc import Sequence
@@ -79,7 +80,27 @@ _REQUIRED_KEY_COLUMNS: Final[tuple[str, ...]] = (
     "buyer_id",
     "cpv5",
 )
-_ALLOWED_VERDICTS: Final[frozenset[str]] = frozenset({"risk_confirmed", "risk_not_confirmed", "insufficient_info"})
+_VERDICT_INSUFFICIENT: Final = "insufficient_info"
+_ALLOWED_VERDICTS: Final[frozenset[str]] = frozenset({"risk_confirmed", "risk_not_confirmed", _VERDICT_INSUFFICIENT})
+# Поля контексту з протоколу (reports/tables/manual_review_protocol.md, "Поля, які показує
+# рецензенту сліпий файл"). Список закритий: адресне збагачення не додає рецензентові полів,
+# яких не було в дизайні сліпого перегляду.
+_CONTEXT_COLUMNS: Final[tuple[str, ...]] = (
+    "published_date",
+    "procurement_method_type",
+    "category",
+    "cpv5",
+    "region",
+    "buyer_name",
+    "supplier_name",
+    "supplier_name_masked",
+    "tender_value",
+    "award_value",
+    "currency",
+    "cause_title",
+    "disclosure",
+)
+_REENRICHMENT_COLUMNS: Final[tuple[str, ...]] = ("review_id", "tender_id", "field", "review_value", "mart_value")
 _MIN_TOP_REVIEWED: Final = 60
 # Пороговий рівень зареєстровано в протоколі (reports/tables/manual_review_protocol.md)
 # ДО перегляду - інакше вибір порогу заднім числом підганяється під отримане число.
@@ -103,7 +124,7 @@ def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) 
     що модель уже назвала ризиковим. score_final/rank/indicators лишаються лише в ключі
     (manual_review_key.csv), який рецензент не відкриває до завершення перегляду.
     """
-    _check_export_schema(mart_path)
+    _check_mart_schema(mart_path, _MART_COLUMNS)
     scored = pl.scan_parquet(mart_path).select(_MART_COLUMNS).filter(pl.col("score_final").is_not_null())
     total_scored_rows = int(scored.select(pl.len()).collect().item())
 
@@ -172,7 +193,7 @@ def _explanation_contributions(indicators_json: str) -> dict[str, float]:
     return values
 
 
-def _check_export_schema(path: Path) -> None:
+def _check_mart_schema(path: Path, columns: tuple[str, ...]) -> None:
     """Перевіряє наявність потрібних колонок mart_tender перед читанням."""
     if not path.exists():
         raise SchemaError(f"{_MART_SOURCE}: файл не знайдено - {path}")
@@ -180,7 +201,7 @@ def _check_export_schema(path: Path) -> None:
         present = set(pl.scan_parquet(path).collect_schema().names())
     except pl.exceptions.PolarsError as exc:
         raise SchemaError(f"{path.name}: не вдалося прочитати ({str(exc).strip().splitlines()[0]})") from exc
-    missing = [name for name in _MART_COLUMNS if name not in present]
+    missing = [name for name in columns if name not in present]
     if missing:
         raise SchemaError(f"{_MART_SOURCE}: бракує колонок {', '.join(missing)}")
 
@@ -189,6 +210,7 @@ def _check_export_schema(path: Path) -> None:
 class ManualReviewReport:
     """Точність топу проти базової частки контролю, з межами трактування insufficient_info."""
 
+    key_hash: str
     n_top_total: int
     n_top_reviewed: int
     n_control_total: int
@@ -202,6 +224,7 @@ class ManualReviewReport:
     lift_lower: float | None
     lift_upper: float | None
     reliable: bool
+    control_reliable: bool
     insufficient_share_limit: float
     precision_at_k: dict[str, dict[str, float | int]]
     n_unique_score_final: int
@@ -215,6 +238,7 @@ class ManualReviewReport:
     def as_metrics(self) -> dict[str, Any]:
         """Метрики кроку без службових полів: їх дописує CLI."""
         return {
+            "key_hash": self.key_hash,
             "n_top_total": self.n_top_total,
             "n_top_reviewed": self.n_top_reviewed,
             "n_control_total": self.n_control_total,
@@ -228,6 +252,7 @@ class ManualReviewReport:
             "lift_lower": self.lift_lower,
             "lift_upper": self.lift_upper,
             "reliable": self.reliable,
+            "control_reliable": self.control_reliable,
             "insufficient_share_limit": self.insufficient_share_limit,
             "precision_at_k": self.precision_at_k,
             "n_unique_score_final": self.n_unique_score_final,
@@ -263,6 +288,7 @@ def _read_key(path: Path) -> pl.DataFrame:
             path,
             schema_overrides={
                 "review_id": pl.Int64,
+                "tender_id": pl.String,
                 "rank": pl.Int64,
                 "score_final": pl.Float64,
                 # ЄДРПОУ може починатися з нуля (CLAUDE.md §4) - без явного типу CSV-інференс
@@ -283,8 +309,22 @@ def _bounds(verdicts: Sequence[str]) -> tuple[float, float, float]:
     """Нижня межа (insufficient_info=негатив), верхня межа (=позитив) і частка insufficient_info."""
     n = len(verdicts)
     confirmed = sum(1 for v in verdicts if v == "risk_confirmed")
-    insufficient = sum(1 for v in verdicts if v == "insufficient_info")
+    insufficient = sum(1 for v in verdicts if v == _VERDICT_INSUFFICIENT)
     return confirmed / n, (confirmed + insufficient) / n, insufficient / n
+
+
+def _key_hash(key: pl.DataFrame) -> str:
+    """Відбиток відповідності review_id -> tender_id.
+
+    Сортування за review_id відв'язує відбиток від порядку рядків у CSV: перевидобуток
+    ключа з тією самою вибіркою лишає хеш незмінним, а підміна бодай одного tender_id -
+    ні, і вердикти вже не можна мовчки перенести на інші процедури.
+    """
+    pairs = sorted(
+        (int(row["review_id"]), str(row["tender_id"])) for row in key.select("review_id", "tender_id").to_dicts()
+    )
+    canonical = "\n".join(f"{review_id}\t{tender_id}" for review_id, tender_id in pairs)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...] = PRECISION_KS) -> ManualReviewReport:
@@ -321,8 +361,12 @@ def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...]
 
     precision_lower, precision_upper, top_insufficient_share = _bounds([row["verdict"] for row in top_reviewed])
     base_lower, base_upper, control_insufficient_share = _bounds([row["verdict"] for row in control_reviewed])
-    lift_lower = precision_lower / base_lower if base_lower > 0 else None
-    lift_upper = precision_upper / base_upper if base_upper > 0 else None
+    # Межі відношення беруться навхрест: найгірший сценарій - мінімальний чисельник над
+    # максимальним знаменником, найкращий - навпаки. Пара (lower/lower, upper/upper) - це два
+    # окремі сценарії трактування insufficient_info, а не впорядкований інтервал: за різних
+    # меж контролю вона дає "нижню" межу більшою за "верхню".
+    lift_lower = precision_lower / base_upper if base_upper > 0 else None
+    lift_upper = precision_upper / base_lower if base_lower > 0 else None
 
     precision_at_k: dict[str, dict[str, float | int]] = {}
     for k in ks:
@@ -349,6 +393,7 @@ def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...]
     dedup_lower, dedup_upper, _ = _bounds(dedup_verdicts)
 
     return ManualReviewReport(
+        key_hash=_key_hash(key),
         n_top_total=len(top_rows),
         n_top_reviewed=len(top_reviewed),
         n_control_total=len(control_rows),
@@ -362,6 +407,7 @@ def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...]
         lift_lower=lift_lower,
         lift_upper=lift_upper,
         reliable=top_insufficient_share <= _INSUFFICIENT_SHARE_LIMIT,
+        control_reliable=control_insufficient_share <= _INSUFFICIENT_SHARE_LIMIT,
         insufficient_share_limit=_INSUFFICIENT_SHARE_LIMIT,
         precision_at_k=precision_at_k,
         n_unique_score_final=len(score_values),
@@ -372,3 +418,90 @@ def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...]
         dedup_precision_lower=dedup_lower,
         dedup_precision_upper=dedup_upper,
     )
+
+
+@dataclass(slots=True, frozen=True)
+class ContextReenrichment:
+    """Поля протоколу, порожні у сліпому файлі й уже наявні у вітрині, для рядків insufficient_info."""
+
+    frame: pl.DataFrame
+    n_insufficient: int
+    n_rows_recovered: int
+
+
+def _read_review_context(path: Path) -> pl.DataFrame:
+    """Читає сліпий CSV суцільно текстом: для добору контексту важлива лише порожність клітинки."""
+    if not path.exists():
+        raise SchemaError(f"{_REVIEW_SOURCE}: файл не знайдено - {path}")
+    try:
+        frame = pl.read_csv(path, infer_schema=False, schema_overrides={"review_id": pl.Int64})
+    except pl.exceptions.PolarsError as exc:
+        raise SchemaError(f"{path.name}: не вдалося прочитати ({str(exc).strip().splitlines()[0]})") from exc
+    required = (*_REQUIRED_REVIEW_COLUMNS, *_CONTEXT_COLUMNS)
+    missing = [name for name in required if name not in frame.columns]
+    if missing:
+        raise SchemaError(f"{_REVIEW_SOURCE}: бракує колонок {', '.join(missing)}")
+    return frame.select(required)
+
+
+def _cell(value: object) -> str:
+    """Зводить клітинку вітрини й клітинку CSV до одного представлення, щоб порожність була порівнянна."""
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value).strip()
+
+
+def export_context_reenrichment(
+    key_path: Path, mart_path: Path, review_path: Path, out_path: Path
+) -> ContextReenrichment:
+    """Добирає з вітрини поля протоколу, порожні у сліпому файлі, для рядків із вердиктом insufficient_info.
+
+    Результат пишеться в окремий файл: manual_review.csv заповнює людина, і код його не
+    переписує - інакше введені вердикти зникли б разом із відповідністю review_id. Порожній
+    результат означає, що вітрина не додає контексту, і це відповідь, а не збій.
+    """
+    _check_mart_schema(mart_path, ("tender_id", *_CONTEXT_COLUMNS))
+    key = _read_key(key_path).select("review_id", "tender_id")
+    review = _read_review_context(review_path).filter(pl.col("verdict") == _VERDICT_INSUFFICIENT)
+    # tender_id береться із замороженого ключа, а не з файлу рецензента: ключ - єдина
+    # авторитетна відповідність review_id -> процедура (її фіксує key_hash)
+    insufficient = review.join(key, on="review_id", how="inner").sort("review_id")
+
+    mart = (
+        pl.scan_parquet(mart_path)
+        .select("tender_id", *_CONTEXT_COLUMNS)
+        .filter(pl.col("tender_id").is_in(insufficient.get_column("tender_id").to_list()))
+        .collect()
+    )
+    mart_rows = {str(row["tender_id"]): row for row in mart.to_dicts()}
+
+    records: list[dict[str, str | int]] = []
+    recovered: set[int] = set()
+    for row in insufficient.to_dicts():
+        mart_row = mart_rows.get(str(row["tender_id"]))
+        if mart_row is None:
+            continue
+        for column in _CONTEXT_COLUMNS:
+            mart_value = _cell(mart_row[column])
+            if _cell(row[column]) or not mart_value:
+                continue
+            records.append(
+                {
+                    "review_id": int(row["review_id"]),
+                    "tender_id": str(row["tender_id"]),
+                    "field": column,
+                    "review_value": "",
+                    "mart_value": mart_value,
+                }
+            )
+            recovered.add(int(row["review_id"]))
+
+    schema: dict[str, pl.DataType | type[pl.DataType]] = {
+        name: pl.Int64 if name == "review_id" else pl.String for name in _REENRICHMENT_COLUMNS
+    }
+    frame = pl.DataFrame(records, schema=schema).sort("review_id", "field")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    frame.write_csv(out_path)
+    return ContextReenrichment(frame=frame, n_insufficient=insufficient.height, n_rows_recovered=len(recovered))

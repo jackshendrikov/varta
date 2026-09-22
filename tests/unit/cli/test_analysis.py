@@ -625,7 +625,11 @@ def test_price_feasibility_when_items_of_plan_are_absent_then_exits_without_writ
 
 
 def _write_external_validity_inputs(root: Path, monitoring: list[tuple[str, str]]) -> Path:
-    """Готує gold/scores.parquet (20 процедур, бал = позиція) і bronze/audit/monitoring_index.parquet."""
+    """Готує gold/scores.parquet (20 процедур, бал = позиція), вітрину й monitoring_index.
+
+    Дати вітрини - 2025 рік, тобто поза вікном навчання прийнятого скорера (training_window.end):
+    інакше ворота витоку залишили б тестову популяцію порожньою.
+    """
     gold = root / "data" / "gold"
     audit = root / "data" / "bronze" / "audit"
     gold.mkdir(parents=True, exist_ok=True)
@@ -636,6 +640,14 @@ def _write_external_validity_inputs(root: Path, monitoring: list[tuple[str, str]
         {"tender_id": [f"t{index:02d}" for index in range(20)], "score_final": [float(index) for index in range(20)]},
         schema={"tender_id": pl.String, "score_final": pl.Float64},
     ).write_parquet(scores_path)
+    pl.DataFrame(
+        {
+            "tender_id": [f"t{index:02d}" for index in range(20)],
+            "regime_date": [date(2025, 6, 1) for _ in range(20)],
+            "buyer_id": [f"0000000{index % 4}" for index in range(20)],
+        },
+        schema={"tender_id": pl.String, "regime_date": pl.Date, "buyer_id": pl.String},
+    ).write_parquet(gold / "mart_tender.parquet")
     pl.DataFrame(
         {
             "monitoring_id": [f"m{index}" for index in range(len(monitoring))],

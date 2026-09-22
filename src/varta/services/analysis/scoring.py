@@ -23,6 +23,7 @@ from varta.domain.features import (
     RESERVED_CATEGORY_CODES,
     CategoryState,
     FeatureDtype,
+    FeatureGroup,
     FeatureSetVersion,
     LabelProvenance,
     RobustScalerParams,
@@ -43,6 +44,7 @@ from varta.domain.scoring.categorical import fold_seen_category_codes, map_unsee
 from varta.domain.scoring.explanation import explanation_to_dict, verify_explanation
 from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, ClassWeight, GBMScorer, balanced_scale_pos_weight
 from varta.domain.scoring.isolation import IsolationForestScorer
+from varta.domain.scoring.logistic import LearnedAdditiveIndexScorer
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.domain.segments import Segment
 from varta.services.analysis.audit_labels import binary_labels_from_audit
@@ -1485,8 +1487,33 @@ PRACTICAL_DEV_DELTA_AUC: Final = 0.02
 
 BlockKind = Literal["chronological_fold", "buyer_disjoint"]
 
-_PROTOCOL_MODELS: Final[tuple[str, ...]] = ("weighted_index", "isolation_forest", "gbm")
+# Продуктовий скорер вітрини входить у протокол четвертим кандидатом. Заморожений артефакт сюди не
+# читається: його коефіцієнти підібрані на всьому development-вікні й на forward-фолді були б
+# витоком, тож у кожному блоці модель тієї самої форми навчається наново лише на train блоку.
+_ADDITIVE_MODEL: Final = "additive_context"
+# Дві опорні лінії. Випадковий ранг показує рівень 0,5 на цій самій вибірці й тому самому tie-break,
+# а не в теорії; ранг за однією ознакою відношення суми до порога показує, скільки з відриву моделі
+# дає одне число без навчання взагалі. Назва amount_threshold_rank, а не threshold_only: останню вже
+# носить кандидат реєстру абляції (GBM над блоком FeatureGroup.THRESHOLD), і два різні числа під
+# однією назвою в двох таблицях дисертації читалися б як одна модель.
+_RANDOM_BASELINE: Final = "random_baseline"
+_AMOUNT_RANK_BASELINE: Final = "amount_threshold_rank"
+_AMOUNT_RANK_FEATURE: Final = "amount_to_threshold_ratio"
+
+_PROTOCOL_MODELS: Final[tuple[str, ...]] = (
+    _ADDITIVE_MODEL,
+    "weighted_index",
+    "isolation_forest",
+    "gbm",
+    _RANDOM_BASELINE,
+    _AMOUNT_RANK_BASELINE,
+)
 _PROTOCOL_PAIRS: Final[tuple[tuple[str, str], ...]] = (
+    (_ADDITIVE_MODEL, "gbm"),
+    (_ADDITIVE_MODEL, "weighted_index"),
+    (_ADDITIVE_MODEL, "isolation_forest"),
+    (_ADDITIVE_MODEL, _RANDOM_BASELINE),
+    (_ADDITIVE_MODEL, _AMOUNT_RANK_BASELINE),
     ("gbm", "weighted_index"),
     ("gbm", "isolation_forest"),
     ("isolation_forest", "weighted_index"),
@@ -1505,6 +1532,83 @@ _GROUP_EVAL_SHARE: Final = 0.3
 # доступності міток порівнює <=. Мікросекунда - роздільність Datetime("us"), тож після віднімання
 # обидві межі приймають той самий набір міток і guard фолду не розходиться з навчальною вибіркою.
 _CUTOFF_EPSILON: Final = timedelta(microseconds=1)
+
+
+def _additive_feature_names(feature_names: Sequence[str]) -> tuple[str, ...]:
+    """Обсяг продуктового скорера - контекстний блок (feature_scope=context довідника), а не весь простір."""
+    return tuple(name for name in feature_names if FEATURES[name].group is FeatureGroup.CONTEXT)
+
+
+def _protocol_models(feature_names: Sequence[str], *, cohort_status: CohortStatus) -> tuple[str, ...]:
+    """Склад кандидатів конкретного блоку: не кожен кандидат визначений у кожному просторі й когорті.
+
+    У V1-просторі немає ані контекстного блоку, на якому визначений продуктовий скорер, ані
+    відношення суми до порога. Обчислити їх там нема з чого, і мовчазна підстановка порожньої
+    матриці дала б у звіті рядок моделі, якої не існує, тому кандидат зникає зі складу блоку.
+
+    На когорті повторно використаного тесту продуктовий скорер не рахується зовсім: 2025 рік
+    лишається закритим до окремої конфірмаційної задачі, і навіть одне його число в таблиці вже
+    було б відкриттям цієї когорти. Виключення стоїть саме на складі кандидатів блоку, а не на
+    фільтрі виводу: інакше бал усе одно був би порахований і потрапив би в парні різниці. Решта
+    кандидатів на цьому блоці лишаються - їхня оцінка там уже прийнята як report_only (§14.3).
+    """
+    skipped = set()
+    if not _additive_feature_names(feature_names) or cohort_status == _REUSED_TEST_STATUS:
+        skipped.add(_ADDITIVE_MODEL)
+    if _AMOUNT_RANK_FEATURE not in set(feature_names):
+        skipped.add(_AMOUNT_RANK_BASELINE)
+    return tuple(name for name in _PROTOCOL_MODELS if name not in skipped)
+
+
+def _protocol_pairs(models: Sequence[str]) -> tuple[tuple[str, str], ...]:
+    """Парні різниці лише між кандидатами, що справді пораховані в цьому блоці."""
+    present = set(models)
+    return tuple((a, b) for a, b in _PROTOCOL_PAIRS if a in present and b in present)
+
+
+def _random_baseline_scores(n_rows: int, *, random_state: int, block_id: str) -> npt.NDArray[np.float64]:
+    """Рівномірний бал опорної лінії: seed залежить від pipeline_seed і назви блоку, але не від даних.
+
+    Спільний на всі блоки ряд давав би однакове впорядкування там, де рядки вікон оцінювання
+    збігаються, і різниця між блоками читалася б як властивість даних. Від самих рядків seed не
+    залежить за побудовою, тож витоку мітки в опорну лінію не існує.
+    """
+    digest = hashlib.sha256(f"{random_state}|{block_id}".encode()).digest()
+    seed = int.from_bytes(digest[:8], "big")
+    return np.asarray(np.random.default_rng(seed).random(n_rows), dtype=np.float64)
+
+
+def _amount_threshold_rank_scores(evaluation: pl.DataFrame) -> npt.NDArray[np.float64]:
+    """Бал опорної лінії - сама ознака відношення суми до застосовного порога, без навчання."""
+    values = evaluation.get_column(_AMOUNT_RANK_FEATURE).cast(pl.Float64).to_numpy().astype(np.float64)
+    # Порожнє відношення означає, що поріг не застосовний: такий рядок стає низом рангу, а не
+    # випадає з міченого перетину - інакше він зник би з оцінювання ВСІХ кандидатів разом.
+    return np.where(np.isfinite(values), values, 0.0)
+
+
+def _additive_block_scores(
+    train_labeled: pl.DataFrame,
+    y_train: npt.NDArray[np.int8],
+    evaluation: pl.DataFrame,
+    *,
+    feature_names: Sequence[str],
+    block_id: str,
+    c: float,
+    balanced: bool,
+) -> npt.NDArray[np.float64]:
+    """Продуктовий скорер, навчений на train блоку тим самим шляхом, що й заморожений артефакт.
+
+    Скейлер і словник рівнів підбираються лише на мічених навчальних рядках блоку - рівно так, як
+    у фінальному фіті артефакту. Сила регуляризації не підбирається тут наново: вона приходить
+    із довідника замороженого скорера, інакше кандидат отримав би перевагу за рахунок підбору,
+    якого решта моделей у цьому блоці не має.
+    """
+    names = _additive_feature_names(feature_names)
+    preprocessor = fit_logistic_preprocessor(train_labeled, names, block_id=f"additive_{block_id}")
+    scorer = LearnedAdditiveIndexScorer(preprocessor.output_feature_names, c=c, balanced=balanced).fit(
+        preprocessor.transform(train_labeled), y_train
+    )
+    return scorer.score(preprocessor.transform(evaluation))
 
 
 def _fold_training_cutoff(fold: FoldSpec) -> datetime:
@@ -1808,6 +1912,8 @@ class ProtocolReport:
     blocks: tuple[EvaluationBlock, ...]
     practical_delta_auc: float
     evaluation_label_basis: str
+    additive_logistic_c: float
+    additive_class_weight: str
     tuning_by_block: Mapping[str, Mapping[str, Any]] = field(default_factory=dict)
     input_sha256: Mapping[str, str] = field(default_factory=dict)
     feature_set_version: str = DEFAULT_FEATURE_SET_VERSION.value
@@ -1817,16 +1923,29 @@ class ProtocolReport:
         """Відбиток складу простору ознак: імена, шкали, версії випуску й версія набору."""
         return feature_set_fingerprint(self.feature_names, FeatureSetVersion(self.feature_set_version))
 
+    @property
+    def models(self) -> tuple[str, ...]:
+        """Кандидати, справді пораховані в цьому прогоні, у порядку протоколу.
+
+        Склад береться з блоків, а не з константи: у V1-просторі продуктового скорера й порогової
+        опорної лінії не існує, і звіт має називати те, що в ньому є.
+        """
+        present = {name for block in self.blocks for name in block.models}
+        return tuple(name for name in _PROTOCOL_MODELS if name in present)
+
     def as_dict(self) -> dict[str, Any]:
         """Структура для reports/tables/model_evaluation_protocol.md і супутнього JSON."""
         return {
             "feature_set_version": self.feature_set_version,
             "feature_fingerprint": self.feature_fingerprint,
             "feature_names": list(self.feature_names),
+            "models": list(self.models),
             "manifest": [fold.as_dict() for fold in self.manifest],
             "blocks": [block.as_dict() for block in self.blocks],
             "practical_delta_auc": self.practical_delta_auc,
             "evaluation_label_basis": self.evaluation_label_basis,
+            "additive_logistic_c": self.additive_logistic_c,
+            "additive_class_weight": self.additive_class_weight,
             "tuning_by_block": {name: dict(record) for name, record in self.tuning_by_block.items()},
             "input_sha256": dict(self.input_sha256),
         }
@@ -1858,9 +1977,11 @@ def _evaluate_block(
     random_state: int,
     gbm_params: Mapping[str, Any],
     bootstrap_repeats: int,
+    additive_c: float,
+    additive_balanced: bool,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
 ) -> EvaluationBlock:
-    """Три кандидати на одному розбитті: навчання на train, однакові метрики на міченому перетині.
+    """Усі кандидати протоколу на одному розбитті: навчання на train, однакові метрики на перетині.
 
     Непридатне розбиття зупиняє прогін типізованою помилкою з назвою блоку: однокласова навчальна
     або оцінювана частина не має визначеного AUC, і мовчазне 0,5 у звіті видавало б відсутність
@@ -1905,7 +2026,21 @@ def _evaluate_block(
             _raw_matrix(train_labeled, feature_names), y_train, dates=train_labeled.get_column("regime_date").to_list()
         )
         .score(_raw_matrix(evaluation, feature_names)),
+        _RANDOM_BASELINE: _random_baseline_scores(evaluation.height, random_state=random_state, block_id=block_id),
     }
+    block_models = _protocol_models(feature_names, cohort_status=cohort_status)
+    if _ADDITIVE_MODEL in block_models:
+        scores[_ADDITIVE_MODEL] = _additive_block_scores(
+            train_labeled,
+            y_train,
+            evaluation,
+            feature_names=feature_names,
+            block_id=block_id,
+            c=additive_c,
+            balanced=additive_balanced,
+        )
+    if _AMOUNT_RANK_BASELINE in block_models:
+        scores[_AMOUNT_RANK_BASELINE] = _amount_threshold_rank_scores(evaluation)
 
     evaluation_ids = evaluation.get_column("tender_id").to_list()
     evaluation_buyers = evaluation.get_column("buyer_id").to_list()
@@ -1928,7 +2063,7 @@ def _evaluate_block(
                 y_eval, scores[name][keep], kept_buyers, random_state=random_state, repeats=bootstrap_repeats
             ),
         )
-        for name in _PROTOCOL_MODELS
+        for name in block_models
     }
     return EvaluationBlock(
         block_id=block_id,
@@ -1944,7 +2079,7 @@ def _evaluate_block(
         models=models,
         paired_deltas=tuple(
             paired_delta(y_eval, scores[a][keep], scores[b][keep], kept_ids, model_a=a, model_b=b)
-            for a, b in _PROTOCOL_PAIRS
+            for a, b in _protocol_pairs(block_models)
         ),
     )
 
@@ -1956,6 +2091,8 @@ def run_evaluation_protocol(
     feature_names: Sequence[str],
     signed_weights: Mapping[str, float],
     random_state: int,
+    additive_c: float,
+    additive_balanced: bool,
     label_column: str = "primary_label",
     gbm_params: Mapping[str, Any] | None = None,
     tuning_by_block: Mapping[str, Mapping[str, Any]] | None = None,
@@ -1967,12 +2104,16 @@ def run_evaluation_protocol(
 
     population - неконкурентна сукупність із tender_id, regime_date, buyer_id і колонками простору
     ознак; читання файлів, фільтр сегмента й вибір версії ваг лишаються у викликача, тому функція
-    детермінована й не залежить від стану диска. Кожен фолд маніфесту навчає три кандидати на
-    мітках, доступних на його train_end, і міряє їх однаковим набором метрик на міченому перетині
-    вікна оцінювання. До хронологічних фолдів додається один sensitivity-блок - розбиття
+    детермінована й не залежить від стану диска. Кожен фолд маніфесту навчає кандидати на мітках,
+    доступних на його train_end, і міряє їх однаковим набором метрик на міченому перетині вікна
+    оцінювання. До хронологічних фолдів додається один sensitivity-блок - розбиття
     development-вікна за замовниками; він не замінює хронологічного тесту, а перевіряє перенос на
     замовників, яких модель не бачила. Кластерний бутстреп-інтервал іде поруч із рядковим у кожному
     блоці. Скейлер підбирається всередині блоку на його навчальній частині.
+
+    additive_c і additive_balanced описують продуктовий скорер і приходять із довідника
+    замороженого вибору, а не з коду: підбір сили регуляризації всередині протоколу дав би цьому
+    кандидату перевагу, якої решта моделей блоку не має.
     """
     missing = [name for name in (*_PROTOCOL_POPULATION_COLUMNS, *feature_names) if name not in population.columns]
     if missing:
@@ -1993,6 +2134,8 @@ def run_evaluation_protocol(
         "signed_weights": signed_weights,
         "random_state": random_state,
         "bootstrap_repeats": bootstrap_repeats,
+        "additive_c": additive_c,
+        "additive_balanced": additive_balanced,
         "feature_set_version": feature_set_version,
     }
 
@@ -2039,6 +2182,8 @@ def run_evaluation_protocol(
         blocks=tuple(blocks),
         practical_delta_auc=PRACTICAL_DEV_DELTA_AUC,
         evaluation_label_basis=_EVALUATION_LABEL_BASIS,
+        additive_logistic_c=additive_c,
+        additive_class_weight=ClassWeight.BALANCED.value if additive_balanced else ClassWeight.NONE.value,
         tuning_by_block=dict(tuning_by_block or {}),
         input_sha256=dict(input_sha256 or {}),
         feature_set_version=feature_set_version.value,
@@ -2147,6 +2292,8 @@ def build_evaluation_protocol_report(
     tuning_grid_path: Path,
     *,
     random_state: int,
+    additive_c: float,
+    additive_balanced: bool,
     label_column: str = "primary_label",
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
     tuning_n_iter: int = _SEARCH_N_ITER,
@@ -2213,6 +2360,8 @@ def build_evaluation_protocol_report(
         feature_names=feature_names,
         signed_weights=signed_weights,
         random_state=random_state,
+        additive_c=additive_c,
+        additive_balanced=additive_balanced,
         label_column=label_column,
         tuning_by_block=tuning_by_block,
         input_sha256={name: _file_sha256(path) for name, path in inputs.items()},
@@ -2328,6 +2477,14 @@ def render_evaluation_protocol_markdown(report: ProtocolReport) -> str:
     власному блоці, бо саме звідти читаються числа, які інакше сприймаються як незалежна перевірка.
     """
     features = ", ".join(f"`{name}`" for name in report.feature_names)
+    candidates = ", ".join(f"`{name}`" for name in report.models)
+    # Застереження про повторно використаний тест з'являється лише там, де така когорта справді є:
+    # постійний рядок шаблону нічого не позначав би.
+    reused_clause = (
+        f" і на когорту «{_COHORT_LABELS[_REUSED_TEST_STATUS]}» не виходить"
+        if any(block.cohort_status == _REUSED_TEST_STATUS for block in report.blocks)
+        else ""
+    )
     lines = [
         "# Протокол розвитку та оцінки моделей (SCR-1e)",
         "",
@@ -2335,6 +2492,10 @@ def render_evaluation_protocol_markdown(report: ProtocolReport) -> str:
         "користі не переглядаються за результатами прогону.",
         "",
         f"- Простір ознак ({len(report.feature_names)}): {features}",
+        f"- Кандидати ({len(report.models)}): {candidates}. Продуктовий скорер `{_ADDITIVE_MODEL}` "
+        f"перенавчається на train кожного блоку (C = {report.additive_logistic_c:.3f}, вага класу "
+        f"`{report.additive_class_weight}`){reused_clause}; опорні лінії - випадковий ранг від "
+        f"pipeline_seed і назви блоку та ранг за єдиною ознакою `{_AMOUNT_RANK_FEATURE}`",
         f"- Мітки вікна оцінювання: `{report.evaluation_label_basis}` - фінальні висновки незалежно "
         "від дати появи; навчальні мітки кожного блоку обрізані його межею доступності",
         "- GBM підбирається окремо на train кожного блоку; inner train містить лише мітки, "
