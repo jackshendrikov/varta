@@ -144,8 +144,9 @@ def _build_fixture_rows() -> tuple[
         census.append({"id": _tender_id(i), "tender_code": f"UA-2023-06-{i + 1:02d}-000001-a"})
         # Скоринг рахувався не для кожного рядка - частина мусить лишитися NULL, як на реальному прогоні
         if i % 2 == 0:
+            # Бал вітрини - вихід сигмоїди, тому синтетика лишається в межах ймовірності
             scores.append(
-                {"tender_id": _tender_id(i), "score_final": float(i) / 10, "indicators": '{"IND-1": {"value": 1.0}}'}
+                {"tender_id": _tender_id(i), "score_final": float(i) / 100, "indicators": '{"IND-1": {"value": 1.0}}'}
             )
         api.append(
             {

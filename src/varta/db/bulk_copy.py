@@ -98,9 +98,9 @@ _DIM_REGION_TYPES: Final[tuple[str, ...]] = ("text", "text")
 
 # JSONB-колонка: у Parquet зберігається як серіалізований JSON-текст (Parquet не має типу JSONB)
 _JSONB_COLUMNS: Final[frozenset[str]] = frozenset({"indicators"})
-# score_final у Parquet - Float64 (контракт має ловити значення поза NUMERIC(6,3) до запису),
-# перед COPY переводиться у Decimal з округленням до масштабу колонки
-_SCORE_SCALE: Final = Decimal("0.001")
+# score_final у Parquet - Float64 (контракт має ловити значення поза діапазоном [0;1] до запису),
+# перед COPY переводиться у Decimal з округленням до масштабу колонки NUMERIC(10,9)
+_SCORE_SCALE: Final = Decimal("0.000000001")
 
 _MART_TENDER_FILE: Final = "mart_tender.parquet"
 _DIM_CPV_FILE: Final = "dim_cpv.parquet"
@@ -290,7 +290,7 @@ def _adapt_value(column: str, value: Any) -> Any:
     if column in _JSONB_COLUMNS:
         return Jsonb(_parse_indicators(value))
     if column == "score_final":
-        # Float64 -> Decimal з масштабом NUMERIC(6,3); значення поза діапазоном тут уже
+        # Float64 -> Decimal з масштабом NUMERIC(10,9); значення поза діапазоном тут уже
         # неможливе - GOLD_CONTRACT (min_value/max_value) зупинив би завантаження раніше
         return Decimal(str(value)).quantize(_SCORE_SCALE)
     return value

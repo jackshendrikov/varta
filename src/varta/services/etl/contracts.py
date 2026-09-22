@@ -16,9 +16,11 @@ _TENDER_ID_RE: Final = r"^[0-9a-f]{32}$"
 _SEGMENT_LETTERS: Final = frozenset({"A", "B", "C", "X"})
 _DISCLOSURE_REGIMES: Final = frozenset({"mandatory", "voluntary", "deferred"})
 
-# Межа score_final з NUMERIC(6,3): docs/DATA_DICTIONARY.md
-_SCORE_MIN: Final = -999.999
-_SCORE_MAX: Final = 999.999
+# Межа score_final - область значень сигмоїди замороженого скорера, а не ширина NUMERIC(6,3):
+# docs/DATA_DICTIONARY.md. Ширший діапазон типу колонки пропускав би сирий log-odds під виглядом
+# бала - підміна не впала б, а лише мовчки зсунула ранги всієї вітрини.
+_SCORE_MIN: Final = 0.0
+_SCORE_MAX: Final = 1.0
 
 # award_value_* - завжди невід'ємні агрегати; price_change_amount навмисно відсутній - це знакова дельта ціни
 _NON_NEGATIVE_MONEY_COLUMNS: Final = (

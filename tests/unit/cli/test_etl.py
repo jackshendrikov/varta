@@ -1,3 +1,4 @@
+import hashlib
 import json
 import shutil
 from collections.abc import Iterator
@@ -15,8 +16,18 @@ from typer.testing import CliRunner
 from varta.cli.etl import _labeled_tender_ids
 from varta.cli.main import app
 from varta.core.config import get_settings
+from varta.core.exceptions import ScoringError
 from varta.core.pipeline import _git_state
-from varta.domain.features import FEATURES, FeatureDtype, LabelProvenance, feature_space
+from varta.domain.features import (
+    FEATURES,
+    FeatureDtype,
+    FeatureGroup,
+    FeatureSetVersion,
+    LabelProvenance,
+    feature_space,
+)
+from varta.domain.scoring.artifact import ScorerArtifact
+from varta.services.analysis.frozen_scorer import FrozenScorerReport
 from varta.services.analysis.model_development import (
     CandidateFamily,
     CandidateResult,
@@ -25,7 +36,17 @@ from varta.services.analysis.model_development import (
     GoNoGo,
     SkippedCandidate,
 )
-from varta.services.analysis.scoring import EvaluationBlock, FoldSpec, ModelEvaluation, ProtocolReport, UnifiedMetrics
+from varta.services.analysis.scoring import (
+    EvaluationBlock,
+    FoldSpec,
+    ModelEvaluation,
+    ModelMetrics,
+    ProtocolReport,
+    ScoringReport,
+    UnifiedMetrics,
+    fit_logistic_preprocessor,
+    persist_scorer_artifact,
+)
 from varta.services.etl import accepted_snapshot
 
 _ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
@@ -549,11 +570,12 @@ def test_indicators_when_inputs_present_then_writes_dating_sensitivity_metrics_a
 
 # ── score: ind_tender + мітка ДАСУ -> WeightedIndex/IsolationForest/GBM ──────
 
-_SCORE_FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
-# Реальні models/scaler_<SCALER_VERSION>.json (IND-5, версія з .env.example) і config/scoring_weights_v2.csv
-# (SCR-1c: дефолтний довідник ваг, v1 лишається на диску як попередня версія) - seed тут не потрібен:
-# команда score читає ті самі артефакти, що й реальний прогін, шлях до скейлера лише версіюється
-# через settings.pipeline.scaler_version.
+# Команда score читає версію набору ознак, яку називає довідник заморозки: заморожений скорер
+# живе на контекстному блоці V2, тому фікстура пише саме indicators_v2.parquet.
+_SCORE_FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=FEATURES)
+_CONTEXT_FEATURE_NAMES = tuple(name for name in _SCORE_FEATURE_NAMES if FEATURES[name].group is FeatureGroup.CONTEXT)
+# Реальний config/scoring_weights_v2.csv (SCR-1c: дефолтний довідник ваг) seed не потребує; скейлер
+# і артефакт скорера пишуться в tmp, бо models/ репозиторію лишається незмінним.
 
 
 def _score_indicators_schema() -> dict[str, pl.DataType | type[pl.DataType]]:
@@ -577,6 +599,38 @@ def _score_indicator_row(tender_id: str) -> dict[str, Any]:
     return row
 
 
+def _write_scorer_artifact(models_dir: Path, category_vocabulary_sha256: str = "d" * 64) -> Path:
+    """Синтетичний заморожений скорер: CLI-тест перевіряє плюмбінг команди, а не якість моделі."""
+    frame = pl.DataFrame({name: [0.0, 3.0] for name in _CONTEXT_FEATURE_NAMES})
+    preprocessor = fit_logistic_preprocessor(frame, _CONTEXT_FEATURE_NAMES, block_id="cli")
+    artifact = ScorerArtifact(
+        model_id="additive_context",
+        version="v1",
+        feature_names=_CONTEXT_FEATURE_NAMES,
+        feature_set_version="v2",
+        feature_scope="context",
+        numeric_feature_names=preprocessor.numeric_feature_names,
+        categorical_feature_names=preprocessor.categorical_feature_names,
+        category_levels=dict(preprocessor.category_levels),
+        output_feature_names=preprocessor.output_feature_names,
+        scaler=preprocessor.scaler,
+        coefficients=dict.fromkeys(preprocessor.output_feature_names, 0.0),
+        intercept=-1.0,
+        c=0.01,
+        train_start=date(2022, 10, 19),
+        train_end=date(2024, 12, 31),
+        registry_fingerprint="0f1e2d3c4b5a6978",
+        feature_fingerprint="a" * 64,
+        input_sha256={"indicators": "b" * 64},
+        category_vocabulary_sha256=category_vocabulary_sha256,
+        git_sha="c" * 40,
+        fitted_at=datetime(2026, 1, 15, 9, 30, tzinfo=UTC),
+    )
+    path = models_dir / "scorer_additive_context_v1.json"
+    persist_scorer_artifact(artifact, path)
+    return path
+
+
 def _seed_score_inputs(home: Path) -> None:
     gold_dir = home / "data" / "gold"
     silver_dir = home / "data" / "silver"
@@ -587,7 +641,7 @@ def _seed_score_inputs(home: Path) -> None:
 
     tender_ids = ["train1", "train2", "test1", "test2"]
     pl.DataFrame([_score_indicator_row(tid) for tid in tender_ids], schema=_score_indicators_schema()).write_parquet(
-        gold_dir / "indicators.parquet"
+        gold_dir / "indicators_v2.parquet"
     )
     pl.DataFrame(
         [
@@ -607,33 +661,315 @@ def _seed_score_inputs(home: Path) -> None:
     ).write_parquet(audit_dir / "monitoring_index.parquet")
 
 
-def test_score_when_inputs_present_then_writes_metrics_with_three_models(cli_home: Path):
-    # models/ у .gitignore (файл версії незмінний, не годиться під git) - цей тест навмисно б'є по
-    # реальному models/scaler_<SCALER_VERSION>.json репозиторію (рядок 377), тож на свіжому клоні без
-    # жодного прогону just indicators скіп чесніший за незрозумілий ScoringError із CLI-виводу (рев'ю SCR-1).
-    scaler_path = (
-        Path(__file__).resolve().parents[3] / "models" / f"scaler_{get_settings().pipeline.scaler_version}.json"
-    )
-    if not scaler_path.exists():
-        pytest.skip(f"{scaler_path} відсутній - прогони `just indicators` перед цим тестом")
+def _vocabulary_name() -> str:
+    """Ім'я словника категорій, яке резолвить команда: версія скейлера плюс версія набору ознак."""
+    return f"category_vocabulary_{get_settings().pipeline.scaler_version}_{FeatureSetVersion.V2.value}.json"
 
+
+def _seed_score_models(models_dir: Path) -> None:
+    """Файли, наявність яких перевіряє сама команда; вміст читає вже compute_scoring."""
+    models_dir.mkdir(parents=True, exist_ok=True)
+    (models_dir / f"scaler_{get_settings().pipeline.scaler_version}.json").touch()
+    (models_dir / "scorer_additive_context_v1.json").touch()
+    (models_dir / _vocabulary_name()).touch()
+
+
+def _fake_scoring_report() -> ScoringReport:
+    """Порожній звіт прогону: CLI-тест перевіряє передані аргументи, а не числа скорингу."""
+    metrics = ModelMetrics(
+        fit_duration_s=0.1,
+        n_train_rows=2,
+        n_test_rows=2,
+        score_min=0.0,
+        score_q25=0.0,
+        score_median=0.0,
+        score_q75=0.0,
+        score_max=0.0,
+        extra={"auc_roc": None},
+    )
+    return ScoringReport(
+        weights_version="v2",
+        feature_names=(),
+        train_start=date(2022, 10, 19),
+        train_end=date(2024, 12, 31),
+        test_year=2025,
+        join_mismatches=0,
+        noncompetitive_test_population=2,
+        feature_null_share={},
+        feature_null_share_train={},
+        models={"gbm": metrics},
+    )
+
+
+def _capture_score_call(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """Підміняє сам прогін скорингу, лишаючи резолв шляхів і прапорців команді."""
+    captured: dict[str, Any] = {}
+
+    def fake_compute(*args: Any, **kwargs: Any) -> ScoringReport:
+        captured.update(args=args, **kwargs)
+        return _fake_scoring_report()
+
+    monkeypatch.setattr("varta.cli.etl.compute_scoring", fake_compute)
+    return captured
+
+
+def test_score_when_confirmation_flag_absent_then_reused_test_not_confirmed(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: підтвердження одноразового фінального тесту має бути вимкненим за замовчуванням -
+    # інакше звичайний прогін конвеєра мовчки витрачає benchmark 2025 року (ADR-029)
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_score_models(models_dir)
+    _seed_score_inputs(cli_home)
+    captured = _capture_score_call(monkeypatch)
+
+    result = CliRunner().invoke(app, ["etl", "score"])
+
+    assert result.exit_code == 0, result.output
+    assert captured["confirm_reused_test"] is False
+
+
+def test_score_when_confirmation_flag_given_then_passed_through_with_vocabulary_path(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_score_models(models_dir)
+    _seed_score_inputs(cli_home)
+    captured = _capture_score_call(monkeypatch)
+
+    result = CliRunner().invoke(app, ["etl", "score", "--confirm-reused-test"])
+
+    assert result.exit_code == 0, result.output
+    assert captured["confirm_reused_test"] is True
+    assert captured["args"][6] == models_dir / _vocabulary_name()
+
+
+def test_score_when_category_vocabulary_missing_then_exit_code_is_one(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: без словника категорій звірити коди номінальних ознак із артефактом нічим
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_score_models(models_dir)
+    (models_dir / _vocabulary_name()).unlink()
     _seed_score_inputs(cli_home)
 
     result = CliRunner().invoke(app, ["etl", "score"])
+
+    assert result.exit_code == 1
+    assert _vocabulary_name() in result.output
+
+
+def test_score_when_inputs_present_then_writes_metrics_with_frozen_scorer_and_comparisons(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # models/ у .gitignore (файл версії незмінний, не годиться під git) - цей тест бере реальні
+    # models/scaler_<SCALER_VERSION>.json і словник категорій репозиторію, тож на свіжому клоні без
+    # жодного прогону just indicators скіп чесніший за незрозумілий ScoringError із CLI-виводу.
+    repo_models = Path(__file__).resolve().parents[3] / "models"
+    scaler_path = repo_models / f"scaler_{get_settings().pipeline.scaler_version}.json"
+    vocabulary_path = repo_models / _vocabulary_name()
+    for path in (scaler_path, vocabulary_path):
+        if not path.exists():
+            pytest.skip(f"{path} відсутній - прогони `just indicators` перед цим тестом")
+    models_dir = cli_home / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy(scaler_path, models_dir / scaler_path.name)
+    shutil.copy(vocabulary_path, models_dir / vocabulary_path.name)
+    with (models_dir / vocabulary_path.name).open("rb") as handle:
+        digest = hashlib.file_digest(handle, "sha256").hexdigest()
+    _write_scorer_artifact(models_dir, category_vocabulary_sha256=digest)
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_score_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "score", "--confirm-reused-test"])
 
     assert result.exit_code == 0, result.output
     metrics = json.loads((cli_home / "reports" / "metrics" / "scoring_models.json").read_text(encoding="utf-8"))
     assert metrics["weights_version"] == "v2"
     assert metrics["config_version"] == "v2"
     assert metrics["noncompetitive_test_population"] == 2
-    assert set(metrics["models"]) == {"weighted_index", "isolation_forest", "gbm"}
+    assert set(metrics["models"]) == {"additive_context", "weighted_index", "isolation_forest", "gbm"}
     assert metrics["models"]["gbm"]["n_train_rows"] == 2
+    frame = pl.read_parquet(cli_home / "data" / "gold" / "scores.parquet")
+    assert "score_weighted_index" in frame.columns
+    assert json.loads(frame.get_column("indicators")[0])["model_id"] == "additive_context"
+
+
+def test_score_when_scorer_artifact_missing_then_exit_code_is_one(cli_home: Path, monkeypatch: pytest.MonkeyPatch):
+    # Arrange: без прийнятого артефакту score_final нічим рахувати - мовчазного відкату на індекс немає
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", cli_home / "models")
+    _seed_score_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "score"])
+
+    assert result.exit_code == 1
+    assert "scorer_additive_context_v1.json" in result.output
 
 
 def test_score_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
     result = CliRunner().invoke(app, ["etl", "score"])
 
     assert result.exit_code == 1
+
+
+# ── freeze-scorer: заморозка продуктового скорера ───────────────────────────
+# Фіт, самоперевірка відтворення й маніфест перевірені в tests/unit/analysis/test_frozen_scorer.py;
+# тут - лише плюмбінг CLI: резолв версійних шляхів, запис двох артефактів і fail-closed.
+
+
+def _fake_frozen_report() -> FrozenScorerReport:
+    frame = pl.DataFrame({name: [0.0, 3.0] for name in _CONTEXT_FEATURE_NAMES})
+    preprocessor = fit_logistic_preprocessor(frame, _CONTEXT_FEATURE_NAMES, block_id="cli")
+    artifact = ScorerArtifact(
+        model_id="additive_context",
+        version="v1",
+        feature_names=_CONTEXT_FEATURE_NAMES,
+        feature_set_version="v2",
+        feature_scope="context",
+        numeric_feature_names=preprocessor.numeric_feature_names,
+        categorical_feature_names=preprocessor.categorical_feature_names,
+        category_levels=dict(preprocessor.category_levels),
+        output_feature_names=preprocessor.output_feature_names,
+        scaler=preprocessor.scaler,
+        coefficients=dict.fromkeys(preprocessor.output_feature_names, 0.0),
+        intercept=-1.0,
+        c=0.01,
+        train_start=date(2022, 10, 19),
+        train_end=date(2024, 12, 31),
+        registry_fingerprint="0f1e2d3c4b5a6978",
+        feature_fingerprint="a" * 64,
+        input_sha256={"indicators": "b" * 64},
+        category_vocabulary_sha256="d" * 64,
+        git_sha="c" * 40,
+        fitted_at=datetime(2026, 1, 15, 9, 30, tzinfo=UTC),
+    )
+    return FrozenScorerReport(
+        artifact=artifact,
+        spec_version="v1",
+        spec_fingerprint="9a8b7c6d5e4f3021",
+        candidate="additive_context",
+        training_fold_id="reused_2025",
+        class_weight="balanced",
+        n_train_rows=2126,
+        n_train_positive=402,
+        n_model_columns=len(preprocessor.output_feature_names),
+        n_iter=137,
+        converged=True,
+        replay_raw_max_abs_diff=0.0,
+        replay_score_max_abs_diff=1.1e-16,
+    )
+
+
+def _seed_freeze_scorer_inputs(home: Path, models_dir: Path | None = None) -> None:
+    gold_dir = home / "data" / "gold"
+    silver_dir = home / "data" / "silver"
+    gold_dir.mkdir(parents=True, exist_ok=True)
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (gold_dir / "indicators_v2.parquet").touch()
+    (silver_dir / "tenders.parquet").touch()
+    (silver_dir / "audit_labels_v1.parquet").touch()
+    if models_dir is not None:
+        models_dir.mkdir(parents=True, exist_ok=True)
+        (models_dir / _vocabulary_name()).touch()
+
+
+def test_freeze_scorer_when_indicators_missing_then_exit_code_is_one(cli_home: Path):
+    silver_dir = cli_home / "data" / "silver"
+    silver_dir.mkdir(parents=True, exist_ok=True)
+    (silver_dir / "tenders.parquet").touch()
+    (silver_dir / "audit_labels_v1.parquet").touch()
+
+    result = CliRunner().invoke(app, ["etl", "freeze-scorer"])
+
+    assert result.exit_code == 1
+    assert "indicators_v2.parquet" in result.output
+
+
+def test_freeze_scorer_when_category_vocabulary_missing_then_exit_code_is_one(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: без словника категорій артефакт не може назвати, що означає код у one-hot колонці
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_freeze_scorer_inputs(cli_home)
+
+    result = CliRunner().invoke(app, ["etl", "freeze-scorer"])
+
+    assert result.exit_code == 1
+    assert _vocabulary_name() in result.output
+
+
+def test_freeze_scorer_when_report_built_then_writes_artifact_and_manifest(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_freeze_scorer_inputs(cli_home, models_dir)
+    captured: dict[str, Any] = {}
+
+    def fake_build(
+        indicators_path: Path,
+        silver_path: Path,
+        labels_path: Path,
+        registry_path: Path,
+        spec_path: Path,
+        category_vocabulary_path: Path,
+        *,
+        git_sha: str,
+        fitted_at: datetime,
+    ) -> FrozenScorerReport:
+        captured.update(
+            indicators_path=indicators_path,
+            spec_path=spec_path,
+            fitted_at=fitted_at,
+            category_vocabulary_path=category_vocabulary_path,
+        )
+        return _fake_frozen_report()
+
+    monkeypatch.setattr("varta.cli.etl.build_frozen_scorer_report", fake_build)
+
+    result = CliRunner().invoke(app, ["etl", "freeze-scorer"])
+
+    assert result.exit_code == 0, result.output
+    artifact_path = models_dir / "scorer_additive_context_v1.json"
+    assert json.loads(artifact_path.read_text(encoding="utf-8"))["model_id"] == "additive_context"
+    manifest = json.loads(
+        (cli_home / "reports" / "metrics" / "accepted_scorer_manifest.json").read_text(encoding="utf-8")
+    )
+    assert manifest["model_id"] == "additive_context"
+    assert manifest["training_window"] == {"start": "2022-10-19", "end": "2024-12-31"}
+    assert manifest["artifact_path"] == str(artifact_path)
+    assert manifest["artifact_sha256"]
+    assert manifest["git_dirty"] in (True, False)
+    assert captured["indicators_path"] == cli_home / "data" / "gold" / "indicators_v2.parquet"
+    assert captured["spec_path"].name == "frozen_scorer_v1.json"
+    assert captured["fitted_at"].tzinfo is not None
+    # Словник резолвиться тією самою парою версій, що й в indicators: версія скейлера й версія набору
+    assert captured["category_vocabulary_path"] == models_dir / _vocabulary_name()
+
+
+def test_freeze_scorer_when_self_check_fails_then_nothing_written(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange: розбіжність відтворення має лишити артефакт попереднього прийняття недоторканим
+    models_dir = cli_home / "models"
+    monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
+    _seed_freeze_scorer_inputs(cli_home, models_dir)
+
+    def failing_build(*args: Any, **kwargs: Any) -> FrozenScorerReport:
+        raise ScoringError("frozen scorer: бал до посилання з артефакту розійшовся з моделлю на 0.5")
+
+    monkeypatch.setattr("varta.cli.etl.build_frozen_scorer_report", failing_build)
+
+    result = CliRunner().invoke(app, ["etl", "freeze-scorer"])
+
+    assert result.exit_code == 1
+    assert "розійшовся" in result.output
+    assert not (models_dir / "scorer_additive_context_v1.json").exists()
+    assert not (cli_home / "reports" / "metrics" / "accepted_scorer_manifest.json").exists()
 
 
 # ── evaluate-protocol: заморожений протокол SCR-1e (SCR-1e) ─────────────────

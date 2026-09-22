@@ -27,7 +27,6 @@ from varta.services.analysis.model_development import (
     ScopeSelection,
     ScopeStep,
     _delta_auc_ci,
-    _fit_logistic_preprocessor,
     _gbm_matrices,
     _go_no_go,
     _scope_selection,
@@ -38,7 +37,12 @@ from varta.services.analysis.model_development import (
     render_model_development_trials_json,
     run_model_development,
 )
-from varta.services.analysis.scoring import PRACTICAL_DEV_DELTA_AUC, TuningGrid, load_scoring_weights
+from varta.services.analysis.scoring import (
+    PRACTICAL_DEV_DELTA_AUC,
+    TuningGrid,
+    fit_logistic_preprocessor,
+    load_scoring_weights,
+)
 
 _V3 = FeatureSetVersion.V3
 _V3_NAMES = feature_space(LabelProvenance.EXTERNAL, version=_V3, registry=FEATURES)
@@ -668,7 +672,7 @@ def test_logistic_preprocessor_when_category_unseen_then_unknown_one_hot_without
     names = ("cpv2_code", "series_length")
     train = pl.DataFrame({"cpv2_code": [3, 4], "series_length": [1, 2]})
     evaluation = pl.DataFrame({"cpv2_code": [4, 9], "series_length": [3, 4]})
-    preprocessor = _fit_logistic_preprocessor(train, names, block_id="test")
+    preprocessor = fit_logistic_preprocessor(train, names, block_id="test")
 
     matrix = preprocessor.transform(evaluation)
     columns = {name: matrix[:, index] for index, name in enumerate(preprocessor.output_feature_names)}
@@ -699,9 +703,9 @@ def test_search_logistic_c_when_inner_forward_then_preprocessor_never_sees_later
         maximum = train.get_column("regime_date").max()
         assert isinstance(maximum, date)
         seen_max_dates.append(maximum)
-        return _fit_logistic_preprocessor(train, feature_names, block_id=block_id)
+        return fit_logistic_preprocessor(train, feature_names, block_id=block_id)
 
-    monkeypatch.setattr("varta.services.analysis.model_development._fit_logistic_preprocessor", recording_fit)
+    monkeypatch.setattr("varta.services.analysis.model_development.fit_logistic_preprocessor", recording_fit)
 
     result = _search_logistic_c(frame, feature_names=("series_length",), c_grid=(0.1,), balanced=True, n_splits=3)
 

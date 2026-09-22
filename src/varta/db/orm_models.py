@@ -75,8 +75,14 @@ class FactTender(Base):
     is_above_open_tender: Mapped[bool | None] = mapped_column(Boolean)
     disclosure: Mapped[str | None] = mapped_column(Text)
     enriched: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    score_final: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))
-    # Розкладка скорингу, склад індикаторів не фіксований схемою: {"<code>": {"value","weight","contribution"}}
+    # Numeric(10, 9): весь діапазон ймовірності [0;1] і межа 1.0 включно, 9 знаків після коми -
+    # на noncompetitive_test_population = 3 173 379 (reports/metrics/scoring_models.json)
+    # колізії двох різних тендерів на один бал практично неможливі, keyset-пагінація лишається
+    # впорядкованою за ризиком, а не за tender_id усередині зв'язки (ADR-029)
+    score_final: Mapped[Decimal | None] = mapped_column(Numeric(10, 9))
+    # Розкладка скорингу в шкалі log_odds (ADR-029, docs/DATA_DICTIONARY.md): поля model_id,
+    # explanation_space, base_value, raw_score, output_link і contributions, де кожен внесок -
+    # об'єкт з полями value, contribution, observed
     indicators: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     # Матеріалізована обчислювана колонка повнотекстового пошуку, оновлюється Postgres на запис
     search_tsv: Mapped[str | None] = mapped_column(

@@ -53,7 +53,7 @@ def test_render_mermaid_when_money_column_then_type_token_preserves_precision() 
 
     # Assert
     assert "NUMERIC_18_2 tender_value" in rendered
-    assert "NUMERIC_6_3 score_final" in rendered
+    assert "NUMERIC_10_9 score_final" in rendered
 
 
 def test_render_mermaid_when_foreign_key_named_then_relationship_line_uses_constraint_name() -> None:

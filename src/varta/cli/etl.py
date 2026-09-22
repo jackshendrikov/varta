@@ -1,6 +1,7 @@
+import hashlib
 import json
 import tempfile
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
@@ -11,12 +12,19 @@ from pydantic import SecretStr
 
 from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
-from varta.core.pipeline import pipeline_step
+from varta.core.pipeline import git_state, pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
+from varta.services.analysis.frozen_scorer import (
+    FrozenScorerReport,
+    FrozenScorerSpec,
+    build_frozen_scorer_report,
+    load_frozen_scorer_spec,
+)
 from varta.services.analysis.model_development import (
     DevelopmentReport,
     build_model_development_report,
+    load_candidate_registry,
     render_model_ablation_markdown,
     render_model_development_trials_json,
 )
@@ -26,6 +34,7 @@ from varta.services.analysis.scoring import (
     build_evaluation_protocol_report,
     compute_scoring,
     load_tuning_grid,
+    persist_scorer_artifact,
     render_evaluation_protocol_markdown,
     render_split_manifest_json,
     render_tuning_fingerprint_json,
@@ -76,6 +85,8 @@ _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
 _TUNING_GRID_PATH: Final = _CONFIG_DIR / "gbm_tuning_grid_v1.csv"
 # Реєстр кандидатів абляції: перелік порівнюваних моделей - дані довідника, а не код команди
 _CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
+# Довідник прийнятого продуктового скорера: кандидат, сила регуляризації, вікно навчання
+_FROZEN_SCORER_SPEC_PATH: Final = _CONFIG_DIR / "frozen_scorer_v1.json"
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
@@ -210,6 +221,12 @@ def _validate_layer(layer: str, layer_path: Path) -> ContractReport:
 def _gold_dir(settings: "Settings") -> Path:
     """Каталог трьох gold-файлів: data_dir/gold."""
     return settings.paths.data_dir / "gold"
+
+
+def _file_digest(path: Path) -> str:
+    """sha256 записаного файлу, щоб маніфест називав саме ті байти, які лежать на диску."""
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 @pipeline_step("contracts")
@@ -618,6 +635,25 @@ def history_features(
     )
 
 
+def _frozen_scorer_spec() -> FrozenScorerSpec:
+    """Довідник прийнятого скорера; він же називає версію набору ознак і файл артефакту."""
+    return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_CANDIDATES_PATH))
+
+
+def _scorer_artifact_path(spec: FrozenScorerSpec) -> Path:
+    """Шлях артефакту заморозки; ім'я несе кандидата й версію довідника, як і scaler_<версія>.json."""
+    return _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
+
+
+def _category_vocabulary_path(settings: "Settings", spec: FrozenScorerSpec) -> Path:
+    """Словник категорій, яким закодовані номінальні ознаки ind_tender тієї ж версії набору.
+
+    Пара версій та сама, що й у збірці індикаторів: файл іменує версія скейлера й версія набору
+    ознак, тому шлях тут не має альтернативного способу побудови.
+    """
+    return _MODELS_DIR / f"category_vocabulary_{settings.pipeline.scaler_version}_{spec.feature_set_version.value}.json"
+
+
 @pipeline_step("score")
 def _score(
     indicators_path: Path,
@@ -625,32 +661,55 @@ def _score(
     monitoring_index_path: Path,
     weights_path: Path,
     scaler_path: Path,
+    scorer_artifact_path: Path,
+    category_vocabulary_path: Path,
     train_start: date,
     train_end: date,
     test_year: int,
     random_state: int,
     scores_output_path: Path,
+    confirm_reused_test: bool,
 ) -> ScoringReport:
-    """Крок конвеєра: WeightedIndex/IsolationForest/GBM на out-of-time спліті; пише gold/scores.parquet."""
+    """Крок конвеєра: заморожений скорер у score_final плюс три моделі порівняння; пише gold/scores.parquet."""
     return compute_scoring(
         indicators_path,
         silver_path,
         monitoring_index_path,
         weights_path,
         scaler_path,
+        scorer_artifact_path,
+        category_vocabulary_path,
         train_start=train_start,
         train_end=train_end,
         test_year=test_year,
         random_state=random_state,
+        confirm_reused_test=confirm_reused_test,
         scores_output_path=scores_output_path,
     )
 
 
 @app.command()
-def score(ctx: typer.Context) -> None:
-    """ind_tender -> підсумковий скоринг: WeightedIndex, IsolationForest, GBM на out-of-time спліті."""
+def score(
+    ctx: typer.Context,
+    confirm_reused_test: Annotated[
+        bool,
+        typer.Option(
+            "--confirm-reused-test",
+            help="явно підтвердити прогін на вікні оцінювання фолду reused_test (одноразовий фінальний benchmark)",
+        ),
+    ] = False,
+) -> None:
+    """ind_tender -> бал замороженого скорера у gold/scores.parquet і три моделі порівняння поруч."""
     settings: Settings = ctx.obj
-    indicators_path = _gold_dir(settings) / "indicators.parquet"
+    try:
+        spec = _frozen_scorer_spec()
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    # Продуктовий скорер живе на контекстному блоці версійного набору, тому читається саме та
+    # версія ind_tender, яку називає довідник заморозки; V1-колонки моделей порівняння в ній є.
+    indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", spec.feature_set_version)
     silver_path = _layer_path(settings, "silver")
     conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
@@ -658,11 +717,21 @@ def score(ctx: typer.Context) -> None:
     # Нові accepted-прогони завжди вибирають версійні labels.
     monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
+    scorer_artifact_path = _scorer_artifact_path(spec)
+    category_vocabulary_path = _category_vocabulary_path(settings, spec)
     metrics_path = settings.paths.reports_dir / "metrics" / "scoring_models.json"
 
     missing = [
         str(path)
-        for path in (indicators_path, silver_path, monitoring_index_path, _SCORING_WEIGHTS_PATH, scaler_path)
+        for path in (
+            indicators_path,
+            silver_path,
+            monitoring_index_path,
+            _SCORING_WEIGHTS_PATH,
+            scaler_path,
+            scorer_artifact_path,
+            category_vocabulary_path,
+        )
         if not path.exists()
     ]
     if missing:
@@ -678,11 +747,14 @@ def score(ctx: typer.Context) -> None:
             monitoring_index_path,
             _SCORING_WEIGHTS_PATH,
             scaler_path,
+            scorer_artifact_path,
+            category_vocabulary_path,
             settings.pipeline.pipeline_train_start,
             settings.pipeline.pipeline_train_end,
             settings.pipeline.pipeline_test_year,
             settings.pipeline.pipeline_seed,
             scores_output_path,
+            confirm_reused_test,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
@@ -699,6 +771,91 @@ def score(ctx: typer.Context) -> None:
         f"join-невідповідностей {report.join_mismatches}; "
         f"GBM AUC {auc if auc is not None else 'н/д'}, навчання на {gbm.n_train_rows} промоніторених рядках. "
         f"Метрики у {metrics_path}"
+    )
+
+
+@pipeline_step("freeze_scorer")
+def _freeze_scorer(
+    indicators_path: Path,
+    silver_path: Path,
+    labels_path: Path,
+    registry_path: Path,
+    spec_path: Path,
+    category_vocabulary_path: Path,
+    git_sha: str,
+    fitted_at: datetime,
+) -> FrozenScorerReport:
+    """Крок конвеєра: фінальний фіт продуктового скорера на вікні навчання й самоперевірка відтворення."""
+    return build_frozen_scorer_report(
+        indicators_path,
+        silver_path,
+        labels_path,
+        registry_path,
+        spec_path,
+        category_vocabulary_path,
+        git_sha=git_sha,
+        fitted_at=fitted_at,
+    )
+
+
+@app.command("freeze-scorer")
+def freeze_scorer(ctx: typer.Context) -> None:
+    """ind_tender + audit_labels_v1 -> заморожений продуктовий скорер: артефакт моделі й маніфест прийняття."""
+    settings: Settings = ctx.obj
+    try:
+        spec = _frozen_scorer_spec()
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", spec.feature_set_version)
+    silver_path = _layer_path(settings, "silver")
+    labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    artifact_path = _scorer_artifact_path(spec)
+    category_vocabulary_path = _category_vocabulary_path(settings, spec)
+    manifest_path = settings.paths.reports_dir / "metrics" / "accepted_scorer_manifest.json"
+
+    missing = [
+        str(path)
+        for path in (indicators_path, silver_path, labels_path, _CANDIDATES_PATH, category_vocabulary_path)
+        if not path.exists()
+    ]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    git_sha, git_dirty = git_state()
+    try:
+        report = _freeze_scorer(
+            indicators_path,
+            silver_path,
+            labels_path,
+            _CANDIDATES_PATH,
+            _FROZEN_SCORER_SPEC_PATH,
+            category_vocabulary_path,
+            git_sha,
+            datetime.now(UTC),
+        )
+    # Самоперевірка відтворення живе всередині кроку, тому до запису файлів справа доходить лише
+    # тоді, коли перезавантажений артефакт дав ті самі бали, що й щойно навчена модель.
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    persist_scorer_artifact(report.artifact, artifact_path)
+    manifest = report.as_manifest()
+    manifest["git_dirty"] = git_dirty
+    manifest["artifact_path"] = str(artifact_path)
+    manifest["artifact_sha256"] = _file_digest(artifact_path)
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(manifest, handle, ensure_ascii=False, indent=2, sort_keys=True)
+
+    typer.echo(
+        f"Freeze-scorer: {report.candidate} на {report.n_train_rows} мічених рядках вікна "
+        f"{report.artifact.train_start}…{report.artifact.train_end} ({report.n_train_positive} позитивних), "
+        f"{report.n_model_columns} колонок моделі, {report.n_iter} ітерацій; відтворення розійшлося на "
+        f"{report.replay_score_max_abs_diff:.2e}. Артефакт {artifact_path}, маніфест {manifest_path}"
     )
 
 
