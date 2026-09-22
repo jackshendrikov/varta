@@ -30,10 +30,13 @@ from varta.services.analysis.scope import (
     render_markdown,
 )
 from varta.services.prozorro.audit_client import (
+    AUDIT_HISTORY_SEGMENTS,
     AuditClient,
+    AuditHistoryPlan,
     MonitoringIndex,
     audit_coverage,
     collect_monitoring_conclusions,
+    plan_audit_history_collection,
 )
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
@@ -628,4 +631,95 @@ def audit_details(
         f"Висновки ДАСУ: selected {crawl_result['selected']}, fetched {crawl_result['fetched']}, "
         f"cache {crawl_result['cached']}, failed {crawl_result['failed']}; primary labels "
         f"+{primary['positive']}/-{primary['negative']}/?{primary['unknown']} -> {labels_path}"
+    )
+
+
+@pipeline_step("audit-history-plan")
+def _plan_audit_history(
+    index_path: Path, cohort_path: Path, cache_dir: Path, plan_metrics_path: Path
+) -> AuditHistoryPlan:
+    """Рахує без мережі обсяг дозбору audit-history conclusions для сегментів A/B/C і пише артефакт метрик."""
+    plan = plan_audit_history_collection(index_path, cohort_path, cache_dir, segments=AUDIT_HISTORY_SEGMENTS)
+    plan_metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with plan_metrics_path.open("w", encoding="utf-8") as handle:
+        json.dump(plan.as_dict(), handle, ensure_ascii=False, indent=2)
+    return plan
+
+
+async def _run_audit_history(
+    prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
+) -> dict[str, int]:
+    """Збирає conclusions за monitoring ID, відібраними з accepted сегментів A/B/C."""
+    async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
+        return await collect_monitoring_conclusions(
+            AuditClient(client),
+            index_path,
+            cohort_path,
+            cache_dir,
+            details_path,
+            concurrency=prozorro.concurrency,
+            segments=AUDIT_HISTORY_SEGMENTS,
+        )
+
+
+@pipeline_step("crawl-audit-history")
+def _crawl_audit_history(
+    prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
+) -> dict[str, int]:
+    return asyncio.run(_run_audit_history(prozorro, index_path, cohort_path, cache_dir, details_path))
+
+
+@app.command("audit-history")
+def audit_history(
+    ctx: typer.Context,
+    cohort: Annotated[
+        Path | None, typer.Option("--cohort", help="accepted silver із id, segment; дефолт data/silver/tenders.parquet")
+    ] = None,
+) -> None:
+    """Адресно дозбирає conclusions ДАСУ для сегментів A/B/C в окремий versioned Parquet.
+
+    Не чіпає наявні `monitoring_details_v1.parquet`/`audit_labels_v1.parquet` (segment A)
+    і не будує самі audit-history ознаки - лише сирі conclusions для окремого білдера.
+    """
+    settings: Settings = ctx.obj
+    index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
+    cohort_path = cohort or settings.paths.data_dir / "silver" / "tenders.parquet"
+    cache_dir = settings.paths.raw_api_dir.parent / "audit" / "monitorings"
+    details_path = (
+        settings.paths.bronze_dir / "audit" / f"monitoring_details_audit_history_{_AUDIT_LABEL_VERSION}.parquet"
+    )
+    plan_metrics_path = settings.paths.reports_dir / "metrics" / "audit_history_plan.json"
+
+    missing = [path for path in (index_path, cohort_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    try:
+        plan = _plan_audit_history(index_path, cohort_path, cache_dir, plan_metrics_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    if plan.status == "collection_not_feasible":
+        # Перевищення hard cap - очікуваний результат воріт обсягу, а не помилка команди: без запитів, exit 0.
+        typer.echo(
+            f"Дозбір audit-history неможливий у межах cap: total {plan.total}, cached {plan.cached}, "
+            f"to_fetch {plan.to_fetch} > cap {plan.cap} -> {plan_metrics_path}"
+        )
+        return
+
+    typer.echo(
+        f"План audit-history: total {plan.total}, cached {plan.cached}, to_fetch {plan.to_fetch} (cap {plan.cap})"
+    )
+
+    try:
+        crawl_result = _crawl_audit_history(settings.prozorro, index_path, cohort_path, cache_dir, details_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    typer.echo(
+        f"Висновки ДАСУ (сегменти A/B/C): selected {crawl_result['selected']}, fetched {crawl_result['fetched']}, "
+        f"cache {crawl_result['cached']}, failed {crawl_result['failed']} -> {details_path}"
     )

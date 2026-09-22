@@ -126,6 +126,7 @@ class FeatureScope(StrEnum):
     NONE = "none"
     THRESHOLD = "threshold"
     CONTEXT = "context"
+    CONTEXT_AUDIT_HISTORY = "context_audit_history"
     V1 = "v1"
     V2 = "v2"
     V3 = "v3"
@@ -299,6 +300,11 @@ def candidate_feature_names(spec: CandidateSpec, available: Sequence[str]) -> tu
         return tuple(name for name in names if FEATURES[name].group is FeatureGroup.THRESHOLD)
     if spec.scope is FeatureScope.CONTEXT:
         return tuple(name for name in names if FEATURES[name].group is FeatureGroup.CONTEXT)
+    if spec.scope is FeatureScope.CONTEXT_AUDIT_HISTORY:
+        # Блок історії моніторингу не належить простору ind_tender, тому приходить у available окремо.
+        return tuple(
+            name for name in names if FEATURES[name].group in (FeatureGroup.CONTEXT, FeatureGroup.AUDIT_HISTORY)
+        )
     if spec.scope is FeatureScope.V1:
         return tuple(name for name in names if FEATURES[name].since is FeatureSetVersion.V1)
     if spec.scope is FeatureScope.V2:

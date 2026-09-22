@@ -11,9 +11,18 @@ from pydantic import SecretStr
 from varta.cli._common import not_implemented
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
+from varta.domain.features import FeatureSetVersion
 from varta.domain.identifiers import IdentifierClassifier
 from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
+from varta.services.analysis.auc_ceiling import (
+    AUC_CEILING_REGISTRY_PATH,
+    AucCeilingReport,
+    build_auc_ceiling_report,
+    render_auc_ceiling_metrics_json,
+    render_auc_learning_curve_markdown,
+    render_model_errors_markdown,
+)
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.external_validity import ExternalValidityReport, compute_external_validity
@@ -61,6 +70,7 @@ from varta.services.etl.external import (
     load_edrpou_validation_rows,
     load_threshold_rows,
 )
+from varta.services.etl.indicators import versioned_artifact_path
 from varta.services.prozorro.sampling import read_regimes
 
 _SPLITTING_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "indicators_splitting.sql"
@@ -1117,6 +1127,104 @@ def _injection_summary(artifact: InjectionArtifact) -> str:
         f"({curve.points[0].intensity:g} -> {curve.points[-1].intensity:g} {curve.intensity_unit})"
         for curve in artifact.curves
         if curve.points
+    )
+
+
+@pipeline_step("auc_ceiling")
+def _auc_ceiling(
+    indicators_path: Path,
+    silver_path: Path,
+    labels_path: Path,
+    predictions_path: Path,
+    registry_path: Path,
+    audit_details_path: Path,
+    plan_path: Path,
+    seed: int,
+    feature_set_version: FeatureSetVersion,
+) -> AucCeilingReport:
+    """Крок конвеєра: крива навчання й розклад помилок замороженого кандидата плюс pilot історії ДАСУ."""
+    return build_auc_ceiling_report(
+        indicators_path,
+        silver_path,
+        labels_path,
+        predictions_path,
+        registry_path,
+        random_state=seed,
+        audit_details_path=audit_details_path,
+        plan_path=plan_path,
+        feature_set_version=feature_set_version,
+    )
+
+
+@app.command("auc-ceiling")
+def auc_ceiling(
+    ctx: typer.Context,
+    feature_set_version: Annotated[
+        FeatureSetVersion,
+        typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
+    ] = FeatureSetVersion.V3,
+) -> None:
+    """Остання обмежена перевірка стелі AUC: крива навчання, розклад помилок і один audit-history pilot."""
+    settings: Settings = ctx.obj
+    indicators_path = versioned_artifact_path(
+        settings.paths.data_dir / "gold" / "indicators.parquet", feature_set_version
+    )
+    silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
+    labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    tables_dir = settings.paths.reports_dir / "tables"
+    metrics_dir = settings.paths.reports_dir / "metrics"
+    predictions_path = versioned_artifact_path(
+        tables_dir / "model_development_predictions.parquet", feature_set_version
+    )
+    audit_details_path = settings.paths.bronze_dir / "audit" / "monitoring_details_audit_history_v1.parquet"
+    plan_path = metrics_dir / "audit_history_plan.json"
+
+    inputs = (indicators_path, silver_path, labels_path, predictions_path, AUC_CEILING_REGISTRY_PATH)
+    missing = [str(path) for path in inputs if not path.exists()]
+    if missing:
+        typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
+        raise typer.Exit(1)
+
+    started = time.perf_counter()
+    try:
+        report = _auc_ceiling(
+            indicators_path,
+            silver_path,
+            labels_path,
+            predictions_path,
+            AUC_CEILING_REGISTRY_PATH,
+            audit_details_path,
+            plan_path,
+            settings.pipeline.pipeline_seed,
+            feature_set_version,
+        )
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    metrics_path = metrics_dir / "auc_ceiling_diagnostic_v1.json"
+    curve_path = tables_dir / "auc_learning_curve_v1.md"
+    errors_path = tables_dir / "model_errors_v1.md"
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_auc_ceiling_metrics_json(report, generated_at=datetime.now(UTC)))
+    with curve_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_auc_learning_curve_markdown(report))
+    with errors_path.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(render_model_errors_markdown(report))
+
+    curve = "; ".join(
+        f"{point.block_id}@{point.fraction:.0%}={point.auc_median:.4f}"
+        for point in report.learning_curve
+        if point.auc_median is not None and point.fraction in (0.5, 1.0)
+    )
+    published = sum(1 for item in report.error_slices if item.status == "published")
+    typer.echo(
+        f"AUC ceiling ({time.perf_counter() - started:.1f} с): крива {curve}; "
+        f"sample_limited={'так' if report.sample_limited.sample_limited else 'ні'}; "
+        f"зрізів з підтримкою {published} з {len(report.error_slices)}; "
+        f"фаза B - {report.audit_history.status}. Артефакти: {metrics_path}, {curve_path}, {errors_path}"
     )
 
 

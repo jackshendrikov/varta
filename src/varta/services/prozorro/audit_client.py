@@ -2,7 +2,7 @@ import asyncio
 import json
 import shutil
 import time
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -170,8 +170,10 @@ def _conclusion_dict(value: MonitoringConclusion) -> dict[str, Any]:
     }
 
 
-def _monitorings_for_cohort(index_path: Path, cohort_path: Path) -> list[tuple[str, str, str]]:
-    """Вибирає локально рядки моніторингів accepted segment A до виконання запитів."""
+def _monitorings_for_cohort(
+    index_path: Path, cohort_path: Path, *, segments: Sequence[str] = ("A",)
+) -> list[tuple[str, str, str]]:
+    """Вибирає локально рядки моніторингів accepted cohort у заданих сегментах до виконання запитів."""
     cohort = pl.scan_parquet(cohort_path)
     names = set(cohort.collect_schema().names())
     if "id" not in names or "segment" not in names:
@@ -179,13 +181,65 @@ def _monitorings_for_cohort(index_path: Path, cohort_path: Path) -> list[tuple[s
     index = pl.scan_parquet(index_path).select("monitoring_id", "tender_id", "status")
     selected = (
         index.join(cohort.select(pl.col("id").alias("tender_id"), "segment"), on="tender_id", how="inner")
-        .filter(pl.col("segment") == "A")
+        .filter(pl.col("segment").is_in(list(segments)))
         .select("monitoring_id", "tender_id", "status")
         .unique(subset="monitoring_id")
         .sort("monitoring_id")
         .collect()
     )
     return [(str(mid), str(tender_id), str(status)) for mid, tender_id, status in selected.iter_rows()]
+
+
+# Сегменти audit-history pilot (A/B/C, без X) і hard cap нових HTTP-запитів.
+AUDIT_HISTORY_SEGMENTS: tuple[str, ...] = ("A", "B", "C")
+AUDIT_HISTORY_REQUEST_CAP = 35_000
+
+
+@dataclass(slots=True, frozen=True)
+class AuditHistoryPlan:
+    """Локально обчислений обсяг адресного дозбору conclusions ДАСУ, без жодного HTTP-запиту."""
+
+    segments: tuple[str, ...]
+    total: int
+    cached: int
+    to_fetch: int
+    cap: int
+    status: str
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "segments": list(self.segments),
+            "total": self.total,
+            "cached": self.cached,
+            "to_fetch": self.to_fetch,
+            "cap": self.cap,
+            "status": self.status,
+        }
+
+
+def plan_audit_history_collection(
+    index_path: Path,
+    cohort_path: Path,
+    cache_dir: Path,
+    *,
+    segments: Sequence[str] = AUDIT_HISTORY_SEGMENTS,
+    cap: int = AUDIT_HISTORY_REQUEST_CAP,
+) -> AuditHistoryPlan:
+    """Рахує total/cached/to_fetch для перетину сегментів локально; `to_fetch > cap` -> `collection_not_feasible`.
+
+    Кешованість перевіряється на диску за сирим JSON (`cache_dir/<monitoring_id>.json`),
+    а не за вже консолідованим details Parquet: кеш спільний між сегментами й прогонами.
+    """
+    monitorings = _monitorings_for_cohort(index_path, cohort_path, segments=segments)
+    total = len(monitorings)
+    cached = sum(
+        1 for monitoring_id, _tender_id, _status in monitorings if (cache_dir / f"{monitoring_id}.json").exists()
+    )
+    to_fetch = total - cached
+    status = "collection_not_feasible" if to_fetch > cap else "ready"
+    return AuditHistoryPlan(
+        segments=tuple(segments), total=total, cached=cached, to_fetch=to_fetch, cap=cap, status=status
+    )
 
 
 def _read_conclusion_cache(path: Path) -> tuple[dict[str, Any], datetime] | None:
@@ -215,14 +269,21 @@ def _write_conclusion_details(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 async def collect_monitoring_conclusions(
-    client: "AuditClient", index_path: Path, cohort_path: Path, cache_dir: Path, output_path: Path, *, concurrency: int
+    client: "AuditClient",
+    index_path: Path,
+    cohort_path: Path,
+    cache_dir: Path,
+    output_path: Path,
+    *,
+    concurrency: int,
+    segments: Sequence[str] = ("A",),
 ) -> dict[str, int]:
     """Виконує відновлюваний адресний збір деталей і будує мінімізований Parquet.
 
     Повний JSON лишається в ignored raw cache. Похідний файл не містить тексту висновку,
     parties, documents, riskIndicators та інших полів, які можуть потрапити до predictors.
     """
-    monitorings = _monitorings_for_cohort(index_path, cohort_path)
+    monitorings = _monitorings_for_cohort(index_path, cohort_path, segments=segments)
     rows: list[dict[str, Any]] = []
     fetched = 0
     cached = 0

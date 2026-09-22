@@ -17,9 +17,11 @@ from varta.domain.features import (
     LabelProvenance,
     feature_space,
 )
+from varta.domain.scoring.gbm import ClassWeight
 from varta.services.analysis.model_development import (
     MODEL_DEVELOPMENT_REGISTRY_PATH,
     CandidateFamily,
+    CandidateSpec,
     FeatureScope,
     MonotoneMode,
     ScopeSelection,
@@ -408,6 +410,46 @@ def test_candidate_features_when_scope_is_context_then_only_context_block_return
     names = candidate_feature_names(spec, _V3_NAMES)
 
     assert set(names) == {name for name in _V3_NAMES if FEATURES[name].group.value == "context"}
+
+
+def test_candidate_features_when_scope_is_context_audit_history_then_union_of_two_blocks() -> None:
+    # Arrange: блок історії моніторингу лежить поза простором ind_tender, тому подається окремо
+    audit = tuple(name for name, spec in FEATURES.items() if spec.group is FeatureGroup.AUDIT_HISTORY)
+    available = (*_V3_NAMES, *audit)
+    spec = CandidateSpec(
+        name="additive_context_audit_history",
+        family=CandidateFamily.LOGISTIC,
+        scope=FeatureScope.CONTEXT_AUDIT_HISTORY,
+        variant="common",
+        monotone=MonotoneMode.NONE,
+        class_weight=ClassWeight.BALANCED,
+        categorical=False,
+        requires_version=_V3,
+        monotone_features=(),
+        implemented=True,
+        note="",
+    )
+
+    # Act
+    names = candidate_feature_names(spec, available)
+
+    # Assert
+    context = {name for name in _V3_NAMES if FEATURES[name].group is FeatureGroup.CONTEXT}
+    assert set(names) == context | set(audit)
+    assert len(audit) == 7
+
+
+def test_candidate_features_when_scope_is_context_then_audit_block_not_added() -> None:
+    # Arrange: наявний заморожений кандидат не повинен змінити складу від появи нового блоку в реєстрі
+    audit = tuple(name for name, spec in FEATURES.items() if spec.group is FeatureGroup.AUDIT_HISTORY)
+    registry = load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH)
+    spec = next(item for item in registry.candidates if item.name == "additive_context")
+
+    # Act
+    names = candidate_feature_names(spec, (*_V3_NAMES, *audit))
+
+    # Assert
+    assert set(names) == {name for name in _V3_NAMES if FEATURES[name].group is FeatureGroup.CONTEXT}
 
 
 # ── парна різниця AUC з довірчим інтервалом ─────────────────────────────────
