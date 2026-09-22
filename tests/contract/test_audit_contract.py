@@ -17,8 +17,10 @@ from varta.services.prozorro.audit_client import (
     MonitoringIndex,
     MonitoringRow,
     _checkpoint_path,
+    _monitorings_for_cohort,
     audit_coverage,
     parse_monitoring,
+    plan_audit_history_collection,
 )
 from varta.services.prozorro.client import ProzorroClient
 
@@ -413,3 +415,74 @@ def test_audit_coverage_when_census_lacks_required_column_then_raises_schema_err
 
     with pytest.raises(SchemaError, match=missing):
         audit_coverage(index_path, census_path)
+
+
+# ── Сегменти адресного дозбору (SCR-1h) ─────────────────────────────────────
+
+
+def _write_segmented_index_and_cohort(tmp_path: Path) -> tuple[Path, Path]:
+    """Індекс і accepted cohort з рівно одним моніторингом на кожен із сегментів A/B/C/X."""
+    index_path = tmp_path / "monitoring_index.parquet"
+    cohort_path = tmp_path / "silver.parquet"
+    pl.DataFrame(
+        {
+            "monitoring_id": ["mA", "mB", "mC", "mX"],
+            "tender_id": ["tA", "tB", "tC", "tX"],
+            "status": ["addressed", "declined", "closed", "completed"],
+        }
+    ).write_parquet(index_path)
+    pl.DataFrame({"id": ["tA", "tB", "tC", "tX"], "segment": ["A", "B", "C", "X"]}).write_parquet(cohort_path)
+    return index_path, cohort_path
+
+
+def test_monitorings_for_cohort_when_segments_abc_requested_then_x_excluded(tmp_path: Path) -> None:
+    index_path, cohort_path = _write_segmented_index_and_cohort(tmp_path)
+
+    rows = _monitorings_for_cohort(index_path, cohort_path, segments=("A", "B", "C"))
+
+    assert {monitoring_id for monitoring_id, _tender_id, _status in rows} == {"mA", "mB", "mC"}
+
+
+def test_monitorings_for_cohort_when_segments_omitted_then_default_stays_segment_a_only(tmp_path: Path) -> None:
+    # Регресія на незмінність SCR-1g/ADR-026 шляху: дефолт не повинен розширитись мовчки.
+    index_path, cohort_path = _write_segmented_index_and_cohort(tmp_path)
+
+    rows = _monitorings_for_cohort(index_path, cohort_path)
+
+    assert [(monitoring_id, tender_id) for monitoring_id, tender_id, _status in rows] == [("mA", "tA")]
+
+
+def test_plan_audit_history_collection_when_within_cap_then_status_ready_with_exact_counts(tmp_path: Path) -> None:
+    index_path, cohort_path = _write_segmented_index_and_cohort(tmp_path)
+    cache_dir = tmp_path / "cache"
+    cache_dir.mkdir()
+    (cache_dir / "mA.json").write_text("{}", encoding="utf-8")  # лише mA уже кешовано
+
+    plan = plan_audit_history_collection(index_path, cohort_path, cache_dir, segments=("A", "B", "C"), cap=10)
+
+    assert plan.total == 3
+    assert plan.cached == 1
+    assert plan.to_fetch == 2
+    assert plan.cap == 10
+    assert plan.status == "ready"
+    assert plan.as_dict() == {
+        "segments": ["A", "B", "C"],
+        "total": 3,
+        "cached": 1,
+        "to_fetch": 2,
+        "cap": 10,
+        "status": "ready",
+    }
+
+
+def test_plan_audit_history_collection_when_to_fetch_exceeds_cap_then_collection_not_feasible(tmp_path: Path) -> None:
+    index_path, cohort_path = _write_segmented_index_and_cohort(tmp_path)
+    cache_dir = tmp_path / "cache"  # порожній кеш - усі 3 монiторинги лишаються to_fetch
+
+    plan = plan_audit_history_collection(index_path, cohort_path, cache_dir, segments=("A", "B", "C"), cap=2)
+
+    assert plan.total == 3
+    assert plan.cached == 0
+    assert plan.to_fetch == 3
+    assert plan.cap == 2
+    assert plan.status == "collection_not_feasible"

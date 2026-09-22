@@ -29,6 +29,7 @@ class FeatureGroup(StrEnum):
     CONTEXT = "context"
     SUPPLIER_HISTORY = "supplier_history"
     PAIR_HISTORY = "pair_history"
+    AUDIT_HISTORY = "audit_history"
 
 
 class FeatureSource(StrEnum):
@@ -662,6 +663,104 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
             "Дні від останньої попередньої взаємодії пари до ретроспективної дати відліку; NULL, якщо "
             "попередніх взаємодій пари немає."
         ),
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_known_outcomes_365d": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Кількість попередніх процедур замовника з відомим результатом моніторингу у вікні 365 днів "
+            "до regime_date. Поточна процедура і висновки, опубліковані не раніше за неї, виключені. "
+            "Значення рахує окремий pilot-білдер історії; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_positive_outcomes_365d": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Кількість попередніх процедур замовника з підтвердженим порушенням у тому самому вікні 365 "
+            "днів. Критерій той самий, що й у target: конфлікт моніторингів однієї процедури дає одну "
+            "позитивну подію. Значення рахує окремий pilot-білдер; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_laplace_rate_365d": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Згладжена за Лапласом частка підтверджених порушень замовника у вікні 365 днів: "
+            "(positive + 1) / (known + 2). Згладжування не дає одній події дати частку 0 або 1. "
+            "Значення рахує окремий pilot-білдер; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_published_conclusions_365d": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.COUNT,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Кількість попередніх процедур замовника з опублікованим висновком у вікні 365 днів, включно "
+            "з тими, чий результат лишився невідомим: увага ДАСУ до замовника і її наслідок - різні речі. "
+            "Значення рахує окремий pilot-білдер; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_days_since_last_conclusion": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.CONTINUOUS,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Дні від останнього опублікованого висновку замовника до regime_date; рахується по всій "
+            "попередній історії, а не лише у вікні, тому пауза довша за вікно теж спостережна. NULL, "
+            "якщо попередніх висновків немає. Значення рахує окремий pilot-білдер; конвеєр - NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_no_prior_audit": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "У вікні 365 днів до regime_date замовник не має жодного відомого результату моніторингу, "
+            "тому згладжена частка описує лише пріор, а не спостереження. Значення рахує окремий "
+            "pilot-білдер; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
+        since=FeatureSetVersion.V3,
+    ),
+    "audit_history_365d_censored": FeatureSpec(
+        group=FeatureGroup.AUDIT_HISTORY,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            "Початок вікна 365 днів передує найранішому спостереженому висновку цього замовника, тому "
+            "нуль подій у вікні є нижньою оцінкою, а не спостереженою відсутністю моніторингу. Значення "
+            "рахує окремий pilot-білдер; конвеєр емітує колонку тотожно NULL."
+        ),
+        deferred=True,
         since=FeatureSetVersion.V3,
     ),
     "competitive_rate": FeatureSpec(

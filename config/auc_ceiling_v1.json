@@ -1,0 +1,36 @@
+{
+  "version": "v1",
+  "reference_candidate": "additive_context",
+  "importance_candidate": "additive_context_audit_history",
+  "practical_delta_auc": 0.02,
+  "excluded_cohorts": ["reused_2025"],
+  "logistic_c_grid": [0.01, 0.1, 1.0, 10.0],
+  "scope_ladder": [],
+  "extra_pairs": [["additive_context_audit_history", "additive_context"]],
+  "learning_curve_fractions": [0.25, 0.5, 0.75, 1.0],
+  "learning_curve_seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  "candidates": [
+    {
+      "name": "additive_context",
+      "family": "logistic",
+      "feature_scope": "context",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v2",
+      "note": "Заморожений кандидат SCR-1g, скопійований із model_development_v1.json без змін: і крива навчання, і парне порівняння міряються проти нього."
+    },
+    {
+      "name": "additive_context_audit_history",
+      "family": "logistic",
+      "feature_scope": "context_audit_history",
+      "variant": "common",
+      "monotone": "none",
+      "class_weight": "balanced",
+      "categorical": false,
+      "requires_version": "v3",
+      "note": "Той самий адитивний індекс плюс єдиний наперед заданий блок із семи ознак попередньої історії моніторингу замовника; жодних інших ознак, сіток чи сімейств у цьому реєстрі немає."
+    }
+  ]
+}

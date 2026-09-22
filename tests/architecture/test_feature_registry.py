@@ -33,7 +33,20 @@ def test_deferred_features_excluded_from_every_label_provenance():
     spaces = {label: set(feature_space(label)) for label in LabelProvenance}
 
     # Assert
-    assert deferred == {"distance_to_category_threshold", "in_category_band_1pct", "local_density_loo_ratio"}
+    # Блок audit_history теж відкладений: конвеєр ind_tender його не наповнює, значення рахує окремий
+    # pilot-білдер SCR-1h, тому в простір навчання жодної замороженої моделі ці колонки не входять.
+    assert deferred == {
+        "distance_to_category_threshold",
+        "in_category_band_1pct",
+        "local_density_loo_ratio",
+        "audit_known_outcomes_365d",
+        "audit_positive_outcomes_365d",
+        "audit_laplace_rate_365d",
+        "audit_published_conclusions_365d",
+        "audit_days_since_last_conclusion",
+        "audit_no_prior_audit",
+        "audit_history_365d_censored",
+    }
     assert all(not (names & deferred) for names in spaces.values())
 
 

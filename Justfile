@@ -112,6 +112,9 @@ audit:
 audit-labels:
     uv run varta crawl audit-details
 
+crawl-audit-history:
+    uv run varta crawl audit-history
+
 # ── Конвеєр ─────────────────────────────────────────────────────────────────
 bronze:
     uv run varta etl bronze
@@ -139,6 +142,9 @@ evaluate-protocol:
 
 model-development:
     uv run varta etl model-development --feature-set-version v3
+
+auc-ceiling:
+    uv run varta analysis auc-ceiling
 
 gold:
     uv run varta etl gold --plan accepted

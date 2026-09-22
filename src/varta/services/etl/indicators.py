@@ -599,6 +599,15 @@ def build_ind_tender(
                 v2_frame = pl.read_parquet(stage_path)
                 joined = joined.join(v2_frame, left_on="id", right_on="tender_id", how="left")
                 del v2_frame
+            # Відкладені ознаки пізніших версій (історія моніторингу замовника) не приходять зі stage-кадрів:
+            # конвеєр емітує їх тотожно NULL, щоб контракт ind_tender лишався повним для своєї версії.
+            joined = joined.with_columns(
+                [
+                    pl.lit(None, dtype=schema[name]).alias(name)
+                    for name in emitted
+                    if FEATURES[name].deferred and name not in joined.columns
+                ]
+            )
         if v2_stage is not None:
             v2_stage.cleanup()
         del v2_paths
