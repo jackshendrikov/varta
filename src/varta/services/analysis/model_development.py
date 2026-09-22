@@ -165,6 +165,7 @@ class CandidateRegistry:
     excluded_cohorts: tuple[str, ...]
     logistic_c_grid: tuple[float, ...]
     extra_pairs: tuple[tuple[str, str], ...]
+    scope_ladder: tuple[str, ...]
     candidates: tuple[CandidateSpec, ...]
     source: str
 
@@ -236,6 +237,9 @@ def load_candidate_registry(path: Path) -> CandidateRegistry:
     for role, value in (("опорного", reference), ("важливості", importance)):
         if value not in names:
             raise ScoringError(f"model development: {path.name} - кандидата {role} немає в переліку: '{value}'")
+    extra_pairs = tuple((str(pair[0]), str(pair[1])) for pair in payload.get("extra_pairs", ()))
+    ladder = tuple(str(value) for value in payload.get("scope_ladder", ()))
+    _validate_scope_ladder(ladder, candidates, extra_pairs, file_name=path.name)
     return CandidateRegistry(
         version=str(payload.get("version", path.stem)),
         reference_candidate=reference,
@@ -243,10 +247,47 @@ def load_candidate_registry(path: Path) -> CandidateRegistry:
         practical_delta_auc=threshold,
         excluded_cohorts=tuple(str(value) for value in payload.get("excluded_cohorts", ())),
         logistic_c_grid=tuple(float(value) for value in payload.get("logistic_c_grid", ())),
-        extra_pairs=tuple((str(pair[0]), str(pair[1])) for pair in payload.get("extra_pairs", ())),
+        extra_pairs=extra_pairs,
+        scope_ladder=ladder,
         candidates=candidates,
         source=source,
     )
+
+
+def _validate_scope_ladder(
+    ladder: Sequence[str],
+    candidates: Sequence[CandidateSpec],
+    extra_pairs: Sequence[tuple[str, str]],
+    *,
+    file_name: str,
+) -> None:
+    """Драбина вибору scope має бути вимірюваною: ті самі моделі, і кожна пара щаблів збережена.
+
+    Щаблі різного сімейства порівнювали б не обсяг набору ознак, а класи моделей. Відсутня пара в
+    extra_pairs дала б невизначену різницю, яку правило прочитало б як відсутність приросту, тож
+    вибір мовчки лишився б на нижньому щаблі.
+    """
+    by_name = {spec.name: spec for spec in candidates}
+    for name in ladder:
+        spec = by_name.get(name)
+        if spec is None:
+            raise ScoringError(
+                f"model development: {file_name} - драбина scope називає кандидата поза переліком: '{name}'"
+            )
+        if spec.family is not CandidateFamily.LOGISTIC:
+            raise ScoringError(
+                f"model development: {file_name} - щабель драбини '{name}' має сімейство "
+                f"{spec.family.value}, а драбина порівнює лише {CandidateFamily.LOGISTIC.value}"
+            )
+    saved = {(pair[0], pair[1]) for pair in extra_pairs}
+    missing = [
+        f"{higher} проти {lower}"
+        for index, lower in enumerate(ladder)
+        for higher in ladder[index + 1 :]
+        if (higher, lower) not in saved
+    ]
+    if missing:
+        raise ScoringError(f"model development: {file_name} - пар щаблів немає в extra_pairs: {', '.join(missing)}")
 
 
 def candidate_feature_names(spec: CandidateSpec, available: Sequence[str]) -> tuple[str, ...]:
@@ -481,6 +522,89 @@ def _go_no_go(
             f"{', '.join(blocks) if blocks else '—'}"
         ),
         note=_PRACTICAL_DELTA_NOTE,
+    )
+
+
+# ── драбина feature scope ───────────────────────────────────────────────────
+
+
+@dataclass(slots=True, frozen=True)
+class ScopeStep:
+    """Один крок драбини: претендент проти поточного обраного набору на кожному хронологічному фолді."""
+
+    candidate: str
+    incumbent: str
+    delta_auc_by_block: Mapping[str, float | None]
+    accepted: bool
+
+    def as_dict(self) -> dict[str, Any]:
+        """Крок драбини для JSON-звіту."""
+        return {
+            "candidate": self.candidate,
+            "incumbent": self.incumbent,
+            "delta_auc_by_block": dict(self.delta_auc_by_block),
+            "accepted": self.accepted,
+        }
+
+
+@dataclass(slots=True, frozen=True)
+class ScopeSelection:
+    """Результат наперед зафіксованого правила вибору обсягу набору ознак."""
+
+    selected: str
+    ladder: tuple[str, ...]
+    practical_delta_auc: float
+    blocks: tuple[str, ...]
+    steps: tuple[ScopeStep, ...]
+    rule: str
+
+    def as_dict(self) -> dict[str, Any]:
+        """Вибір scope у форматі JSON-звіту."""
+        return {
+            "selected": self.selected,
+            "ladder": list(self.ladder),
+            "practical_delta_auc": self.practical_delta_auc,
+            "blocks": list(self.blocks),
+            "steps": [step.as_dict() for step in self.steps],
+            "rule": self.rule,
+            "note": _PRACTICAL_DELTA_NOTE,
+        }
+
+
+def _scope_selection(
+    deltas: Mapping[str, Mapping[tuple[str, str], float | None]], *, ladder: Sequence[str], practical_delta_auc: float
+) -> ScopeSelection | None:
+    """Обсяг набору ознак за правилом, зафіксованим до прогону: ширший береться лише за приріст.
+
+    Рух іде знизу: поточним обраним є найменший щабель, а наступний приймається тільки тоді, коли
+    перевищив робочий поріг над ПОТОЧНИМ обраним на кожному хронологічному фолді. Після відхилення
+    щабля наступний міряється проти того, що лишився обраним, а не проти відхиленого - інакше
+    приріст рахувався б від набору, який у підсумковій моделі не використовується. Блок за
+    замовниками і когорта 2025 року в рішення не входять: перший перевіряє перенос між замовниками,
+    друга взагалі не оцінюється на етапі розвитку.
+    """
+    rungs = tuple(ladder)
+    if not rungs:
+        return None
+    blocks = tuple(deltas)
+    current = rungs[0]
+    steps: list[ScopeStep] = []
+    for challenger in rungs[1:]:
+        by_block: dict[str, float | None] = {block: deltas[block].get((challenger, current)) for block in blocks}
+        accepted = bool(blocks) and all(_clears(by_block[block], practical_delta_auc) for block in blocks)
+        steps.append(ScopeStep(candidate=challenger, incumbent=current, delta_auc_by_block=by_block, accepted=accepted))
+        if accepted:
+            current = challenger
+    return ScopeSelection(
+        selected=current,
+        ladder=rungs,
+        practical_delta_auc=practical_delta_auc,
+        blocks=blocks,
+        steps=tuple(steps),
+        rule=(
+            f"ΔAUC ≥ {practical_delta_auc:.3f} над поточним обраним щаблем на кожному з фолдів "
+            f"{', '.join(blocks) if blocks else '—'}; щаблі {' → '.join(rungs)}"
+        ),
     )
 
 
@@ -996,6 +1120,8 @@ class DevelopmentReport:
     tuning_n_iter: int = _SEARCH_N_ITER
     random_state: int = 0
     input_sha256: Mapping[str, str] = field(default_factory=dict)
+    # Вибору немає, коли реєстр не називає драбини: порожній результат не підмінюється нижнім щаблем.
+    scope_selection: ScopeSelection | None = None
 
     @property
     def feature_fingerprint(self) -> str:
@@ -1022,6 +1148,7 @@ class DevelopmentReport:
             "blocks": [block.as_dict() for block in self.blocks],
             "skipped": [item.as_dict() for item in self.skipped],
             "go_no_go": self.go_no_go.as_dict(),
+            "scope_selection": None if self.scope_selection is None else self.scope_selection.as_dict(),
             "stability": {name: dict(record) for name, record in self.stability.items()},
             "input_sha256": dict(self.input_sha256),
         }
@@ -1332,6 +1459,12 @@ def run_model_development(
         }
         for item in chronological
     }
+    # Драбина scope вирішує лише на хронологічних фолдах: блок за замовниками перевіряє перенос між
+    # замовниками, а не приріст у часі, тому в правило вибору обсягу набору ознак він не входить.
+    pair_deltas = {
+        item.block_id: {(delta.candidate, delta.reference): delta.delta_auc for delta in item.paired_deltas}
+        for item in chronological
+    }
     stability = {
         spec.name: {
             "auc_roc_by_block": {item.block_id: item.candidates[spec.name].metrics.auc_roc for item in chronological},
@@ -1357,6 +1490,9 @@ def run_model_development(
         skipped=skipped,
         go_no_go=_go_no_go(
             deltas, reference=registry.reference_candidate, practical_delta_auc=registry.practical_delta_auc
+        ),
+        scope_selection=_scope_selection(
+            pair_deltas, ladder=registry.scope_ladder, practical_delta_auc=registry.practical_delta_auc
         ),
         stability=stability,
         predictions=pl.concat(predictions) if predictions else _empty_predictions(),
@@ -1498,6 +1634,8 @@ _DELTA_HEADER: Final = (
 _DELTA_DIVIDER: Final = "|---|---|---:|---|---|---:|---|---|"
 _IMPORTANCE_HEADER: Final = "| Група | Ознак | AUC базовий | AUC після перестановки | Падіння AUC |"
 _IMPORTANCE_DIVIDER: Final = "|---|---:|---:|---:|---:|"
+_SCOPE_HEADER: Final = "| Крок | Претендент | Поточний щабель | ΔAUC за фолдами | Рішення |"
+_SCOPE_DIVIDER: Final = "|---:|---|---|---|---|"
 
 
 def _md_number(value: float | None) -> str:
@@ -1573,6 +1711,28 @@ def _render_block(block: DevelopmentBlock) -> list[str]:
     return lines
 
 
+def _render_scope_selection(selection: ScopeSelection) -> list[str]:
+    """Розділ вибору обсягу набору ознак: драбина, правило й доля кожного щабля."""
+    lines = [
+        "",
+        "## Вибір feature scope",
+        "",
+        f"- Драбина: {' → '.join(f'`{name}`' for name in selection.ladder)}",
+        f"- Правило: {selection.rule}",
+        f"- Обраний набір: `{selection.selected}`",
+        "",
+        _SCOPE_HEADER,
+        _SCOPE_DIVIDER,
+    ]
+    for number, step in enumerate(selection.steps, start=1):
+        by_block = "; ".join(f"{block}: {_md_signed(value)}" for block, value in step.delta_auc_by_block.items())
+        lines.append(
+            f"| {number} | `{step.candidate}` | `{step.incumbent}` | {by_block or _EMPTY_CELL} "
+            f"| {'прийнято' if step.accepted else 'відхилено'} |"
+        )
+    return lines
+
+
 def render_model_ablation_markdown(report: DevelopmentReport) -> str:
     """Таблиця абляції для reports/tables/model_ablation.md; чиста функція без I/O.
 
@@ -1624,6 +1784,8 @@ def render_model_ablation_markdown(report: DevelopmentReport) -> str:
             f"| `{name}` | {values} | {_md_number(record['auc_roc_spread'])} "
             f"| {_md_number(record['auc_roc_buyer_disjoint'])} |"
         )
+    if report.scope_selection is not None:
+        lines.extend(_render_scope_selection(report.scope_selection))
     decision = report.go_no_go
     qualifying = ", ".join(f"`{name}`" for name in decision.qualifying) or _EMPTY_CELL
     lines.extend(
