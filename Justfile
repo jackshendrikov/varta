@@ -134,8 +134,11 @@ silver-snapshot snapshot:
 indicators:
     uv run varta etl indicators
 
-score:
-    uv run varta etl score
+freeze-scorer:
+    uv run varta etl freeze-scorer
+
+score *args:
+    uv run varta etl score {{args}}
 
 evaluate-protocol:
     uv run varta etl evaluate-protocol

@@ -30,7 +30,17 @@ from varta.domain.features import (
     fit_robust_scaler,
     robust_scaler_from_dict,
 )
+from varta.domain.scoring.artifact import (
+    ScorerArtifact,
+    artifact_explainer,
+    category_column_name,
+    deserialize_artifact,
+    presence_column_name,
+    replay_scores,
+    serialize_artifact,
+)
 from varta.domain.scoring.categorical import fold_seen_category_codes, map_unseen_categories_to_unknown
+from varta.domain.scoring.explanation import explanation_to_dict, verify_explanation
 from varta.domain.scoring.gbm import GBM_DEFAULT_PARAMS, ClassWeight, GBMScorer, balanced_scale_pos_weight
 from varta.domain.scoring.isolation import IsolationForestScorer
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
@@ -100,6 +110,7 @@ _MANIFEST_POPULATION_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "regime_dat
 _LABEL_AVAILABILITY_COLUMN: Final = "label_available_at"
 
 CohortStatus = Literal["development", "reused_test", "confirmatory"]
+_REUSED_TEST_STATUS: Final = "reused_test"
 
 # Перцентильний бутстреп довірчого інтервалу AUC: 666 мічених тестових рядків - вибірка, на якій
 # точкове 0,571 без інтервалу не показує, чи відрізняється воно від 0,5 (рев'ю SCR-1).
@@ -528,6 +539,99 @@ def missingness_matrix(frame: pl.DataFrame, feature_names: Sequence[str]) -> npt
             filled = filled & (column >= FIRST_FITTED_CATEGORY_CODE)
         exprs.append(filled.cast(pl.Float64).alias(name))
     return frame.select(exprs).to_numpy()
+
+
+@dataclass(slots=True, frozen=True)
+class LogisticPreprocessor:
+    """Train-фітоване перетворення адитивної моделі без порядкової семантики кодів категорій."""
+
+    source_feature_names: tuple[str, ...]
+    numeric_feature_names: tuple[str, ...]
+    categorical_feature_names: tuple[str, ...]
+    category_levels: Mapping[str, tuple[int, ...]]
+    scaler: RobustScalerParams
+
+    @property
+    def output_feature_names(self) -> tuple[str, ...]:
+        """Імена фактичних колонок моделі: числа, one-hot категорії та прапорці заповненості."""
+        categories = tuple(
+            category_column_name(name, code)
+            for name in self.categorical_feature_names
+            for code in self.category_levels[name]
+        )
+        presence = tuple(presence_column_name(name) for name in self.source_feature_names)
+        return (*self.numeric_feature_names, *categories, *presence)
+
+    def transform(self, frame: pl.DataFrame) -> npt.NDArray[np.float64]:
+        """Застосовує статистики train і зводить небачені категорії до зарезервованого UNKNOWN."""
+        parts: list[npt.NDArray[np.float64]] = []
+        if self.numeric_feature_names:
+            parts.append(_impute_and_scale(frame, self.numeric_feature_names, self.scaler))
+        if self.categorical_feature_names:
+            raw = _raw_matrix(frame, self.categorical_feature_names)
+            seen = {name: frozenset(levels) for name, levels in self.category_levels.items()}
+            mapped = map_unseen_categories_to_unknown(
+                raw, feature_names=self.categorical_feature_names, seen_codes=seen
+            )
+            mapped[np.isnan(mapped)] = float(RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN])
+            parts.extend(
+                (mapped[:, index] == float(code)).astype(np.float64).reshape(-1, 1)
+                for index, name in enumerate(self.categorical_feature_names)
+                for code in self.category_levels[name]
+            )
+        parts.append(missingness_matrix(frame, self.source_feature_names))
+        return np.hstack(parts)
+
+
+def fit_logistic_preprocessor(
+    train: pl.DataFrame, feature_names: Sequence[str], *, block_id: str
+) -> LogisticPreprocessor:
+    """Підбирає scaler і словник категорій тільки на переданій навчальній частині фолду."""
+    names = tuple(feature_names)
+    categorical = tuple(name for name in names if FEATURES[name].dtype is FeatureDtype.CATEGORICAL)
+    numeric = tuple(name for name in names if name not in set(categorical))
+    scaler = _fit_block_scaler(train, numeric, block_id=block_id)
+    raw = _raw_matrix(train, names)
+    seen = fold_seen_category_codes(raw, feature_names=names, categorical_features=categorical)
+    reserved = frozenset(RESERVED_CATEGORY_CODES.values())
+    levels = {name: tuple(sorted(seen[name] | reserved)) for name in categorical}
+    return LogisticPreprocessor(names, numeric, categorical, levels, scaler)
+
+
+def preprocessor_from_artifact(artifact: ScorerArtifact) -> LogisticPreprocessor:
+    """Препроцесор, зібраний з артефакту: відтворення бере статистики вікна навчання, а не поточних даних.
+
+    Підбір тут неможливий за побудовою - жодне поле не рахується з переданої сукупності, тому
+    скорування нової популяції не може непомітно перенести її медіану чи склад категорій у модель.
+    """
+    preprocessor = LogisticPreprocessor(
+        source_feature_names=artifact.feature_names,
+        numeric_feature_names=artifact.numeric_feature_names,
+        categorical_feature_names=artifact.categorical_feature_names,
+        category_levels=dict(artifact.category_levels),
+        scaler=artifact.scaler,
+    )
+    if preprocessor.output_feature_names != artifact.output_feature_names:
+        raise ScoringError(
+            "scoring: склад колонок артефакту не відтворюється його ж словником категорій - "
+            "артефакт записано іншою версією препроцесора"
+        )
+    return preprocessor
+
+
+def persist_scorer_artifact(artifact: ScorerArtifact, path: Path) -> None:
+    """Записує артефакт скорера як JSON; той самий артефакт дає той самий файл побайтово."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(serialize_artifact(artifact), handle, ensure_ascii=False, indent=2, sort_keys=True)
+        handle.write("\n")
+
+
+def load_scorer_artifact(path: Path) -> ScorerArtifact:
+    """Читає заморожений скорер із диска; відсутній файл - зупинка, а не скорування без моделі."""
+    if not path.exists():
+        raise IngestError(f"Scoring: не знайдено артефакт скорера - {path}")
+    return deserialize_artifact(json.loads(path.read_text(encoding="utf-8")))
 
 
 def feature_set_fingerprint(feature_names: Sequence[str], version: FeatureSetVersion) -> str:
@@ -1054,41 +1158,86 @@ class ScoringReport:
 
 def _build_scores_frame(
     test_population: pl.DataFrame,
-    test_scaled: npt.NDArray[np.float64],
-    feature_names: Sequence[str],
-    signed_weights: Mapping[str, float],
+    artifact: ScorerArtifact,
+    scorer_matrix: npt.NDArray[np.float64],
+    scorer_scores: npt.NDArray[np.float64],
     weighted_scores: npt.NDArray[np.float64],
     forest_scores: npt.NDArray[np.float64],
     gbm_scores: npt.NDArray[np.float64],
 ) -> pl.DataFrame:
-    """Порядковий зріз скорингу тестової популяції для gold/scores.parquet: бал кожної моделі й розкладка ваг.
+    """Порядковий зріз скорингу тестової популяції для gold/scores.parquet: бал вітрини й розкладка за ним.
 
-    score_final несе лише зважений індекс: три моделі - порівнювані альтернативи, а не ансамбль,
-    тож усереднення знищило б саме порівняння. Бали лісу й GBM лишаються окремими колонками.
+    score_final несе бал замороженого скорера, а indicators - його ж розкладку в шкалі log-odds.
+    Інші три моделі лишаються окремими колонками порівняння: вони не ансамбль, і усереднення
+    знищило б саме порівняння. Кожен рядок проходить ворота інваріанта перед записом - розкладка,
+    що не сходиться з балом, у вітрину не потрапляє, бо пояснювала б не той бал, який показано.
     """
-    weights = [float(signed_weights[name]) for name in feature_names]
-    # Розкладка в тому ж форматі, що й JSONB fact_tender.indicators: сума contribution дорівнює score_final,
-    # бо WeightedIndexScorer.score() - та сама зважена сума тих самих колонок
-    indicators = [
-        json.dumps(
-            {
-                name: {"value": value, "weight": weight, "contribution": value * weight}
-                for name, weight, value in zip(feature_names, weights, row, strict=True)
-            },
-            sort_keys=True,
-            ensure_ascii=False,
-        )
-        for row in test_scaled.tolist()
-    ]
+    explainer = artifact_explainer(artifact)
+    indicators: list[str] = []
+    for row, score in zip(scorer_matrix.tolist(), scorer_scores.tolist(), strict=True):
+        explanation = explainer.explain(dict(zip(artifact.output_feature_names, row, strict=True)))
+        verify_explanation(explanation, feature_names=artifact.feature_names, score=score)
+        indicators.append(json.dumps(explanation_to_dict(explanation), sort_keys=True, ensure_ascii=False))
     return pl.DataFrame(
         [
             test_population.get_column("tender_id"),
-            pl.Series("score_final", weighted_scores, dtype=pl.Float64),
+            pl.Series("score_final", scorer_scores, dtype=pl.Float64),
+            pl.Series("score_weighted_index", weighted_scores, dtype=pl.Float64),
             pl.Series("score_isolation", forest_scores, dtype=pl.Float64),
             pl.Series("score_gbm", gbm_scores, dtype=pl.Float64),
             pl.Series("indicators", indicators, dtype=pl.String),
         ]
     )
+
+
+def _check_category_vocabulary(artifact: ScorerArtifact, path: Path) -> None:
+    """Словник, яким закодовано номінальні ознаки входу, має бути тим самим, на якому заморожено скорер.
+
+    Рівні артефакта - це Int32-коди ind_tender (колонка "<ознака>==<код>"), а не самі значення
+    категорій. Перерахунок словника зсуває коди (нове значення, що стало лексикографічно раніше,
+    зсуває всі наступні на одиницю), і та сама колонка починає важити інший CPV. Ні ширина матриці,
+    ні межі [0;1] бала цього не виявляють, тому єдиний спосіб помітити підміну - звірити відбиток
+    вмісту: рядок версії в імені файлу при зміні вмісту можна помилково лишити тим самим.
+    """
+    actual = _file_sha256(path)
+    if actual != artifact.category_vocabulary_sha256:
+        raise ScoringError(
+            f"scoring: словник категорій {path.name} має відбиток {actual[:16]}, а скорер заморожено на "
+            f"{artifact.category_vocabulary_sha256[:16]} - коди номінальних ознак могли зсунутися; "
+            "перезаморозь скорер на цьому словнику або скоруй ind_tender, побудований тим самим"
+        )
+
+
+def _check_scored_window(artifact: ScorerArtifact, test_year: int, *, confirm_reused_test: bool) -> None:
+    """Скорований рік має лежати поза вікном навчання артефакта й поза одноразовим фінальним тестом.
+
+    Перша перевірка безумовна: якщо вікно навчання дотягується до 1 січня тестового року, частина
+    скорованих рядків уже брала участь у фіті, і бал став би in-sample непомітно - жодного режиму
+    обходу для цього немає. Друга вимагає явного жесту: вікно оцінювання фолду reused_test уже
+    переглядалося, тож кожен прогін на ньому витрачає одноразовий фінальний benchmark.
+    """
+    test_start = date(test_year, 1, 1)
+    if artifact.train_end >= test_start:
+        raise ScoringError(
+            f"scoring: вікно навчання скорера закінчується {artifact.train_end.isoformat()} і не передує "
+            f"{test_start.isoformat()} - бал {test_year} року був би in-sample"
+        )
+    fold = next(
+        (
+            item
+            for item in _planned_folds()
+            if item.cohort_status == _REUSED_TEST_STATUS
+            and item.eval_start <= date(test_year, 12, 31)
+            and test_start <= item.eval_end
+        ),
+        None,
+    )
+    if fold is not None and not confirm_reused_test:
+        raise ScoringError(
+            f"scoring: {test_year} рік лежить у вікні оцінювання фолду {fold.fold_id} - одноразовий "
+            "фінальний benchmark лишається за SCR-7 (ADR-029); передавай --confirm-reused-test "
+            "лише в тій задачі"
+        )
 
 
 def compute_scoring(
@@ -1097,21 +1246,26 @@ def compute_scoring(
     monitoring_index_path: Path,
     weights_path: Path,
     scaler_path: Path,
+    scorer_artifact_path: Path,
+    category_vocabulary_path: Path,
     *,
     train_start: date,
     train_end: date,
     test_year: int,
     random_state: int,
+    confirm_reused_test: bool = False,
     scores_output_path: Path | None = None,
     tuning_grid_path: Path | None = None,
 ) -> ScoringReport:
-    """ind_tender + мітка ДАСУ -> WeightedIndexScorer, IsolationForestScorer, GBMScorer на out-of-time спліті."""
+    """ind_tender + мітка ДАСУ -> бал замороженого скорера у вітрину й три моделі порівняння поруч."""
     inputs = {
         "indicators": indicators_path,
         "silver": silver_path,
         "monitoring_index": monitoring_index_path,
         "weights": weights_path,
         "scaler": scaler_path,
+        "scorer_artifact": scorer_artifact_path,
+        "category_vocabulary": category_vocabulary_path,
     }
     missing = [f"{name}={path}" for name, path in inputs.items() if not path.exists()]
     if missing:
@@ -1119,9 +1273,19 @@ def compute_scoring(
 
     weights_version, signed_weights = load_scoring_weights(weights_path)
     scaler = robust_scaler_from_dict(json.loads(scaler_path.read_text(encoding="utf-8")))
+    artifact = load_scorer_artifact(scorer_artifact_path)
+    # Ворота стоять до будь-яких обчислень: прогін, який спалює одноразовий тест або скорує in-sample,
+    # не має дійти до запису балів, а тим паче до звіту з метриками.
+    _check_scored_window(artifact, test_year, confirm_reused_test=confirm_reused_test)
+    _check_category_vocabulary(artifact, category_vocabulary_path)
     feature_names = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+    # Простір моделей порівняння і простір замороженого скорера різні: перший заморожений версією
+    # набору V1, другий - контекстним блоком V2. Читається об'єднання, бо обидва рахуються на тих
+    # самих рядках; колонок скорера в indicators.parquet версії V1 просто немає, і читання впаде
+    # зрозумілою помилкою схеми, а не мовчазним пропуском ознаки.
+    population_features = (*feature_names, *(name for name in artifact.feature_names if name not in set(feature_names)))
 
-    noncompetitive, join_mismatches = _noncompetitive_population(indicators_path, silver_path, feature_names)
+    noncompetitive, join_mismatches = _noncompetitive_population(indicators_path, silver_path, population_features)
     # Тестова популяція впорядковується тим самим повним ключем, але з іншої причини: score() всіх
     # трьох моделей порядково незалежний (інференс порядковий), а _bootstrap_auc_ci ресемплить
     # ПОЗИЦІЇ міченої вибірки, тож межі інтервалу без цього сортування залежали від порядку читання
@@ -1176,6 +1340,24 @@ def compute_scoring(
     test_gbm_labels = test_labeled.get_column("label").to_numpy().astype(np.int8)
 
     models: dict[str, ModelMetrics] = {}
+
+    started = time.perf_counter()
+    scorer_matrix = preprocessor_from_artifact(artifact).transform(test_population)
+    scorer_scores = replay_scores(artifact, scorer_matrix)
+    # Заморожений скорер тут не навчається: коефіцієнти, скейлер і словник категорій прийшли з
+    # артефакту вікна навчання, тому навчальних рядків у цього прогону нуль.
+    models[artifact.model_id] = ModelMetrics(
+        fit_duration_s=time.perf_counter() - started,
+        n_train_rows=0,
+        n_test_rows=scorer_matrix.shape[0],
+        **_score_stats(scorer_scores),
+        extra={
+            "artifact_version": artifact.version,
+            "feature_fingerprint": artifact.feature_fingerprint,
+            "fitted_at": artifact.fitted_at.isoformat(),
+            "training_window": {"start": artifact.train_start.isoformat(), "end": artifact.train_end.isoformat()},
+        },
+    )
 
     started = time.perf_counter()
     # WeightedIndexScorer.fit() нічого не підбирає (детермінована формула) - n_train_rows=0, а не
@@ -1267,9 +1449,9 @@ def compute_scoring(
     if scores_output_path is not None:
         _build_scores_frame(
             test_population,
-            test_scaled,
-            feature_names,
-            signed_weights,
+            artifact,
+            scorer_matrix,
+            scorer_scores,
             weighted_scores,
             forest_scores,
             gbm_scores_on_population,

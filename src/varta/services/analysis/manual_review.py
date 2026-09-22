@@ -60,6 +60,10 @@ _KEY_COLUMNS: Final[tuple[str, ...]] = (
     "top_contributors",
 )
 _TOP_CONTRIBUTORS_N: Final = 3
+# Ключі контракту розкладки (domain/scoring/explanation.py). Внески лежать у вкладеному словнику,
+# а не на верхньому рівні: там же стоять base_value і raw_score, які ознаками не є.
+_CONTRIBUTIONS_KEY: Final = "contributions"
+_CONTRIBUTION_KEY: Final = "contribution"
 _GROUP_TOP: Final = "top"
 _GROUP_CONTROL: Final = "control"
 
@@ -120,9 +124,12 @@ def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) 
     control = control.with_columns(pl.lit(None, dtype=pl.Int64).alias("rank"), pl.lit(_GROUP_CONTROL).alias("group"))
 
     combined = pl.concat([top, control], how="vertical").sample(fraction=1.0, shuffle=True, seed=seed)
+    # Розкладка читається поза Polars: у python-UDF типізований виняток загорнувся б у ComputeError,
+    # і зламаний контракт indicators виглядав би збоєм обчислення колонки. Рядків тут сотні.
+    contributors = [_top_contributors(value) for value in combined.get_column("indicators")]
     combined = combined.with_columns(
         pl.int_range(1, combined.height + 1).alias("review_id"),
-        pl.col("indicators").map_elements(_top_contributors, return_dtype=pl.String).alias("top_contributors"),
+        pl.Series("top_contributors", contributors, dtype=pl.String),
     )
 
     blind_frame = combined.select(_BLIND_COLUMNS).with_columns(
@@ -134,12 +141,35 @@ def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) 
 
 def _top_contributors(indicators_json: str) -> str:
     """Три ознаки з найбільшим внеском за модулем - контекст у ключі, чому бал високий."""
+    ranked = sorted(_explanation_contributions(indicators_json).items(), key=lambda item: abs(item[1]), reverse=True)
+    return "; ".join(f"{name}={value:+.3f}" for name, value in ranked[:_TOP_CONTRIBUTORS_N])
+
+
+def _explanation_contributions(indicators_json: str) -> dict[str, float]:
+    """Внески за ознаками з колонки indicators вітрини; форма поза контрактом розкладки зупиняє вивантаження.
+
+    Мовчазне повернення порожнього рядка на нечитаній розкладці дало б рецензентові ключ без жодного
+    контексту й приховало б, що вітрину побудовано іншою версією скорингу.
+    """
     try:
-        parsed: dict[str, dict[str, float]] = json.loads(indicators_json)
-    except json.JSONDecodeError:
-        return ""
-    ranked = sorted(parsed.items(), key=lambda item: abs(item[1]["contribution"]), reverse=True)
-    return "; ".join(f"{name}={values['contribution']:+.3f}" for name, values in ranked[:_TOP_CONTRIBUTORS_N])
+        parsed: object = json.loads(indicators_json)
+    except json.JSONDecodeError as exc:
+        raise ManualReviewError(f"{_MART_SOURCE}: колонка indicators не є JSON ({exc.msg})") from exc
+    contributions = parsed.get(_CONTRIBUTIONS_KEY) if isinstance(parsed, dict) else None
+    if not isinstance(contributions, dict):
+        raise ManualReviewError(
+            f"{_MART_SOURCE}: у розкладці indicators немає словника '{_CONTRIBUTIONS_KEY}' - "
+            "вітрину побудовано іншим контрактом скорингу"
+        )
+    values: dict[str, float] = {}
+    for name, item in contributions.items():
+        value = item.get(_CONTRIBUTION_KEY) if isinstance(item, dict) else None
+        if not isinstance(value, int | float) or isinstance(value, bool):
+            raise ManualReviewError(
+                f"{_MART_SOURCE}: внесок ознаки '{name}' у розкладці indicators не є числом ({value!r})"
+            )
+        values[str(name)] = float(value)
+    return values
 
 
 def _check_export_schema(path: Path) -> None:

@@ -14,16 +14,12 @@ import polars as pl
 from varta.core.exceptions import IngestError, SchemaError, ScoringError
 from varta.domain.features import (
     FEATURES,
-    RESERVED_CATEGORY_CODES,
-    CategoryState,
     FeatureDtype,
     FeatureGroup,
     FeatureSetVersion,
     LabelProvenance,
-    RobustScalerParams,
     feature_space,
 )
-from varta.domain.scoring.categorical import fold_seen_category_codes, map_unseen_categories_to_unknown
 from varta.domain.scoring.gbm import ClassWeight, GBMScorer
 from varta.domain.scoring.isolation import IsolationForestScorer
 from varta.domain.scoring.logistic import LearnedAdditiveIndexScorer
@@ -70,6 +66,7 @@ from varta.services.analysis.scoring import (
     _unified_metrics,
     development_folds,
     feature_set_fingerprint,
+    fit_logistic_preprocessor,
     load_scoring_weights,
     load_tuning_grid,
     missingness_matrix,
@@ -659,61 +656,6 @@ class _Fitted:
     score_fn: Callable[[npt.NDArray[np.float64]], npt.NDArray[np.float64]] | None
 
 
-@dataclass(slots=True, frozen=True)
-class _LogisticPreprocessor:
-    """Train-фітоване перетворення адитивної моделі без порядкової семантики кодів категорій."""
-
-    source_feature_names: tuple[str, ...]
-    numeric_feature_names: tuple[str, ...]
-    categorical_feature_names: tuple[str, ...]
-    category_levels: Mapping[str, tuple[int, ...]]
-    scaler: RobustScalerParams
-
-    @property
-    def output_feature_names(self) -> tuple[str, ...]:
-        """Імена фактичних колонок моделі: числа, one-hot категорії та прапорці пропусків."""
-        categories = tuple(
-            f"{name}=={code}" for name in self.categorical_feature_names for code in self.category_levels[name]
-        )
-        missing = tuple(f"{name}__missing" for name in self.source_feature_names)
-        return (*self.numeric_feature_names, *categories, *missing)
-
-    def transform(self, frame: pl.DataFrame) -> npt.NDArray[np.float64]:
-        """Застосовує статистики train і зводить небачені категорії до зарезервованого UNKNOWN."""
-        parts: list[npt.NDArray[np.float64]] = []
-        if self.numeric_feature_names:
-            parts.append(_impute_and_scale(frame, self.numeric_feature_names, self.scaler))
-        if self.categorical_feature_names:
-            raw = _raw_matrix(frame, self.categorical_feature_names)
-            seen = {name: frozenset(levels) for name, levels in self.category_levels.items()}
-            mapped = map_unseen_categories_to_unknown(
-                raw, feature_names=self.categorical_feature_names, seen_codes=seen
-            )
-            mapped[np.isnan(mapped)] = float(RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN])
-            parts.extend(
-                (mapped[:, index] == float(code)).astype(np.float64).reshape(-1, 1)
-                for index, name in enumerate(self.categorical_feature_names)
-                for code in self.category_levels[name]
-            )
-        parts.append(missingness_matrix(frame, self.source_feature_names))
-        return np.hstack(parts)
-
-
-def _fit_logistic_preprocessor(
-    train: pl.DataFrame, feature_names: Sequence[str], *, block_id: str
-) -> _LogisticPreprocessor:
-    """Підбирає scaler і словник категорій тільки на переданій навчальній частині фолду."""
-    names = tuple(feature_names)
-    categorical = tuple(name for name in names if FEATURES[name].dtype is FeatureDtype.CATEGORICAL)
-    numeric = tuple(name for name in names if name not in set(categorical))
-    scaler = _fit_block_scaler(train, numeric, block_id=block_id)
-    raw = _raw_matrix(train, names)
-    seen = fold_seen_category_codes(raw, feature_names=names, categorical_features=categorical)
-    reserved = frozenset(RESERVED_CATEGORY_CODES.values())
-    levels = {name: tuple(sorted(seen[name] | reserved)) for name in categorical}
-    return _LogisticPreprocessor(names, numeric, categorical, levels, scaler)
-
-
 def _search_logistic_c(
     train: pl.DataFrame,
     *,
@@ -753,7 +695,7 @@ def _search_logistic_c(
                 continue
             inner_train = ordered[train_index]
             inner_valid = ordered[valid_index]
-            preprocessor = _fit_logistic_preprocessor(
+            preprocessor = fit_logistic_preprocessor(
                 inner_train, feature_names, block_id=f"logistic_inner_{dates_sorted[int(valid_index[0])].isoformat()}"
             )
             X_train = preprocessor.transform(inner_train)  # noqa: N806 - усталена назва матриці
@@ -878,7 +820,7 @@ def _fit_candidate(
         forest = IsolationForestScorer(names, random_state=random_state).fit(train_scaled)
         return _Fitted(names, (), forest.score(evaluation_scaled), None, evaluation_scaled, forest.score)
 
-    preprocessor = _fit_logistic_preprocessor(train, names, block_id=f"{block_id}_{spec.name}")
+    preprocessor = fit_logistic_preprocessor(train, names, block_id=f"{block_id}_{spec.name}")
     train_matrix = preprocessor.transform(train)
     evaluation_matrix = preprocessor.transform(evaluation)
     record = _search_logistic_c(

@@ -48,13 +48,13 @@ def test_money_columns_when_inspected_then_numeric_18_2() -> None:
         assert (column_type.precision, column_type.scale) == (18, 2)
 
 
-def test_score_final_when_inspected_then_numeric_6_3() -> None:
-    # Arrange
+def test_score_final_when_inspected_then_numeric_10_9() -> None:
+    # Arrange: 9 знаків після коми - увесь діапазон [0;1] і межа 1.0 включно без колізій балів (ADR-029)
     column_type = FactTender.__table__.columns["score_final"].type
 
     # Assert
     assert isinstance(column_type, Numeric)
-    assert (column_type.precision, column_type.scale) == (6, 3)
+    assert (column_type.precision, column_type.scale) == (10, 9)
 
 
 def test_jsonb_payload_columns_when_inspected_then_not_null_with_server_default() -> None:

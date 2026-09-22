@@ -218,8 +218,16 @@ def _large_gold_dir(tmp_path: Path, n_rows: int) -> Path:
                 "is_above_open_tender": None,
                 "disclosure": "mandatory",
                 "enriched": False,
-                "score_final": (rng.randrange(-50_000, 50_000) / 1000) if scored else None,
-                "indicators": '{"IND-1": {"value": 0.5, "weight": 0.3, "contribution": 0.15}}' if scored else "{}",
+                # Бал вітрини - вихід сигмоїди, тому синтетика теж лишається в межах ймовірності
+                "score_final": (rng.randrange(0, 1_001) / 1000) if scored else None,
+                "indicators": (
+                    '{"base_value": -1.0, "contributions": {"log_amount": '
+                    '{"value": 0.5, "contribution": 0.15, "observed": true}}, '
+                    '"explanation_space": "log_odds", "model_id": "additive_context", '
+                    '"output_link": "sigmoid", "raw_score": -0.85}'
+                )
+                if scored
+                else "{}",
             }
         )
 

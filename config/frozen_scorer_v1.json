@@ -1,0 +1,8 @@
+{
+  "version": "v1",
+  "candidate": "additive_context",
+  "logistic_c": 0.01,
+  "feature_set_version": "v2",
+  "training_fold_id": "reused_2025",
+  "note": "Продуктовий скорер вітрини. Кандидат і обсяг набору ознак обрані драбиною scope, сила регуляризації - з logistic_c_grid реєстру кандидатів на inner-forward фолдах навчального вікна. Вікно навчання - train-частина фолду reused_2025, тобто 2025 рік у фіт не входить."
+}

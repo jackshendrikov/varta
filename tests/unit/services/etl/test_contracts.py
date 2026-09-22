@@ -505,9 +505,33 @@ def test_gold_contract_when_mart_tender_id_duplicated_then_schema_error() -> Non
         validate_layer(GOLD_CONTRACT["mart_tender"], frame)
 
 
+def test_gold_contract_when_score_final_at_probability_bounds_then_no_violations() -> None:
+    # Arrange: 0,0 і 1,0 - досяжні значення сигмоїди, самі межі діапазону належать йому
+    frame = pl.DataFrame(
+        [_VALID_MART_TENDER | {"score_final": 0.0}, _VALID_MART_TENDER | {"tender_id": "b" * 32, "score_final": 1.0}],
+        schema_overrides=_MART_TENDER_OVERRIDES,
+    )
+
+    # Act
+    report = validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+    # Assert
+    assert report.violations == ()
+
+
 def test_gold_contract_when_score_final_above_max_then_schema_error() -> None:
-    # Arrange
-    frame = _mart_tender_frame(score_final=1000.0)
+    # Arrange: бал поза ймовірністю - одразу за верхньою межею, а не на порядок більший
+    frame = _mart_tender_frame(score_final=1.0001)
+
+    # Act / Assert
+    with pytest.raises(SchemaError, match="score_final"):
+        validate_layer(GOLD_CONTRACT["mart_tender"], frame)
+
+
+def test_gold_contract_when_score_final_is_raw_log_odds_then_schema_error() -> None:
+    # Arrange: від'ємний бал означає, що у вітрину потрапив сирий log-odds замість сигмоїди -
+    # у старому діапазоні NUMERIC(6,3) така підміна проходила мовчки й лише зсувала всі ранги
+    frame = _mart_tender_frame(score_final=-2.5)
 
     # Act / Assert
     with pytest.raises(SchemaError, match="score_final"):

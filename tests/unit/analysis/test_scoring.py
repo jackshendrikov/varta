@@ -1,7 +1,10 @@
+import hashlib
 import json
+import math
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import numpy as np
 import numpy.typing as npt
@@ -12,15 +15,18 @@ from varta.core.exceptions import IngestError, SchemaError, ScoringError
 from varta.domain.features import (
     FEATURES,
     FeatureDtype,
+    FeatureGroup,
     FeatureSetVersion,
     LabelProvenance,
     RobustScalerParams,
+    category_vocabulary_to_dict,
     feature_space,
+    fit_category_vocabulary,
     fit_robust_scaler,
     robust_scaler_to_dict,
 )
+from varta.domain.scoring.artifact import ScorerArtifact, replay_scores
 from varta.domain.scoring.gbm import _ADR_010_TRAIN_FLOOR, GBM_DEFAULT_PARAMS, ClassWeight, balanced_scale_pos_weight
-from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.services.analysis import scoring as scoring_module
 from varta.services.analysis.scoring import (
     PRACTICAL_DEV_DELTA_AUC,
@@ -50,9 +56,13 @@ from varta.services.analysis.scoring import (
     build_split_manifest,
     compute_scoring,
     development_folds,
+    fit_logistic_preprocessor,
+    load_scorer_artifact,
     load_scoring_weights,
     load_tuning_grid,
     paired_delta,
+    persist_scorer_artifact,
+    preprocessor_from_artifact,
     render_evaluation_protocol_markdown,
     render_split_manifest_json,
     render_tuning_fingerprint_json,
@@ -62,6 +72,10 @@ from varta.services.analysis.scoring import (
 )
 
 _FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, registry=FEATURES)
+# Простір, який пише фікстура ind_tender: V1-моделі порівняння плюс контекстний блок замороженого
+# скорера. Останній живе лише у версійному наборі V2, тому в V1-просторі його колонок немає.
+_WRITTEN_FEATURES = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=FEATURES)
+_CONTEXT_FEATURES = tuple(name for name in _WRITTEN_FEATURES if FEATURES[name].group is FeatureGroup.CONTEXT)
 _SCALED_FEATURES = (
     "distance_to_salient_threshold",
     "series_length",
@@ -79,12 +93,15 @@ _REAL_TUNING_GRID_CSV = Path(__file__).resolve().parents[3] / "config" / "gbm_tu
 
 _TRAIN_START = date(2022, 10, 19)
 _TRAIN_END = date(2024, 12, 31)
+# Тестовий рік фікстур збігається з вікном оцінювання фолду reused_2025, тому кожен виклик
+# compute_scoring тут іде з confirm_reused_test=True: на синтетичних рядках підтвердження нічого не
+# витрачає, а в продукті це і є той явний жест, якого вимагає одноразовий фінальний benchmark.
 _TEST_YEAR = 2025
 
 
 def _indicators_schema() -> dict[str, pl.DataType | type[pl.DataType]]:
     schema: dict[str, pl.DataType | type[pl.DataType]] = {"tender_id": pl.String}
-    for name in _FEATURE_NAMES:
+    for name in _WRITTEN_FEATURES:
         spec = FEATURES[name]
         if spec.dtype is FeatureDtype.BINARY:
             schema[name] = pl.Int8
@@ -97,7 +114,7 @@ def _indicators_schema() -> dict[str, pl.DataType | type[pl.DataType]]:
 
 def _indicator_row(tender_id: str, **overrides: Any) -> dict[str, Any]:
     row: dict[str, Any] = {"tender_id": tender_id}
-    for name in _FEATURE_NAMES:
+    for name in _WRITTEN_FEATURES:
         spec = FEATURES[name]
         row[name] = 0 if spec.dtype in (FeatureDtype.BINARY, FeatureDtype.COUNT) else 0.0
     row.update(overrides)
@@ -125,6 +142,27 @@ def _write_scaler(path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     params = fit_robust_scaler([], _SCALED_FEATURES, version="v1")
     path.write_text(json.dumps(robust_scaler_to_dict(params), ensure_ascii=False), encoding="utf-8")
+
+
+# Два словники категорій ind_tender з однієї ознаки: у другому з'явилося значення "1000", яке
+# лексикографічно стає перед "4500", тож код "4500" зсувається на одиницю. Саме цей зсув робить
+# one-hot колонку артефакта "cpv4_code==<код>" вагою для іншого CPV.
+_VOCABULARY_A: Final = ("0913", "4500")
+_VOCABULARY_B: Final = ("0913", "1000", "4500")
+
+
+def _write_category_vocabulary(path: Path, values: tuple[str, ...]) -> Path:
+    """Словник категорій у тому ж вигляді, що пише збірка ind_tender; коди призначає домен."""
+    vocabulary = fit_category_vocabulary(values, feature_name="cpv4_code", version="v1")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps({"cpv4_code": category_vocabulary_to_dict(vocabulary)}, ensure_ascii=False, indent=2)
+    path.write_text(payload, encoding="utf-8", newline="\n")
+    return path
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 # ── імпутація й скейлінг збагачених ознак (SCR-1 review fix) ────────────────
@@ -497,16 +535,122 @@ def test_average_precision_when_labels_are_single_class_then_none() -> None:
     assert value is None
 
 
+# ── заморожений скорер: препроцесор з артефакту й артефакт на диску ─────────
+
+
+def _context_frame() -> pl.DataFrame:
+    """Дві процедури з усіма контекстними ознаками: словник категорій і скейлер на ній не вироджені."""
+    return pl.DataFrame({name: [0.0, 3.0] for name in _CONTEXT_FEATURES})
+
+
+def _frozen_artifact(
+    intercept: float = 0.0,
+    *,
+    category_vocabulary_sha256: str = "d" * 64,
+    train_end: date = _TRAIN_END,
+    **coefficients: float,
+) -> ScorerArtifact:
+    preprocessor = fit_logistic_preprocessor(_context_frame(), _CONTEXT_FEATURES, block_id="test")
+    weights = dict.fromkeys(preprocessor.output_feature_names, 0.0)
+    weights.update(coefficients)
+    return ScorerArtifact(
+        model_id="additive_context",
+        version="v1",
+        feature_names=_CONTEXT_FEATURES,
+        feature_set_version="v2",
+        feature_scope="context",
+        numeric_feature_names=preprocessor.numeric_feature_names,
+        categorical_feature_names=preprocessor.categorical_feature_names,
+        category_levels=dict(preprocessor.category_levels),
+        output_feature_names=preprocessor.output_feature_names,
+        scaler=preprocessor.scaler,
+        coefficients=weights,
+        intercept=intercept,
+        c=0.01,
+        train_start=_TRAIN_START,
+        train_end=train_end,
+        registry_fingerprint="0f1e2d3c4b5a6978",
+        feature_fingerprint="a" * 64,
+        input_sha256={"indicators": "b" * 64},
+        category_vocabulary_sha256=category_vocabulary_sha256,
+        git_sha="c" * 40,
+        fitted_at=datetime(2026, 1, 15, 9, 30, tzinfo=UTC),
+    )
+
+
+def _write_scorer_artifact(path: Path, **kwargs: Any) -> None:
+    persist_scorer_artifact(_frozen_artifact(**kwargs), path)
+
+
+def test_preprocessor_from_artifact_when_frame_transformed_then_matrix_matches_fitted_preprocessor() -> None:
+    frame = _context_frame()
+    fitted = fit_logistic_preprocessor(frame, _CONTEXT_FEATURES, block_id="test")
+
+    replayed = preprocessor_from_artifact(_frozen_artifact())
+
+    assert replayed.transform(frame).tolist() == fitted.transform(frame).tolist()
+
+
+def test_preprocessor_from_artifact_when_category_levels_contradict_columns_then_scoring_error() -> None:
+    artifact = _frozen_artifact()
+    broken = replace(artifact, category_levels=dict.fromkeys(artifact.categorical_feature_names, (0,)))
+
+    with pytest.raises(ScoringError, match="іншою версією препроцесора"):
+        preprocessor_from_artifact(broken)
+
+
+def test_persist_scorer_artifact_when_reloaded_then_artifact_identical(tmp_path: Path) -> None:
+    artifact = _frozen_artifact(intercept=-1.25, log_amount=0.75)
+    path = tmp_path / "models" / "scorer_additive_context_v1.json"
+
+    persist_scorer_artifact(artifact, path)
+
+    assert load_scorer_artifact(path) == artifact
+
+
+def test_persist_scorer_artifact_when_written_twice_then_bytes_identical(tmp_path: Path) -> None:
+    artifact = _frozen_artifact(intercept=-1.25)
+    first_path, second_path = tmp_path / "first.json", tmp_path / "second.json"
+
+    persist_scorer_artifact(artifact, first_path)
+    persist_scorer_artifact(load_scorer_artifact(first_path), second_path)
+
+    assert first_path.read_bytes() == second_path.read_bytes()
+
+
+def test_load_scorer_artifact_when_file_absent_then_ingest_error(tmp_path: Path) -> None:
+    path = tmp_path / "models" / "missing.json"
+
+    with pytest.raises(IngestError, match="артефакт"):
+        load_scorer_artifact(path)
+
+
 # ── повний прогін compute_scoring ────────────────────────────────────────────
 
 
-def _seed(tmp_path: Path) -> dict[str, Path]:
+def _seed(tmp_path: Path, **artifact_fields: Any) -> dict[str, Path]:
     indicators_path = tmp_path / "gold" / "indicators.parquet"
     silver_path = tmp_path / "silver" / "tenders.parquet"
     monitoring_path = tmp_path / "bronze" / "audit" / "monitoring_index.parquet"
     scaler_path = tmp_path / "models" / "scaler_v1.json"
+    scorer_path = tmp_path / "models" / "scorer_additive_context_v1.json"
+    vocabulary_path = _write_category_vocabulary(tmp_path / "models" / "category_vocabulary_v1_v2.json", _VOCABULARY_A)
     _write_scaler(scaler_path)
-    return {"indicators": indicators_path, "silver": silver_path, "monitoring": monitoring_path, "scaler": scaler_path}
+    _write_scorer_artifact(
+        scorer_path,
+        intercept=-1.0,
+        log_amount=0.5,
+        category_vocabulary_sha256=_sha256(vocabulary_path),
+        **artifact_fields,
+    )
+    return {
+        "indicators": indicators_path,
+        "silver": silver_path,
+        "monitoring": monitoring_path,
+        "scaler": scaler_path,
+        "scorer": scorer_path,
+        "vocabulary": vocabulary_path,
+    }
 
 
 def test_compute_scoring_when_indicator_row_has_no_silver_pair_then_join_mismatch_counted(tmp_path: Path) -> None:
@@ -538,10 +682,13 @@ def test_compute_scoring_when_indicator_row_has_no_silver_pair_then_join_mismatc
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
     assert report.join_mismatches == 1
@@ -584,13 +731,16 @@ def test_compute_scoring_when_inputs_valid_then_report_holds_three_models(tmp_pa
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
-    assert set(report.models) == {"weighted_index", "isolation_forest", "gbm"}
+    assert set(report.models) == {"additive_context", "weighted_index", "isolation_forest", "gbm"}
     assert report.noncompetitive_test_population == 2
     gbm = report.models["gbm"].as_dict()
     assert gbm["n_train_rows"] == 2
@@ -640,10 +790,13 @@ def test_compute_scoring_when_train_and_test_populations_differ_then_isolation_f
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
     forest = report.models["isolation_forest"].as_dict()
@@ -729,13 +882,134 @@ def test_compute_scoring_when_segment_is_competitive_then_row_excluded_from_popu
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
     assert report.noncompetitive_test_population == 1
+
+
+# ── ворота прогону: словник категорій, in-sample вікно, одноразовий тест ─────
+
+
+def _guard_paths(tmp_path: Path, **artifact_fields: Any) -> dict[str, Path]:
+    """Мінімальні входи compute_scoring: дві навчальні процедури й дві тестові, обидва класи міток."""
+    paths = _seed(tmp_path, **artifact_fields)
+    _seed_two_test_rows(paths)
+    return paths
+
+
+def _run_guarded(
+    paths: dict[str, Path],
+    *,
+    train_end: date = _TRAIN_END,
+    test_year: int = _TEST_YEAR,
+    confirm_reused_test: bool = True,
+) -> Any:
+    return compute_scoring(
+        paths["indicators"],
+        paths["silver"],
+        paths["monitoring"],
+        _REAL_WEIGHTS_CSV,
+        paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
+        train_start=_TRAIN_START,
+        train_end=train_end,
+        test_year=test_year,
+        random_state=42,
+        confirm_reused_test=confirm_reused_test,
+    )
+
+
+def test_compute_scoring_when_category_vocabulary_matches_artifact_then_scoring_runs(tmp_path: Path) -> None:
+    # Arrange: артефакт заморожений на тому самому словнику, що стоїть за ind_tender - позитивний контроль
+    # до двох наступних тестів, інакше ScoringError у них не відрізнити від будь-якої іншої причини
+    paths = _guard_paths(tmp_path)
+
+    report = _run_guarded(paths)
+
+    assert report.noncompetitive_test_population == 2
+
+
+def test_compute_scoring_when_vocabulary_rebuilt_under_same_version_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: та сама версія скейлера в імені файлу, інший вміст - "4500" дістає код 4 замість 3,
+    # і one-hot колонка артефакта починає важити інший CPV. Рядок версії цього не показує.
+    paths = _guard_paths(tmp_path)
+    _write_category_vocabulary(paths["vocabulary"], _VOCABULARY_B)
+
+    with pytest.raises(ScoringError, match="словник категорій"):
+        _run_guarded(paths)
+
+
+def test_compute_scoring_when_vocabulary_of_another_scaler_version_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: словник іншої версії скейлера - інший файл, інші коди; артефакт заморожений не на ньому
+    paths = _guard_paths(tmp_path)
+    paths["vocabulary"] = _write_category_vocabulary(
+        tmp_path / "models" / "category_vocabulary_v2_v2.json", _VOCABULARY_B
+    )
+
+    with pytest.raises(ScoringError, match="словник категорій"):
+        _run_guarded(paths)
+
+
+def test_compute_scoring_when_vocabulary_file_absent_then_ingest_error(tmp_path: Path) -> None:
+    paths = _guard_paths(tmp_path)
+    paths["vocabulary"].unlink()
+
+    with pytest.raises(IngestError, match="category_vocabulary"):
+        _run_guarded(paths)
+
+
+def test_compute_scoring_when_training_window_covers_test_year_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: артефакт навчений по 2025-06-30, а скорується 2025 рік - половина тестової популяції
+    # лежить у вікні навчання, тобто бал був би in-sample і жодного прапорця це не виправдовує
+    paths = _guard_paths(tmp_path, train_end=date(2025, 6, 30))
+
+    with pytest.raises(ScoringError, match="in-sample"):
+        _run_guarded(paths)
+
+
+def test_compute_scoring_when_training_window_ends_on_test_year_start_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: межа вікна - 1 січня тестового року. Рядок цієї дати вже в навчанні, тож "передує"
+    # означає строго раніше за 1 січня, а не "не пізніше"
+    paths = _guard_paths(tmp_path, train_end=date(2025, 1, 1))
+
+    with pytest.raises(ScoringError, match="in-sample"):
+        _run_guarded(paths)
+
+
+def test_compute_scoring_when_reused_test_year_without_confirmation_then_scoring_error(tmp_path: Path) -> None:
+    # Arrange: 2025 рік - вікно оцінювання фолду reused_2025, одноразовий фінальний benchmark
+    paths = _guard_paths(tmp_path)
+
+    with pytest.raises(ScoringError, match="reused_2025"):
+        _run_guarded(paths, confirm_reused_test=False)
+
+
+def test_compute_scoring_when_development_test_year_then_confirmation_not_required(tmp_path: Path) -> None:
+    # Arrange: 2024 рік лежить у вікнах оцінювання development-фолдів, а вікно навчання артефакта
+    # закінчується 2023-12-31 - прогін має пройти без жодного підтвердження
+    paths = _guard_paths(tmp_path, train_end=date(2023, 12, 31))
+    _write_silver(
+        paths["silver"],
+        [
+            {"id": "train1", "segment": "A", "regime_date": date(2023, 5, 1)},
+            {"id": "train2", "segment": "A", "regime_date": date(2023, 6, 1)},
+            {"id": "test1", "segment": "A", "regime_date": date(2024, 3, 1)},
+            {"id": "test2", "segment": "A", "regime_date": date(2024, 4, 1)},
+        ],
+    )
+
+    report = _run_guarded(paths, train_end=date(2023, 12, 31), test_year=2024, confirm_reused_test=False)
+
+    assert report.test_year == 2024
+    assert report.noncompetitive_test_population == 2
 
 
 # ── підбір гіперпараметрів, довірчий інтервал, відтворюваність (SCR-1c) ──────
@@ -778,10 +1052,13 @@ def _run(paths: dict[str, Path], weights: Path = _REAL_WEIGHTS_V2_CSV) -> Any:
         paths["monitoring"],
         weights,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
 
@@ -1489,83 +1766,108 @@ def test_compute_scoring_when_metrics_serialised_then_carry_config_version_and_g
     assert json.dumps(metrics)  # звіт має лишатися серіалізовним
 
 
-# ── per-tender зріз скорингу -> gold/scores.parquet (CORE-8) ─────────────────
+# ── per-tender зріз скорингу -> gold/scores.parquet ──────────────────────────
 
-_SCORES_COLUMNS: list[str] = ["tender_id", "score_final", "score_isolation", "score_gbm", "indicators"]
-# Порядок ознак навмисно неалфавітний: ключі indicators мають виходити відсортованими незалежно від нього
-_SCORES_FEATURES: tuple[str, ...] = ("series_length", "distance_to_salient_threshold")
-_SCORES_WEIGHTS: dict[str, float] = {"series_length": 0.4, "distance_to_salient_threshold": -0.6}
+_SCORES_COLUMNS: list[str] = [
+    "tender_id",
+    "score_final",
+    "score_weighted_index",
+    "score_isolation",
+    "score_gbm",
+    "indicators",
+]
+_EXPLANATION_KEYS = ["base_value", "contributions", "explanation_space", "model_id", "output_link", "raw_score"]
 
 
-def _two_row_scores(scaled: npt.NDArray[np.float64], weights: dict[str, float] = _SCORES_WEIGHTS) -> pl.DataFrame:
-    """Зріз скорингу двох рядків: бал індексу рахує доменний скорер, бали лісу й GBM - фіксовані числа."""
-    population = pl.DataFrame({"tender_id": ["t1", "t2"]})
-    weighted = WeightedIndexScorer(_SCORES_FEATURES, weights).fit(scaled).score(scaled)
+def _two_row_scores(scores: npt.NDArray[np.float64] | None = None) -> pl.DataFrame:
+    """Зріз двох процедур замороженим скорером; бали моделей порівняння - фіксовані числа.
+
+    Скейлер артефакту підібраний на тому самому вікні [0,0; 3,0], тому log_amount дає рівно -1,0 і
+    +1,0, а бал рахується руками: -1,0 + 0,5*(±1,0).
+    """
+    artifact = _frozen_artifact(intercept=-1.0, log_amount=0.5)
+    matrix = preprocessor_from_artifact(artifact).transform(_context_frame())
     return _build_scores_frame(
-        population,
-        scaled,
-        _SCORES_FEATURES,
-        weights,
-        weighted,
+        pl.DataFrame({"tender_id": ["t1", "t2"]}),
+        artifact,
+        matrix,
+        replay_scores(artifact, matrix) if scores is None else scores,
+        np.array([0.5, 1.8], dtype=np.float64),
         np.array([-0.12, 0.07], dtype=np.float64),
         np.array([0.31, 0.62], dtype=np.float64),
     )
 
 
-def test_build_scores_frame_when_weights_and_scaled_values_known_then_scores_match_hand_computed_sum() -> None:
-    # Arrange: ваги 0,4 (series_length) і -0,6 (distance). Рядок 1: 2,0*0,4 + 0,5*(-0,6) = 0,8 - 0,3 = 0,5;
-    # рядок 2: 3,0*0,4 + (-1,0)*(-0,6) = 1,2 + 0,6 = 1,8
-    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+def test_build_scores_frame_when_artifact_applied_then_score_final_matches_hand_computed_sigmoid() -> None:
+    # Arrange: raw = -1,5 і -0,5 -> сигмоїда 0,182425523806 і 0,377540668798
+    frame = _two_row_scores()
 
-    frame = _two_row_scores(scaled)
+    scores = frame.get_column("score_final").to_list()
 
-    assert frame.columns == _SCORES_COLUMNS
-    assert frame.get_column("tender_id").to_list() == ["t1", "t2"]
-    assert frame.get_column("score_final").to_list() == pytest.approx([0.5, 1.8])
-    # бали двох інших моделей ідуть окремими колонками і в score_final не змішуються
+    assert scores == pytest.approx([0.18242552380635632, 0.37754066879814546], abs=1e-12)
+
+
+def test_build_scores_frame_when_artifact_applied_then_comparison_models_stay_in_own_columns() -> None:
+    frame = _two_row_scores()
+
+    columns = frame.columns
+
+    assert columns == _SCORES_COLUMNS
+    assert frame.get_column("score_weighted_index").to_list() == pytest.approx([0.5, 1.8])
     assert frame.get_column("score_isolation").to_list() == pytest.approx([-0.12, 0.07])
     assert frame.get_column("score_gbm").to_list() == pytest.approx([0.31, 0.62])
-    assert frame.schema["indicators"] == pl.String
     assert frame.schema["score_final"] == pl.Float64
+    assert frame.schema["indicators"] == pl.String
 
 
-def test_build_scores_frame_when_row_decomposed_then_indicators_hold_value_weight_and_contribution() -> None:
-    # Arrange: той самий перший рядок - розкладка має містити обидві ознаки з ключами у алфавітному порядку
-    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
+def test_build_scores_frame_when_row_decomposed_then_indicators_hold_explanation_contract() -> None:
+    frame = _two_row_scores()
 
-    frame = _two_row_scores(scaled)
+    first: dict[str, Any] = json.loads(frame.get_column("indicators")[0])
 
-    first: dict[str, dict[str, float]] = json.loads(frame.get_column("indicators")[0])
-    assert list(first) == ["distance_to_salient_threshold", "series_length"]
-    assert first["series_length"] == pytest.approx({"value": 2.0, "weight": 0.4, "contribution": 0.8})
-    assert first["distance_to_salient_threshold"] == pytest.approx({"value": 0.5, "weight": -0.6, "contribution": -0.3})
-
-
-def test_build_scores_frame_when_contributions_summed_then_equal_score_final() -> None:
-    # Arrange: інваріант контракту indicators - сума внесків має відтворювати бал, інакше розкладка
-    # у вітрині пояснює не той бал, який показано користувачеві
-    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
-
-    frame = _two_row_scores(scaled)
-
-    for row_indicators, score in zip(
-        frame.get_column("indicators").to_list(), frame.get_column("score_final").to_list(), strict=True
-    ):
-        parsed: dict[str, dict[str, float]] = json.loads(row_indicators)
-        assert abs(sum(item["contribution"] for item in parsed.values()) - score) < 1e-9
+    assert list(first) == _EXPLANATION_KEYS
+    assert first["model_id"] == "additive_context"
+    assert first["explanation_space"] == "log_odds"
+    assert first["output_link"] == "sigmoid"
+    assert first["base_value"] == pytest.approx(-1.0)
+    assert first["raw_score"] == pytest.approx(-1.5)
 
 
-def test_build_scores_frame_when_feature_weight_is_zero_then_contribution_zero_and_feature_kept() -> None:
-    # Arrange: нульова вага не виключає ознаку з розкладки - інакше склад JSON залежав би від довідника ваг
-    scaled = np.array([[2.0, 0.5], [3.0, -1.0]], dtype=np.float64)
-    weights = {"series_length": 0.0, "distance_to_salient_threshold": -0.6}
+def test_build_scores_frame_when_row_decomposed_then_contributions_cover_every_feature_sorted() -> None:
+    frame = _two_row_scores()
 
-    frame = _two_row_scores(scaled, weights)
+    first: dict[str, Any] = json.loads(frame.get_column("indicators")[0])
 
-    first: dict[str, dict[str, float]] = json.loads(frame.get_column("indicators")[0])
-    assert set(first) == {"series_length", "distance_to_salient_threshold"}
-    assert first["series_length"] == pytest.approx({"value": 2.0, "weight": 0.0, "contribution": 0.0})
-    assert frame.get_column("score_final").to_list() == pytest.approx([-0.3, 0.6])
+    contributions = first["contributions"]
+    assert list(contributions) == sorted(_CONTEXT_FEATURES)
+    assert contributions["log_amount"] == pytest.approx({"value": -1.0, "contribution": -0.5, "observed": True})
+
+
+def test_build_scores_frame_when_categorical_code_is_reserved_state_then_feature_not_observed() -> None:
+    # Arrange: перший рядок несе код 0 (невідоме значення), другий - підібраний код 3
+    frame = _two_row_scores()
+
+    first: dict[str, Any] = json.loads(frame.get_column("indicators")[0])
+    second: dict[str, Any] = json.loads(frame.get_column("indicators")[1])
+
+    assert first["contributions"]["cpv2_code"]["observed"] is False
+    assert second["contributions"]["cpv2_code"]["observed"] is True
+
+
+def test_build_scores_frame_when_contributions_summed_then_equal_raw_score() -> None:
+    # Інваріант контракту: розкладка пояснює саме той бал, який показано у вітрині
+    frame = _two_row_scores()
+
+    for payload in frame.get_column("indicators").to_list():
+        parsed: dict[str, Any] = json.loads(payload)
+        total = parsed["base_value"] + sum(item["contribution"] for item in parsed["contributions"].values())
+        assert total == pytest.approx(parsed["raw_score"], abs=1e-9)
+
+
+def test_build_scores_frame_when_score_disagrees_with_explanation_then_scoring_error() -> None:
+    # Arrange: бали, не пов'язані з матрицею - ворота мають зупинити запис, а не пояснити чужий бал
+    with pytest.raises(ScoringError, match="посилан"):
+        _two_row_scores(np.array([0.5, 0.5], dtype=np.float64))
 
 
 def _seed_two_test_rows(paths: dict[str, Path]) -> None:
@@ -1609,10 +1911,13 @@ def test_compute_scoring_when_scores_output_path_given_then_parquet_holds_row_pe
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
         scores_output_path=scores_path,
     )
 
@@ -1620,16 +1925,21 @@ def test_compute_scoring_when_scores_output_path_given_then_parquet_holds_row_pe
     assert frame.columns == _SCORES_COLUMNS
     assert frame.height == report.noncompetitive_test_population == 2
     assert sorted(frame.get_column("tender_id").to_list()) == ["test1", "test2"]
-    # score_final - бал зваженого індексу, ансамблювання з рештою моделей не робиться
+    # score_final - бал замороженого скорера; експертний індекс лишається окремою колонкою порівняння
     assert sorted(frame.get_column("score_final").to_list()) == pytest.approx(
+        [report.models["additive_context"].score_min, report.models["additive_context"].score_max]
+    )
+    assert sorted(frame.get_column("score_weighted_index").to_list()) == pytest.approx(
         [report.models["weighted_index"].score_min, report.models["weighted_index"].score_max]
     )
     for row_indicators, score in zip(
         frame.get_column("indicators").to_list(), frame.get_column("score_final").to_list(), strict=True
     ):
-        parsed: dict[str, dict[str, float]] = json.loads(row_indicators)
-        assert set(parsed) == set(_FEATURE_NAMES)
-        assert abs(sum(item["contribution"] for item in parsed.values()) - score) < 1e-9
+        parsed: dict[str, Any] = json.loads(row_indicators)
+        assert set(parsed["contributions"]) == set(_CONTEXT_FEATURES)
+        total = parsed["base_value"] + sum(item["contribution"] for item in parsed["contributions"].values())
+        assert abs(total - parsed["raw_score"]) < 1e-9
+        assert abs(1.0 / (1.0 + math.exp(-parsed["raw_score"])) - score) < 1e-9
 
 
 def test_compute_scoring_when_scores_output_path_absent_then_nothing_written(tmp_path: Path) -> None:
@@ -1643,15 +1953,18 @@ def test_compute_scoring_when_scores_output_path_absent_then_nothing_written(tmp
         paths["monitoring"],
         _REAL_WEIGHTS_CSV,
         paths["scaler"],
+        paths["scorer"],
+        paths["vocabulary"],
         train_start=_TRAIN_START,
         train_end=_TRAIN_END,
         test_year=_TEST_YEAR,
         random_state=42,
+        confirm_reused_test=True,
     )
 
     assert not (tmp_path / "gold" / "scores.parquet").exists()
     assert list((tmp_path / "gold").glob("*.parquet")) == [paths["indicators"]]
-    assert set(report.models) == {"weighted_index", "isolation_forest", "gbm"}
+    assert set(report.models) == {"additive_context", "weighted_index", "isolation_forest", "gbm"}
 
 
 def test_compute_scoring_when_input_file_missing_then_ingest_error(tmp_path: Path) -> None:
@@ -1666,10 +1979,13 @@ def test_compute_scoring_when_input_file_missing_then_ingest_error(tmp_path: Pat
             paths["monitoring"],
             _REAL_WEIGHTS_CSV,
             paths["scaler"],
+            paths["scorer"],
+            paths["vocabulary"],
             train_start=_TRAIN_START,
             train_end=_TRAIN_END,
             test_year=_TEST_YEAR,
             random_state=42,
+            confirm_reused_test=True,
         )
 
 

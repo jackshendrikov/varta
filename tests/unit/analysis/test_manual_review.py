@@ -39,6 +39,24 @@ _MART_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
 }
 
 
+def _explanation_json(**contributions: float) -> str:
+    """Колонка indicators у контракті розкладки log-odds: base_value + Σвнесків == raw_score."""
+    base_value = -1.0
+    return json.dumps(
+        {
+            "model_id": "additive_context",
+            "explanation_space": "log_odds",
+            "base_value": base_value,
+            "raw_score": base_value + sum(contributions.values()),
+            "output_link": "sigmoid",
+            "contributions": {
+                name: {"value": 1.0, "contribution": value, "observed": True} for name, value in contributions.items()
+            },
+        },
+        sort_keys=True,
+    )
+
+
 def _row(tender_id: str, score_final: float | None, **overrides: Any) -> dict[str, Any]:
     """Мінімальний рядок mart_tender, потрібний для вивантаження ручної перевірки."""
     base: dict[str, Any] = {
@@ -59,7 +77,7 @@ def _row(tender_id: str, score_final: float | None, **overrides: Any) -> dict[st
         "cause_title": None,
         "disclosure": "mandatory",
         "score_final": score_final,
-        "indicators": "{}",
+        "indicators": _explanation_json(log_amount=0.4, december_weight=-0.2),
     }
     base.update(overrides)
     return base
@@ -155,20 +173,44 @@ def test_export_blind_review_when_scores_tie_then_top_list_breaks_tie_by_tender_
 
 
 def test_top_contributors_when_indicators_json_then_top_three_by_abs_contribution() -> None:
-    indicators = json.dumps(
-        {
-            "a": {"value": 1.0, "weight": 0.1, "contribution": 0.1},
-            "b": {"value": 2.0, "weight": -0.5, "contribution": -1.0},
-            "c": {"value": 1.0, "weight": 0.05, "contribution": 0.05},
-            "d": {"value": 1.0, "weight": 0.9, "contribution": 0.9},
-        }
-    )
+    # Arrange: внески -1,0 / +0,9 / +0,1 / +0,05 - за модулем це b, d, a, і лише c не входить у трійку.
+    # base_value і raw_score лежать на тому самому рівні, що й contributions, але ознаками не є.
+    indicators = _explanation_json(a=0.1, b=-1.0, c=0.05, d=0.9)
 
     assert _top_contributors(indicators) == "b=-1.000; d=+0.900; a=+0.100"
 
 
-def test_top_contributors_when_indicators_json_is_malformed_then_empty_string() -> None:
-    assert _top_contributors("{not json") == ""
+def test_top_contributors_when_explanation_has_no_contributions_then_manual_review_error() -> None:
+    # Arrange: плоска форма розкладки до зміни контракту - ітерація по ключах верхнього рівня
+    # натикалася тут на base_value: float і падала нетипізованим TypeError
+    indicators = json.dumps({"model_id": "additive_context", "base_value": -1.0, "raw_score": -0.95})
+
+    with pytest.raises(ManualReviewError, match="contributions"):
+        _top_contributors(indicators)
+
+
+def test_top_contributors_when_contribution_is_not_a_number_then_manual_review_error() -> None:
+    # Arrange: ознака є, але її внесок не число - ранжування за модулем на такому вході невизначене
+    indicators = json.dumps({"contributions": {"a": {"value": 1.0, "observed": True}}})
+
+    with pytest.raises(ManualReviewError, match="'a'"):
+        _top_contributors(indicators)
+
+
+def test_top_contributors_when_indicators_json_is_malformed_then_manual_review_error() -> None:
+    with pytest.raises(ManualReviewError, match="JSON"):
+        _top_contributors("{not json")
+
+
+def test_export_blind_review_when_indicators_have_pre_contract_shape_then_manual_review_error(tmp_path: Path) -> None:
+    # Arrange: вітрина, побудована попереднім контрактом розкладки, має зупинити вивантаження
+    # типізованою помилкою, а не впасти всередині обчислення колонки top_contributors
+    flat = json.dumps({"a": {"value": 1.0, "weight": 0.1, "contribution": 0.1}})
+    rows = [_row(str(i), float(i), indicators=flat) for i in range(10)]
+    path = _write_mart(tmp_path, *rows)
+
+    with pytest.raises(ManualReviewError, match="contributions"):
+        export_blind_review(path, top_n=3, control_n=2, seed=_SEED)
 
 
 def _key_row(

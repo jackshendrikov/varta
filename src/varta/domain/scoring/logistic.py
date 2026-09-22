@@ -63,6 +63,11 @@ class LearnedAdditiveIndexScorer:
         """Коефіцієнти за іменами ознак; причинного змісту не мають і читаються лише як ваги індексу."""
         return dict(zip(self._feature_names, self._model.coef_[0].tolist(), strict=True))
 
+    @property
+    def intercept_(self) -> float:
+        """Вільний член; у розкладці бала це base_value - внесок, не приписаний жодній ознаці."""
+        return float(self._model.intercept_[0])
+
     def fit(self, X: npt.NDArray[np.float64], y: npt.NDArray[np.int8] | None = None) -> Self:
         """Навчання на зовнішній мітці; матриця має бути вже нормалізованою й без пропусків."""
         self._check_matrix(X)
@@ -76,6 +81,16 @@ class LearnedAdditiveIndexScorer:
         self._check_matrix(X)
         proba: npt.NDArray[np.float64] = np.asarray(self._model.predict_proba(X), dtype=np.float64)
         return proba[:, _POSITIVE_CLASS_COLUMN]
+
+    def raw_score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        """Бал до посилання (log-odds): саме в цій шкалі розкладка адитивна, а не в шкалі ймовірності.
+
+        Делегування в decision_function, а не власна сума intercept + coef·x: сума тих самих доданків
+        у власному порядку дає інший результат у float64, і розкладка розійшлася б із score() в
+        останніх знаках - саме там, де інваріант base + Σcontributions == raw_score і перевіряється.
+        """
+        self._check_matrix(X)
+        return np.asarray(self._model.decision_function(X), dtype=np.float64)
 
     def _check_matrix(self, X: npt.NDArray[np.float64]) -> None:
         """Форма й заповненість: NaN у лінійній моделі дав би NaN на всіх коефіцієнтах одразу."""
