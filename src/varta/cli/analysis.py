@@ -26,14 +26,18 @@ from varta.services.analysis.auc_ceiling import (
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.external_validity import ExternalValidityReport, compute_external_validity
+from varta.services.analysis.frozen_scorer import load_frozen_scorer_spec
 from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
 from varta.services.analysis.manual_review import (
     PRECISION_KS,
+    ContextReenrichment,
     ManualReviewExport,
     ManualReviewReport,
     compute_manual_review,
     export_blind_review,
+    export_context_reenrichment,
 )
+from varta.services.analysis.model_development import load_candidate_registry
 from varta.services.analysis.population import (
     PopulationReport,
     estimate_population,
@@ -62,6 +66,7 @@ from varta.services.analysis.profiling import (
     render_quality_markdown,
 )
 from varta.services.analysis.regime_break import RegimeBreakArtifact, compute_regime_break
+from varta.services.analysis.scoring import load_scorer_artifact
 from varta.services.analysis.splitting import SplittingArtifact, compute_splitting
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
 from varta.services.etl.external import (
@@ -73,7 +78,13 @@ from varta.services.etl.external import (
 from varta.services.etl.indicators import versioned_artifact_path
 from varta.services.prozorro.sampling import read_regimes
 
-_SPLITTING_SQL: Final = Path(__file__).resolve().parents[3] / "sql" / "indicators_splitting.sql"
+_REPO_ROOT: Final = Path(__file__).resolve().parents[3]
+_SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
+_CONFIG_DIR: Final = _REPO_ROOT / "config"
+_MODELS_DIR: Final = _REPO_ROOT / "models"
+# Реєстр кандидатів і довідник прийнятого скорера: звідки береться вікно навчання продуктового бала
+_CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
+_FROZEN_SCORER_SPEC_PATH: Final = _CONFIG_DIR / "frozen_scorer_v1.json"
 
 _DIRECT_PLAN: Final = "benchmark"
 _MAX_FAILED_SHARE: Final = 0.03
@@ -861,10 +872,29 @@ def price_feasibility(
 
 @pipeline_step("external_validity")
 def _external_validity(
-    scores_path: Path, monitoring_index_path: Path, n_bins: int, random_state: int
+    scores_path: Path,
+    monitoring_index_path: Path,
+    population_path: Path,
+    n_bins: int,
+    random_state: int,
+    train_end: date,
 ) -> ExternalValidityReport:
     """Крок конвеєра: розподіл висновків ДАСУ за бінами нашого рангу й ліфт верхнього біна."""
-    return compute_external_validity(scores_path, monitoring_index_path, n_bins=n_bins, random_state=random_state)
+    return compute_external_validity(
+        scores_path,
+        monitoring_index_path,
+        population_path,
+        train_end=train_end,
+        n_bins=n_bins,
+        random_state=random_state,
+    )
+
+
+def _accepted_scorer_train_end() -> date:
+    """Кінець вікна навчання прийнятого скорера з його ж артефакту (training_window.end маніфесту)."""
+    registry = load_candidate_registry(_CANDIDATES_PATH)
+    spec = load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, registry)
+    return load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json").train_end
 
 
 @app.command("external-validity")
@@ -874,12 +904,16 @@ def external_validity(
     """Зовнішня критеріальна валідація: чи концентруються встановлені ДАСУ порушення у верхніх бінах рангу."""
     settings: Settings = ctx.obj
     scores_path = settings.paths.data_dir / "gold" / "scores.parquet"
+    # regime_date і buyer_id у scores.parquet не пишуться, тому обидва беруться з вітрини за tender_id:
+    # перший відсікає вікно навчання скорера, другий дає кластерний ресемпл ліфта
+    population_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
     conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
     monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
 
-    missing = [path for path in (scores_path, monitoring_index_path) if not path.exists()]
+    inputs = (scores_path, monitoring_index_path, population_path, _CANDIDATES_PATH, _FROZEN_SCORER_SPEC_PATH)
+    missing = [path for path in inputs if not path.exists()]
 
     if missing:
         typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
@@ -888,7 +922,8 @@ def external_validity(
     started = time.perf_counter()
     seed = settings.pipeline.pipeline_seed
     try:
-        report = _external_validity(scores_path, monitoring_index_path, n_bins, seed)
+        train_end = _accepted_scorer_train_end()
+        report = _external_validity(scores_path, monitoring_index_path, population_path, n_bins, seed, train_end)
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
@@ -897,6 +932,8 @@ def external_validity(
     params = {
         "scores": str(scores_path),
         "monitoring_index": str(monitoring_index_path),
+        "population": str(population_path),
+        "train_end": train_end.isoformat(),
         "n_bins": n_bins,
         "seed": seed,
         # Знаменники різні за побудовою: score_final існує лише для тестової популяції одного року,
@@ -911,7 +948,7 @@ def external_validity(
         metrics_path,
         "external_validity",
         params,
-        report.n_scored_population,
+        report.n_input_rows,
         report.n_labeled,
         time.perf_counter() - started,
         report.as_metrics(),
@@ -919,8 +956,10 @@ def external_validity(
 
     typer.echo(
         f"External validity: {intersection} (зовнішній критерій загалом - {report.n_external_labels} міток), "
-        f"з них addressed {report.n_addressed}; базова частка {report.base_rate * 100:.2f} %, "
-        f"ліфт верхнього з {n_bins} бінів - {_lift_summary(report)}. Метрики у {metrics_path}"
+        f"з них addressed {report.n_addressed}; поза тестом {report.n_train_window_rows} рядків вікна навчання "
+        f"(до {train_end.isoformat()}) і {report.n_without_population_match} без пари у вітрині; базова частка "
+        f"{report.base_rate * 100:.2f} %, ліфт верхнього з {n_bins} бінів - {_lift_summary(report)}. "
+        f"Метрики у {metrics_path}"
     )
 
 
@@ -1027,15 +1066,66 @@ def manual_review_score(ctx: typer.Context) -> None:
         time.perf_counter() - started,
         report.as_metrics(),
     )
-    lift = (
-        f"{report.lift_lower:.2f}-{report.lift_upper:.2f}"
-        if report.lift_lower is not None and report.lift_upper is not None
-        else "не визначено (0 підтверджень у контролі)"
-    )
     typer.echo(
         f"Manual review: топ {report.precision_lower:.2f}-{report.precision_upper:.2f}, "
-        f"контроль {report.base_rate_lower:.2f}-{report.base_rate_upper:.2f}, ліфт {lift}; "
-        f"{'надійно' if report.reliable else 'ненадійно (insufficient_info > поріг)'}. Метрики у {metrics_path}"
+        f"контроль {report.base_rate_lower:.2f}-{report.base_rate_upper:.2f}, "
+        f"ліфт {_manual_review_lift(report)}; {_manual_review_reliability(report)}; "
+        f"ключ {report.key_hash[:12]}. Метрики у {metrics_path}"
+    )
+
+
+def _manual_review_lift(report: ManualReviewReport) -> str:
+    """Межі ліфта; кожна невизначена окремо, бо знаменники в них різні (перехресна пара меж)."""
+    lower = "н/д" if report.lift_lower is None else f"{report.lift_lower:.2f}"
+    upper = "н/д" if report.lift_upper is None else f"{report.lift_upper:.2f}"
+    return f"{lower}-{upper}"
+
+
+def _manual_review_reliability(report: ManualReviewReport) -> str:
+    """Поріг insufficient_info перевіряється в обох групах: невизначений контроль так само знецінює ліфт."""
+    unreliable = [
+        name for name, reliable in (("топ", report.reliable), ("контроль", report.control_reliable)) if not reliable
+    ]
+    if not unreliable:
+        return "надійно в обох групах"
+    return f"ненадійно ({', '.join(unreliable)}: insufficient_info > поріг)"
+
+
+@pipeline_step("manual_review_reenrich")
+def _manual_review_reenrich(key_path: Path, mart_path: Path, review_path: Path, out_path: Path) -> ContextReenrichment:
+    """Крок конвеєра: адресний добір полів протоколу для рядків із вердиктом insufficient_info."""
+    return export_context_reenrichment(key_path, mart_path, review_path, out_path)
+
+
+@app.command("manual-review-reenrich")
+def manual_review_reenrich(
+    ctx: typer.Context,
+    mart: Annotated[
+        Path | None, typer.Option("--mart", help="Parquet вітрини замість data/gold/mart_tender.parquet")
+    ] = None,
+) -> None:
+    """Перелік полів протоколу, які вітрина вже має, а сліпий файл лишив порожніми (окремий файл, не правка CSV)."""
+    settings: Settings = ctx.obj
+    mart_path = mart or settings.paths.data_dir / "gold" / "mart_tender.parquet"
+    review_path = settings.paths.data_dir / "external" / "manual_review.csv"
+    key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+    out_path = settings.paths.reports_dir / "tables" / "manual_review_reenrichment.csv"
+
+    missing = [path for path in (review_path, key_path, mart_path) if not path.exists()]
+    if missing:
+        typer.echo("Не знайдено " + ", ".join(str(path) for path in missing), err=True)
+        raise typer.Exit(1)
+
+    try:
+        result = _manual_review_reenrich(key_path, mart_path, review_path, out_path)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    typer.echo(
+        f"Manual review reenrich: {result.n_insufficient} рядків insufficient_info, "
+        f"нові значення є для {result.n_rows_recovered} з них ({result.frame.height} полів); "
+        f"перелік у {out_path}, {review_path} не змінено"
     )
 
 

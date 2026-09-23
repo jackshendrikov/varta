@@ -15,6 +15,7 @@ from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
+from varta.domain.scoring.gbm import ClassWeight
 from varta.services.analysis.frozen_scorer import (
     FrozenScorerReport,
     FrozenScorerSpec,
@@ -640,6 +641,14 @@ def _frozen_scorer_spec() -> FrozenScorerSpec:
     return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_CANDIDATES_PATH))
 
 
+def _frozen_scorer_settings() -> tuple[FrozenScorerSpec, ClassWeight]:
+    """Довідник прийнятого скорера разом із вагою класу його кандидата з реєстру абляції."""
+    registry = load_candidate_registry(_CANDIDATES_PATH)
+    spec = load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, registry)
+    candidate = next(item for item in registry.candidates if item.name == spec.candidate)
+    return spec, candidate.class_weight
+
+
 def _scorer_artifact_path(spec: FrozenScorerSpec) -> Path:
     """Шлях артефакту заморозки; ім'я несе кандидата й версію довідника, як і scaler_<версія>.json."""
     return _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
@@ -868,9 +877,11 @@ def _evaluate_protocol(
     tuning_grid_path: Path,
     random_state: int,
     feature_set_version: FeatureSetVersion,
+    additive_c: float,
+    additive_balanced: bool,
 ) -> ProtocolReport:
-    """Крок конвеєра: заморожений протокол SCR-1e - WeightedIndex/IsolationForest/GBM на трьох
-    хронологічних фолдах development/reused_test плюс sensitivity-блок за замовниками."""
+    """Крок конвеєра: заморожений протокол SCR-1e - продуктовий скорер, WeightedIndex/IsolationForest/GBM
+    і дві опорні лінії на трьох хронологічних фолдах плюс sensitivity-блок за замовниками."""
     if feature_set_version is DEFAULT_FEATURE_SET_VERSION:
         return build_evaluation_protocol_report(
             indicators_path,
@@ -879,6 +890,8 @@ def _evaluate_protocol(
             weights_path,
             tuning_grid_path,
             random_state=random_state,
+            additive_c=additive_c,
+            additive_balanced=additive_balanced,
         )
     return build_evaluation_protocol_report(
         indicators_path,
@@ -887,6 +900,8 @@ def _evaluate_protocol(
         weights_path,
         tuning_grid_path,
         random_state=random_state,
+        additive_c=additive_c,
+        additive_balanced=additive_balanced,
         feature_set_version=feature_set_version,
     )
 
@@ -917,13 +932,23 @@ def evaluate_protocol(
         )
         raise typer.Exit(1)
 
-    protocol_inputs = (indicators_path, silver_path, _SCORING_WEIGHTS_PATH, _TUNING_GRID_PATH)
+    protocol_inputs = (
+        indicators_path,
+        silver_path,
+        _SCORING_WEIGHTS_PATH,
+        _TUNING_GRID_PATH,
+        _CANDIDATES_PATH,
+        _FROZEN_SCORER_SPEC_PATH,
+    )
     missing = [str(path) for path in protocol_inputs if not path.exists()]
     if missing:
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
     try:
+        # Сила регуляризації й вага класу продуктового скорера - довідникові, а не аргумент команди:
+        # протокол має міряти той самий вибір, який заморожено, а не той, який набрано в терміналі.
+        scorer_spec, class_weight = _frozen_scorer_settings()
         report = _evaluate_protocol(
             indicators_path,
             silver_path,
@@ -932,6 +957,8 @@ def evaluate_protocol(
             _TUNING_GRID_PATH,
             settings.pipeline.pipeline_seed,
             feature_set_version,
+            scorer_spec.c,
+            class_weight is ClassWeight.BALANCED,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
@@ -954,15 +981,22 @@ def evaluate_protocol(
         )
 
     chronological = [block for block in report.blocks if block.block_kind == "chronological_fold"]
+    # Підсумок веде продуктовий скорер, якщо він у цьому просторі ознак існує; інакше - GBM
+    headline = report.models[0]
+    # На фолді reused_test headline (наприклад продуктовий скорер) відсутній у складі блоку навмисно -
+    # цей фолд лишається одноразовим фінальним benchmark, ще не оціненим
     auc_summary = "; ".join(
-        f"{block.block_id}={block.models['gbm'].metrics.auc_roc:.4f}"
-        if block.models["gbm"].metrics.auc_roc is not None
+        f"{block.block_id}=виключено (reused_test)"
+        if headline not in block.models
+        else f"{block.block_id}={block.models[headline].metrics.auc_roc:.4f}"
+        if block.models[headline].metrics.auc_roc is not None
         else f"{block.block_id}=н/д"
         for block in chronological
     )
     typer.echo(
-        f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків; "
-        f"GBM AUC-ROC {auc_summary}. Артефакти у {tables_dir}"
+        f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків, "
+        f"кандидатів {len(report.models)} ({', '.join(report.models)}); "
+        f"{headline} AUC-ROC {auc_summary}. Артефакти у {tables_dir}"
     )
 
 

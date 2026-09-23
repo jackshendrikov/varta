@@ -995,7 +995,7 @@ def _fake_protocol_report() -> ProtocolReport:
             metrics=metrics,
             buyer_cluster_auc_ci={"low": 0.55, "high": 0.97, "n_bootstrap": 50, "n_clusters": 2},
         )
-        for name in ("weighted_index", "isolation_forest", "gbm")
+        for name in ("additive_context", "weighted_index", "isolation_forest", "gbm", "random_baseline")
     }
     block = EvaluationBlock(
         block_id="dev_2024h1",
@@ -1025,6 +1025,8 @@ def _fake_protocol_report() -> ProtocolReport:
         blocks=(block,),
         practical_delta_auc=0.02,
         evaluation_label_basis="retrospective_final",
+        additive_logistic_c=0.01,
+        additive_class_weight="balanced",
     )
 
 
@@ -1071,6 +1073,8 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
         tuning_grid_path: Path,
         *,
         random_state: int,
+        additive_c: float,
+        additive_balanced: bool,
     ) -> ProtocolReport:
         captured.update(
             indicators_path=indicators_path,
@@ -1079,6 +1083,8 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
             weights_path=weights_path,
             tuning_grid_path=tuning_grid_path,
             random_state=random_state,
+            additive_c=additive_c,
+            additive_balanced=additive_balanced,
         )
         return _fake_protocol_report()
 
@@ -1095,7 +1101,9 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
     fingerprint = json.loads((tables_dir / "gbm_tuning_fingerprint.json").read_text(encoding="utf-8"))
     assert fingerprint["grid_version"]
     assert captured["monitoring_index_path"] == cli_home / "data" / "silver" / "audit_labels_v1.parquet"
-    assert "dev_2024h1=0.8123" in result.output
+    # Сила регуляризації й вага класу приходять із довідника замороженого скорера, а не з коду CLI
+    assert (captured["additive_c"], captured["additive_balanced"]) == (0.01, True)
+    assert "additive_context AUC-ROC dev_2024h1=0.8123" in result.output
 
 
 # ── model-development: абляція кандидатів ──────────────────────────
