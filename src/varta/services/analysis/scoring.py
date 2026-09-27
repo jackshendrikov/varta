@@ -1,9 +1,10 @@
 import hashlib
 import json
 import re
+import tempfile
 import time
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Iterator, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Final, Literal
@@ -47,6 +48,11 @@ from varta.domain.scoring.isolation import IsolationForestScorer
 from varta.domain.scoring.logistic import LearnedAdditiveIndexScorer
 from varta.domain.scoring.weighted_index import WeightedIndexScorer
 from varta.domain.segments import Segment
+from varta.services.analysis.audit_history_features import (
+    AUDIT_HISTORY_FEATURES,
+    build_audit_history_features,
+    read_audit_history_conclusions,
+)
 from varta.services.analysis.audit_labels import binary_labels_from_audit
 
 # Сегмент A (звіт про прямий договір, переговорна процедура) - той самий перелік, що й
@@ -67,6 +73,7 @@ _VERSION_PATTERN: Final = re.compile(r"^scoring_weights_(?P<version>.+)$")
 
 _PRECISION_KS: Final[tuple[int, ...]] = (100, 500, 1000)
 _QUANTILES: Final[tuple[float, ...]] = (0.0, 0.25, 0.5, 0.75, 1.0)
+_SCORE_BATCH_ROWS: Final = 20_000
 # Згладжена стеля скейленого значення: без неї ознака з виродженим міжквартильним розмахом
 # (fit_robust_scaler повертає scale=1.0 - лише центрування) проходить у WeightedIndexScorer майже сирою
 # величиною і домінує в лінійній сумі незалежно від заданої ваги (рев'ю SCR-1: series_length=483 дав 98,9%
@@ -456,11 +463,73 @@ def _noncompetitive_population(
     Спільний вхід скорингу (compute_scoring) і замороженого протоколу (SCR-1e): обидва оцінюють ту
     саму сукупність, тому фільтр сегмента й умова непорожньої дати режиму мають жити в одному місці.
     """
-    indicators = _read_indicators(indicators_path, feature_names)
-    silver = _read_silver(silver_path, extra_columns=extra_columns)
+    indicators = pl.scan_parquet(indicators_path)
+    indicator_columns = set(indicators.collect_schema().names())
+    missing_indicators = [name for name in ("tender_id", *feature_names) if name not in indicator_columns]
+    if missing_indicators:
+        raise SchemaError(f"gold/indicators.parquet: бракує колонок {', '.join(missing_indicators)}")
+    indicators = indicators.select("tender_id", *feature_names)
+
+    silver = pl.scan_parquet(silver_path)
+    silver_columns = set(silver.collect_schema().names())
+    selected_silver_columns = (*_SILVER_COLUMNS, *extra_columns)
+    missing_silver = [name for name in selected_silver_columns if name not in silver_columns]
+    if missing_silver:
+        raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(missing_silver)}")
+    silver = silver.select(selected_silver_columns).rename({"id": "tender_id"})
+
     joined = indicators.join(silver, on="tender_id", how="inner")
-    noncompetitive = joined.filter(pl.col("segment") == _NONCOMPETITIVE_SEGMENT, pl.col("regime_date").is_not_null())
-    return noncompetitive, indicators.height - joined.height
+    indicator_rows = int(indicators.select(pl.len()).collect(engine="streaming").item())
+    joined_rows = int(joined.select(pl.len()).collect(engine="streaming").item())
+    noncompetitive = (
+        joined.filter(pl.col("segment") == _NONCOMPETITIVE_SEGMENT, pl.col("regime_date").is_not_null())
+        .sort(["regime_date", "tender_id"])
+        .collect(engine="streaming")
+    )
+    return noncompetitive, indicator_rows - joined_rows
+
+
+def _scoring_populations(
+    indicators_path: Path,
+    silver_path: Path,
+    feature_names: Sequence[str],
+    *,
+    train_start: date,
+    train_end: date,
+    test_year: int,
+    extra_columns: Sequence[str] = (),
+) -> tuple[pl.DataFrame, pl.DataFrame, int]:
+    """Читає train і test окремими потоковими планами без повної копії об'єднаної сукупності."""
+    indicators = pl.scan_parquet(indicators_path)
+    indicator_columns = set(indicators.collect_schema().names())
+    missing_indicators = [name for name in ("tender_id", *feature_names) if name not in indicator_columns]
+    if missing_indicators:
+        raise SchemaError(f"gold/indicators.parquet: бракує колонок {', '.join(missing_indicators)}")
+    indicators = indicators.select("tender_id", *feature_names)
+
+    silver = pl.scan_parquet(silver_path)
+    silver_columns = set(silver.collect_schema().names())
+    selected_silver_columns = (*_SILVER_COLUMNS, *extra_columns)
+    missing_silver = [name for name in selected_silver_columns if name not in silver_columns]
+    if missing_silver:
+        raise SchemaError(f"silver/tenders.parquet: бракує колонок {', '.join(missing_silver)}")
+    silver = silver.select(selected_silver_columns).rename({"id": "tender_id"})
+
+    joined = indicators.join(silver, on="tender_id", how="inner")
+    indicator_rows = int(indicators.select(pl.len()).collect(engine="streaming").item())
+    joined_rows = int(joined.select(pl.len()).collect(engine="streaming").item())
+    population = joined.filter(pl.col("segment") == _NONCOMPETITIVE_SEGMENT, pl.col("regime_date").is_not_null())
+    train_population = (
+        population.filter(pl.col("regime_date").is_between(train_start, train_end))
+        .sort(["regime_date", "tender_id"])
+        .collect(engine="streaming")
+    )
+    test_population = (
+        population.filter(pl.col("regime_date").dt.year() == test_year)
+        .sort(["regime_date", "tender_id"])
+        .collect(engine="streaming")
+    )
+    return train_population, test_population, indicator_rows - joined_rows
 
 
 def _raw_matrix(frame: pl.DataFrame, feature_names: Sequence[str]) -> npt.NDArray[np.float64]:
@@ -735,11 +804,8 @@ def _bootstrap_auc_ci(
     """
     if len(np.unique(y_true)) < 2:
         return None
-    rng = np.random.default_rng(random_state)
-    n_rows = len(y_true)
     values: list[float] = []
-    for _ in range(repeats):
-        index = rng.integers(0, n_rows, n_rows)
+    for index in _bootstrap_indices(len(y_true), random_state=random_state, repeats=repeats):
         resampled = y_true[index]
         if len(np.unique(resampled)) < 2:
             continue
@@ -748,6 +814,47 @@ def _bootstrap_auc_ci(
         return None
     low, high = np.percentile(np.asarray(values, dtype=np.float64), _BOOTSTRAP_PERCENTILES)
     return {"low": float(low), "high": float(high), "n_bootstrap": len(values)}
+
+
+def _bootstrap_indices(n_rows: int, *, random_state: int, repeats: int) -> Iterator[npt.NDArray[np.int64]]:
+    """Позиції рядкового бутстрепу: один seed - одна послідовність ресемплів для кожної метрики.
+
+    Інтервали AUC і P@k генерують її кожен сам із того самого seed, тож i-й ресемпл у них спільний,
+    а жоден не витрачає потік генератора іншого - додавання метрики не зсуває межі вже наявних.
+    """
+    rng = np.random.default_rng(random_state)
+    for _ in range(repeats):
+        yield rng.integers(0, n_rows, n_rows)
+
+
+def _bootstrap_precision_ci(
+    y_true: npt.NDArray[np.int8],
+    scores: npt.NDArray[np.float64],
+    tender_ids: Sequence[str],
+    ks: Sequence[int],
+    *,
+    random_state: int,
+    repeats: int = _BOOTSTRAP_REPEATS,
+) -> dict[str, dict[str, float | int]]:
+    """Перцентильний бутстреп-інтервал P@k на тих самих ресемплах рядків, що й інтервал AUC.
+
+    Кожен ресемпл рахує сам _precision_at_k, тож tie-break (бал спадає, tender_id зростає) той самий,
+    що й у точковій оцінці. Ресемпл має обсяг вибірки, тому набір визначених k збігається з точковою
+    оцінкою: k понад обсяг відсутній і тут. Однокласовий ресемпл не відкидається - P@k на ньому
+    визначена, на відміну від AUC, тож n_bootstrap дорівнює запитаній кількості повторів.
+    """
+    if len(y_true) == 0:
+        return {}
+    samples: dict[str, list[float]] = {}
+    for index in _bootstrap_indices(len(y_true), random_state=random_state, repeats=repeats):
+        replicate = _precision_at_k(y_true[index], scores[index], [tender_ids[i] for i in index], ks)
+        for k, value in replicate.items():
+            samples.setdefault(k, []).append(value)
+    intervals: dict[str, dict[str, float | int]] = {}
+    for k, values in samples.items():
+        low, high = np.percentile(np.asarray(values, dtype=np.float64), _BOOTSTRAP_PERCENTILES)
+        intervals[k] = {"low": float(low), "high": float(high), "n_bootstrap": len(values)}
+    return intervals
 
 
 def _monotone_constraints(feature_names: Sequence[str], signed_weights: Mapping[str, float]) -> tuple[int, ...]:
@@ -1136,6 +1243,8 @@ class ScoringReport:
     # якій модель потім оцінюється (рев'ю SCR-1c). Тестова частка лишається діагностикою прогону.
     feature_null_share_train: Mapping[str, float]
     models: Mapping[str, ModelMetrics]
+    input_sha256: Mapping[str, str] = field(default_factory=dict)
+    scores_sha256: str | None = None
 
     @property
     def config_version(self) -> str:
@@ -1155,6 +1264,8 @@ class ScoringReport:
             "feature_null_share": dict(self.feature_null_share),
             "feature_null_share_train": dict(self.feature_null_share_train),
             "models": {name: metrics.as_dict() for name, metrics in self.models.items()},
+            "input_sha256": dict(self.input_sha256),
+            "scores_sha256": self.scores_sha256,
         }
 
 
@@ -1190,6 +1301,99 @@ def _build_scores_frame(
             pl.Series("indicators", indicators, dtype=pl.String),
         ]
     )
+
+
+def _prepare_frozen_population(
+    population: pl.DataFrame, artifact: ScorerArtifact, audit_conclusions: pl.DataFrame | None
+) -> pl.DataFrame:
+    """Додає runtime-ознаки audit-history лише до поточного пакета скорування."""
+    required = set(artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
+    if not required:
+        return population
+    if audit_conclusions is None:
+        raise ScoringError("scoring: артефакт вимагає audit-history, але висновки ДАСУ не передано")
+    features = build_audit_history_features(
+        population.select("tender_id", "buyer_id", "regime_date"), audit_conclusions
+    )
+    return population.join(features, on="tender_id", how="left")
+
+
+def _score_frozen_in_batches(
+    test_population: pl.DataFrame,
+    artifact: ScorerArtifact,
+    *,
+    audit_conclusions: pl.DataFrame | None = None,
+    batch_rows: int = _SCORE_BATCH_ROWS,
+) -> tuple[npt.NDArray[np.float64], float]:
+    """Скорує замороженою моделлю пакетами, не матеріалізуючи повну one-hot матрицю."""
+    preprocessor = preprocessor_from_artifact(artifact)
+    scores = np.empty(test_population.height, dtype=np.float64)
+    scoring_duration_s = 0.0
+    for offset in range(0, test_population.height, batch_rows):
+        length = min(batch_rows, test_population.height - offset)
+        started = time.perf_counter()
+        population_chunk = _prepare_frozen_population(
+            test_population.slice(offset, length), artifact, audit_conclusions
+        )
+        matrix = preprocessor.transform(population_chunk)
+        scores[offset : offset + length] = replay_scores(artifact, matrix)
+        scoring_duration_s += time.perf_counter() - started
+    return scores, scoring_duration_s
+
+
+def _write_scores_frame_batched(
+    output_path: Path,
+    test_population: pl.DataFrame,
+    artifact: ScorerArtifact,
+    weighted_scores: npt.NDArray[np.float64],
+    forest_scores: npt.NDArray[np.float64],
+    gbm_scores: npt.NDArray[np.float64],
+    *,
+    audit_conclusions: pl.DataFrame | None = None,
+    batch_rows: int = _SCORE_BATCH_ROWS,
+) -> tuple[npt.NDArray[np.float64], float]:
+    """Записує вітрину пакетами й атомарно замінює готовий Parquet.
+
+    Розмір пакета обмежує одночасно і one-hot матрицю скорера, і список JSON-пояснень.
+    Тимчасові частини об'єднуються потоково, тому кількість процедур не збільшує пік ОЗП.
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    preprocessor = preprocessor_from_artifact(artifact)
+    scorer_scores = np.empty(test_population.height, dtype=np.float64)
+    scoring_duration_s = 0.0
+
+    with tempfile.TemporaryDirectory(prefix=".scores-", dir=output_path.parent) as temporary_dir:
+        temporary_path = Path(temporary_dir)
+        chunk_paths: list[Path] = []
+        for chunk_number, offset in enumerate(range(0, test_population.height, batch_rows)):
+            length = min(batch_rows, test_population.height - offset)
+            output_chunk = test_population.slice(offset, length)
+            population_chunk = _prepare_frozen_population(output_chunk, artifact, audit_conclusions)
+            started = time.perf_counter()
+            scorer_matrix = preprocessor.transform(population_chunk)
+            scores_chunk = replay_scores(artifact, scorer_matrix)
+            scoring_duration_s += time.perf_counter() - started
+            scorer_scores[offset : offset + length] = scores_chunk
+
+            chunk_path = temporary_path / f"chunk_{chunk_number:08d}.parquet"
+            _build_scores_frame(
+                output_chunk,
+                artifact,
+                scorer_matrix,
+                scores_chunk,
+                weighted_scores[offset : offset + length],
+                forest_scores[offset : offset + length],
+                gbm_scores[offset : offset + length],
+            ).write_parquet(chunk_path, compression="zstd")
+            chunk_paths.append(chunk_path)
+
+        staged_path = temporary_path / "scores.parquet"
+        pl.concat([pl.scan_parquet(path) for path in chunk_paths]).sink_parquet(
+            staged_path, compression="zstd", maintain_order=True
+        )
+        staged_path.replace(output_path)
+
+    return scorer_scores, scoring_duration_s
 
 
 def _check_category_vocabulary(artifact: ScorerArtifact, path: Path) -> None:
@@ -1258,6 +1462,8 @@ def compute_scoring(
     confirm_reused_test: bool = False,
     scores_output_path: Path | None = None,
     tuning_grid_path: Path | None = None,
+    audit_details_path: Path | None = None,
+    audit_violation_mapping_path: Path | None = None,
 ) -> ScoringReport:
     """ind_tender + мітка ДАСУ -> бал замороженого скорера у вітрину й три моделі порівняння поруч."""
     inputs = {
@@ -1276,6 +1482,22 @@ def compute_scoring(
     weights_version, signed_weights = load_scoring_weights(weights_path)
     scaler = robust_scaler_from_dict(json.loads(scaler_path.read_text(encoding="utf-8")))
     artifact = load_scorer_artifact(scorer_artifact_path)
+    audit_feature_names = set(artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
+    audit_conclusions: pl.DataFrame | None = None
+    if audit_feature_names:
+        if audit_details_path is None or audit_violation_mapping_path is None:
+            raise IngestError("Scoring: audit-history скорер вимагає details і mapping висновків ДАСУ")
+        audit_inputs = {
+            "audit_history_details": audit_details_path,
+            "audit_violation_mapping": audit_violation_mapping_path,
+        }
+        missing_audit = [f"{name}={path}" for name, path in audit_inputs.items() if not path.exists()]
+        if missing_audit:
+            raise IngestError(f"Scoring: не знайдено audit-history входів: {', '.join(missing_audit)}")
+        inputs.update(audit_inputs)
+        audit_conclusions = read_audit_history_conclusions(
+            audit_details_path, silver_path, audit_violation_mapping_path
+        )
     # Ворота стоять до будь-яких обчислень: прогін, який спалює одноразовий тест або скорує in-sample,
     # не має дійти до запису балів, а тим паче до звіту з метриками.
     _check_scored_window(artifact, test_year, confirm_reused_test=confirm_reused_test)
@@ -1285,27 +1507,23 @@ def compute_scoring(
     # набору V1, другий - контекстним блоком V2. Читається об'єднання, бо обидва рахуються на тих
     # самих рядках; колонок скорера в indicators.parquet версії V1 просто немає, і читання впаде
     # зрозумілою помилкою схеми, а не мовчазним пропуском ознаки.
-    population_features = (*feature_names, *(name for name in artifact.feature_names if name not in set(feature_names)))
-
-    noncompetitive, join_mismatches = _noncompetitive_population(indicators_path, silver_path, population_features)
-    # Тестова популяція впорядковується тим самим повним ключем, але з іншої причини: score() всіх
-    # трьох моделей порядково незалежний (інференс порядковий), а _bootstrap_auc_ci ресемплить
-    # ПОЗИЦІЇ міченої вибірки, тож межі інтервалу без цього сортування залежали від порядку читання
-    # parquet при незмінному точковому AUC (рев'ю SCR-1c: 0,5806858 проти 0,5795881 на фікстурі).
-    test_population = noncompetitive.filter(pl.col("regime_date").dt.year() == test_year).sort(
-        ["regime_date", "tender_id"]
+    population_features = (
+        *feature_names,
+        *(
+            name
+            for name in artifact.feature_names
+            if name not in set(feature_names) and name not in set(AUDIT_HISTORY_FEATURES)
+        ),
     )
-    # Повне впорядкування навчальної популяції (дата, потім tender_id) - умова відтворюваності
-    # IsolationForestScorer: він фітиться з max_samples="auto" = min(256, n), тож при n > 256 кожне
-    # дерево семплить ПОЗИЦІЇ рядків, і той самий набір рядків у різному порядку дає різні дерева
-    # й різні бали (n <= 256 - тотожно, n = 257 - розбіжність уже в третьому знаку бала:
-    # test_scoring_isolation.py). GBMScorer (n_jobs=1, deterministic=True) і WeightedIndexScorer,
-    # навпаки, порядково незалежні побітово, тому сортування потрібне саме лісу, а не їм.
-    # Ключ не може бути самою датою: сортування стабільне, а дат у вікні ~800 на мільйони рядків,
-    # тож усередині дати лишився б порядок читання parquet. train_labeled успадковує цей порядок
-    # (filter його зберігає); блоки CV від нього не залежать - _search_gbm_params сортує сам.
-    train_population = noncompetitive.filter(pl.col("regime_date").is_between(train_start, train_end)).sort(
-        ["regime_date", "tender_id"]
+
+    train_population, test_population, join_mismatches = _scoring_populations(
+        indicators_path,
+        silver_path,
+        population_features,
+        train_start=train_start,
+        train_end=train_end,
+        test_year=test_year,
+        extra_columns=("buyer_id",) if audit_feature_names else (),
     )
 
     if test_population.height == 0:
@@ -1320,19 +1538,29 @@ def compute_scoring(
     )
     monitoring = label_scan.select(selected_label_columns).collect()
     labels = binary_labels_from_monitoring(monitoring)
-
+    train_labels = (
+        binary_labels_from_audit(monitoring, available_by=_fit_cutoff(train_end) - _CUTOFF_EPSILON)
+        if "primary_label" in label_columns
+        else labels
+    )
     label_expr = pl.col("tender_id").replace_strict(labels, default=None, return_dtype=pl.Int8).alias("label")
-    train_labeled = train_population.with_columns(label_expr).filter(pl.col("label").is_not_null())
-    test_labeled = test_population.with_columns(label_expr).filter(pl.col("label").is_not_null())
+    train_labeled = train_population.with_columns(
+        pl.col("tender_id").replace_strict(train_labels, default=None, return_dtype=pl.Int8).alias("label")
+    ).filter(pl.col("label").is_not_null())
+    if "label_available_at" in monitoring.columns:
+        train_labeled = train_labeled.join(monitoring.select("tender_id", "label_available_at"), on="tender_id")
+    test_labeled = (
+        test_population.with_row_index("_score_row").with_columns(label_expr).filter(pl.col("label").is_not_null())
+    )
 
     if train_labeled.height == 0:
         raise ScoringError("scoring: у навчальному вікні немає жодного рядка з визначеною зовнішньою міткою")
 
     train_scaled = _impute_and_scale(train_population, feature_names, scaler)
     test_scaled = _impute_and_scale(test_population, feature_names, scaler)
-    test_raw = _raw_matrix(test_population, feature_names)
     feature_null_share = _null_share(test_population, feature_names)
     feature_null_share_train = _null_share(train_population, feature_names)
+    del train_population
 
     train_gbm = _raw_matrix(train_labeled, feature_names)
     train_gbm_labels = train_labeled.get_column("label").to_numpy().astype(np.int8)
@@ -1342,24 +1570,6 @@ def compute_scoring(
     test_gbm_labels = test_labeled.get_column("label").to_numpy().astype(np.int8)
 
     models: dict[str, ModelMetrics] = {}
-
-    started = time.perf_counter()
-    scorer_matrix = preprocessor_from_artifact(artifact).transform(test_population)
-    scorer_scores = replay_scores(artifact, scorer_matrix)
-    # Заморожений скорер тут не навчається: коефіцієнти, скейлер і словник категорій прийшли з
-    # артефакту вікна навчання, тому навчальних рядків у цього прогону нуль.
-    models[artifact.model_id] = ModelMetrics(
-        fit_duration_s=time.perf_counter() - started,
-        n_train_rows=0,
-        n_test_rows=scorer_matrix.shape[0],
-        **_score_stats(scorer_scores),
-        extra={
-            "artifact_version": artifact.version,
-            "feature_fingerprint": artifact.feature_fingerprint,
-            "fitted_at": artifact.fitted_at.isoformat(),
-            "training_window": {"start": artifact.train_start.isoformat(), "end": artifact.train_end.isoformat()},
-        },
-    )
 
     started = time.perf_counter()
     # WeightedIndexScorer.fit() нічого не підбирає (детермінована формула) - n_train_rows=0, а не
@@ -1383,6 +1593,7 @@ def compute_scoring(
         **_score_stats(forest_scores),
         extra={},
     )
+    del train_scaled, test_scaled
 
     # Пріори моделі: напрям кожної ознаки з довідника ваг і вага класу з навчальних міток. Напрям
     # у сітку пошуку не входить і застосовується в кожному кандидаті. Глобальна вага класу коректна
@@ -1393,12 +1604,18 @@ def compute_scoring(
         train_gbm,
         train_gbm_labels,
         train_gbm_dates,
+        available_at=(
+            train_labeled.get_column("label_available_at").to_list()
+            if "label_available_at" in train_labeled.columns
+            else None
+        ),
         feature_names=feature_names,
         random_state=random_state,
         monotone_constraints=monotone_constraints,
         grid=load_tuning_grid(tuning_grid_path if tuning_grid_path is not None else _TUNING_GRID_PATH),
     )
 
+    test_raw = _raw_matrix(test_population, feature_names)
     started = time.perf_counter()
     gbm = GBMScorer(
         feature_names,
@@ -1435,6 +1652,10 @@ def compute_scoring(
         n_test_rows=test_raw.shape[0],
         **_score_stats(gbm_scores_on_population),
         extra={
+            "feature_scope": "V1_external_baseline",
+            "feature_names": list(feature_names),
+            "label_available_before": _fit_cutoff(train_end).isoformat(),
+            "label_policy": "primary_label" if "primary_label" in label_columns else "status_compat",
             "n_labeled_train": int(train_gbm.shape[0]),
             "n_labeled_test": int(test_gbm.shape[0]),
             "positive_rate_test": positive_rate_test,
@@ -1448,16 +1669,52 @@ def compute_scoring(
         },
     )
 
+    del test_raw
+    scores_sha256: str | None = None
     if scores_output_path is not None:
-        _build_scores_frame(
+        scorer_scores, scorer_duration_s = _write_scores_frame_batched(
+            scores_output_path,
             test_population,
             artifact,
-            scorer_matrix,
-            scorer_scores,
             weighted_scores,
             forest_scores,
             gbm_scores_on_population,
-        ).write_parquet(scores_output_path)
+            audit_conclusions=audit_conclusions,
+        )
+        scores_sha256 = _file_sha256(scores_output_path)
+    else:
+        scorer_scores, scorer_duration_s = _score_frozen_in_batches(
+            test_population, artifact, audit_conclusions=audit_conclusions
+        )
+
+    scorer_labeled_scores = scorer_scores[test_labeled.get_column("_score_row").to_numpy()]
+    scorer_labeled_ids = test_labeled.get_column("tender_id").to_list()
+    scorer_precision_at_k = _precision_at_k(test_gbm_labels, scorer_labeled_scores, scorer_labeled_ids, _PRECISION_KS)
+    scorer_positive_rate = float(test_gbm_labels.mean()) if test_gbm_labels.size else None
+    additive_metrics = ModelMetrics(
+        fit_duration_s=scorer_duration_s,
+        n_train_rows=0,
+        n_test_rows=test_population.height,
+        **_score_stats(scorer_scores),
+        extra={
+            "artifact_version": artifact.version,
+            "feature_fingerprint": artifact.feature_fingerprint,
+            "fitted_at": artifact.fitted_at.isoformat(),
+            "training_window": {"start": artifact.train_start.isoformat(), "end": artifact.train_end.isoformat()},
+            "n_labeled_test": int(test_gbm_labels.size),
+            "positive_rate_test": scorer_positive_rate,
+            "auc_roc": _auc_roc(test_gbm_labels, scorer_labeled_scores),
+            "auc_roc_ci": _bootstrap_auc_ci(test_gbm_labels, scorer_labeled_scores, random_state=random_state),
+            "average_precision": _average_precision(test_gbm_labels, scorer_labeled_scores),
+            "precision_at_k": scorer_precision_at_k,
+            "lift_at_k": (
+                {k: value / scorer_positive_rate for k, value in scorer_precision_at_k.items()}
+                if scorer_positive_rate
+                else {}
+            ),
+        },
+    )
+    models = {artifact.model_id: additive_metrics, **models}
 
     return ScoringReport(
         weights_version=weights_version,
@@ -1470,6 +1727,8 @@ def compute_scoring(
         feature_null_share=feature_null_share,
         feature_null_share_train=feature_null_share_train,
         models=models,
+        input_sha256={name: _file_sha256(path) for name, path in inputs.items()},
+        scores_sha256=scores_sha256,
     )
 
 
@@ -1646,6 +1905,8 @@ class UnifiedMetrics:
     average_precision: float | None
     precision_at_k: Mapping[str, float]
     lift_at_k: Mapping[str, float]
+    # Ключі ті самі, що й у precision_at_k; інтервал тієї ж форми, що auc_roc_ci
+    precision_at_k_ci: Mapping[str, Mapping[str, float | int]] = field(default_factory=dict)
 
     def as_dict(self) -> dict[str, Any]:
         """Плоский словник метрик для JSON/markdown-звіту протоколу."""
@@ -1657,6 +1918,7 @@ class UnifiedMetrics:
             "auc_roc_ci": None if self.auc_roc_ci is None else dict(self.auc_roc_ci),
             "average_precision": self.average_precision,
             "precision_at_k": dict(self.precision_at_k),
+            "precision_at_k_ci": {k: dict(interval) for k, interval in self.precision_at_k_ci.items()},
             "lift_at_k": dict(self.lift_at_k),
         }
 
@@ -1683,6 +1945,9 @@ def _unified_metrics(
         auc_roc_ci=_bootstrap_auc_ci(y_true, scores, random_state=random_state, repeats=bootstrap_repeats),
         average_precision=_average_precision(y_true, scores),
         precision_at_k=precision_at_k,
+        precision_at_k_ci=_bootstrap_precision_ci(
+            y_true, scores, tender_ids, ks, random_state=random_state, repeats=bootstrap_repeats
+        ),
         # Ліфт відносно базової частки: precision_at_k сам по собі на розрідженому критерії може
         # дорівнювати prevalence і не свідчити про жоден виграш відбору.
         lift_at_k={k: value / positive_rate for k, value in precision_at_k.items()} if positive_rate > 0 else {},
@@ -1884,6 +2149,10 @@ class EvaluationBlock:
     n_labeled_intersection: int
     models: Mapping[str, ModelEvaluation]
     paired_deltas: tuple[PairedDelta, ...]
+    # Заповнено лише на блоці reused_test, прогнаному з confirm_reused_test=True: продуктовий скорер
+    # там - заморожений артефакт, а не перенавчена модель, і різниця з гіпотетичним перенавчанням -
+    # діагностика поруч, а не кандидат (§14.3: рішення на цій когорті не ухвалюються).
+    frozen_scorer_diagnostic: Mapping[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         """Блок метрик для JSON/markdown-звіту протоколу."""
@@ -1900,6 +2169,9 @@ class EvaluationBlock:
             "n_labeled_intersection": self.n_labeled_intersection,
             "models": {name: evaluation.as_dict() for name, evaluation in self.models.items()},
             "paired_deltas": [delta.as_dict() for delta in self.paired_deltas],
+            "frozen_scorer_diagnostic": (
+                None if self.frozen_scorer_diagnostic is None else dict(self.frozen_scorer_diagnostic)
+            ),
         }
 
 
@@ -1931,7 +2203,7 @@ class ProtocolReport:
         опорної лінії не існує, і звіт має називати те, що в ньому є.
         """
         present = {name for block in self.blocks for name in block.models}
-        return tuple(name for name in _PROTOCOL_MODELS if name in present)
+        return (*tuple(name for name in _PROTOCOL_MODELS if name in present), *sorted(present - set(_PROTOCOL_MODELS)))
 
     def as_dict(self) -> dict[str, Any]:
         """Структура для reports/tables/model_evaluation_protocol.md і супутнього JSON."""
@@ -1980,6 +2252,9 @@ def _evaluate_block(
     additive_c: float,
     additive_balanced: bool,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    confirm_reused_test: bool = False,
+    scorer_artifact: ScorerArtifact | None = None,
+    audit_conclusions: pl.DataFrame | None = None,
 ) -> EvaluationBlock:
     """Усі кандидати протоколу на одному розбитті: навчання на train, однакові метрики на перетині.
 
@@ -2001,12 +2276,27 @@ def _evaluate_block(
             f"{train_labeled.height} зрілих мічених рядків без обох класів"
         )
 
+    # Усі метрики протоколу визначені на спільному міченому перетині. Скорувати повне evaluation-вікно
+    # для цього не потрібно: це створювало мільйонні матриці, які відразу відкидалися. Індекс повного
+    # вікна зберігаємо, щоб random baseline отримав ті самі RNG-позиції, що й до оптимізації.
+    evaluation_rows = evaluation.height
+    evaluation_buyers = evaluation.get_column("buyer_id").n_unique()
+    evaluation_label_expr = pl.col("tender_id").replace_strict(
+        dict(evaluation_labels), default=None, return_dtype=pl.Int8
+    )
+    evaluation_labeled = (
+        evaluation.with_row_index("_protocol_eval_row")
+        .with_columns(evaluation_label_expr.alias("label"))
+        .filter(pl.col("label").is_not_null())
+    )
+
     # Індексна модель і ліс лишаються на V1-сумісному наборі: довідник ваг не має напряму для нових ознак,
     # а різниця між кандидатами має вимірювати лише GBM на розширеному наборі
     baseline_names = _baseline_feature_names(feature_names)
     scaler = _fit_block_scaler(train, baseline_names, block_id=block_id)
     train_scaled = _impute_and_scale(train, baseline_names, scaler)
-    evaluation_scaled = _impute_and_scale(evaluation, baseline_names, scaler)
+    evaluation_scaled = _impute_and_scale(evaluation_labeled, baseline_names, scaler)
+    evaluation_positions = evaluation_labeled.get_column("_protocol_eval_row").to_numpy().astype(np.intp)
     scores: dict[str, npt.NDArray[np.float64]] = {
         "weighted_index": WeightedIndexScorer(baseline_names, signed_weights)
         .fit(train_scaled)
@@ -2025,25 +2315,50 @@ def _evaluate_block(
         .fit(
             _raw_matrix(train_labeled, feature_names), y_train, dates=train_labeled.get_column("regime_date").to_list()
         )
-        .score(_raw_matrix(evaluation, feature_names)),
-        _RANDOM_BASELINE: _random_baseline_scores(evaluation.height, random_state=random_state, block_id=block_id),
+        .score(_raw_matrix(evaluation_labeled, feature_names)),
+        _RANDOM_BASELINE: _random_baseline_scores(evaluation_rows, random_state=random_state, block_id=block_id)[
+            evaluation_positions
+        ],
     }
     block_models = _protocol_models(feature_names, cohort_status=cohort_status)
+    # Діагностика "заморожений проти перенавченого" заповнюється лише на reused_test із явним жестом
+    # підтвердження - решта блоків завжди перенавчають кандидат, і порівнювати там нема з чим.
+    refit_scores_for_diagnostic: npt.NDArray[np.float64] | None = None
     if _ADDITIVE_MODEL in block_models:
         scores[_ADDITIVE_MODEL] = _additive_block_scores(
             train_labeled,
             y_train,
-            evaluation,
+            evaluation_labeled,
             feature_names=feature_names,
             block_id=block_id,
             c=additive_c,
             balanced=additive_balanced,
         )
+    elif cohort_status == _REUSED_TEST_STATUS and confirm_reused_test and scorer_artifact is not None:
+        # Заморожений артефакт застосовується тим самим шляхом, що й compute_scoring: препроцесор і
+        # реплей з domain/scoring/artifact.py, без жодного повторного навчання на цьому вікні.
+        scores[_ADDITIVE_MODEL], _ = _score_frozen_in_batches(
+            evaluation_labeled, scorer_artifact, audit_conclusions=audit_conclusions
+        )
+        block_models = (*block_models, _ADDITIVE_MODEL)
+        # Діагностика повторного навчання має сенс лише для того самого простору ознак.
+        # Audit-history обчислюється під час застосування замороженого скорера і не входить
+        # до базового простору протоколу, тому порівнювати його з refit іншої моделі не можна.
+        if set(scorer_artifact.feature_names).issubset(feature_names):
+            refit_scores_for_diagnostic = _additive_block_scores(
+                train_labeled,
+                y_train,
+                evaluation_labeled,
+                feature_names=feature_names,
+                block_id=block_id,
+                c=additive_c,
+                balanced=additive_balanced,
+            )
     if _AMOUNT_RANK_BASELINE in block_models:
-        scores[_AMOUNT_RANK_BASELINE] = _amount_threshold_rank_scores(evaluation)
+        scores[_AMOUNT_RANK_BASELINE] = _amount_threshold_rank_scores(evaluation_labeled)
 
-    evaluation_ids = evaluation.get_column("tender_id").to_list()
-    evaluation_buyers = evaluation.get_column("buyer_id").to_list()
+    evaluation_ids = evaluation_labeled.get_column("tender_id").to_list()
+    labeled_buyers = evaluation_labeled.get_column("buyer_id").to_list()
     keep = _labeled_intersection([evaluation_labels.get(tender_id) for tender_id in evaluation_ids], scores)
     y_eval = np.array([evaluation_labels[evaluation_ids[i]] for i in keep], dtype=np.int8)
     if len(np.unique(y_eval)) < 2:
@@ -2052,7 +2367,7 @@ def _evaluate_block(
             f"не містить обох класів, AUC на ньому невизначений"
         )
     kept_ids = [evaluation_ids[i] for i in keep]
-    kept_buyers = [evaluation_buyers[i] for i in keep]
+    kept_buyers = [labeled_buyers[i] for i in keep]
     models = {
         name: ModelEvaluation(
             model=name,
@@ -2065,6 +2380,18 @@ def _evaluate_block(
         )
         for name in block_models
     }
+    frozen_scorer_diagnostic: Mapping[str, Any] | None = None
+    if refit_scores_for_diagnostic is not None:
+        frozen = scores[_ADDITIVE_MODEL]
+        frozen_scorer_diagnostic = {
+            "frozen_vs_refit_max_abs_diff": float(np.max(np.abs(frozen - refit_scores_for_diagnostic))),
+            "refit_auc": _auc_roc(y_eval, refit_scores_for_diagnostic[keep]),
+        }
+    # Слот сімейства не є назвою моделі: на тесті звітуємо фактичний frozen model_id.
+    names = {name: name for name in block_models}
+    if cohort_status == _REUSED_TEST_STATUS and confirm_reused_test and scorer_artifact is not None:
+        names[_ADDITIVE_MODEL] = scorer_artifact.model_id
+    models = {names[name]: replace(evaluation, model=names[name]) for name, evaluation in models.items()}
     return EvaluationBlock(
         block_id=block_id,
         block_kind=block_kind,
@@ -2073,15 +2400,48 @@ def _evaluate_block(
         n_train_rows=train.height,
         n_train_labeled=train_labeled.height,
         n_train_buyers=train.get_column("buyer_id").n_unique(),
-        n_evaluation_rows=evaluation.height,
-        n_evaluation_buyers=evaluation.get_column("buyer_id").n_unique(),
+        n_evaluation_rows=evaluation_rows,
+        n_evaluation_buyers=evaluation_buyers,
         n_labeled_intersection=len(keep),
         models=models,
         paired_deltas=tuple(
-            paired_delta(y_eval, scores[a][keep], scores[b][keep], kept_ids, model_a=a, model_b=b)
+            paired_delta(y_eval, scores[a][keep], scores[b][keep], kept_ids, model_a=names[a], model_b=names[b])
             for a, b in _protocol_pairs(block_models)
         ),
+        frozen_scorer_diagnostic=frozen_scorer_diagnostic,
     )
+
+
+def _check_frozen_scorer_for_reused_test(
+    artifact: ScorerArtifact,
+    fold: FoldSpec,
+    population: pl.DataFrame,
+    *,
+    category_vocabulary_sha256: str | None,
+    audit_conclusions: pl.DataFrame | None = None,
+) -> None:
+    """Ворота застосування замороженого скорера на reused_test.
+
+    Вікно навчання артефакту, склад його ознак і словник категорій мають бути тими самими, на яких
+    скорер заморожено - інакше конфірмаційний бал належав би іншій моделі, а не тій, що прийнята
+    продуктовою (accepted_scorer_manifest.json).
+    """
+    if artifact.train_end != fold.train_end:
+        raise ScoringError(
+            f"scoring protocol: артефакт заморожено на вікні до {artifact.train_end.isoformat()}, а фолд "
+            f"{fold.fold_id} навчається до {fold.train_end.isoformat()} - конфірмаційний бал належав би іншій моделі"
+        )
+    runtime_features = set(AUDIT_HISTORY_FEATURES) if audit_conclusions is not None else set()
+    missing = [
+        name for name in artifact.feature_names if name not in population.columns and name not in runtime_features
+    ]
+    if missing:
+        raise ScoringError(f"scoring protocol: у сукупності бракує ознак замороженого скорера: {', '.join(missing)}")
+    if category_vocabulary_sha256 is not None and category_vocabulary_sha256 != artifact.category_vocabulary_sha256:
+        raise ScoringError(
+            f"scoring protocol: словник категорій має відбиток {category_vocabulary_sha256[:16]}, а скорер "
+            f"заморожено на {artifact.category_vocabulary_sha256[:16]} - коди номінальних ознак могли зсунутися"
+        )
 
 
 def run_evaluation_protocol(
@@ -2099,6 +2459,11 @@ def run_evaluation_protocol(
     input_sha256: Mapping[str, str] | None = None,
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    confirm_reused_test: bool = False,
+    scorer_artifact: ScorerArtifact | None = None,
+    category_vocabulary_sha256: str | None = None,
+    audit_conclusions: pl.DataFrame | None = None,
+    population_ordered: bool = False,
 ) -> ProtocolReport:
     """Єдиний прогін замороженого протоколу SCR-1e над уже відібраною сукупністю.
 
@@ -2114,15 +2479,36 @@ def run_evaluation_protocol(
     additive_c і additive_balanced описують продуктовий скорер і приходять із довідника
     замороженого вибору, а не з коду: підбір сили регуляризації всередині протоколу дав би цьому
     кандидату перевагу, якої решта моделей блоку не має.
+
+    confirm_reused_test і scorer_artifact - одноразовий жест фінального підтвердження: без нього
+    поведінка байт-у-байт така сама, як і раніше (продуктовий скорер відсутній на reused_test). З
+    ним на цьому блоці скорер застосовується як заморожений артефакт (той самий шлях, що й
+    compute_scoring), а не перенавчається - різниця з гіпотетичним перенавчанням лишається
+    діагностикою поруч, не кандидатом.
     """
+    if confirm_reused_test and scorer_artifact is None:
+        raise ScoringError("scoring protocol: confirm_reused_test потребує замороженого артефакту продуктового скорера")
     missing = [name for name in (*_PROTOCOL_POPULATION_COLUMNS, *feature_names) if name not in population.columns]
     if missing:
         raise SchemaError(f"scoring protocol: у сукупності бракує колонок {', '.join(missing)}")
 
     manifest = build_split_manifest(population, labels, label_column=label_column)
+    if confirm_reused_test and scorer_artifact is not None:
+        reused_fold = next((fold for fold in manifest if fold.cohort_status == _REUSED_TEST_STATUS), None)
+        if reused_fold is None:
+            raise ScoringError(
+                "scoring protocol: confirm_reused_test передано, але в маніфесті немає фолду reused_test"
+            )
+        _check_frozen_scorer_for_reused_test(
+            scorer_artifact,
+            reused_fold,
+            population,
+            category_vocabulary_sha256=category_vocabulary_sha256,
+            audit_conclusions=audit_conclusions,
+        )
     # Повне впорядкування (дата, потім tender_id): IsolationForestScorer семплить позиції рядків,
     # тож той самий набір у різному порядку дав би інші дерева й інші бали (див. compute_scoring).
-    ordered = population.sort(["regime_date", "tender_id"])
+    ordered = population if population_ordered else population.sort(["regime_date", "tender_id"])
     final_labels = binary_labels_from_audit(labels, label_column=label_column)
     if tuning_by_block is not None and any(fold.fold_id not in tuning_by_block for fold in manifest):
         raise ScoringError("scoring protocol: бракує запису підбору для хронологічного фолду")
@@ -2137,6 +2523,9 @@ def run_evaluation_protocol(
         "additive_c": additive_c,
         "additive_balanced": additive_balanced,
         "feature_set_version": feature_set_version,
+        "confirm_reused_test": confirm_reused_test,
+        "scorer_artifact": scorer_artifact,
+        "audit_conclusions": audit_conclusions,
     }
 
     blocks = [
@@ -2298,12 +2687,20 @@ def build_evaluation_protocol_report(
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
     tuning_n_iter: int = _SEARCH_N_ITER,
     feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
+    confirm_reused_test: bool = False,
+    scorer_artifact: ScorerArtifact | None = None,
+    category_vocabulary_sha256: str | None = None,
+    audit_details_path: Path | None = None,
+    audit_violation_mapping_path: Path | None = None,
 ) -> ProtocolReport:
     """Вхід протоколу SCR-1e з диска: сукупність, мітки й сітка підбору -> звіт порівняння кандидатів.
 
     Увесь I/O зібраний тут, щоб run_evaluation_protocol лишався детермінованою функцією над даними.
     Правило підбору й бюджет однакові, але кожен блок підбирає GBM лише на власному train.
     Параметри, обрані на пізнішому development-вікні, не можуть впливати на попередній фолд.
+
+    confirm_reused_test і scorer_artifact прокидаються без змін у run_evaluation_protocol - завантаження
+    артефакту й відбитка словника категорій лишається у викликача (CLI), як і решта I/O цієї функції.
     """
     inputs = {
         "indicators": indicators_path,
@@ -2316,6 +2713,23 @@ def build_evaluation_protocol_report(
     missing = [f"{name}={path}" for name, path in inputs.items() if not path.exists()]
     if missing:
         raise IngestError(f"Scoring protocol: не знайдено вхідних файлів: {', '.join(missing)}")
+    audit_conclusions: pl.DataFrame | None = None
+    if confirm_reused_test and scorer_artifact is not None:
+        audit_feature_names = set(scorer_artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
+        if audit_feature_names:
+            if audit_details_path is None or audit_violation_mapping_path is None:
+                raise IngestError("Scoring protocol: audit-history скорер вимагає details і mapping висновків ДАСУ")
+            audit_inputs = {
+                "audit_history_details": audit_details_path,
+                "audit_violation_mapping": audit_violation_mapping_path,
+            }
+            missing_audit = [f"{name}={path}" for name, path in audit_inputs.items() if not path.exists()]
+            if missing_audit:
+                raise IngestError(f"Scoring protocol: не знайдено audit-history входів: {', '.join(missing_audit)}")
+            inputs.update(audit_inputs)
+            audit_conclusions = read_audit_history_conclusions(
+                audit_details_path, silver_path, audit_violation_mapping_path
+            )
     _validate_protocol_spec(_PROTOCOL_SPEC_PATH)
     if label_column != "primary_label":
         raise ScoringError("scoring protocol v1: заморожена ціль — primary_label; іншу ціль версіонуйте окремо")
@@ -2328,7 +2742,7 @@ def build_evaluation_protocol_report(
     labels = _read_protocol_labels(monitoring_index_path, label_column)
     build_split_manifest(population, labels, label_column=label_column)
     grid = load_tuning_grid(tuning_grid_path)
-    ordered = population.sort(["regime_date", "tender_id"])
+    ordered = population
     search_args: dict[str, Any] = {
         "feature_names": feature_names,
         "signed_weights": signed_weights,
@@ -2354,8 +2768,15 @@ def build_evaluation_protocol_report(
     tuning_by_block[_GROUP_BLOCK_ID] = _select_protocol_gbm_params(
         development.filter(pl.Series(in_group_train)), labels, train_end=_DEVELOPMENT_END, **search_args
     )
+    del development, in_group_train, train_index
+    # _noncompetitive_population уже повертає стабільно впорядкований кадр. Передаємо саме його,
+    # не створюючи ще одну повну копію на кілька гігабайтів усередині run_evaluation_protocol.
+    input_hashes = {name: _file_sha256(path) for name, path in inputs.items()}
+    if scorer_artifact is not None:
+        encoded = json.dumps(serialize_artifact(scorer_artifact), ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+        input_hashes["scorer_artifact"] = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
     return run_evaluation_protocol(
-        population,
+        ordered,
         labels,
         feature_names=feature_names,
         signed_weights=signed_weights,
@@ -2364,9 +2785,14 @@ def build_evaluation_protocol_report(
         additive_balanced=additive_balanced,
         label_column=label_column,
         tuning_by_block=tuning_by_block,
-        input_sha256={name: _file_sha256(path) for name, path in inputs.items()},
+        input_sha256=input_hashes,
         bootstrap_repeats=bootstrap_repeats,
         feature_set_version=feature_set_version,
+        confirm_reused_test=confirm_reused_test,
+        scorer_artifact=scorer_artifact,
+        category_vocabulary_sha256=category_vocabulary_sha256,
+        audit_conclusions=audit_conclusions,
+        population_ordered=True,
     )
 
 
@@ -2394,6 +2820,11 @@ _REUSED_COHORT_NOTE: Final = (
 _REUSED_BLOCK_NOTE: Final = (
     "Когорта повторно використаного тесту: рішення на цьому блоці не ухвалюються, він лишається контрольною точкою."
 )
+_FROZEN_SCORER_BLOCK_NOTE: Final = (
+    "Одноразове фінальне конфірмаційне оцінювання замороженого продуктового скорера: бал застосовано "
+    "з артефакту без перенавчання. Різниця з гіпотетичним перенавчанням наведена як діагностика, а не як "
+    "кандидат протоколу."
+)
 _METRIC_HEADER: Final = (
     "| Модель | Мічених | Позитивних | Частка | AUC-ROC | ДІ 95 % (рядки) | ДІ 95 % (замовники) "
     "| AUC-PR | P@k | Ліфт@k |"
@@ -2418,12 +2849,22 @@ def _md_interval(interval: Mapping[str, float | int] | None) -> str:
     return text if clusters is None else f"{text}, кластерів {int(clusters)}"
 
 
-def _md_at_k(values: Mapping[str, float], *, signed: bool = False) -> str:
-    """Метрики топ-k одним осередком; k впорядковані числом, щоб текст не залежав від порядку ключів."""
+def _md_at_k(
+    values: Mapping[str, float],
+    *,
+    signed: bool = False,
+    intervals: Mapping[str, Mapping[str, float | int]] | None = None,
+) -> str:
+    """Метрики топ-k одним осередком; k впорядковані числом, інтервал - поруч із точкою, якщо він є."""
     if not values:
         return _EMPTY_CELL
     pattern = "{0}: {1:+.4f}" if signed else "{0}: {1:.4f}"
-    return "; ".join(pattern.format(k, values[k]) for k in sorted(values, key=int))
+    bounds = intervals or {}
+    return "; ".join(
+        pattern.format(k, values[k])
+        + (f" [{float(bounds[k]['low']):.4f}; {float(bounds[k]['high']):.4f}]" if k in bounds else "")
+        for k in sorted(values, key=int)
+    )
 
 
 def _render_block(block: EvaluationBlock) -> list[str]:
@@ -2444,6 +2885,19 @@ def _render_block(block: EvaluationBlock) -> list[str]:
     ]
     if block.cohort_status == "reused_test":
         lines.extend(["", _REUSED_BLOCK_NOTE])
+    if block.frozen_scorer_diagnostic is not None:
+        diagnostic = block.frozen_scorer_diagnostic
+        refit_auc = diagnostic.get("refit_auc")
+        lines.extend(
+            [
+                "",
+                _FROZEN_SCORER_BLOCK_NOTE,
+                f"- Максимальна абсолютна різниця бала заморожений/перенавчений: "
+                f"{float(diagnostic['frozen_vs_refit_max_abs_diff']):.6f}",
+                f"- AUC-ROC перенавченої діагностичної версії: "
+                f"{_md_number(None if refit_auc is None else float(refit_auc))}",
+            ]
+        )
     lines.extend(["", _METRIC_HEADER, _METRIC_DIVIDER])
     for name, evaluation in block.models.items():
         metrics = evaluation.metrics
@@ -2451,7 +2905,8 @@ def _render_block(block: EvaluationBlock) -> list[str]:
             f"| `{name}` | {metrics.n_labeled} | {metrics.n_positive} | {metrics.positive_rate:.4f} "
             f"| {_md_number(metrics.auc_roc)} | {_md_interval(metrics.auc_roc_ci)} "
             f"| {_md_interval(evaluation.buyer_cluster_auc_ci)} | {_md_number(metrics.average_precision)} "
-            f"| {_md_at_k(metrics.precision_at_k)} | {_md_at_k(metrics.lift_at_k)} |"
+            f"| {_md_at_k(metrics.precision_at_k, intervals=metrics.precision_at_k_ci)} "
+            f"| {_md_at_k(metrics.lift_at_k)} |"
         )
     lines.extend(["", "### Парні різниці AUC", "", _DELTA_HEADER, _DELTA_DIVIDER])
     for delta in block.paired_deltas:
@@ -2492,10 +2947,21 @@ def render_evaluation_protocol_markdown(report: ProtocolReport) -> str:
         "користі не переглядаються за результатами прогону.",
         "",
         f"- Простір ознак ({len(report.feature_names)}): {features}",
-        f"- Кандидати ({len(report.models)}): {candidates}. Продуктовий скорер `{_ADDITIVE_MODEL}` "
+        f"- Кандидати ({len(report.models)}): {candidates}. Контекстний baseline `{_ADDITIVE_MODEL}` "
         f"перенавчається на train кожного блоку (C = {report.additive_logistic_c:.3f}, вага класу "
         f"`{report.additive_class_weight}`){reused_clause}; опорні лінії - випадковий ранг від "
         f"pipeline_seed і назви блоку та ранг за єдиною ознакою `{_AMOUNT_RANK_FEATURE}`",
+        *(
+            [
+                "- На підтвердженому reused_test заморожений скорер має власний model_id; "
+                "його development-метрики з історією аудитів наведено в auc_ceiling_diagnostic_v1.json. "
+                "Метрики контекстного baseline не є development-метриками моделі з історією аудитів."
+            ]
+            if any(block.frozen_scorer_diagnostic is not None for block in report.blocks)
+            else []
+        ),
+        "- GBM цього протоколу навчається на повному зазначеному feature space; "
+        "GBM у scoring_models.json є окремим V1-сумісним baseline. Їх не об'єднувати в одну серію.",
         f"- Мітки вікна оцінювання: `{report.evaluation_label_basis}` - фінальні висновки незалежно "
         "від дати появи; навчальні мітки кожного блоку обрізані його межею доступності",
         "- GBM підбирається окремо на train кожного блоку; inner train містить лише мітки, "

@@ -62,17 +62,27 @@ def build_audit_history_features(
     _require(conclusions, _CONCLUSION_COLUMNS, what="кадрі висновків")
     window_start = pl.col("regime_date").dt.offset_by(f"-{window_days}d")
     in_window = pl.col("published_date") > window_start
+    # Стан видимий з наступної доби; перша публікація залишається початком спостереження.
+    states = (
+        conclusions.select(_CONCLUSION_COLUMNS)
+        .sort(["tender_id", "published_date"])
+        .with_columns(
+            pl.col("published_date").shift(-1).over("tender_id").alias("_valid_until"),
+            pl.col("published_date").min().over("tender_id").alias("_first_seen"),
+        )
+    )
     prior = (
         focal.select(_FOCAL_COLUMNS)
-        .join(conclusions.select(_CONCLUSION_COLUMNS), on="buyer_id", how="inner", suffix="_prior")
+        .join(states, on="buyer_id", how="inner", suffix="_prior")
         .filter(pl.col("published_date") < pl.col("regime_date"), pl.col("tender_id_prior") != pl.col("tender_id"))
+        .filter(pl.col("_valid_until").is_null() | (pl.col("regime_date") <= pl.col("_valid_until")))
     )
     aggregated = prior.group_by("tender_id").agg(
         (in_window & pl.col("outcome").is_not_null()).sum().alias("known"),
         (in_window & (pl.col("outcome") == 1)).sum().alias("positive"),
         in_window.sum().alias("published"),
         pl.col("published_date").max().alias("last_seen"),
-        pl.col("published_date").min().alias("first_seen"),
+        pl.col("_first_seen").min().alias("first_seen"),
     )
     joined = focal.select(_FOCAL_COLUMNS).join(aggregated, on="tender_id", how="left")
     known = pl.col("known").fill_null(0).cast(pl.Int64)
@@ -119,12 +129,7 @@ def _event(rows: list[dict[str, Any]], mapping: Mapping[str, bool]) -> tuple[dat
 def conclusions_from_details(
     details: pl.DataFrame, buyers: pl.DataFrame, *, mapping: Mapping[str, bool]
 ) -> pl.DataFrame:
-    """Моніторинги ДАСУ -> події рівня процедури з київською датою публікації і результатом за ADR-026.
-
-    Конфлікт кількох моніторингів однієї процедури розв'язується тим самим правилом, що й target:
-    підтверджене порушення робить подію позитивною. Рахувати таку подію як невідому означало б міряти
-    історію замовника за іншим критерієм, ніж той, що прогнозується.
-    """
+    """Стани процедури після кожного дня публікацій; майбутні моніторинги не змінюють минулі стани."""
     _require(details, _DETAIL_COLUMNS, what="details моніторингів")
     _require(buyers, ("tender_id", "buyer_id"), what="довіднику замовників")
     by_tender = {
@@ -140,18 +145,22 @@ def conclusions_from_details(
             grouped.setdefault(tender_id, []).append(row)
     rows: list[dict[str, Any]] = []
     for tender_id, monitorings in sorted(grouped.items()):
-        event = _event(monitorings, mapping)
-        if event is None:
-            continue
-        moment, outcome = event
-        rows.append(
-            {
-                "tender_id": tender_id,
-                "buyer_id": by_tender[tender_id],
-                "published_date": moment.astimezone(_KYIV_TZ).date(),
-                "outcome": outcome,
-            }
-        )
+        by_day: dict[date, list[dict[str, Any]]] = {}
+        for monitoring in monitorings:
+            moment = monitoring["conclusion_published_at"]
+            if isinstance(moment, datetime) and moment.tzinfo is not None:
+                by_day.setdefault(moment.astimezone(_KYIV_TZ).date(), []).append(monitoring)
+        observed: list[dict[str, Any]] = []
+        previous: tuple[datetime, int | None] | None = None
+        for day, daily in sorted(by_day.items()):
+            observed.extend(daily)
+            event = _event(observed, mapping)
+            if event is None or event == previous:
+                continue
+            previous = event
+            rows.append(
+                {"tender_id": tender_id, "buyer_id": by_tender[tender_id], "published_date": day, "outcome": event[1]}
+            )
     return pl.DataFrame(rows, schema=_CONCLUSION_SCHEMA)
 
 
@@ -166,19 +175,25 @@ def read_audit_history_conclusions(details_path: Path, silver_path: Path, mappin
     missing = [name for name in ("id", "buyer_id") if name not in names]
     if missing:
         raise SchemaError(f"audit history: у {silver_path.name} бракує колонок {', '.join(missing)}")
-    buyers = silver.select(pl.col("id").alias("tender_id"), pl.col("buyer_id").cast(pl.String)).collect()
     details = pl.read_parquet(details_path)
+    buyers = (
+        silver.filter(pl.col("id").is_in(details.get_column("tender_id").implode()))
+        .select(pl.col("id").alias("tender_id"), pl.col("buyer_id").cast(pl.String))
+        .collect(engine="streaming")
+    )
     return conclusions_from_details(details, buyers, mapping=load_violation_type_mapping(mapping_path))
 
 
 def audit_history_coverage(conclusions: pl.DataFrame) -> dict[str, Any]:
     """Покриття зібраної історії: скільки подій, замовників і межі спостереженого проміжку."""
     dates: list[date] = conclusions.get_column("published_date").drop_nulls().to_list()
+    latest = conclusions.sort("published_date").unique("tender_id", keep="last")
     return {
-        "n_events": conclusions.height,
+        "n_events": latest.height,
+        "n_states": conclusions.height,
         "n_buyers": conclusions.get_column("buyer_id").n_unique(),
-        "n_known_outcomes": conclusions.filter(pl.col("outcome").is_not_null()).height,
-        "n_positive_outcomes": conclusions.filter(pl.col("outcome") == 1).height,
+        "n_known_outcomes": latest.filter(pl.col("outcome").is_not_null()).height,
+        "n_positive_outcomes": latest.filter(pl.col("outcome") == 1).height,
         "first_observed": min(dates).isoformat() if dates else None,
         "last_observed": max(dates).isoformat() if dates else None,
     }

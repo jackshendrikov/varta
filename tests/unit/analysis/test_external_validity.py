@@ -329,6 +329,7 @@ def test_external_validity_when_all_model_scores_present_then_each_ranks_same_la
             "n_positive",
             "positive_rate",
             "precision_at_k",
+            "precision_at_k_ci",
         )
     }
     # score_weighted_index - точна інверсія score_final, тож AUC мають бути дзеркальними

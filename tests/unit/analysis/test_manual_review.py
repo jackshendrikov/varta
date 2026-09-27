@@ -67,7 +67,7 @@ def _row(tender_id: str, score_final: float | None, **overrides: Any) -> dict[st
         "procurement_method_type": "reporting",
         "category": "A",
         "cpv5": "45000",
-        "region": None,
+        "region": "Київська область",
         "buyer_id": f"B{tender_id}",
         "buyer_name": "Тестовий замовник",
         "supplier_name": "Тестовий постачальник",
@@ -641,7 +641,7 @@ def test_export_context_reenrichment_when_mart_adds_nothing_then_empty_result_wr
 
 def test_export_context_reenrichment_when_several_fields_blank_then_listed_one_per_field(tmp_path: Path) -> None:
     # Arrange: region у вітрині теж порожній, тому з трьох порожніх полів повертаються лише два
-    mart_path = _write_mart(tmp_path, _row("T1", 0.9, cause_title="Відсутність конкуренції"))
+    mart_path = _write_mart(tmp_path, _row("T1", 0.9, cause_title="Відсутність конкуренції", region=None))
     key_path = _write_key(tmp_path, [_key_row(1, "top", 1, 0.9, "B1")])
     review_path = _write_blind_review(
         tmp_path, [_blind_row(1, "insufficient_info", blank=("cause_title", "tender_value", "region"))]

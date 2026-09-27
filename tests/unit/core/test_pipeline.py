@@ -25,6 +25,7 @@ RECORD_KEYS = {
     "status",
     "git_sha",
     "git_dirty",
+    "source_sha256",
     "params",
     "error",
 }
@@ -236,7 +237,11 @@ def test_pipeline_step_when_called_twice_then_records_are_appended_with_distinct
 
 def test_pipeline_step_when_git_available_then_git_sha_matches_repo_head(runs_path: Path) -> None:
     head = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=_REPO_ROOT, capture_output=True, text=True, check=True
+        ["git", "-c", "safe.directory=*", "rev-parse", "HEAD"],
+        cwd=_REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
 
     @pipeline_step("bronze")

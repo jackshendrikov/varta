@@ -1755,8 +1755,8 @@ def _encode_category(feature: str, vocabulary: CategoryVocabulary) -> pl.Expr:
     return expr.alias(feature)
 
 
-def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> pl.DataFrame:
-    """Ознаки контексту V2 (tender_id + 11 колонок): сума, відношення до порога, категорійні коди, маркер збагачення.
+def amount_context_exprs() -> tuple[pl.Expr, pl.Expr]:
+    """log_amount і amount_to_threshold_ratio над колонками silver: один вираз для ind_tender і для підставленої суми.
 
     Суми - лише гривня (курсу на дату процедури в даних немає). Відношення до порога NULL для сум кількох
     лотів (той самий виняток, що й у порогових ознак), для невизначеного вікна типу замовника й незастосовного
@@ -1775,6 +1775,20 @@ def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabul
         & ~(pl.col("disclosure") == _DEFERRED).fill_null(value=False)
         & (threshold > 0).fill_null(value=False)
     )
+    return (
+        pl.when(uah_value)
+        .then((value.cast(pl.Float64) / _KOPIYKY_PER_UAH).log1p())
+        .otherwise(pl.lit(None, dtype=pl.Float64))
+        .alias("log_amount"),
+        pl.when(ratio_ok)
+        .then(value.cast(pl.Float64) / threshold.cast(pl.Float64))
+        .otherwise(pl.lit(None, dtype=pl.Float64))
+        .alias("amount_to_threshold_ratio"),
+    )
+
+
+def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> pl.DataFrame:
+    """Ознаки контексту V2 (tender_id + 11 колонок): сума, відношення до порога, категорійні коди, маркер збагачення."""
     columns = (
         "id",
         "regime_date",
@@ -1799,14 +1813,7 @@ def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabul
         .select(columns)
         .select(
             pl.col("id").alias("tender_id"),
-            pl.when(uah_value)
-            .then((value.cast(pl.Float64) / _KOPIYKY_PER_UAH).log1p())
-            .otherwise(pl.lit(None, dtype=pl.Float64))
-            .alias("log_amount"),
-            pl.when(ratio_ok)
-            .then(value.cast(pl.Float64) / threshold.cast(pl.Float64))
-            .otherwise(pl.lit(None, dtype=pl.Float64))
-            .alias("amount_to_threshold_ratio"),
+            *amount_context_exprs(),
             *(_encode_category(feature, vocabularies[feature]) for feature in _CATEGORY_SOURCES),
             (~pl.col("enriched").fill_null(value=False)).cast(pl.Int8).alias("context_not_enriched"),
         )

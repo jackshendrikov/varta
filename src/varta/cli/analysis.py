@@ -1,5 +1,6 @@
 import json
 import time
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
@@ -23,11 +24,17 @@ from varta.services.analysis.auc_ceiling import (
     render_auc_learning_curve_markdown,
     render_model_errors_markdown,
 )
+from varta.services.analysis.audit_history_features import AUDIT_HISTORY_FEATURES, read_audit_history_conclusions
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
+from varta.services.analysis.evidence_manifest import EvidenceRoots
+from varta.services.analysis.evidence_manifest import evaluate as evaluate_evidence
+from varta.services.analysis.evidence_manifest import load_config as load_evidence_config
+from varta.services.analysis.evidence_manifest import render_markdown as render_evidence_markdown
 from varta.services.analysis.external_validity import ExternalValidityReport, compute_external_validity
-from varta.services.analysis.frozen_scorer import load_frozen_scorer_spec
-from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, InjectionArtifact, compute_injection
+from varta.services.analysis.frozen_scorer import FrozenScorerSpec, load_frozen_scorer_spec
+from varta.services.analysis.injection import CARRIER_ROWS, CASES_PER_LEVEL, SEEDS, InjectionArtifact, compute_injection
+from varta.services.analysis.injection_scorer import ScorerSensitivity, compute_scorer_sensitivity
 from varta.services.analysis.manual_review import (
     PRECISION_KS,
     ContextReenrichment,
@@ -66,7 +73,8 @@ from varta.services.analysis.profiling import (
     render_quality_markdown,
 )
 from varta.services.analysis.regime_break import RegimeBreakArtifact, compute_regime_break
-from varta.services.analysis.scoring import load_scorer_artifact
+from varta.services.analysis.robustness import RobustnessReport, compute_robustness
+from varta.services.analysis.scoring import _file_sha256, load_scorer_artifact
 from varta.services.analysis.splitting import SplittingArtifact, compute_splitting
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
 from varta.services.etl.external import (
@@ -84,7 +92,10 @@ _CONFIG_DIR: Final = _REPO_ROOT / "config"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
 # Реєстр кандидатів і довідник прийнятого скорера: звідки береться вікно навчання продуктового бала
 _CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
+_AUC_CEILING_REGISTRY_PATH: Final = _CONFIG_DIR / "auc_ceiling_v1.json"
+_AUDIT_VIOLATION_MAPPING_PATH: Final = _CONFIG_DIR / "audit_violation_types_v1.csv"
 _FROZEN_SCORER_SPEC_PATH: Final = _CONFIG_DIR / "frozen_scorer_v1.json"
+_EVIDENCE_CONFIG_PATH: Final = _CONFIG_DIR / "thesis_evidence_v1.json"
 
 _DIRECT_PLAN: Final = "benchmark"
 _MAX_FAILED_SHARE: Final = 0.03
@@ -292,11 +303,12 @@ def _write_metrics(
     body: dict[str, Any],
 ) -> None:
     """Записує метрики, параметри запуску та стан Git."""
-    sha, dirty = git_state()
+    sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": step,
         "git_sha": sha,
         "git_dirty": dirty,
+        "source_sha256": source_sha256,
         "generated_at": datetime.now(UTC).isoformat(),
         "params": params,
         "input_rows": input_rows,
@@ -457,11 +469,12 @@ def _write_population_metrics(
     path: Path, report: PopulationReport, params: dict[str, Any], input_rows: int, duration_s: float
 ) -> None:
     """Записує популяційні оцінки, параметри запуску та стан Git."""
-    sha, dirty = git_state()
+    sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": "population",
         "git_sha": sha,
         "git_dirty": dirty,
+        "source_sha256": source_sha256,
         "generated_at": datetime.now(UTC).isoformat(),
         "params": params,
         "input_rows": input_rows,
@@ -890,10 +903,14 @@ def _external_validity(
     )
 
 
+def _accepted_scorer_spec() -> FrozenScorerSpec:
+    """Читає прийнятий скорер з реєстру фінального bounded-експерименту SCR-1h."""
+    return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_AUC_CEILING_REGISTRY_PATH))
+
+
 def _accepted_scorer_train_end() -> date:
     """Кінець вікна навчання прийнятого скорера з його ж артефакту (training_window.end маніфесту)."""
-    registry = load_candidate_registry(_CANDIDATES_PATH)
-    spec = load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, registry)
+    spec = _accepted_scorer_spec()
     return load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json").train_end
 
 
@@ -912,7 +929,7 @@ def external_validity(
     monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
 
-    inputs = (scores_path, monitoring_index_path, population_path, _CANDIDATES_PATH, _FROZEN_SCORER_SPEC_PATH)
+    inputs = (scores_path, monitoring_index_path, population_path, _AUC_CEILING_REGISTRY_PATH, _FROZEN_SCORER_SPEC_PATH)
     missing = [path for path in inputs if not path.exists()]
 
     if missing:
@@ -944,6 +961,19 @@ def external_validity(
             f"{report.n_external_labels} бінарних міток"
         ),
     }
+    spec = _accepted_scorer_spec()
+    payload = report.as_metrics()
+    models = payload.get("models", {})
+    if "additive_context" in models:
+        models[spec.candidate] = models.pop("additive_context")
+    payload["model_id"] = spec.candidate
+    payload["label_policy"] = "primary_label" if monitoring_index_path == conclusion_labels_path else "status_compat"
+    payload["input_sha256"] = {
+        "scores": _file_sha256(scores_path),
+        "population": _file_sha256(population_path),
+        "labels": _file_sha256(monitoring_index_path),
+        "scorer_artifact": _file_sha256(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"),
+    }
     _write_metrics(
         metrics_path,
         "external_validity",
@@ -951,7 +981,7 @@ def external_validity(
         report.n_input_rows,
         report.n_labeled,
         time.perf_counter() - started,
-        report.as_metrics(),
+        payload,
     )
 
     typer.echo(
@@ -973,8 +1003,8 @@ def _lift_summary(report: ExternalValidityReport) -> str:
     return f"{report.top_bin_lift:.2f} [{interval['low']:.2f}; {interval['high']:.2f}]"
 
 
-_DEFAULT_MANUAL_REVIEW_TOP_N: Final = 100
-_DEFAULT_MANUAL_REVIEW_CONTROL_N: Final = 20
+_DEFAULT_MANUAL_REVIEW_TOP_N: Final = 60
+_DEFAULT_MANUAL_REVIEW_CONTROL_N: Final = 60
 
 
 @pipeline_step("manual_review_export")
@@ -999,6 +1029,7 @@ def manual_review_export(
     mart_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
     output_path = settings.paths.data_dir / "external" / "manual_review.csv"
     key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
+    metrics_path = settings.paths.reports_dir / "metrics" / "manual_review_export.json"
 
     # Регенерація без --force зробила б наявні review_id в CSV рецензента несумісними з новим
     # ключем (інший випадковий контроль, інші ранги) - файл із уже введеними вердиктами не чіпаємо
@@ -1013,6 +1044,7 @@ def manual_review_export(
         typer.echo(f"Не знайдено {mart_path}", err=True)
         raise typer.Exit(1)
 
+    started = time.perf_counter()
     try:
         export = _manual_review_export(mart_path, top_n, control_n, settings.pipeline.pipeline_seed)
     except VartaError as exc:
@@ -1023,9 +1055,30 @@ def manual_review_export(
     key_path.parent.mkdir(parents=True, exist_ok=True)
     export.blind_frame.write_csv(output_path)
     export.key_frame.write_csv(key_path)
+    _write_metrics(
+        metrics_path,
+        "manual_review_export",
+        {
+            "mart": str(mart_path),
+            "top_n": top_n,
+            "control_n": control_n,
+            "seed": settings.pipeline.pipeline_seed,
+            "population": "information_complete",
+        },
+        export.total_scored_rows,
+        export.blind_frame.height,
+        time.perf_counter() - started,
+        {
+            "eligible_rows": export.eligible_rows,
+            "review_sha256": _file_sha256(output_path),
+            "key_sha256": _file_sha256(key_path),
+        },
+    )
     typer.echo(
-        f"Manual review: {top_n} топ + {control_n} контроль (із {export.total_scored_rows} прошкорованих) "
-        f"перемішано наосліп у {output_path}; ключ у {key_path}; протокол - reports/tables/manual_review_protocol.md"
+        f"Manual review: {top_n} топ + {control_n} контроль із {export.eligible_rows} information-complete "
+        f"рядків ({export.total_scored_rows} прошкорованих загалом) "
+        f"перемішано наосліп у {output_path}; ключ у {key_path}; метрики у {metrics_path}; "
+        "протокол - reports/tables/manual_review_protocol.md"
     )
 
 
@@ -1057,6 +1110,15 @@ def manual_review_score(ctx: typer.Context) -> None:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
+    payload = report.as_metrics()
+    payload["input_sha256"] = {"review": _file_sha256(review_path), "key": _file_sha256(key_path)}
+    payload["evidence_scope"] = "fixed_historical_sample_post_hoc_corrected"
+    payload["final_scorer_validation"] = False
+    payload["interpretation"] = (
+        "Межі сценарні; статистична перевага топу не підтверджена. Вердикти виправлено після отримання "
+        "попередніх метрик. Ліміт insufficient_info не є доказом надійності. "
+        "Оцінка стосується цієї історичної вибірки, а не перевірки top-k нового скорера."
+    )
     _write_metrics(
         metrics_path,
         "manual_review",
@@ -1064,7 +1126,7 @@ def manual_review_score(ctx: typer.Context) -> None:
         report.n_top_reviewed + report.n_control_reviewed,
         report.n_top_reviewed + report.n_control_reviewed,
         time.perf_counter() - started,
-        report.as_metrics(),
+        payload,
     )
     typer.echo(
         f"Manual review: топ {report.precision_lower:.2f}-{report.precision_upper:.2f}, "
@@ -1129,6 +1191,26 @@ def manual_review_reenrich(
     )
 
 
+@dataclass(slots=True, frozen=True)
+class _ScorerInputs:
+    """Файли прийнятого скорера: артефакт, словник категорій його версії набору і сама версія."""
+
+    artifact: Path
+    vocabulary: Path
+    feature_set_version: FeatureSetVersion
+
+
+def _accepted_scorer_inputs(settings: "Settings") -> _ScorerInputs:
+    """Артефакт і словник категорій прийнятого скорера за довідником заморозки - ті самі імена, що й у кроці score."""
+    spec = _accepted_scorer_spec()
+    version = spec.feature_set_version
+    return _ScorerInputs(
+        artifact=_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json",
+        vocabulary=_MODELS_DIR / f"category_vocabulary_{settings.pipeline.scaler_version}_{version.value}.json",
+        feature_set_version=version,
+    )
+
+
 @pipeline_step("injection")
 def _injection(
     frame_path: Path,
@@ -1137,11 +1219,35 @@ def _injection(
     placeholders_path: Path,
     carrier_rows: int,
     cases_per_level: int,
-) -> InjectionArtifact:
-    """Крок конвеєра: синтетична ін'єкція трьох патернів у копію silver і вимір повноти виявлення."""
+    indicators_path: Path,
+    scorer_artifact_path: Path,
+    category_vocabulary_path: Path,
+    audit_details_path: Path,
+    audit_violation_mapping_path: Path,
+) -> tuple[InjectionArtifact, ScorerSensitivity]:
+    """Крок конвеєра: ін'єкція трьох патернів у копію silver, повнота індикаторів і чутливість замороженого скорера."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     placeholders = load_edrpou_placeholders(placeholders_path)
-    return compute_injection(
+    # Чутливість скорера рахується першою: підмінений артефакт чи словник зупиняє крок до довгого прогону детекторів
+    scorer_artifact = load_scorer_artifact(scorer_artifact_path)
+    audit_conclusions = (
+        read_audit_history_conclusions(audit_details_path, frame_path, audit_violation_mapping_path)
+        if set(scorer_artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
+        else None
+    )
+    sensitivity = compute_scorer_sensitivity(
+        frame_path,
+        indicators_path,
+        resolver,
+        scorer_artifact,
+        artifact_sha256=_file_sha256(scorer_artifact_path),
+        category_vocabulary_path=category_vocabulary_path,
+        carrier_rows=carrier_rows,
+        cases_per_level=cases_per_level,
+        seeds=SEEDS,
+        audit_conclusions=audit_conclusions,
+    )
+    artifact = compute_injection(
         frame_path,
         items_path,
         resolver,
@@ -1149,7 +1255,9 @@ def _injection(
         placeholders,
         carrier_rows=carrier_rows,
         cases_per_level=cases_per_level,
+        seeds=SEEDS,
     )
+    return artifact, sensitivity
 
 
 @app.command()
@@ -1161,8 +1269,12 @@ def injection(
     ] = None,
     carrier_rows: Annotated[int, typer.Option("--carrier-rows", help="Обсяг носія - копії шару")] = CARRIER_ROWS,
     cases: Annotated[int, typer.Option("--cases", help="Кількість випадків на рівень інтенсивності")] = CASES_PER_LEVEL,
+    indicators: Annotated[
+        Path | None,
+        typer.Option("--indicators", help="Parquet ознак замість data/gold/indicators_<версія набору скорера>.parquet"),
+    ] = None,
 ) -> None:
-    """Синтетична ін'єкція патернів: повнота виявлення як функція інтенсивності, по 5 повторів на рівень."""
+    """Синтетична ін'єкція патернів: повнота індикаторів і зсув рангу замороженого скорера, по 5 повторів на рівень."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
@@ -1170,15 +1282,46 @@ def injection(
     thresholds_path = external / "thresholds.csv"
     placeholders_path = external / "edrpou_placeholders.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "injection.json"
+    audit_details_path = settings.paths.bronze_dir / "audit" / "monitoring_details_audit_history_v1.parquet"
 
-    missing = [path for path in (frame_path, items_path, thresholds_path, placeholders_path) if not path.exists()]
+    try:
+        scorer = _accepted_scorer_inputs(settings)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    indicators_path = indicators or versioned_artifact_path(
+        settings.paths.data_dir / "gold" / "indicators.parquet", scorer.feature_set_version
+    )
+
+    inputs = (
+        frame_path,
+        items_path,
+        thresholds_path,
+        placeholders_path,
+        indicators_path,
+        scorer.artifact,
+        scorer.vocabulary,
+    )
+    missing = [path for path in inputs if not path.exists()]
     if missing:
         typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
         raise typer.Exit(1)
 
     started = time.perf_counter()
     try:
-        artifact = _injection(frame_path, items_path, thresholds_path, placeholders_path, carrier_rows, cases)
+        artifact, sensitivity = _injection(
+            frame_path,
+            items_path,
+            thresholds_path,
+            placeholders_path,
+            carrier_rows,
+            cases,
+            indicators_path,
+            scorer.artifact,
+            scorer.vocabulary,
+            audit_details_path,
+            _AUDIT_VIOLATION_MAPPING_PATH,
+        )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
@@ -1189,6 +1332,9 @@ def injection(
         "items": str(items_path),
         "thresholds": str(thresholds_path),
         "placeholders": str(placeholders_path),
+        "indicators": str(indicators_path),
+        "scorer_artifact": str(scorer.artifact),
+        "category_vocabulary": str(scorer.vocabulary),
         "carrier_rows": carrier_rows,
         "cases_per_level": cases,
         "seeds": list(artifact.seeds),
@@ -1200,12 +1346,15 @@ def injection(
         artifact.carrier_rows,
         artifact.total_cases,
         time.perf_counter() - started,
-        artifact.as_metrics(),
+        {**artifact.as_metrics(), "scorer_sensitivity": sensitivity.as_dict()},
     )
 
+    identity = sensitivity.identity
     typer.echo(
         f"Injection: {artifact.total_cases} випадків у носії на {artifact.carrier_rows} рядків "
-        f"({artifact.window[0]}..{artifact.window[1]}); {_injection_summary(artifact)}. Метрики у {metrics_path}"
+        f"({artifact.window[0]}..{artifact.window[1]}); {_injection_summary(artifact)}. Скорер "
+        f"{sensitivity.model_id}: {sensitivity.hosts} носіїв сегмента A, еталон рангу {sensitivity.reference_rows} "
+        f"рядків, контроль тотожності - {identity.mismatched} розбіжностей з {identity.hosts}. Метрики у {metrics_path}"
     )
 
 
@@ -1217,6 +1366,87 @@ def _injection_summary(artifact: InjectionArtifact) -> str:
         f"({curve.points[0].intensity:g} -> {curve.points[-1].intensity:g} {curve.intensity_unit})"
         for curve in artifact.curves
         if curve.points
+    )
+
+
+# Фінальний прогін протоколу оцінювання: P@k з інтервалом стійкість бере звідси, а не рахує вдруге
+_FINAL_PROTOCOL_NAME: Final = "model_evaluation_protocol_v3_final.json"
+
+
+@pipeline_step("robustness")
+def _robustness(
+    scores_path: Path, indicators_path: Path, protocol_path: Path, scorer_artifact_path: Path, test_year: int
+) -> RobustnessReport:
+    """Крок конвеєра: P@k з фінального протоколу, tau-b між чотирма балами й асоціації з ознаками поза скорером."""
+    return compute_robustness(
+        scores_path,
+        indicators_path,
+        protocol_path,
+        load_scorer_artifact(scorer_artifact_path),
+        artifact_sha256=_file_sha256(scorer_artifact_path),
+        test_year=test_year,
+    )
+
+
+@app.command()
+def robustness(
+    ctx: typer.Context,
+    scores: Annotated[
+        Path | None, typer.Option("--scores", help="Parquet балів замість data/gold/scores.parquet")
+    ] = None,
+    indicators: Annotated[
+        Path | None,
+        typer.Option("--indicators", help="Parquet ознак замість data/gold/indicators_<версія набору скорера>.parquet"),
+    ] = None,
+    protocol: Annotated[
+        Path | None,
+        typer.Option("--protocol", help=f"JSON фінального протоколу замість reports/tables/{_FINAL_PROTOCOL_NAME}"),
+    ] = None,
+) -> None:
+    """Стійкість балу вітрини: P@k з протоколу, узгодженість рангів і кореляції з ознаками поза скорером."""
+    settings: Settings = ctx.obj
+    metrics_path = settings.paths.reports_dir / "metrics" / "robustness.json"
+    test_year = settings.pipeline.pipeline_test_year
+    started = time.perf_counter()
+    try:
+        scorer = _accepted_scorer_inputs(settings)
+        scores_path = scores or settings.paths.data_dir / "gold" / "scores.parquet"
+        indicators_path = indicators or versioned_artifact_path(
+            settings.paths.data_dir / "gold" / "indicators.parquet", scorer.feature_set_version
+        )
+        protocol_path = protocol or settings.paths.reports_dir / "tables" / _FINAL_PROTOCOL_NAME
+        report = _robustness(scores_path, indicators_path, protocol_path, scorer.artifact, test_year)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    params = {
+        "scores": str(scores_path),
+        "indicators": str(indicators_path),
+        "protocol": str(protocol_path),
+        "scorer_artifact": str(scorer.artifact),
+        "test_year": test_year,
+    }
+    _write_metrics(
+        metrics_path,
+        "robustness",
+        params,
+        report.n_scored,
+        report.n_joined,
+        time.perf_counter() - started,
+        report.as_metrics(),
+    )
+
+    taus = [item.tau_b for item in report.agreement if item.tau_b is not None]
+    precision = "; ".join(
+        f"P@{point.k} {point.precision:.3f} [{point.ci_low:.3f}; {point.ci_high:.3f}]"
+        for point in report.precision.points
+    )
+    typer.echo(
+        f"Robustness: {report.model_id} у блоці {report.precision.block_id} - {precision or 'жодне k не оцінене'}; "
+        f"tau-b між балами {min(taus, default=float('nan')):.3f}..{max(taus, default=float('nan')):.3f} "
+        f"на {report.n_scored} рядках; кореляцій з ознаками поза скорером {len(report.associations)} "
+        f"на {report.n_joined} рядках. Метрики у {metrics_path}"
     )
 
 
@@ -1328,3 +1558,38 @@ def benchmark(rows: Annotated[int, typer.Option("--rows", help="Кількіст
 def metrics() -> None:
     """Перераховує reports/metrics/*.json."""
     not_implemented("analysis metrics")
+
+
+@app.command("final-manifest")
+def final_manifest(ctx: typer.Context) -> None:
+    """Перевіряє узгодженість, свіжість і походження всіх артефактів карти доказів дисертації (SCR-7)."""
+    settings: Settings = ctx.obj
+    if not _EVIDENCE_CONFIG_PATH.exists():
+        typer.echo(f"Не знайдено конфіг карти доказів: {_EVIDENCE_CONFIG_PATH}", err=True)
+        raise typer.Exit(1)
+
+    try:
+        config = load_evidence_config(_EVIDENCE_CONFIG_PATH)
+        roots = EvidenceRoots(data_dir=settings.paths.data_dir, reports_dir=settings.paths.reports_dir)
+        report = evaluate_evidence(config, roots)
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    metrics_path = settings.paths.reports_dir / "metrics" / "final_run_manifest.json"
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(report.as_dict(), handle, ensure_ascii=False, indent=2)
+
+    table_path = settings.paths.reports_dir / "tables" / "thesis_evidence_manifest.md"
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    table_path.write_text(render_evidence_markdown(report), encoding="utf-8", newline="\n")
+
+    verdict = "accepted" if report.accepted else "НЕ ПРИЙНЯТО"
+    typer.echo(
+        f"Final manifest: {len(report.entries)} записів, вердикт {verdict}"
+        f"{'; порушники: ' + ', '.join(report.offenders) if report.offenders else ''}. "
+        f"Артефакти: {metrics_path}, {table_path}"
+    )
+    if not report.accepted:
+        raise typer.Exit(1)

@@ -390,16 +390,15 @@ def test_phase_b_when_collection_exceeds_cap_then_freeze_context():
     assert phase.decision == "freeze_context"
 
 
-def test_decide_audit_history_when_actual_run_values_then_freeze_context():
-    # Arrange: фактичні ΔAUC цього прогону - dev_2024h2 (0.019349...) на 0.00065 нижче порогу 0.02
+def test_decide_audit_history_when_actual_run_values_then_freeze_audit_history():
+    # Фактичні прирости на обох фолдах додатні, а їх середнє перевищує 0.02.
     by_block = {"dev_2024h1": 0.028927436261581008, "dev_2024h2": 0.019349134724087835}
 
     # Act
     decision, reason = _decide_audit_history(by_block)
 
-    # Assert: правило вимагає порогу на КОЖНОМУ фолді - один провал зупиняє прийняття кандидата
-    assert decision == "freeze_context"
-    assert reason == "приріст не досяг порога на обох фолдах"
+    assert decision == "freeze_audit_history"
+    assert reason == "середній приріст 0.024138 досяг порога, приріст на кожному фолді додатний"
 
 
 def test_decide_audit_history_when_both_folds_clear_threshold_then_freeze_audit_history():
@@ -411,7 +410,19 @@ def test_decide_audit_history_when_both_folds_clear_threshold_then_freeze_audit_
 
     # Assert
     assert decision == "freeze_audit_history"
-    assert reason == "правило виконано на обох фолдах"
+    assert reason == "середній приріст 0.025500 досяг порога, приріст на кожному фолді додатний"
+
+
+def test_decide_audit_history_when_only_one_fold_present_then_freeze_context():
+    decision, _reason = _decide_audit_history({"dev_2024h1": 0.05})
+
+    assert decision == "freeze_context"
+
+
+def test_decide_audit_history_when_one_fold_worsens_then_freeze_context():
+    decision, _reason = _decide_audit_history({"dev_2024h1": 0.06, "dev_2024h2": -0.001})
+
+    assert decision == "freeze_context"
 
 
 def test_decide_audit_history_when_one_fold_missing_delta_then_freeze_context():

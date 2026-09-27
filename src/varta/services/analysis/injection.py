@@ -561,11 +561,14 @@ def _price_curve(pool: PricePool, cases: int, seeds: Sequence[int]) -> PatternCu
     )
 
 
-def _carrier_rows(silver_path: Path, rows: int) -> pl.DataFrame:
-    """Систематична вибірка кожного k-го рядка шару: детермінована й рівномірна за порядком файлу."""
+def _carrier_rows(silver_path: Path, rows: int, columns: Sequence[str] = _CARRIER_COLUMNS) -> pl.DataFrame:
+    """Систематична вибірка кожного k-го рядка шару: детермінована й рівномірна за порядком файлу.
+
+    Склад колонок на позиції рядків не впливає, тож ширший набір дає той самий носій.
+    """
     if rows <= 0:
         raise SchemaError(f"injection: обсяг носія має бути додатним, отримано {rows}")
-    scan = _scan(silver_path, _CARRIER_COLUMNS, _SILVER_SOURCE)
+    scan = _scan(silver_path, columns, _SILVER_SOURCE)
     total = int(scan.select(pl.len()).collect().item())
     return scan.gather_every(max(1, total // rows)).head(rows).collect()
 

@@ -131,7 +131,7 @@ plugins = ["pydantic.mypy"]
 exclude = ["^src/ui/", "^notebooks/", "^alembic/versions/"]
 
 [[tool.mypy.overrides]]
-module = ["duckdb.*", "lightgbm.*", "sklearn.*", "matplotlib.*"]
+module = ["duckdb.*", "lightgbm.*", "sklearn.*", "matplotlib.*", "scipy.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

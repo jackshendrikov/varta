@@ -1,0 +1,36 @@
+{
+  "version": "v1",
+  "frozen_at": "2026-09-24",
+  "sha256": {
+    "silver_tenders": "2fba41245a10b649045800c4f4fffc7f752222819779b3cd1e1e628d7be80719",
+    "silver_metrics": "fea22e0650b1f394437902361d0ff2ae6604832c38fd5114c3f089f47f321fa3",
+    "indicators_v2": "591d6ddcba564ea6c6f27b52ddf14454cab553b55168852f940172d2881f1a51",
+    "indicators_v2_metrics": "0dc8fccab3218ebd4e45747c1072429f54f220c2531deea37224ee1a3618eb3d",
+    "indicators_v3": "87713f4e479a35de0042864b78e67c43147096b9050aac63998e54e8541ff837",
+    "indicators_v3_metrics": "da166422431dc95ad668f46dc0119d4cbb7bbcf0d678d7a05578b5519bdb355c",
+    "audit_labels_v1": "8ec48d5c2063f269a97540b3ce34f92f11983b2e2f176ba783d5b0f22486af46",
+    "label_sensitivity": "ae90b0d35b8893fda347b7a86dbdb9bcb21e8dee4b1ed141bf35978e50378e55",
+    "feature_coverage": "6bcce243dfdc5413df2d3e64c66e4f8871b9969bd02207ac018f1bdd7e3b31de",
+    "scorer_artifact": "e6e20c5d578b74c5ffd5cbb21a66185708b30ce244a39b10728db92018867bdd",
+    "accepted_scorer_manifest": "416214952e50bb30f3bee7639cefd43479566d0779068c11f88eb2ca654eaf88",
+    "category_vocabulary_v2": "578fc7565202b706d691bb25b65611bb1b26fd65565f190126042f4ac641ebd7",
+    "category_vocabulary_v3": "578fc7565202b706d691bb25b65611bb1b26fd65565f190126042f4ac641ebd7",
+    "model_development_v3": "ff326c4cfcf35b84f9eadd7cf160cab2696bba30cdacb2ecbc1f67608637b82d",
+    "model_ablation_v3": "7b65fd07fbc44553619c89772193f45bb4a15e80afffefbda8eaf4ec491cad56",
+    "model_development_trials_v3": "cf79be54788b3aaccf905b2ddf49c9c82978838fb128df1b14517a5951e014f7",
+    "model_development_predictions_v3": "7bc421c5d1838b4d8d3984474e226890736b4e42b05247331cc8b21f12475115",
+    "split_cohort_manifest_v3": "43cc6bced227b18d52c9c43bbc6f2423a09c67c18114a07eec16b09d9cb0654b",
+    "auc_ceiling_diagnostic_v1": "207604859ed9bd20e014d9bc7108a776906ef7148edb66e5f7f53ec1b03d8bcf",
+    "auc_learning_curve_v1": "4f28ba7c2c939ff864753432fa65029b08bf8d159262f01f4ae833ad9ec51526",
+    "model_errors_v1": "29eb3adbd267052ffac6c615c83df06ee07c5ac1522e2b2e24ca78c7d68f1940"
+  },
+  "notes": {
+    "auc_ceiling_diagnostic_v1": "Хеш виправлено на фактичний заморожений артефакт: його registry_fingerprint та всі decision-input хеші збігаються з accepted_scorer_manifest; попереднє значення було застарілим.",
+    "restored_from_final_manifest": [
+      "accepted_scorer_manifest",
+      "auc_ceiling_diagnostic_v1",
+      "auc_learning_curve_v1",
+      "model_errors_v1"
+    ]
+  }
+}

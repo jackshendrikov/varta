@@ -21,6 +21,11 @@ from varta.domain.scoring.artifact import (
 )
 from varta.domain.scoring.gbm import ClassWeight
 from varta.domain.scoring.logistic import LearnedAdditiveIndexScorer
+from varta.services.analysis.audit_history_features import (
+    AUDIT_HISTORY_FEATURES,
+    build_audit_history_features,
+    read_audit_history_conclusions,
+)
 from varta.services.analysis.model_development import (
     CandidateFamily,
     CandidateRegistry,
@@ -198,9 +203,7 @@ def fit_frozen_scorer(
         raise ScoringError("frozen scorer: не названо словник категорій, яким закодовано номінальні ознаки")
     candidate = _candidate_spec(spec, registry)
     fold = _training_fold(spec)
-    names = candidate_feature_names(
-        candidate, feature_space(LabelProvenance.EXTERNAL, version=spec.feature_set_version, registry=FEATURES)
-    )
+    names = _frozen_feature_names(candidate, spec.feature_set_version)
     absent = [name for name in ("tender_id", "regime_date", *names) if name not in population.columns]
     if absent:
         raise SchemaError(f"frozen scorer: у сукупності бракує колонок {', '.join(absent)}")
@@ -281,6 +284,8 @@ def build_frozen_scorer_report(
     category_vocabulary_path: Path,
     *,
     fitted_at: datetime,
+    audit_details_path: Path | None = None,
+    violation_mapping_path: Path | None = None,
     git_sha: str = "",
     label_column: str = "primary_label",
 ) -> FrozenScorerReport:
@@ -307,13 +312,24 @@ def build_frozen_scorer_report(
     registry = load_candidate_registry(registry_path)
     spec = load_frozen_scorer_spec(spec_path, registry)
     candidate = _candidate_spec(spec, registry)
-    names = candidate_feature_names(
-        candidate, feature_space(LabelProvenance.EXTERNAL, version=spec.feature_set_version, registry=FEATURES)
-    )
+    names = _frozen_feature_names(candidate, spec.feature_set_version)
     labels = _read_protocol_labels(labels_path, label_column)
+    audit_names = set(AUDIT_HISTORY_FEATURES)
+    source_names = tuple(name for name in names if name not in audit_names)
     population = _read_labeled_population(
-        indicators_path, silver_path, feature_names=names, tender_ids=labels.get_column("tender_id").to_list()
+        indicators_path, silver_path, feature_names=source_names, tender_ids=labels.get_column("tender_id").to_list()
     )
+    if any(name in audit_names for name in names):
+        if audit_details_path is None or violation_mapping_path is None:
+            raise IngestError("Frozen scorer: для audit-history кандидата не задано details і mapping")
+        audit_inputs = {"audit_history_details": audit_details_path, "audit_violation_mapping": violation_mapping_path}
+        absent_audit = [f"{name}={path}" for name, path in audit_inputs.items() if not path.exists()]
+        if absent_audit:
+            raise IngestError(f"Frozen scorer: не знайдено audit-history входів: {', '.join(absent_audit)}")
+        inputs.update(audit_inputs)
+        conclusions = read_audit_history_conclusions(audit_details_path, silver_path, violation_mapping_path)
+        features = build_audit_history_features(population.select("tender_id", "buyer_id", "regime_date"), conclusions)
+        population = population.join(features, on="tender_id", how="left")
     digests = {name: _file_sha256(path) for name, path in inputs.items()}
     return fit_frozen_scorer(
         population,
@@ -326,6 +342,14 @@ def build_frozen_scorer_report(
         label_column=label_column,
         input_sha256=digests,
     )
+
+
+def _frozen_feature_names(candidate: CandidateSpec, version: FeatureSetVersion) -> tuple[str, ...]:
+    """Ознаки кандидата заморозки, включно з runtime-блоком історії аудитів."""
+    available = feature_space(LabelProvenance.EXTERNAL, version=version, registry=FEATURES)
+    if candidate.scope is FeatureScope.CONTEXT_AUDIT_HISTORY:
+        available = (*available, *AUDIT_HISTORY_FEATURES)
+    return candidate_feature_names(candidate, available)
 
 
 def _candidate_spec(spec: FrozenScorerSpec, registry: CandidateRegistry) -> CandidateSpec:
