@@ -3,6 +3,7 @@ from collections.abc import Iterator
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import polars as pl
@@ -22,7 +23,7 @@ from tests.unit.analysis.tables import (
     profile_row,
     profile_table,
 )
-from varta.cli.analysis import _decree1178_start
+from varta.cli.analysis import _accepted_scorer_inputs, _decree1178_start
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.exceptions import SchemaError
@@ -804,8 +805,33 @@ def _write_injection_inputs(root: Path) -> None:
     (external / "edrpou_placeholders.csv").write_text(_REAL_PLACEHOLDERS.read_text(encoding="utf-8"), encoding="utf-8")
 
 
-def test_injection_when_inputs_present_then_writes_recall_curve_for_each_pattern(cli_home: Path) -> None:
+def _seed_injection_scorer_paths(cli_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Готує шляхи CLI без залежності від великих локальних артефактів моделі."""
+    models_dir = cli_home / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr("varta.cli.analysis._MODELS_DIR", models_dir)
+    scorer = _accepted_scorer_inputs(get_settings())
+    scorer.artifact.touch()
+    scorer.vocabulary.touch()
+    indicators = cli_home / "data" / "gold" / f"indicators_{scorer.feature_set_version.value}.parquet"
+    indicators.parent.mkdir(parents=True, exist_ok=True)
+    indicators.touch()
+
+
+def test_injection_when_inputs_present_then_writes_recall_curve_for_each_pattern(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _write_injection_inputs(cli_home)
+    _seed_injection_scorer_paths(cli_home, monkeypatch)
+    monkeypatch.setattr("varta.cli.analysis.load_scorer_artifact", lambda _path: SimpleNamespace(feature_names=()))
+    sensitivity = SimpleNamespace(
+        as_dict=lambda: {},
+        identity=SimpleNamespace(mismatched=0, hosts=0),
+        model_id="synthetic",
+        hosts=0,
+        reference_rows=24,
+    )
+    monkeypatch.setattr("varta.cli.analysis.compute_scorer_sensitivity", lambda *args, **kwargs: sensitivity)
 
     result = CliRunner().invoke(app, ["analysis", "injection", "--carrier-rows", "24", "--cases", "2"])
 
@@ -817,11 +843,15 @@ def test_injection_when_inputs_present_then_writes_recall_curve_for_each_pattern
     assert metrics["carrier"]["rows"] == 24
 
 
-def test_injection_when_items_are_absent_then_exits_without_writing(cli_home: Path) -> None:
+def test_injection_when_items_are_absent_then_exits_without_writing(
+    cli_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     _write_injection_inputs(cli_home)
+    _seed_injection_scorer_paths(cli_home, monkeypatch)
     (cli_home / "data" / "bronze" / "api" / "verification" / "items.parquet").unlink()
 
     result = CliRunner().invoke(app, ["analysis", "injection", "--carrier-rows", "24", "--cases", "2"])
 
     assert result.exit_code == 1
+    assert "items.parquet" in result.output
     assert not (cli_home / "reports" / "metrics" / "injection.json").exists()

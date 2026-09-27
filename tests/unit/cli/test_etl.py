@@ -25,6 +25,8 @@ from varta.domain.features import (
     FeatureSetVersion,
     LabelProvenance,
     feature_space,
+    fit_robust_scaler,
+    robust_scaler_to_dict,
 )
 from varta.domain.scoring.artifact import ScorerArtifact
 from varta.services.analysis.frozen_scorer import FrozenScorerReport
@@ -76,6 +78,10 @@ def cli_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
         monkeypatch.setenv(key, value)
 
     monkeypatch.setattr("varta.cli.main.configure_logging", lambda: None)
+    monkeypatch.setattr(
+        "varta.cli.etl._FROZEN_SCORER_SPEC_PATH",
+        Path(__file__).resolve().parents[2] / "fixtures/scoring/frozen_scorer_v1.json",
+    )
     structlog.configure(logger_factory=structlog.ReturnLoggerFactory(), cache_logger_on_first_use=False)
     get_settings.cache_clear()
     _git_state.cache_clear()
@@ -397,7 +403,8 @@ def test_contracts_when_layer_gold_then_validates_three_files(cli_home: Path):
 
     assert result.exit_code == 0, result.output
     metrics = json.loads((cli_home / "reports" / "metrics" / "contracts_gold.json").read_text(encoding="utf-8"))
-    assert set(metrics) == set(_GOLD_FILES) | {"gold_dir"}
+    assert set(metrics) == set(_GOLD_FILES) | {"gold_dir", "generated_at", "git_sha", "git_dirty", "source_sha256"}
+    assert metrics["source_sha256"]
     assert all(payload["passed"] for name, payload in metrics.items() if name in _GOLD_FILES)
 
 
@@ -697,7 +704,7 @@ def _fake_scoring_report() -> ScoringReport:
         noncompetitive_test_population=2,
         feature_null_share={},
         feature_null_share_train={},
-        models={"gbm": metrics},
+        models={"additive_context": metrics, "gbm": metrics},
     )
 
 
@@ -765,20 +772,20 @@ def test_score_when_category_vocabulary_missing_then_exit_code_is_one(
 def test_score_when_inputs_present_then_writes_metrics_with_frozen_scorer_and_comparisons(
     cli_home: Path, monkeypatch: pytest.MonkeyPatch
 ):
-    # models/ у .gitignore (файл версії незмінний, не годиться під git) - цей тест бере реальні
-    # models/scaler_<SCALER_VERSION>.json і словник категорій репозиторію, тож на свіжому клоні без
-    # жодного прогону just indicators скіп чесніший за незрозумілий ScoringError із CLI-виводу.
-    repo_models = Path(__file__).resolve().parents[3] / "models"
-    scaler_path = repo_models / f"scaler_{get_settings().pipeline.scaler_version}.json"
-    vocabulary_path = repo_models / _vocabulary_name()
-    for path in (scaler_path, vocabulary_path):
-        if not path.exists():
-            pytest.skip(f"{path} відсутній - прогони `just indicators` перед цим тестом")
     models_dir = cli_home / "models"
     models_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy(scaler_path, models_dir / scaler_path.name)
-    shutil.copy(vocabulary_path, models_dir / vocabulary_path.name)
-    with (models_dir / vocabulary_path.name).open("rb") as handle:
+    # Ізольований скейлер та словник: тест працює на свіжому клоні без локального models/.
+    scaler = fit_robust_scaler(
+        [_score_indicator_row("train1"), _score_indicator_row("train2")],
+        tuple(name for name in _SCORE_FEATURE_NAMES if FEATURES[name].dtype is not FeatureDtype.BINARY),
+        version=get_settings().pipeline.scaler_version,
+    )
+    (models_dir / f"scaler_{scaler.version}.json").write_text(
+        json.dumps(robust_scaler_to_dict(scaler)), encoding="utf-8"
+    )
+    vocabulary_path = models_dir / _vocabulary_name()
+    vocabulary_path.write_text("{}", encoding="utf-8")
+    with vocabulary_path.open("rb") as handle:
         digest = hashlib.file_digest(handle, "sha256").hexdigest()
     _write_scorer_artifact(models_dir, category_vocabulary_sha256=digest)
     monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
@@ -920,6 +927,8 @@ def test_freeze_scorer_when_report_built_then_writes_artifact_and_manifest(
         *,
         git_sha: str,
         fitted_at: datetime,
+        audit_details_path: Path | None = None,
+        violation_mapping_path: Path | None = None,
     ) -> FrozenScorerReport:
         captured.update(
             indicators_path=indicators_path,
@@ -1075,6 +1084,12 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
         random_state: int,
         additive_c: float,
         additive_balanced: bool,
+        feature_set_version: FeatureSetVersion | None = None,
+        confirm_reused_test: bool,
+        scorer_artifact: Any,
+        category_vocabulary_sha256: str | None,
+        audit_details_path: Path,
+        audit_violation_mapping_path: Path,
     ) -> ProtocolReport:
         captured.update(
             indicators_path=indicators_path,
@@ -1085,6 +1100,12 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
             random_state=random_state,
             additive_c=additive_c,
             additive_balanced=additive_balanced,
+            feature_set_version=feature_set_version,
+            confirm_reused_test=confirm_reused_test,
+            scorer_artifact=scorer_artifact,
+            category_vocabulary_sha256=category_vocabulary_sha256,
+            audit_details_path=audit_details_path,
+            audit_violation_mapping_path=audit_violation_mapping_path,
         )
         return _fake_protocol_report()
 
@@ -1103,7 +1124,7 @@ def test_evaluate_protocol_when_report_built_then_writes_three_artifacts(
     assert captured["monitoring_index_path"] == cli_home / "data" / "silver" / "audit_labels_v1.parquet"
     # Сила регуляризації й вага класу приходять із довідника замороженого скорера, а не з коду CLI
     assert (captured["additive_c"], captured["additive_balanced"]) == (0.01, True)
-    assert "additive_context AUC-ROC dev_2024h1=0.8123" in result.output
+    assert "dev_2024h1 additive_context=0.8123" in result.output
 
 
 # ── model-development: абляція кандидатів ──────────────────────────

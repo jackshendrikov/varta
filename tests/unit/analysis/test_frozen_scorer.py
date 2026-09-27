@@ -21,18 +21,18 @@ from varta.domain.features import (
     fit_category_vocabulary,
 )
 from varta.domain.scoring.artifact import replay_scores
-from varta.services.analysis.frozen_scorer import (
-    FROZEN_SCORER_SPEC_PATH,
-    build_frozen_scorer_report,
-    fit_frozen_scorer,
-    load_frozen_scorer_spec,
-)
+from varta.services.analysis.audit_history_features import AUDIT_HISTORY_FEATURES, build_audit_history_features
+from varta.services.analysis.frozen_scorer import FROZEN_SCORER_SPEC_PATH as PRODUCTION_SCORER_SPEC_PATH
+from varta.services.analysis.frozen_scorer import build_frozen_scorer_report, fit_frozen_scorer, load_frozen_scorer_spec
 from varta.services.analysis.model_development import MODEL_DEVELOPMENT_REGISTRY_PATH, load_candidate_registry
 from varta.services.analysis.scoring import preprocessor_from_artifact
 
 _V2_NAMES = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=FEATURES)
 _CONTEXT_NAMES = tuple(name for name in _V2_NAMES if FEATURES[name].group is FeatureGroup.CONTEXT)
 _REGISTRY = load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH)
+_PRODUCTION_REGISTRY_PATH = Path(__file__).resolve().parents[3] / "config/auc_ceiling_v1.json"
+# Контекстний baseline має власний конфіг, незалежний від поточного продуктового вибору.
+FROZEN_SCORER_SPEC_PATH = Path(__file__).resolve().parents[2] / "fixtures/scoring/frozen_scorer_v1.json"
 _FITTED_AT = datetime(2026, 9, 22, 8, 0, tzinfo=UTC)
 _SEED = 42
 
@@ -144,6 +144,29 @@ def test_load_frozen_scorer_spec_when_config_read_then_names_candidate_frozen_in
     selected = (spec.candidate, spec.c, spec.feature_set_version, spec.training_fold_id)
 
     assert selected == ("additive_context", 0.01, FeatureSetVersion.V2, "reused_2025")
+
+
+def test_production_scorer_when_audit_history_available_then_fit_and_replay_use_seven_features() -> None:
+    registry = load_candidate_registry(_PRODUCTION_REGISTRY_PATH)
+    spec = load_frozen_scorer_spec(PRODUCTION_SCORER_SPEC_PATH, registry)
+    population, labels = _population_and_labels()
+    conclusions = pl.DataFrame(
+        [{"tender_id": "prior", "buyer_id": "b0", "published_date": date(2023, 2, 1), "outcome": 1}],
+        schema={"tender_id": pl.String, "buyer_id": pl.String, "published_date": pl.Date, "outcome": pl.Int8},
+    )
+    history = build_audit_history_features(population.select("tender_id", "buyer_id", "regime_date"), conclusions)
+    augmented = population.join(history, on="tender_id", how="left")
+
+    report = _fit(augmented, labels, spec=spec, registry=registry)
+
+    assert spec.candidate == "additive_context_audit_history"
+    assert spec.feature_set_version is FeatureSetVersion.V3
+    assert report.artifact.feature_scope == "context_audit_history"
+    assert set(AUDIT_HISTORY_FEATURES) <= set(report.artifact.feature_names)
+    assert report.n_train_rows == 120
+    assert report.replay_score_max_abs_diff < 1e-12
+    assert history.filter(pl.col("tender_id") == "t0000")["audit_known_outcomes_365d"][0] == 0
+    assert history.filter(pl.col("tender_id") == "t0024")["audit_known_outcomes_365d"][0] == 1
 
 
 def test_load_frozen_scorer_spec_when_file_absent_then_scoring_error(tmp_path: Path) -> None:

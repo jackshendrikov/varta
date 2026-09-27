@@ -2951,9 +2951,15 @@ def render_evaluation_protocol_markdown(report: ProtocolReport) -> str:
         f"перенавчається на train кожного блоку (C = {report.additive_logistic_c:.3f}, вага класу "
         f"`{report.additive_class_weight}`){reused_clause}; опорні лінії - випадковий ранг від "
         f"pipeline_seed і назви блоку та ранг за єдиною ознакою `{_AMOUNT_RANK_FEATURE}`",
-        "- На підтвердженому reused_test заморожений скорер має власний model_id; "
-        "його development-метрики з історією аудитів наведено в auc_ceiling_diagnostic_v1.json. "
-        "Метрики контекстного baseline не є development-метриками моделі з історією аудитів.",
+        *(
+            [
+                "- На підтвердженому reused_test заморожений скорер має власний model_id; "
+                "його development-метрики з історією аудитів наведено в auc_ceiling_diagnostic_v1.json. "
+                "Метрики контекстного baseline не є development-метриками моделі з історією аудитів."
+            ]
+            if any(block.frozen_scorer_diagnostic is not None for block in report.blocks)
+            else []
+        ),
         "- GBM цього протоколу навчається на повному зазначеному feature space; "
         "GBM у scoring_models.json є окремим V1-сумісним baseline. Їх не об'єднувати в одну серію.",
         f"- Мітки вікна оцінювання: `{report.evaluation_label_basis}` - фінальні висновки незалежно "

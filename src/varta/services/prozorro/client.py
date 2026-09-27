@@ -52,7 +52,9 @@ class _RateLimiter:
             wait = self._next_allowed - now
             if wait > 0:
                 await asyncio.sleep(wait)
-            self._next_allowed = max(now, self._next_allowed) + self._min_interval
+            # Після затримки планувальника відлічуємо інтервал від фактичного пробудження.
+            # Інакше прострочені дозволи накопичуються, а наступні запити виходять пачкою.
+            self._next_allowed = time.monotonic() + self._min_interval
 
 
 def _parse_retry_after(value: str | None) -> float | None:

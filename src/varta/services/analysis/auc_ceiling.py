@@ -731,7 +731,7 @@ def _decide_audit_history(by_block: Mapping[str, float | None]) -> tuple[Decisio
     сильному результату одного періоду приховати погіршення в іншому.
     """
     values = [value for value in by_block.values() if value is not None]
-    complete = bool(by_block) and len(values) == len(by_block)
+    complete = set(by_block) == {"dev_2024h1", "dev_2024h2"} and len(values) == 2
     mean_delta = float(np.mean(values)) if values else None
     accepted = (
         complete

@@ -25,6 +25,7 @@ from varta.services.analysis.frozen_scorer import (
 )
 from varta.services.analysis.model_development import (
     DevelopmentReport,
+    FeatureScope,
     build_model_development_report,
     load_candidate_registry,
     render_model_ablation_markdown,
@@ -664,6 +665,15 @@ def _scorer_artifact_path(spec: FrozenScorerSpec) -> Path:
     return _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
 
 
+def _required_audit_inputs(spec: FrozenScorerSpec, details_path: Path) -> tuple[Path, ...]:
+    """Історія аудитів обов'язкова лише для скорера, який справді використовує її ознаки."""
+    registry = load_candidate_registry(_AUC_CEILING_REGISTRY_PATH)
+    candidate = next(item for item in registry.candidates if item.name == spec.candidate)
+    if candidate.scope is FeatureScope.CONTEXT_AUDIT_HISTORY:
+        return details_path, _AUDIT_VIOLATION_MAPPING_PATH
+    return ()
+
+
 def _category_vocabulary_path(
     settings: "Settings", spec: FrozenScorerSpec, feature_set_version: FeatureSetVersion | None = None
 ) -> Path:
@@ -758,8 +768,7 @@ def score(
             scaler_path,
             scorer_artifact_path,
             category_vocabulary_path,
-            audit_details_path,
-            _AUDIT_VIOLATION_MAPPING_PATH,
+            *_required_audit_inputs(spec, audit_details_path),
         )
         if not path.exists()
     ]
@@ -860,8 +869,7 @@ def freeze_scorer(ctx: typer.Context) -> None:
             labels_path,
             _AUC_CEILING_REGISTRY_PATH,
             category_vocabulary_path,
-            audit_details_path,
-            _AUDIT_VIOLATION_MAPPING_PATH,
+            *_required_audit_inputs(spec, audit_details_path),
         )
         if not path.exists()
     ]
@@ -1015,7 +1023,7 @@ def evaluate_protocol(
         _CANDIDATES_PATH,
         _FROZEN_SCORER_SPEC_PATH,
         *(
-            (scorer_artifact_path, category_vocabulary_path, audit_details_path, _AUDIT_VIOLATION_MAPPING_PATH)
+            (scorer_artifact_path, category_vocabulary_path, *_required_audit_inputs(scorer_spec, audit_details_path))
             if confirm_reused_test
             else ()
         ),

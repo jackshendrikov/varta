@@ -1,0 +1,7 @@
+{
+  "version": "v1",
+  "candidate": "additive_context",
+  "logistic_c": 0.01,
+  "feature_set_version": "v2",
+  "training_fold_id": "reused_2025"
+}

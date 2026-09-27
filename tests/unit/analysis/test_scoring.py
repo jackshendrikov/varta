@@ -2671,6 +2671,7 @@ def test_run_evaluation_protocol_when_metrics_unified_then_every_model_reports_s
         "n_positive",
         "positive_rate",
         "precision_at_k",
+        "precision_at_k_ci",
     )
     assert [(delta.model_a, delta.model_b) for delta in blocks[0].paired_deltas] == [
         ("gbm", "weighted_index"),
@@ -3418,10 +3419,12 @@ _GOLDEN_MARKDOWN_LINES: list[str] = [
     "користі не переглядаються за результатами прогону.",
     "",
     "- Простір ознак (2): `series_length`, `distance_to_salient_threshold`",
-    "- Кандидати (2): `weighted_index`, `gbm`. Продуктовий скорер `additive_context` перенавчається "
+    "- Кандидати (2): `weighted_index`, `gbm`. Контекстний baseline `additive_context` перенавчається "
     "на train кожного блоку (C = 0.010, вага класу `balanced`) і на когорту «повторно використаний "
     "тест» не виходить; опорні лінії - випадковий ранг від pipeline_seed і назви блоку та ранг за "
     "єдиною ознакою `amount_to_threshold_ratio`",
+    "- GBM цього протоколу навчається на повному зазначеному feature space; "
+    "GBM у scoring_models.json є окремим V1-сумісним baseline. Їх не об'єднувати в одну серію.",
     "- Мітки вікна оцінювання: `retrospective_final` - фінальні висновки незалежно від дати появи; "
     "навчальні мітки кожного блоку обрізані його межею доступності",
     "- GBM підбирається окремо на train кожного блоку; inner train містить лише мітки, "
