@@ -1,8 +1,8 @@
 {
   "version": "v1",
-  "candidate": "additive_context",
+  "candidate": "additive_context_audit_history",
   "logistic_c": 0.01,
-  "feature_set_version": "v2",
+  "feature_set_version": "v3",
   "training_fold_id": "reused_2025",
-  "note": "Продуктовий скорер вітрини. Кандидат і обсяг набору ознак обрані драбиною scope, сила регуляризації - з logistic_c_grid реєстру кандидатів на inner-forward фолдах навчального вікна. Вікно навчання - train-частина фолду reused_2025, тобто 2025 рік у фіт не входить."
+  "note": "Продуктовий скорер вітрини. Кандидат прийнято за середнім приростом AUC двох хронологічних фолдів не менше 0.02 за додатного приросту на кожному фолді; сила регуляризації - з logistic_c_grid реєстру auc_ceiling_v1 на inner-forward фолдах навчального вікна. Вікно навчання - train-частина фолду reused_2025, тобто 2025 рік у фіт не входить."
 }

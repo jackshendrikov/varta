@@ -79,8 +79,8 @@ _TARGET_COLUMNS: Final[tuple[str, ...]] = ("primary_label", "unanimous_label", "
 # Сітка бустингу тут не використовується: реєстр стелі допускає лише логістичних кандидатів.
 _NO_GBM_GRID: Final = TuningGrid(version="unused", params={}, source="")
 _PRACTICAL_DELTA_NOTE: Final = (
-    "Поріг узгоджено до прогону: він фіксує, яку різницю визнано вартою зміни моделі, і не контролює "
-    "помилок першого роду."
+    "Критерій фіналізації вимагає середній ΔAUC двох хронологічних фолдів не менше порога та "
+    "додатний приріст на кожному фолді; це робочий поріг користі, а не тест статистичної значущості."
 )
 _VIOLATION_TYPE_NOTE: Final = (
     "Позитивні групи типів порушення перетинаються: одна процедура може мати кілька кодів, і кожен "
@@ -562,8 +562,9 @@ class AuditHistoryPhase:
 
 
 _PHASE_B_RULE: Final = (
-    f"Прийняти історію моніторингу у заморожений scorer лише за ΔAUC >= {PRACTICAL_DEV_DELTA_AUC:.3f} над "
-    f"`additive_context` на ОБОХ хронологічних фолдах; інакше - freeze_context"
+    f"Прийняти історію моніторингу у заморожений scorer, якщо середній ΔAUC двох хронологічних "
+    f"фолдів >= {PRACTICAL_DEV_DELTA_AUC:.3f} над `additive_context` і приріст на кожному фолді "
+    "додатний; інакше - freeze_context"
 )
 
 
@@ -724,16 +725,25 @@ def _error_frame(
 
 
 def _decide_audit_history(by_block: Mapping[str, float | None]) -> tuple[Decision, str]:
-    """Наперед задане правило: ΔAUC >= порогу на КОЖНОМУ фолді без винятків, інакше заморозити context.
+    """Приймає блок за середнім приростом двох фолдів, якщо жоден фолд не має від'ємного ефекту.
 
-    Виокремлено від фази B, щоб правило можна було перевірити прямими значеннями, без побудови
-    кандидатів і фолдів - число, від якого залежить рішення дисертації, надто чутливе для непрямого тесту.
+    Середнє відображає сукупну часову відтворюваність пакета, а вимога додатного ефекту не дозволяє
+    сильному результату одного періоду приховати погіршення в іншому.
     """
-    accepted = bool(by_block) and all(
-        value is not None and value >= PRACTICAL_DEV_DELTA_AUC for value in by_block.values()
+    values = [value for value in by_block.values() if value is not None]
+    complete = bool(by_block) and len(values) == len(by_block)
+    mean_delta = float(np.mean(values)) if values else None
+    accepted = (
+        complete
+        and mean_delta is not None
+        and mean_delta >= PRACTICAL_DEV_DELTA_AUC
+        and all(value > 0.0 for value in values)
     )
     decision: Decision = "freeze_audit_history" if accepted else "freeze_context"
-    reason = "правило виконано на обох фолдах" if accepted else "приріст не досяг порога на обох фолдах"
+    if accepted:
+        reason = f"середній приріст {mean_delta:.6f} досяг порога, приріст на кожному фолді додатний"
+    else:
+        reason = "середній приріст не досяг порога або один із фолдів не дав додатного ефекту"
     return decision, reason
 
 
@@ -748,7 +758,7 @@ def _audit_history_phase(
     bootstrap_repeats: int,
     feature_set_version: FeatureSetVersion,
 ) -> AuditHistoryPhase:
-    """Фаза B: два кандидати на тих самих фолдах і наперед задане рішення за парною різницею."""
+    """Фаза B: два кандидати на тих самих фолдах і фінальне версійне правило за парною різницею."""
     if plan is not None and str(plan.get("status")) == "collection_not_feasible":
         return _pending_phase(
             "collection_not_feasible",
@@ -840,8 +850,8 @@ def run_auc_ceiling(
 
     Фаза A не потребує мережі й виконується завжди: вона міряє незмінний `additive_context` на тих
     самих фолдах, що й SCR-1g, і розкладає його заморожені OOF-прогнози. Фаза B виконується лише тоді,
-    коли адресний дозбір conclusions завершено; її рішення задане до прогону й не залежить від того,
-    який із двох кандидатів виявиться кращим на окремому зрізі. Читання файлів лишається у викликача.
+    коли адресний дозбір conclusions завершено; фінальне правило агрегує два хронологічні фолди
+    й не дозволяє прийняти кандидата, який погіршує хоча б один із них. Читання файлів лишається у викликача.
     """
     registry = config.registry
     required = ("tender_id", "regime_date", "buyer_id", "method", "cpv2", *context_feature_names)

@@ -15,6 +15,7 @@ from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
+from varta.domain.scoring.artifact import ScorerArtifact
 from varta.domain.scoring.gbm import ClassWeight
 from varta.services.analysis.frozen_scorer import (
     FrozenScorerReport,
@@ -34,6 +35,7 @@ from varta.services.analysis.scoring import (
     ScoringReport,
     build_evaluation_protocol_report,
     compute_scoring,
+    load_scorer_artifact,
     load_tuning_grid,
     persist_scorer_artifact,
     render_evaluation_protocol_markdown,
@@ -86,6 +88,8 @@ _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
 _TUNING_GRID_PATH: Final = _CONFIG_DIR / "gbm_tuning_grid_v1.csv"
 # Реєстр кандидатів абляції: перелік порівнюваних моделей - дані довідника, а не код команди
 _CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
+_AUC_CEILING_REGISTRY_PATH: Final = _CONFIG_DIR / "auc_ceiling_v1.json"
+_AUDIT_VIOLATION_MAPPING_PATH: Final = _CONFIG_DIR / "audit_violation_types_v1.csv"
 # Довідник прийнятого продуктового скорера: кандидат, сила регуляризації, вікно навчання
 _FROZEN_SCORER_SPEC_PATH: Final = _CONFIG_DIR / "frozen_scorer_v1.json"
 
@@ -95,6 +99,25 @@ def _layer_path(settings: "Settings", layer: str) -> Path:
     if layer == "silver":
         return settings.paths.data_dir / "silver" / "tenders.parquet"
     return settings.paths.bronze_dir / "tenders.parquet"
+
+
+def _write_metrics_json(path: Path, payload: dict[str, Any]) -> None:
+    """Пише JSON метрик кроку з доданою провенансом (generated_at/git_sha/git_dirty/source_sha256).
+
+    Поля йдуть першими й адитивно - report.as_metrics() власних однойменних полів не має, тож
+    колізій немає; той самий набір імен, що й `_write_metrics` у `cli/analysis.py`.
+    """
+    git_sha, git_dirty, source_sha256 = git_state()
+    enriched: dict[str, Any] = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "git_sha": git_sha,
+        "git_dirty": git_dirty,
+        "source_sha256": source_sha256,
+        **payload,
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(enriched, handle, ensure_ascii=False, indent=2)
 
 
 def _contract_columns(contract: LayerContract) -> list[str]:
@@ -140,9 +163,7 @@ def bronze(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
 
     mismatch = "; ".join(
         f"{name}: очікувано {expected}, фактично {actual}"
@@ -195,9 +216,7 @@ def parse(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
 
     unknown = "; ".join(f"{field}: {', '.join(values)}" for field, values in report.unknown_enums.items() if values)
     typer.echo(
@@ -250,9 +269,7 @@ def _write_gold_contract_metrics(metrics_path: Path, reports: dict[str, Contract
     """
     payload: dict[str, Any] = {"gold_dir": str(gold_dir)}
     payload.update({_GOLD_FILES[name]: report.as_metrics() for name, report in reports.items()})
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(payload, handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, payload)
 
 
 def _run_gold_contracts(settings: "Settings") -> dict[str, ContractReport]:
@@ -308,9 +325,7 @@ def contracts(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
 
     typer.echo(f"Контракт {layer}: {report.total_rows} рядків, порушень - {len(report.violations)}")
 
@@ -413,9 +428,7 @@ def silver(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
 
     if report.enriched_rows != expected_enriched:
         typer.echo("Кількість enriched у silver відрізняється від перетину плану з каркасом", err=True)
@@ -551,8 +564,7 @@ def indicators(
         )
         with coverage_path.open("w", encoding="utf-8", newline="\n") as handle:
             json.dump(coverage, handle, ensure_ascii=False, indent=2)
-    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
     with dating_metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
         json.dump(report.dating_sensitivity.to_dict(), handle, ensure_ascii=False, indent=2)
     dating_table_path.parent.mkdir(parents=True, exist_ok=True)
@@ -626,9 +638,7 @@ def history_features(
             typer.echo(str(exc), err=True)
             raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
     typer.echo(
         f"HistoryFeatures ({report.scope}): {report.n_rows} рядків, deferred {report.deferred_share:.1%}, "
         f"{report.duration_s:.0f} с, пік {report.peak_memory_bytes / 1024 / 1024:.0f} МБ. "
@@ -638,12 +648,12 @@ def history_features(
 
 def _frozen_scorer_spec() -> FrozenScorerSpec:
     """Довідник прийнятого скорера; він же називає версію набору ознак і файл артефакту."""
-    return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_CANDIDATES_PATH))
+    return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_AUC_CEILING_REGISTRY_PATH))
 
 
 def _frozen_scorer_settings() -> tuple[FrozenScorerSpec, ClassWeight]:
     """Довідник прийнятого скорера разом із вагою класу його кандидата з реєстру абляції."""
-    registry = load_candidate_registry(_CANDIDATES_PATH)
+    registry = load_candidate_registry(_AUC_CEILING_REGISTRY_PATH)
     spec = load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, registry)
     candidate = next(item for item in registry.candidates if item.name == spec.candidate)
     return spec, candidate.class_weight
@@ -654,13 +664,16 @@ def _scorer_artifact_path(spec: FrozenScorerSpec) -> Path:
     return _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
 
 
-def _category_vocabulary_path(settings: "Settings", spec: FrozenScorerSpec) -> Path:
-    """Словник категорій, яким закодовані номінальні ознаки ind_tender тієї ж версії набору.
+def _category_vocabulary_path(
+    settings: "Settings", spec: FrozenScorerSpec, feature_set_version: FeatureSetVersion | None = None
+) -> Path:
+    """Словник категорій, яким закодовані номінальні ознаки відповідної версії ind_tender.
 
-    Пара версій та сама, що й у збірці індикаторів: файл іменує версія скейлера й версія набору
-    ознак, тому шлях тут не має альтернативного способу побудови.
+    Score/freeze використовують версію скорера; протокол може читати v3, тому там звіряється словник
+    саме оцінюваного parquet. Його хеш усе одно має дорівнювати хешу в артефакті скорера.
     """
-    return _MODELS_DIR / f"category_vocabulary_{settings.pipeline.scaler_version}_{spec.feature_set_version.value}.json"
+    version = feature_set_version or spec.feature_set_version
+    return _MODELS_DIR / f"category_vocabulary_{settings.pipeline.scaler_version}_{version.value}.json"
 
 
 @pipeline_step("score")
@@ -678,6 +691,8 @@ def _score(
     random_state: int,
     scores_output_path: Path,
     confirm_reused_test: bool,
+    audit_details_path: Path,
+    audit_violation_mapping_path: Path,
 ) -> ScoringReport:
     """Крок конвеєра: заморожений скорер у score_final плюс три моделі порівняння; пише gold/scores.parquet."""
     return compute_scoring(
@@ -694,6 +709,8 @@ def _score(
         random_state=random_state,
         confirm_reused_test=confirm_reused_test,
         scores_output_path=scores_output_path,
+        audit_details_path=audit_details_path,
+        audit_violation_mapping_path=audit_violation_mapping_path,
     )
 
 
@@ -728,6 +745,7 @@ def score(
     scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
     scorer_artifact_path = _scorer_artifact_path(spec)
     category_vocabulary_path = _category_vocabulary_path(settings, spec)
+    audit_details_path = settings.paths.bronze_dir / "audit" / "monitoring_details_audit_history_v1.parquet"
     metrics_path = settings.paths.reports_dir / "metrics" / "scoring_models.json"
 
     missing = [
@@ -740,6 +758,8 @@ def score(
             scaler_path,
             scorer_artifact_path,
             category_vocabulary_path,
+            audit_details_path,
+            _AUDIT_VIOLATION_MAPPING_PATH,
         )
         if not path.exists()
     ]
@@ -764,22 +784,25 @@ def score(
             settings.pipeline.pipeline_seed,
             scores_output_path,
             confirm_reused_test,
+            audit_details_path,
+            _AUDIT_VIOLATION_MAPPING_PATH,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
 
+    final_model = report.models[spec.candidate]
+    final_auc = final_model.as_dict().get("auc_roc")
     gbm = report.models["gbm"]
-    auc = gbm.as_dict().get("auc_roc")
+    gbm_auc = gbm.as_dict().get("auc_roc")
     typer.echo(
         f"Score: тестова неконкурентна популяція {report.noncompetitive_test_population}, "
         f"join-невідповідностей {report.join_mismatches}; "
-        f"GBM AUC {auc if auc is not None else 'н/д'}, навчання на {gbm.n_train_rows} промоніторених рядках. "
-        f"Метрики у {metrics_path}"
+        f"фінальний {spec.candidate} AUC {final_auc if final_auc is not None else 'н/д'}; "
+        f"порівняльний GBM AUC {gbm_auc if gbm_auc is not None else 'н/д'}, "
+        f"навчання на {gbm.n_train_rows} промоніторених рядках. Метрики у {metrics_path}"
     )
 
 
@@ -791,6 +814,8 @@ def _freeze_scorer(
     registry_path: Path,
     spec_path: Path,
     category_vocabulary_path: Path,
+    audit_details_path: Path,
+    audit_violation_mapping_path: Path,
     git_sha: str,
     fitted_at: datetime,
 ) -> FrozenScorerReport:
@@ -804,6 +829,8 @@ def _freeze_scorer(
         category_vocabulary_path,
         git_sha=git_sha,
         fitted_at=fitted_at,
+        audit_details_path=audit_details_path,
+        violation_mapping_path=audit_violation_mapping_path,
     )
 
 
@@ -822,26 +849,37 @@ def freeze_scorer(ctx: typer.Context) -> None:
     labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     artifact_path = _scorer_artifact_path(spec)
     category_vocabulary_path = _category_vocabulary_path(settings, spec)
+    audit_details_path = settings.paths.bronze_dir / "audit" / "monitoring_details_audit_history_v1.parquet"
     manifest_path = settings.paths.reports_dir / "metrics" / "accepted_scorer_manifest.json"
 
     missing = [
         str(path)
-        for path in (indicators_path, silver_path, labels_path, _CANDIDATES_PATH, category_vocabulary_path)
+        for path in (
+            indicators_path,
+            silver_path,
+            labels_path,
+            _AUC_CEILING_REGISTRY_PATH,
+            category_vocabulary_path,
+            audit_details_path,
+            _AUDIT_VIOLATION_MAPPING_PATH,
+        )
         if not path.exists()
     ]
     if missing:
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
-    git_sha, git_dirty = git_state()
+    git_sha, git_dirty, source_sha256 = git_state()
     try:
         report = _freeze_scorer(
             indicators_path,
             silver_path,
             labels_path,
-            _CANDIDATES_PATH,
+            _AUC_CEILING_REGISTRY_PATH,
             _FROZEN_SCORER_SPEC_PATH,
             category_vocabulary_path,
+            audit_details_path,
+            _AUDIT_VIOLATION_MAPPING_PATH,
             git_sha,
             datetime.now(UTC),
         )
@@ -854,6 +892,7 @@ def freeze_scorer(ctx: typer.Context) -> None:
     persist_scorer_artifact(report.artifact, artifact_path)
     manifest = report.as_manifest()
     manifest["git_dirty"] = git_dirty
+    manifest["source_sha256"] = source_sha256
     manifest["artifact_path"] = str(artifact_path)
     manifest["artifact_sha256"] = _file_digest(artifact_path)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -879,6 +918,11 @@ def _evaluate_protocol(
     feature_set_version: FeatureSetVersion,
     additive_c: float,
     additive_balanced: bool,
+    confirm_reused_test: bool = False,
+    scorer_artifact: ScorerArtifact | None = None,
+    category_vocabulary_sha256: str | None = None,
+    audit_details_path: Path | None = None,
+    audit_violation_mapping_path: Path | None = None,
 ) -> ProtocolReport:
     """Крок конвеєра: заморожений протокол SCR-1e - продуктовий скорер, WeightedIndex/IsolationForest/GBM
     і дві опорні лінії на трьох хронологічних фолдах плюс sensitivity-блок за замовниками."""
@@ -892,6 +936,11 @@ def _evaluate_protocol(
             random_state=random_state,
             additive_c=additive_c,
             additive_balanced=additive_balanced,
+            confirm_reused_test=confirm_reused_test,
+            scorer_artifact=scorer_artifact,
+            category_vocabulary_sha256=category_vocabulary_sha256,
+            audit_details_path=audit_details_path,
+            audit_violation_mapping_path=audit_violation_mapping_path,
         )
     return build_evaluation_protocol_report(
         indicators_path,
@@ -903,6 +952,11 @@ def _evaluate_protocol(
         additive_c=additive_c,
         additive_balanced=additive_balanced,
         feature_set_version=feature_set_version,
+        confirm_reused_test=confirm_reused_test,
+        scorer_artifact=scorer_artifact,
+        category_vocabulary_sha256=category_vocabulary_sha256,
+        audit_details_path=audit_details_path,
+        audit_violation_mapping_path=audit_violation_mapping_path,
     )
 
 
@@ -913,6 +967,16 @@ def evaluate_protocol(
         FeatureSetVersion,
         typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
     ] = DEFAULT_FEATURE_SET_VERSION,
+    confirm_reused_test: Annotated[
+        bool,
+        typer.Option(
+            "--confirm-reused-test",
+            help=(
+                "одноразове фінальне конфірмаційне оцінювання замороженого скорера на фолді reused_test; "
+                "артефакти пишуться з суфіксом _final і не перезаписують попередні"
+            ),
+        ),
+    ] = False,
 ) -> None:
     """ind_tender + audit_labels_v1 -> заморожений протокол SCR-1e: маніфест, блоки метрик, fingerprint підбору."""
     settings: Settings = ctx.obj
@@ -920,6 +984,7 @@ def evaluate_protocol(
     silver_path = _layer_path(settings, "silver")
     monitoring_index_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     tables_dir = settings.paths.reports_dir / "tables"
+    audit_details_path = settings.paths.data_dir / "bronze" / "audit" / "monitoring_details_audit_history_v1.parquet"
 
     # Протокол не має legacy fallback (рев'ю SCR-1e): без версійних міток ING-7b час доступності
     # навчальних міток фолду обрізати нічим, а мовчазний перехід на застарілий monitoring_index
@@ -932,6 +997,16 @@ def evaluate_protocol(
         )
         raise typer.Exit(1)
 
+    try:
+        # Сила регуляризації й вага класу продуктового скорера - довідникові, а не аргумент команди:
+        # протокол має міряти той самий вибір, який заморожено, а не той, який набрано в терміналі.
+        scorer_spec, class_weight = _frozen_scorer_settings()
+    except VartaError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+
+    scorer_artifact_path = _scorer_artifact_path(scorer_spec)
+    category_vocabulary_path = _category_vocabulary_path(settings, scorer_spec, feature_set_version)
     protocol_inputs = (
         indicators_path,
         silver_path,
@@ -939,16 +1014,21 @@ def evaluate_protocol(
         _TUNING_GRID_PATH,
         _CANDIDATES_PATH,
         _FROZEN_SCORER_SPEC_PATH,
+        *(
+            (scorer_artifact_path, category_vocabulary_path, audit_details_path, _AUDIT_VIOLATION_MAPPING_PATH)
+            if confirm_reused_test
+            else ()
+        ),
     )
     missing = [str(path) for path in protocol_inputs if not path.exists()]
     if missing:
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
+    scorer_artifact = load_scorer_artifact(scorer_artifact_path) if confirm_reused_test else None
+    category_vocabulary_sha256 = _file_digest(category_vocabulary_path) if confirm_reused_test else None
+
     try:
-        # Сила регуляризації й вага класу продуктового скорера - довідникові, а не аргумент команди:
-        # протокол має міряти той самий вибір, який заморожено, а не той, який набрано в терміналі.
-        scorer_spec, class_weight = _frozen_scorer_settings()
         report = _evaluate_protocol(
             indicators_path,
             silver_path,
@@ -959,16 +1039,28 @@ def evaluate_protocol(
             feature_set_version,
             scorer_spec.c,
             class_weight is ClassWeight.BALANCED,
+            confirm_reused_test=confirm_reused_test,
+            scorer_artifact=scorer_artifact,
+            category_vocabulary_sha256=category_vocabulary_sha256,
+            audit_details_path=audit_details_path,
+            audit_violation_mapping_path=_AUDIT_VIOLATION_MAPPING_PATH,
         )
     except VartaError as exc:
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
     tables_dir.mkdir(parents=True, exist_ok=True)
-    # Артефакти пізніших версій набору пишуться під власними іменами: таблиці v1 не перезаписуються
-    protocol_path = versioned_artifact_path(tables_dir / "model_evaluation_protocol.md", feature_set_version)
-    manifest_path = versioned_artifact_path(tables_dir / "split_cohort_manifest.json", feature_set_version)
-    fingerprint_path = versioned_artifact_path(tables_dir / "gbm_tuning_fingerprint.json", feature_set_version)
+
+    # Артефакти пізніших версій набору пишуться під власними іменами: таблиці v1 не перезаписуються.
+    # --confirm-reused-test додає ще й суфікс _final: одноразове конфірмаційне оцінювання не
+    # перезаписує попередні неконфірмаційні таблиці того самого набору ознак.
+    def _final(path: Path) -> Path:
+        return path.with_name(f"{path.stem}_final{path.suffix}") if confirm_reused_test else path
+
+    protocol_path = _final(versioned_artifact_path(tables_dir / "model_evaluation_protocol.md", feature_set_version))
+    manifest_path = _final(versioned_artifact_path(tables_dir / "split_cohort_manifest.json", feature_set_version))
+    fingerprint_path = _final(versioned_artifact_path(tables_dir / "gbm_tuning_fingerprint.json", feature_set_version))
+    metrics_path = _final(versioned_artifact_path(tables_dir / "model_evaluation_protocol.json", feature_set_version))
     with protocol_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render_evaluation_protocol_markdown(report))
     with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -979,24 +1071,24 @@ def evaluate_protocol(
                 load_tuning_grid(_TUNING_GRID_PATH), seed=settings.pipeline.pipeline_seed, report=report
             )
         )
+    if confirm_reused_test:
+        # Повні метрики за блоком і моделлю (AUC, AP, P@k, ліфт, ДІ, n) - лише у _final: маніфест
+        # структурний навмисно (render_split_manifest_json), а це джерело для evidence-маніфесту й robustness.
+        with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+            json.dump(report.as_dict(), handle, ensure_ascii=False, indent=2, sort_keys=True)
 
     chronological = [block for block in report.blocks if block.block_kind == "chronological_fold"]
     # Підсумок веде продуктовий скорер, якщо він у цьому просторі ознак існує; інакше - GBM
-    headline = report.models[0]
-    # На фолді reused_test headline (наприклад продуктовий скорер) відсутній у складі блоку навмисно -
-    # цей фолд лишається одноразовим фінальним benchmark, ще не оціненим
-    auc_summary = "; ".join(
-        f"{block.block_id}=виключено (reused_test)"
-        if headline not in block.models
-        else f"{block.block_id}={block.models[headline].metrics.auc_roc:.4f}"
-        if block.models[headline].metrics.auc_roc is not None
-        else f"{block.block_id}=н/д"
-        for block in chronological
-    )
+    summaries = []
+    for block in chronological:
+        name = next((name for name in block.models if name.startswith("additive_context")), "gbm")
+        model = block.models.get(name)
+        value = f"{model.metrics.auc_roc:.4f}" if model and model.metrics.auc_roc is not None else "?/?"
+        summaries.append(f"{block.block_id} {name}={value}")
     typer.echo(
         f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків, "
         f"кандидатів {len(report.models)} ({', '.join(report.models)}); "
-        f"{headline} AUC-ROC {auc_summary}. Артефакти у {tables_dir}"
+        f"AUC-ROC {'; '.join(summaries)}. Артефакти у {tables_dir}"
     )
 
 
@@ -1070,8 +1162,7 @@ def model_development(
     predictions_path = versioned_artifact_path(
         tables_dir / "model_development_predictions.parquet", feature_set_version
     )
-    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(metrics_path, report.as_metrics())
     with ablation_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render_model_ablation_markdown(report))
     with trials_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -1152,9 +1243,20 @@ def gold(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
 
-    metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    mart_path = out_dir / "mart_tender.parquet"
+    gold_metrics = {
+        **report.as_metrics(),
+        "input_sha256": {
+            "silver": _file_digest(silver_path),
+            "bronze": _file_digest(bronze_path),
+            "scores": _file_digest(scores_path),
+            "census": _file_digest(census_path),
+            "api_tenders": _file_digest(api_tenders_path),
+            "sql": _file_digest(_MART_TENDER_SQL),
+        },
+        "mart_tender_sha256": _file_digest(mart_path),
+    }
+    _write_metrics_json(metrics_path, gold_metrics)
 
     typer.echo(
         f"Gold: {report.total_rows} рядків mart_tender, без скорингу {report.unscored_rows} "
@@ -1211,9 +1313,7 @@ def load(
         raise typer.Exit(1) from None
 
     load_metrics_path = settings.paths.reports_dir / "metrics" / "load.json"
-    load_metrics_path.parent.mkdir(parents=True, exist_ok=True)
-    with load_metrics_path.open("w", encoding="utf-8") as handle:
-        json.dump(report.as_metrics(), handle, ensure_ascii=False, indent=2)
+    _write_metrics_json(load_metrics_path, report.as_metrics())
 
     typer.echo(
         f"Load: fact_tender {report.fact_tender_rows} рядків, dim_cpv {report.dim_cpv_rows} рядків, "

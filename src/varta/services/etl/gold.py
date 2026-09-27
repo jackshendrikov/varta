@@ -34,6 +34,7 @@ class GoldReport:
     masked_predicate_rows: int
     dim_buyer_name_rows: int
     dim_supplier_name_rows: int
+    supplier_pair_mismatch_rows: int
     duration_s: float
 
     def as_metrics(self) -> dict[str, Any]:
@@ -46,6 +47,7 @@ class GoldReport:
             "masked_predicate_rows": self.masked_predicate_rows,
             "dim_buyer_name_rows": self.dim_buyer_name_rows,
             "dim_supplier_name_rows": self.dim_supplier_name_rows,
+            "supplier_pair_mismatch_rows": self.supplier_pair_mismatch_rows,
             "duration_s": self.duration_s,
         }
 
@@ -85,7 +87,7 @@ def build_gold(
     started = time.perf_counter()
     try:
         dim_buyer = _build_buyer_name_dim(api_tenders_path)
-        dim_supplier = _build_supplier_name_dim(api_tenders_path)
+        dim_supplier, supplier_pair_mismatch_rows = _build_supplier_name_dim(api_tenders_path)
         dim_buyer.write_parquet(dim_buyer_path, compression="zstd")
         dim_supplier.write_parquet(dim_supplier_path, compression="zstd")
 
@@ -115,6 +117,7 @@ def build_gold(
             masked_predicate_rows=predicate_count,
             dim_buyer_name_rows=dim_buyer.height,
             dim_supplier_name_rows=dim_supplier.height,
+            supplier_pair_mismatch_rows=supplier_pair_mismatch_rows,
             duration_s=duration_s,
         )
         tmp_path.replace(out_path)
@@ -141,19 +144,39 @@ def _build_buyer_name_dim(api_tenders_path: Path) -> pl.DataFrame:
     return _dedup_by_id(lf, "buyer_id")
 
 
-def _build_supplier_name_dim(api_tenders_path: Path) -> pl.DataFrame:
-    """Довідник назв постачальників без агрегатів: пари (id, name) з ТОГО САМОГО активного award (парний explode)."""
+def _build_supplier_name_dim(api_tenders_path: Path) -> tuple[pl.DataFrame, int]:
+    """Довідник назв постачальників: позиційні пари (id, name) з того самого активного award.
+
+    У реальному API трапляються рядки, де кількість ідентифікаторів і назв різна. Polars
+    навмисно відхиляє паралельний ``explode`` таких списків. Беремо лише спільний позиційний
+    префікс: це зберігає підтверджені пари й не приписує зайвому ID чужу назву.
+    """
+    source = pl.scan_parquet(api_tenders_path).select("supplier_ids", "supplier_names", "date_modified")
+    mismatch_rows = int(
+        source.select(
+            (pl.col("supplier_ids").list.len().fill_null(0) != pl.col("supplier_names").list.len().fill_null(0)).sum()
+        )
+        .collect()
+        .item()
+    )
     lf = (
-        pl.scan_parquet(api_tenders_path)
-        .select("supplier_ids", "supplier_names", "date_modified")
-        .explode("supplier_ids", "supplier_names", empty_as_null=True)
-        .rename({"supplier_ids": "supplier_id", "supplier_names": "supplier_name"})
+        source.with_columns(
+            pl.int_ranges(
+                0, pl.min_horizontal(pl.col("supplier_ids").list.len(), pl.col("supplier_names").list.len())
+            ).alias("_pair_index")
+        )
+        .explode("_pair_index", empty_as_null=True)
+        .with_columns(
+            pl.col("supplier_ids").list.get(pl.col("_pair_index"), null_on_oob=True).alias("supplier_id"),
+            pl.col("supplier_names").list.get(pl.col("_pair_index"), null_on_oob=True).alias("supplier_name"),
+        )
+        .select("supplier_id", "supplier_name", "date_modified")
         .filter(
             pl.col("supplier_id").is_not_null() & (pl.col("supplier_id") != "") & pl.col("supplier_name").is_not_null()
         )
         .with_columns(org_id_expr("supplier_id"))
     )
-    return _dedup_by_id(lf, "supplier_id")
+    return _dedup_by_id(lf, "supplier_id"), mismatch_rows
 
 
 def _dedup_by_id(lf: pl.LazyFrame, id_col: str) -> pl.DataFrame:

@@ -1,0 +1,1179 @@
+{
+  "data_nodes": [
+    {
+      "id": "silver_tenders",
+      "path": "data/silver/tenders.parquet",
+      "producer": "reports/metrics/silver.json"
+    },
+    {
+      "id": "indicators_v2_parquet",
+      "path": "data/gold/indicators_v2.parquet",
+      "producer": "reports/metrics/indicators_v2.json"
+    },
+    {
+      "id": "indicators_v3_parquet",
+      "path": "data/gold/indicators_v3.parquet",
+      "producer": "reports/metrics/indicators_v3.json"
+    },
+    {
+      "id": "audit_history_details",
+      "path": "data/bronze/audit/monitoring_details_audit_history_v1.parquet",
+      "producer": "reports/metrics/auc_ceiling_diagnostic_v1.json"
+    },
+    {
+      "id": "audit_labels_v1_parquet",
+      "path": "data/silver/audit_labels_v1.parquet",
+      "producer": "reports/metrics/label_sensitivity.json"
+    },
+    {
+      "id": "category_vocabulary_v2",
+      "path": "models/category_vocabulary_v6_v2.json",
+      "producer": "reports/metrics/accepted_scorer_manifest.json"
+    },
+    {
+      "id": "category_vocabulary_v3",
+      "path": "models/category_vocabulary_v6_v3.json",
+      "producer": "reports/metrics/model_development_v3.json"
+    },
+    {
+      "id": "scores_parquet",
+      "path": "data/gold/scores.parquet",
+      "producer": "reports/metrics/scoring_models.json"
+    },
+    {
+      "id": "mart_tender_parquet",
+      "path": "data/gold/mart_tender.parquet",
+      "producer": "reports/metrics/gold.json"
+    },
+    {
+      "id": "scorer_artifact",
+      "path": "models/scorer_additive_context_audit_history_v1.json",
+      "producer": "reports/metrics/accepted_scorer_manifest.json"
+    }
+  ],
+  "entries": [
+    {
+      "id": "frozen_silver",
+      "chapter": "2",
+      "artifact": [
+        "data/silver/tenders.parquet",
+        "reports/metrics/silver.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [],
+      "population": "accepted silver: 12 877 960 процедур (reports/metrics/silver.json)",
+      "window": "2022-01-01..2025-12-31",
+      "label_policy": "—",
+      "model": "—",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "silver_tenders"
+          ],
+          "target": "silver_tenders"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "silver_metrics"
+          ],
+          "target": "reports/metrics/silver.json"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "input_sha256",
+            "silver"
+          ],
+          "target": "silver_tenders"
+        }
+      ]
+    },
+    {
+      "id": "frozen_indicators_v2",
+      "chapter": "2",
+      "artifact": [
+        "data/gold/indicators_v2.parquet",
+        "reports/metrics/indicators_v2.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "12 877 960 процедур; feature_set_version=v2",
+      "window": "масштабування лише на train 2022-10-19..2024-12-31",
+      "label_policy": "—",
+      "model": "—",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "indicators_v2"
+          ],
+          "target": "indicators_v2_parquet"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "indicators_v2_metrics"
+          ],
+          "target": "reports/metrics/indicators_v2.json"
+        }
+      ]
+    },
+    {
+      "id": "frozen_indicators_v3",
+      "chapter": "2",
+      "artifact": [
+        "data/gold/indicators_v3.parquet",
+        "reports/metrics/indicators_v3.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "12 877 960 процедур; feature_set_version=v3",
+      "window": "історичні ознаки строго до regime_date; масштабування лише на train",
+      "label_policy": "—",
+      "model": "—",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "indicators_v3"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "indicators_v3_metrics"
+          ],
+          "target": "reports/metrics/indicators_v3.json"
+        },
+        {
+          "reference_artifact": "reports/metrics/model_development_v3.json",
+          "key_path": [
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        }
+      ]
+    },
+    {
+      "id": "frozen_labels",
+      "chapter": "2",
+      "artifact": [
+        "data/silver/audit_labels_v1.parquet",
+        "reports/metrics/label_sensitivity.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [],
+      "population": "4 750 висновків accepted segment A; 4 731 binary primary labels",
+      "window": "мітка доступна з conclusion.datePublished",
+      "label_policy": "dasu_conclusion_v1 primary/secondary/unanimous/status sensitivity",
+      "model": "—",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "audit_labels_v1"
+          ],
+          "target": "audit_labels_v1_parquet"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "label_sensitivity"
+          ],
+          "target": "reports/metrics/label_sensitivity.json"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "input_sha256",
+            "labels"
+          ],
+          "target": "audit_labels_v1_parquet"
+        }
+      ]
+    },
+    {
+      "id": "frozen_scorer",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/accepted_scorer_manifest.json",
+        "models/scorer_additive_context_audit_history_v1.json",
+        "models/category_vocabulary_v6_v3.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [
+        "frozen_silver",
+        "frozen_indicators_v3",
+        "frozen_labels",
+        "frozen_auc_ceiling"
+      ],
+      "population": "мічений train-зріз вікна 2022-10-19..2024-12-31; фактичні n у accepted_scorer_manifest.json",
+      "window": "2022-10-19..2024-12-31",
+      "label_policy": "dasu_conclusion_v1 primary",
+      "model": "additive_context_audit_history, L2 logistic C=0.01, class_weight=balanced",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "accepted_scorer_manifest"
+          ],
+          "target": "reports/metrics/accepted_scorer_manifest.json"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "artifact_sha256"
+          ],
+          "target": "scorer_artifact"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "input_sha256",
+            "category_vocabulary"
+          ],
+          "target": "category_vocabulary_v3"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/accepted_scorer_manifest.json",
+          "key_path": [
+            "input_sha256",
+            "audit_history_details"
+          ],
+          "target": "audit_history_details"
+        }
+      ]
+    },
+    {
+      "id": "frozen_model_selection",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/model_development_v3.json",
+        "reports/tables/model_ablation_v3.md",
+        "reports/tables/model_development_trials_v3.json",
+        "reports/tables/model_development_predictions_v3.parquet",
+        "reports/tables/split_cohort_manifest_v3.json"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [
+        "frozen_indicators_v3",
+        "frozen_labels"
+      ],
+      "population": "development folds dev_2024h1/dev_2024h2 та buyer-disjoint sensitivity",
+      "window": "development 2022-10-19..2024-12-31; reused_2025 виключений",
+      "label_policy": "dasu_conclusion_v1 primary, retrospective_final",
+      "model": "scope ladder; прийнято additive_context",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "model_development_v3"
+          ],
+          "target": "reports/metrics/model_development_v3.json"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "model_ablation_v3"
+          ],
+          "target": "reports/tables/model_ablation_v3.md"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "model_development_trials_v3"
+          ],
+          "target": "reports/tables/model_development_trials_v3.json"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "model_development_predictions_v3"
+          ],
+          "target": "reports/tables/model_development_predictions_v3.parquet"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "split_cohort_manifest_v3"
+          ],
+          "target": "reports/tables/split_cohort_manifest_v3.json"
+        }
+      ]
+    },
+    {
+      "id": "frozen_auc_ceiling",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/auc_ceiling_diagnostic_v1.json",
+        "reports/tables/auc_learning_curve_v1.md",
+        "reports/tables/model_errors_v1.md"
+      ],
+      "command": "uv run varta analysis final-manifest",
+      "upstream": [
+        "frozen_model_selection"
+      ],
+      "population": "development folds; fixed learning-curve seeds та error slices із достатньою підтримкою",
+      "window": "development 2022-10-19..2024-12-31; reused_2025 не відкривався",
+      "label_policy": "primary плюс наперед визначена sensitivity без вибору цілі за AUC",
+      "model": "additive_context проти additive_context_audit_history; фінальне правило: середній ΔAUC двох development-фолдів ≥0,02 і додатний ефект на кожному",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "auc_ceiling_diagnostic_v1"
+          ],
+          "target": "reports/metrics/auc_ceiling_diagnostic_v1.json"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "auc_learning_curve_v1"
+          ],
+          "target": "reports/tables/auc_learning_curve_v1.md"
+        },
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "model_errors_v1"
+          ],
+          "target": "reports/tables/model_errors_v1.md"
+        }
+      ]
+    },
+    {
+      "id": "scoring_models",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/scoring_models.json",
+        "data/gold/scores.parquet"
+      ],
+      "command": "uv run varta etl score --confirm-reused-test",
+      "upstream": [
+        "frozen_indicators_v3",
+        "frozen_silver",
+        "frozen_scorer",
+        "frozen_labels",
+        "frozen_auc_ceiling"
+      ],
+      "population": "неконкурентна тестова сукупність 2025 (фактичне n у scoring_models.json:noncompetitive_test_population)",
+      "window": "train 2022-10-19..2024-12-31, test_year 2025 (scoring_models.json:train_window, test_year)",
+      "label_policy": "dasu_conclusion_v1 primary (ADR-026); gbm n_labeled_test=665 (scoring_models.json:models.gbm)",
+      "model": "score_final=additive_context_audit_history (ADR-029); weighted_index/isolation_forest/gbm - порівнювані альтернативи (scoring_models.json:models)",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "scores_sha256"
+          ],
+          "target": "scores_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "silver"
+          ],
+          "target": "silver_tenders"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "monitoring_index"
+          ],
+          "target": "audit_labels_v1_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "scorer_artifact"
+          ],
+          "target": "scorer_artifact"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "category_vocabulary"
+          ],
+          "target": "category_vocabulary_v3"
+        },
+        {
+          "reference_artifact": "reports/metrics/scoring_models.json",
+          "key_path": [
+            "input_sha256",
+            "audit_history_details"
+          ],
+          "target": "audit_history_details"
+        }
+      ],
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/scoring_models.json": "dfc09d4957b33f2a286e5eeadf821d37f8ea6362f45f15ce77d3025fd0a62777",
+        "data/gold/scores.parquet": "178f33c22037b1f00fc67885316befa3a7fdccf1bc42b8539631ba2c41406dc1"
+      }
+    },
+    {
+      "id": "gold_mart",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/gold.json",
+        "data/gold/mart_tender.parquet"
+      ],
+      "command": "uv run varta etl gold",
+      "upstream": [
+        "scoring_models",
+        "frozen_silver"
+      ],
+      "population": "12 877 960 процедур; score_final визначений для неконкурентної популяції 2025",
+      "window": "2022-01-01..2025-12-31",
+      "label_policy": "—",
+      "model": "score_final=additive_context_audit_history",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/gold.json",
+          "key_path": [
+            "mart_tender_sha256"
+          ],
+          "target": "mart_tender_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/gold.json",
+          "key_path": [
+            "input_sha256",
+            "scores"
+          ],
+          "target": "scores_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/gold.json",
+          "key_path": [
+            "input_sha256",
+            "silver"
+          ],
+          "target": "silver_tenders"
+        }
+      ],
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/gold.json": "af2aa8d7dc4f142cae012d8435c2ab1e041b0e16ffafd99d97bfcc831f79412a",
+        "data/gold/mart_tender.parquet": "eaa466c4a6eef0fb641cad67c14334da7f764ee20737b281b5140ef4160033f1"
+      }
+    },
+    {
+      "id": "evaluation_protocol_final",
+      "chapter": "3",
+      "artifact": [
+        "reports/tables/model_evaluation_protocol_v3_final.md",
+        "reports/tables/model_evaluation_protocol_v3_final.json",
+        "reports/tables/split_cohort_manifest_v3_final.json",
+        "reports/tables/gbm_tuning_fingerprint_v3_final.json"
+      ],
+      "command": "uv run varta etl evaluate-protocol --feature-set-version v3 --confirm-reused-test",
+      "upstream": [
+        "frozen_silver",
+        "frozen_indicators_v3",
+        "frozen_labels",
+        "frozen_scorer"
+      ],
+      "population": "хронологічні фолди dev_2024h1/dev_2024h2/reused_2025 + buyer-disjoint sensitivity (config/model_evaluation_protocol_v1.json:folds)",
+      "window": "development 2022-10-19..2024-12-31; reused_2025 eval 2025-01-01..2025-12-31 (config/model_evaluation_protocol_v1.json)",
+      "label_policy": "dasu_conclusion_v1 primary, evaluation_label_basis=retrospective_final (ADR-027, config/model_evaluation_protocol_v1.json)",
+      "model": "заморожений additive_context_audit_history + weighted_index/isolation_forest/gbm/baselines; reused_2025 report_only",
+      "step": "evaluate_protocol",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/tables/model_evaluation_protocol_v3_final.json",
+          "key_path": [
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "reports/tables/model_evaluation_protocol_v3_final.json",
+          "key_path": [
+            "input_sha256",
+            "silver"
+          ],
+          "target": "silver_tenders"
+        },
+        {
+          "reference_artifact": "reports/tables/model_evaluation_protocol_v3_final.json",
+          "key_path": [
+            "input_sha256",
+            "monitoring_index"
+          ],
+          "target": "audit_labels_v1_parquet"
+        },
+        {
+          "reference_artifact": "reports/tables/model_evaluation_protocol_v3_final.json",
+          "key_path": [
+            "input_sha256",
+            "audit_history_details"
+          ],
+          "target": "audit_history_details"
+        },
+        {
+          "reference_artifact": "reports/tables/model_evaluation_protocol_v3_final.json",
+          "key_path": [
+            "input_sha256",
+            "scorer_artifact"
+          ],
+          "target": "scorer_artifact"
+        }
+      ],
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/tables/model_evaluation_protocol_v3_final.md": "97f79243c0c29420da042e675fde71b3969256f17008c4137b91cd450eead005",
+        "reports/tables/model_evaluation_protocol_v3_final.json": "a0ea60b946c5bf83b4608ccb780e52f257a57e8ca2dcd7d04f357cf3cdaa6be5",
+        "reports/tables/split_cohort_manifest_v3_final.json": "984f9c20ce44d8a030a038c636af629ccfed9b3f8844537754df995d5dbd122e",
+        "reports/tables/gbm_tuning_fingerprint_v3_final.json": "1c3a7235fe07aed1a5526ff22a982896d11264d4fb7a22a92eec4b06009a6c1b"
+      }
+    },
+    {
+      "id": "external_validity",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/external_validity.json"
+      ],
+      "command": "uv run varta analysis external-validity",
+      "upstream": [
+        "scores_parquet"
+      ],
+      "population": "фінальна скорована популяція та спільний перетин із monitoring labels (фактичні n у external_validity.json)",
+      "window": "score snapshot 2025; train-year leakage guard",
+      "label_policy": "primary_label; status_compat лише sensitivity",
+      "model": "additive_context_audit_history vs weighted_index/isolation_forest/gbm, cumulative lift (external_validity.json)",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/external_validity.json": "11831a0702af77d009de4a3d5b3969a5a125236235f434eae6802868ba4e6e3e"
+      },
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/external_validity.json",
+          "key_path": [
+            "input_sha256",
+            "scores"
+          ],
+          "target": "scores_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/external_validity.json",
+          "key_path": [
+            "input_sha256",
+            "population"
+          ],
+          "target": "mart_tender_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/external_validity.json",
+          "key_path": [
+            "input_sha256",
+            "labels"
+          ],
+          "target": "audit_labels_v1_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/external_validity.json",
+          "key_path": [
+            "input_sha256",
+            "scorer_artifact"
+          ],
+          "target": "scorer_artifact"
+        }
+      ]
+    },
+    {
+      "id": "injection",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/injection.json"
+      ],
+      "command": "uv run varta analysis injection",
+      "upstream": [
+        "frozen_silver",
+        "frozen_indicators_v3",
+        "frozen_scorer",
+        "frozen_auc_ceiling"
+      ],
+      "population": "carrier: систематична вибірка 50 000 рядків silver (injection.json:carrier)",
+      "window": "2022-10-19..2025-12-31 (injection.json:carrier.window)",
+      "label_policy": "—",
+      "model": "детектори bunching/splitting/price-MAD (synthetic detection, не predictive validity) (injection.json:design)",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/injection.json",
+          "key_path": [
+            "scorer_sensitivity",
+            "artifact_sha256"
+          ],
+          "target": "scorer_artifact"
+        },
+        {
+          "reference_artifact": "reports/metrics/injection.json",
+          "key_path": [
+            "scorer_sensitivity",
+            "input_sha256",
+            "silver"
+          ],
+          "target": "silver_tenders"
+        },
+        {
+          "reference_artifact": "reports/metrics/injection.json",
+          "key_path": [
+            "scorer_sensitivity",
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/injection.json",
+          "key_path": [
+            "scorer_sensitivity",
+            "input_sha256",
+            "category_vocabulary"
+          ],
+          "target": "category_vocabulary_v3"
+        }
+      ],
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/injection.json": "8742113fe6aa09e74294ba373a00ddbb52de72fd6729652cb74bfd12432f0d02"
+      }
+    },
+    {
+      "id": "robustness",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/robustness.json"
+      ],
+      "command": "uv run varta analysis robustness",
+      "upstream": [
+        "scores_parquet"
+      ],
+      "population": "вся фінальна скорована неконкурентна популяція 2025; P@k — labeled intersection reused_2025",
+      "window": "2025-01-01..2025-12-31",
+      "label_policy": "dasu_conclusion_v1 primary для P@k; рангові та feature асоціації без label",
+      "model": "additive_context_audit_history проти weighted_index/isolation_forest/gbm",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/robustness.json",
+          "key_path": [
+            "input_sha256",
+            "scores"
+          ],
+          "target": "scores_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/robustness.json",
+          "key_path": [
+            "input_sha256",
+            "indicators"
+          ],
+          "target": "indicators_v3_parquet"
+        },
+        {
+          "reference_artifact": "reports/metrics/robustness.json",
+          "key_path": [
+            "artifact_sha256"
+          ],
+          "target": "scorer_artifact"
+        }
+      ],
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/robustness.json": "a9ca7f11ee8a2f73a83f7ae2ad373b51d66c8a4d19e528373f198452356367d7"
+      }
+    },
+    {
+      "id": "manual_review_key",
+      "chapter": "3",
+      "artifact": [
+        "reports/tables/manual_review_key.csv"
+      ],
+      "command": "uv run varta analysis manual-review-export",
+      "upstream": [],
+      "population": "60 top + 60 control; склад зафіксовано до ручного перегляду",
+      "window": "2025-01-01..2025-12-31",
+      "label_policy": "закритий ключ сліпого перегляду",
+      "model": "additive_context_audit_history",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/manual_review_export.json",
+          "key_path": [
+            "key_sha256"
+          ],
+          "target": "reports/tables/manual_review_key.csv"
+        }
+      ]
+    },
+    {
+      "id": "manual_review",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/manual_review.json",
+        "reports/tables/manual_review_reenrichment.csv",
+        "data/external/manual_review.csv"
+      ],
+      "command": "uv run varta analysis manual-review-reenrich && uv run varta analysis manual-review-score",
+      "upstream": [
+        "manual_review_key"
+      ],
+      "population": "top-60 + random control-60 з єдиного information-complete пулу mart_tender 2025",
+      "window": "2025-01-01..2025-12-31",
+      "label_policy": "Post-hoc корекція за доказами; сценарні unknown-межі, не CI",
+      "model": "Історична фіксована вибірка; не перевірка нового top-k",
+      "hash_checks": [
+        {
+          "reference_artifact": "reports/metrics/manual_review.json",
+          "key_path": [
+            "input_sha256",
+            "review"
+          ],
+          "target": "data/external/manual_review.csv"
+        },
+        {
+          "reference_artifact": "reports/metrics/manual_review.json",
+          "key_path": [
+            "input_sha256",
+            "key"
+          ],
+          "target": "reports/tables/manual_review_key.csv"
+        }
+      ]
+    },
+    {
+      "id": "feature_coverage",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/feature_coverage.json"
+      ],
+      "command": "uv run varta etl indicators --feature-set-version {v2|v3}",
+      "upstream": [
+        "frozen_indicators_v3",
+        "frozen_labels"
+      ],
+      "population": "n_rows=12 877 960; labeled=4 731, unlabeled=12 873 229 (feature_coverage.json:overall, by_label)",
+      "window": "—",
+      "label_policy": "розбивка by_label (мічені/немічені рядки), файл спільний для версій і перезаписується останнім прогоном indicators (feature_coverage.json:feature_set_version)",
+      "model": "feature_set_version записана у самому файлі - на диску зараз v3, не v2 (ADR-028)",
+      "kind": "frozen_input",
+      "hash_checks": [
+        {
+          "reference_artifact": "config/frozen_inputs_v1.json",
+          "key_path": [
+            "sha256",
+            "feature_coverage"
+          ],
+          "target": "reports/metrics/feature_coverage.json"
+        }
+      ]
+    },
+    {
+      "id": "bunching",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/bunching.json"
+      ],
+      "command": "uv run varta analysis bunching",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "повний масив silver: 12 877 960 процедур; утримано 11 360 041 після зареєстрованих виключень (bunching.json:input_rows, retained_rows)",
+      "window": "пороги ThresholdResolver на дату процедури (data/external/thresholds.csv)",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/bunching.json": "b09d2f01dd29699b57d3fe55d53b8d07a2f9f30f9304cc02926823f4aea71e29"
+      }
+    },
+    {
+      "id": "splitting",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/splitting.json"
+      ],
+      "command": "uv run varta analysis splitting",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "повний масив silver: 12 877 960 процедур; утримано 11 332 295 після зареєстрованих виключень (splitting.json:input_rows, retained_rows)",
+      "window": "30-денне ковзне вікно серії (buyer, supplier, cpv5)",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/splitting.json": "b5ed48a2b035c4af83c641dae09bf9ae89ad5e85465e0e88c3bb0e63d9b7b237"
+      }
+    },
+    {
+      "id": "concentration",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/concentration.json"
+      ],
+      "command": "uv run varta analysis concentration",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "повний масив silver: 12 877 960 процедур; утримано 11 564 822 після зареєстрованих виключень (concentration.json:input_rows, retained_rows)",
+      "window": "365-денне ковзне вікно портфеля замовника (concentration_window_days, PipelineSettings)",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/concentration.json": "41d4065b1bf05b7cdf0e62e6fa2d805295aca54749126647d41df1f45165889c"
+      }
+    },
+    {
+      "id": "regime_break",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/regime_break.json"
+      ],
+      "command": "uv run varta analysis regime-break",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "повний масив silver: 12 877 960 процедур; аналітична сукупність 1 974 899 (regime_break.json:input_rows, retained_rows)",
+      "window": "reform_date=2022-10-19 (regime_break.json:reform_date)",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/regime_break.json": "77c879c30895b0ec19e6f5fadea173374e366a521a8999123b05d0765a14dd60"
+      }
+    },
+    {
+      "id": "population_estimates",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/population_estimates.json"
+      ],
+      "command": "uv run varta analysis population",
+      "upstream": [],
+      "population": "bronze повний масив 12 877 960, вибірка plan=verification 40 000 (population_estimates.json:input_rows, output_rows, params)",
+      "window": "—",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/population_estimates.json": "f22dd175878bb00fee13ca050da1fad02139078014631fa587c9dd3ed8f837f3"
+      }
+    },
+    {
+      "id": "coverage_by_month",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/coverage_by_month.json"
+      ],
+      "command": "uv run varta analysis coverage",
+      "upstream": [],
+      "population": "bronze повний масив 12 877 960 (coverage_by_month.json:input_rows)",
+      "window": "focus_year=2022, baseline_year=2023 (coverage_by_month.json:params)",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/coverage_by_month.json": "95ce190b7f0dadff0b2659df04e71277a90f612bdda83bc47ecc7d3d25d0d65e"
+      }
+    },
+    {
+      "id": "verification",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/verification.json"
+      ],
+      "command": "uv run varta analysis verify",
+      "upstream": [],
+      "population": "bronze повний масив 12 877 960, вибірка plan=verification 40 000 (verification.json:input_rows, output_rows, params)",
+      "window": "—",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/verification.json": "aab7db74a23cb1c78e6c2fff07eb877a6bce693f190075a2827e0f072f7d5467"
+      }
+    },
+    {
+      "id": "price_feasibility",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/price_feasibility.json"
+      ],
+      "command": "uv run varta analysis price-feasibility",
+      "upstream": [
+        "frozen_silver"
+      ],
+      "population": "input_rows=83 877, joined_rows=18 948, plan=verification, focus_segment=C, focus_cpv_prefix=0913 (price_feasibility.json:input_rows, output_rows, params)",
+      "window": "—",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/price_feasibility.json": "390a36bd227dc8b53ca02897f2597a32d67557a21d1289a11ea85122e82ae00c"
+      }
+    },
+    {
+      "id": "profile",
+      "chapter": "3",
+      "artifact": [
+        "reports/metrics/profile.json"
+      ],
+      "command": "uv run varta analysis profile",
+      "upstream": [],
+      "population": "bronze повний масив 12 877 960 (profile.json:input_rows, output_rows)",
+      "window": "—",
+      "label_policy": "—",
+      "model": "—",
+      "compatible_source_sha256": [
+        "c2d1d439251d9a7617fdca6a2d6b91cdd764ddf142792149ea6a48884b071661"
+      ],
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні.",
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/metrics/profile.json": "4024e75fcd7204aa66b1926b6d2922fa480087767930e329e75de14da7838fb5"
+      }
+    },
+    {
+      "id": "figure_verification_agreement",
+      "chapter": "3.1",
+      "artifact": [
+        "reports/figures/рисунок_3_1_uzhodzhenist.png",
+        "reports/figures/рисунок_3_1_uzhodzhenist.svg"
+      ],
+      "command": "uv run varta viz figures --dpi 300",
+      "upstream": [
+        "verification"
+      ],
+      "population": "та сама verification-вибірка, що й upstream verification",
+      "window": "успадковано з verification.json",
+      "label_policy": "—",
+      "model": "—",
+      "step": "figures",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/figures/рисунок_3_1_uzhodzhenist.png": "3c8cdef0dbd11f66e076249581478ad4565d08ad28516664f714970b0a9f2287",
+        "reports/figures/рисунок_3_1_uzhodzhenist.svg": "82130e5b7661dfe6e293240fe546fa3ccdcea0ff29ec2d80d16e7ed3c8e3b504"
+      },
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні."
+    },
+    {
+      "id": "figure_population_distribution",
+      "chapter": "3.2",
+      "artifact": [
+        "reports/figures/рисунок_3_2_rozpodil_procedur.png",
+        "reports/figures/рисунок_3_2_rozpodil_procedur.svg"
+      ],
+      "command": "uv run varta viz figures --dpi 300",
+      "upstream": [
+        "population_estimates"
+      ],
+      "population": "та сама повна bronze-популяція й verification-вибірка, що й population_estimates",
+      "window": "успадковано з population_estimates.json",
+      "label_policy": "—",
+      "model": "—",
+      "step": "figures",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/figures/рисунок_3_2_rozpodil_procedur.png": "623d8a942121c71a393f9157dc5a91fe3c7b224a60d8a2f362f8b6e1d3184988",
+        "reports/figures/рисунок_3_2_rozpodil_procedur.svg": "a43be0803dc52840985e83b962a1520e287b9684cc379fafc66116d7fffb280b"
+      },
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні."
+    },
+    {
+      "id": "figure_injection_curve",
+      "chapter": "3.3",
+      "artifact": [
+        "reports/figures/рисунок_3_3_kryva_povnoty.png",
+        "reports/figures/рисунок_3_3_kryva_povnoty.svg"
+      ],
+      "command": "uv run varta viz figures --dpi 300",
+      "upstream": [
+        "injection"
+      ],
+      "population": "систематичний carrier 50 000 рядків і synthetic cases з injection.json",
+      "window": "режимне вікно з injection.json:carrier.window",
+      "label_policy": "—",
+      "model": "—",
+      "step": "figures",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/figures/рисунок_3_3_kryva_povnoty.png": "531879e551d6b8dda665fed656f1cf03c5b6f026791f65d91c2bd239673a0741",
+        "reports/figures/рисунок_3_3_kryva_povnoty.svg": "037d19e2da9d35f53ec11c20361c42ca0135b8bfe7b9e08effb385f34be56de3"
+      },
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні."
+    },
+    {
+      "id": "figure_external_validity_curve",
+      "chapter": "3.x",
+      "artifact": [
+        "reports/figures/рисунок_3_х_kryva_nakopychenoi_chastky.png",
+        "reports/figures/рисунок_3_х_kryva_nakopychenoi_chastky.svg"
+      ],
+      "command": "uv run varta viz figures --dpi 300",
+      "upstream": [
+        "external_validity"
+      ],
+      "population": "фінальна скорована популяція та monitoring-label intersection",
+      "window": "score snapshot 2025",
+      "label_policy": "—",
+      "model": "—",
+      "step": "figures",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/figures/рисунок_3_х_kryva_nakopychenoi_chastky.png": "748e1969c31cea4021e8ffdecb00c0e94c6816eac4d7277c6de5f2afa75677b0",
+        "reports/figures/рисунок_3_х_kryva_nakopychenoi_chastky.svg": "e2e2af93e32dca86e1906a8b5a3edad9c634297c5aa5656fa40f6d37933ba56b"
+      },
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні."
+    },
+    {
+      "id": "figure_robustness_stability",
+      "chapter": "3.x",
+      "artifact": [
+        "reports/figures/рисунок_3_х_stabilnist.png",
+        "reports/figures/рисунок_3_х_stabilnist.svg"
+      ],
+      "command": "uv run varta viz figures --dpi 300",
+      "upstream": [
+        "robustness"
+      ],
+      "population": "фінальна скорована популяція; P@k на labeled intersection reused_2025",
+      "window": "2025-01-01..2025-12-31",
+      "label_policy": "—",
+      "model": "—",
+      "step": "figures",
+      "compatible_source_sha256": [
+        "a4d2782ce715f566460c1d844814efa9b83fda5082034e3741c513397d6d9105"
+      ],
+      "compatible_current_sha256": "c0039a84921e642786512d3e8c1fd5f45ba5d635312916f7f3352872af76cb8e",
+      "compatible_artifact_sha256": {
+        "reports/figures/рисунок_3_х_stabilnist.png": "2d9dec20aef8a22382fc2202f95eebbf86c6a55a3eb41d07169a1dfc5eb35086",
+        "reports/figures/рисунок_3_х_stabilnist.svg": "f9d0bcd716189ab5189972338693a772a8ec3379db2400c53dc4020d98c973b1"
+      },
+      "source_compatibility_reason": "Відновлено карту доказів після повторного прогону 2026-09-25. Результати не перераховано й не змінено; байти звірено з останнім маніфестом. Часовий захист аудитів, cutoff навчальних міток і фактичний model_id збережені. Сумісність обмежена точним поточним кодом і наведеними SHA-256; перевірки входів чинні."
+    }
+  ]
+}

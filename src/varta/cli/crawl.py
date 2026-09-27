@@ -285,11 +285,12 @@ def _write_metrics(
     body: dict[str, Any],
 ) -> None:
     """Записує метрики, параметри запуску та стан Git."""
-    sha, dirty = git_state()
+    sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": step,
         "git_sha": sha,
         "git_dirty": dirty,
+        "source_sha256": source_sha256,
         "generated_at": datetime.now(UTC).isoformat(),
         "params": params,
         "input_rows": input_rows,

@@ -134,14 +134,26 @@ silver-snapshot snapshot:
 indicators:
     uv run varta etl indicators
 
+indicators-v2:
+    uv run varta etl indicators --feature-set-version v2
+
+indicators-v3:
+    uv run varta etl indicators --feature-set-version v3
+
 freeze-scorer:
     uv run varta etl freeze-scorer
 
 score *args:
     uv run varta etl score {{args}}
 
+score-final:
+    uv run varta etl score --confirm-reused-test
+
 evaluate-protocol:
     uv run varta etl evaluate-protocol
+
+evaluate-protocol-final:
+    uv run varta etl evaluate-protocol --feature-set-version v3 --confirm-reused-test
 
 model-development:
     uv run varta etl model-development --feature-set-version v3
@@ -170,6 +182,15 @@ coverage:
 population:
     uv run varta analysis population
 
+bunching:
+    uv run varta analysis bunching
+
+splitting:
+    uv run varta analysis splitting
+
+concentration:
+    uv run varta analysis concentration
+
 regime-break:
     uv run varta analysis regime-break
 
@@ -182,6 +203,21 @@ price-feasibility-benchmark:
 external-validity:
     uv run varta analysis external-validity
 
+injection:
+    uv run varta analysis injection
+
+robustness:
+    uv run varta analysis robustness
+
+manual-review-export:
+    uv run varta analysis manual-review-export
+
+manual-review-reenrich:
+    uv run varta analysis manual-review-reenrich
+
+manual-review-score:
+    uv run varta analysis manual-review-score
+
 benchmark:
     uv run varta analysis benchmark --rows 1000000
 
@@ -193,6 +229,24 @@ figures:
 
 tables:
     uv run varta viz tables
+
+final-manifest:
+    uv run varta analysis final-manifest
+
+# Похідні аналізи після вже прийнятого фінального протоколу; не повторюють його 40-хвилинний прогін.
+final-analysis-after-protocol: bunching splitting concentration regime-break population coverage verify price-feasibility profile injection external-validity robustness figures
+
+# Повний автоматичний analysis-блок. Не включає ручний review і final-manifest: між export та score
+# потрібні людські вердикти.
+final-analysis: evaluate-protocol-final final-analysis-after-protocol
+
+# Один узгоджений автоматичний прогін SCR-7 над уже замороженими indicators v2/v3 і scorer.
+# indicators-v2/indicators-v3/freeze-scorer навмисно НЕ в ланцюжку: final-manifest
+# звіряє їх з поточними даними хешем (frozen_input), а не перераховує - перерахунок мовчки замінив би
+# заморожений артефакт і fingerprints. silver, crawl-audit-details і manual-review-* теж не входять:
+# перший - окрема свідома важка дія, решта - stateful кроки, що незворотно переписують blind-вибірку
+# чи вимагають мережевого збору.
+final-run: score-final gold final-analysis
 
 # ── Застосунок ──────────────────────────────────────────────────────────────
 api:

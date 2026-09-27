@@ -3,6 +3,7 @@
   "reference_candidate": "additive_context",
   "importance_candidate": "additive_context_audit_history",
   "practical_delta_auc": 0.02,
+  "audit_history_decision_aggregation": "mean_positive_folds",
   "excluded_cohorts": ["reused_2025"],
   "logistic_c_grid": [0.01, 0.1, 1.0, 10.0],
   "scope_ladder": [],

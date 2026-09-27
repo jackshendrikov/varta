@@ -1,3 +1,4 @@
+import hashlib
 import inspect
 import json
 import subprocess
@@ -77,8 +78,8 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
     return decorator
 
 
-def git_state() -> tuple[str, bool]:
-    """Стан репозиторію (git_sha, git_dirty) для кроків, що пишуть власні файли метрик."""
+def git_state() -> tuple[str, bool, str]:
+    """Стан репозиторію (git_sha, git_dirty, source_sha256) для кроків, що пишуть власні файли метрик."""
     return _git_state()
 
 
@@ -103,7 +104,7 @@ def _record(
     error: dict[str, str] | None,
 ) -> dict[str, object]:
     """Формує словник запису журналу виконання кроку пайплайну."""
-    git_sha, git_dirty = _git_state()
+    git_sha, git_dirty, source_sha256 = _git_state()
     return {
         "run_id": run_id,
         "step": step,
@@ -113,6 +114,7 @@ def _record(
         "status": status,
         "git_sha": git_sha,
         "git_dirty": git_dirty,
+        "source_sha256": source_sha256,
         "params": params,
         "error": error,
     }
@@ -143,23 +145,69 @@ def _json_default(value: object) -> object:
 
 
 @lru_cache
-def _git_state() -> tuple[str, bool]:
-    """Повертає (git_sha, git_dirty) або ("", False) у разі недоступності git."""
+def _git_state() -> tuple[str, bool, str]:
+    """Повертає (git_sha, git_dirty, source_sha256) або ("", False, "") у разі недоступності git."""
     try:
         head = _git("rev-parse", "HEAD")
         if head.returncode != 0:
-            return "", False
+            return "", False, ""
         status = _git("status", "--porcelain")
     except (OSError, subprocess.TimeoutExpired):
-        return "", False
+        return "", False, ""
     if status.returncode != 0:
-        return "", False
+        return "", False, ""
     # Незакомічені зміни означають, що SHA не описує код, який реально виконувався
-    return head.stdout.strip(), bool(status.stdout.strip())
+    return head.stdout.strip(), bool(status.stdout.strip()), _source_sha256()
+
+
+_SOURCE_ROOTS = ("src", "sql", "config", "pyproject.toml", "uv.lock")
+
+
+def _source_sha256(*, excluded: frozenset[str] = frozenset()) -> str:
+    """Хеш робочого дерева коду й конфігів: sha256 над відсортованими (шлях, sha256 вмісту).
+
+    На відміну від git_sha, реагує на незакомічені правки — саме тому не кешується поза _git_state,
+    а рахується на кожен виклик git_state() (кеш там уже є на рівні lru_cache цілого кортежу).
+    """
+    try:
+        listed = _git("ls-files", "--cached", "--others", "--exclude-standard", "--", *_SOURCE_ROOTS)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    if listed.returncode != 0:
+        return ""
+    paths = sorted(line for line in listed.stdout.splitlines() if line.strip())
+    digest = hashlib.sha256()
+    for rel_path in paths:
+        # Реєстр хешів виходів не керує обчисленнями; його оновлення не змінює код продюсера.
+        if rel_path == "config/frozen_inputs_v1.json" or rel_path in excluded:
+            continue
+        digest.update(rel_path.encode("utf-8"))
+        digest.update(b"\0")
+        try:
+            content = (_REPO_ROOT / rel_path).read_bytes()
+        except OSError:
+            # Видалення tracked-файлу теж мусить змінити відбиток робочого дерева.
+            digest.update(b"<missing>\0")
+            continue
+        digest.update(hashlib.sha256(content).digest())
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def compatibility_source_sha256() -> str:
+    """Код перевіреного стану без самого документа атестації, щоб уникнути циклічного хешу."""
+    return _source_sha256(excluded=frozenset({"config/thesis_evidence_v1.json"}))
 
 
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
     """Виконує git-команду в корені репозиторію з тайм-аутом."""
     return subprocess.run(
-        ["git", *args], cwd=_REPO_ROOT, capture_output=True, text=True, check=False, timeout=_GIT_TIMEOUT_S
+        # Локальне -c діє лише на цей процес. На Windows шлях із кирилицею може бути перекодований
+        # раніше за Git і точний safe.directory не збігатиметься; cwd усе одно жорстко заданий _REPO_ROOT.
+        ["git", "-c", "safe.directory=*", *args],
+        cwd=_REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=_GIT_TIMEOUT_S,
     )

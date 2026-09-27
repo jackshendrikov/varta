@@ -67,6 +67,18 @@ _CONTRIBUTIONS_KEY: Final = "contributions"
 _CONTRIBUTION_KEY: Final = "contribution"
 _GROUP_TOP: Final = "top"
 _GROUP_CONTROL: Final = "control"
+_COMPLETE_STRING_COLUMNS: Final[tuple[str, ...]] = (
+    "tender_code",
+    "procurement_method_type",
+    "category",
+    "cpv5",
+    "region",
+    "buyer_name",
+    "supplier_name",
+    "currency",
+    "disclosure",
+)
+_COMPLETE_VALUE_COLUMNS: Final[tuple[str, ...]] = ("published_date", "tender_value", "award_value")
 
 _REVIEW_SOURCE: Final = "data/external/manual_review.csv"
 _KEY_SOURCE: Final = "reports/tables/manual_review_key.csv"
@@ -101,7 +113,6 @@ _CONTEXT_COLUMNS: Final[tuple[str, ...]] = (
     "disclosure",
 )
 _REENRICHMENT_COLUMNS: Final[tuple[str, ...]] = ("review_id", "tender_id", "field", "review_value", "mart_value")
-_MIN_TOP_REVIEWED: Final = 60
 # Пороговий рівень зареєстровано в протоколі (reports/tables/manual_review_protocol.md)
 # ДО перегляду - інакше вибір порогу заднім числом підганяється під отримане число.
 _INSUFFICIENT_SHARE_LIMIT: Final = 0.30
@@ -115,33 +126,57 @@ class ManualReviewExport:
     blind_frame: pl.DataFrame
     key_frame: pl.DataFrame
     total_scored_rows: int
+    eligible_rows: int
 
 
 def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) -> ManualReviewExport:
-    """Топ-N за score_final + control_n випадкових процедур сегмента A з решти, перемішані наосліп.
+    """Топ-N + випадковий контроль з одного information-complete пулу, перемішані наосліп.
 
     Рецензент не бачить, який рядок топ, а який контроль - інакше оцінка підлаштовується під те,
     що модель уже назвала ризиковим. score_final/rank/indicators лишаються лише в ключі
     (manual_review_key.csv), який рецензент не відкриває до завершення перегляду.
+
+    До пулу входять лише процедури з повним мінімальним контекстом обох сторін, регіону, CPV,
+    сум і режиму розкриття. ``cause_title`` не є універсально обов'язковим для reporting, тому
+    його відсутність не відсіює рядок. Однаковий фільтр до ранжування top і відбору control
+    усуває різницю доступності інформації між групами без відбору за людським вердиктом.
     """
     _check_mart_schema(mart_path, _MART_COLUMNS)
     scored = pl.scan_parquet(mart_path).select(_MART_COLUMNS).filter(pl.col("score_final").is_not_null())
-    total_scored_rows = int(scored.select(pl.len()).collect().item())
+    total_scored_rows = int(scored.select(pl.len()).collect(engine="streaming").item())
+    complete_strings = [
+        pl.col(name).is_not_null() & (pl.col(name).cast(pl.String).str.strip_chars() != "")
+        for name in _COMPLETE_STRING_COLUMNS
+    ]
+    eligible = scored.filter(
+        *complete_strings,
+        *(pl.col(name).is_not_null() for name in _COMPLETE_VALUE_COLUMNS),
+        ~pl.col("supplier_name_masked").fill_null(True),
+    )
+    eligible_rows = int(eligible.select(pl.len()).collect(engine="streaming").item())
+    if eligible_rows < top_n + control_n:
+        raise ManualReviewError(
+            f"{_MART_SOURCE}: в information-complete пулі лише {eligible_rows} рядків, "
+            f"потрібно щонайменше {top_n + control_n}"
+        )
 
     # Єдиний tie-break протоколу: бал спадає, за рівних балів tender_id зростає. Сортування
     # лише за балом лишало склад топу на волю порядку читання parquet, а від нього залежить сама
     # вибірка на ручну перевірку.
-    top = scored.sort(["score_final", "tender_id"], descending=[True, False]).head(top_n).collect()
+    top = eligible.sort(["score_final", "tender_id"], descending=[True, False]).head(top_n).collect(engine="streaming")
     top = top.with_columns(pl.int_range(1, top.height + 1).alias("rank"), pl.lit(_GROUP_TOP).alias("group"))
 
     top_ids = frozenset(top.get_column("tender_id").to_list())
-    control_pool = scored.filter(~pl.col("tender_id").is_in(top_ids)).collect()
-    if control_pool.height < control_n:
-        raise ManualReviewError(
-            f"{_MART_SOURCE}: у решті сукупності лише {control_pool.height} рядків, "
-            f"потрібно {control_n} для контрольної групи"
-        )
-    control = control_pool.sample(n=control_n, seed=seed)
+    # Детермінований hash-order дає рівноймовірний псевдовипадковий контроль без матеріалізації
+    # мільйонного пулу в RAM. tender_id є лише tie-break на практично неможливу колізію hash.
+    control = (
+        eligible.filter(~pl.col("tender_id").is_in(top_ids))
+        .with_columns(pl.col("tender_id").hash(seed=seed).alias("_sample_order"))
+        .sort(["_sample_order", "tender_id"])
+        .head(control_n)
+        .drop("_sample_order")
+        .collect(engine="streaming")
+    )
     control = control.with_columns(pl.lit(None, dtype=pl.Int64).alias("rank"), pl.lit(_GROUP_CONTROL).alias("group"))
 
     combined = pl.concat([top, control], how="vertical").sample(fraction=1.0, shuffle=True, seed=seed)
@@ -157,7 +192,9 @@ def export_blind_review(mart_path: Path, top_n: int, control_n: int, seed: int) 
         *(pl.lit(None, dtype=pl.String).alias(name) for name in _REVIEW_INPUT_COLUMNS)
     )
     key_frame = combined.select(_KEY_COLUMNS)
-    return ManualReviewExport(blind_frame=blind_frame, key_frame=key_frame, total_scored_rows=total_scored_rows)
+    return ManualReviewExport(
+        blind_frame=blind_frame, key_frame=key_frame, total_scored_rows=total_scored_rows, eligible_rows=eligible_rows
+    )
 
 
 def _top_contributors(indicators_json: str) -> str:
@@ -330,11 +367,9 @@ def _key_hash(key: pl.DataFrame) -> str:
 def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...] = PRECISION_KS) -> ManualReviewReport:
     """Рахує точність топу, базову частку контролю та ліфт за заповненим сліпим CSV.
 
-    Контроль має бути переглянутий повністю (дешевий, 20 рядків - без нього базової частки
-    немає взагалі). Топ - щонайменше _MIN_TOP_REVIEWED: рецензент не бачить рангу під час
-    перегляду (файл перемішаний наосліп), тому вимога суцільності "з рангу 1" тут безглузда -
-    perемішування саме й гарантує, що будь-яка переглянута підмножина топу непередбачена
-    щодо рангу.
+    Обидві групи мають бути переглянуті повністю. Інакше пропуски після перегляду контексту
+    можуть залежати від складності конкретних процедур і змістити як точність топу, так і
+    базову частку контролю. Перемішування приховує групу й ранг, але не усуває таке зміщення.
     """
     review = _read_review(review_path)
     key = _read_key(key_path)
@@ -349,9 +384,9 @@ def compute_manual_review(review_path: Path, key_path: Path, ks: tuple[int, ...]
     top_reviewed = [row for row in top_rows if row["verdict"] is not None]
     control_reviewed = [row for row in control_rows if row["verdict"] is not None]
 
-    if len(top_reviewed) < _MIN_TOP_REVIEWED:
+    if len(top_reviewed) < len(top_rows):
         raise ManualReviewError(
-            f"{_REVIEW_SOURCE}: у топі заповнено {len(top_reviewed)} рядків, потрібно щонайменше {_MIN_TOP_REVIEWED}"
+            f"{_REVIEW_SOURCE}: топ має бути переглянутий повністю - {len(top_reviewed)} з {len(top_rows)}"
         )
     if len(control_reviewed) < len(control_rows):
         raise ManualReviewError(
