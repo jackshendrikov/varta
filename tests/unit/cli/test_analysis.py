@@ -627,8 +627,12 @@ def test_price_feasibility_when_items_of_plan_are_absent_then_exits_without_writ
 
 @pytest.fixture
 def external_validity_home(cli_home: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Фіксує кінець вікна навчання скорера: артефакт models/ не в git і на CI відсутній."""
+    """Фіксує кінець вікна навчання скорера й підміняє models/: артефакт не в git і на CI відсутній."""
     monkeypatch.setattr("varta.cli.analysis._accepted_scorer_train_end", lambda: date(2024, 12, 31))
+    models_dir = cli_home / "models"
+    models_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr("varta.cli.analysis._MODELS_DIR", models_dir)
+    _accepted_scorer_inputs(get_settings()).artifact.touch()
     return cli_home
 
 
