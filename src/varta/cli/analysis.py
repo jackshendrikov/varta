@@ -5,7 +5,9 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
+import duckdb
 import polars as pl
+import psycopg
 import typer
 from pydantic import SecretStr
 
@@ -25,6 +27,7 @@ from varta.services.analysis.auc_ceiling import (
     render_model_errors_markdown,
 )
 from varta.services.analysis.audit_history_features import AUDIT_HISTORY_FEATURES, read_audit_history_conclusions
+from varta.services.analysis.baseline_comparison import compute_baseline_comparison, render_baseline_markdown
 from varta.services.analysis.bunching import BunchingArtifact, compute_bunching
 from varta.services.analysis.concentration import ConcentrationArtifact, compute_concentration
 from varta.services.analysis.evidence_manifest import EvidenceRoots
@@ -85,6 +88,7 @@ from varta.services.etl.external import (
 )
 from varta.services.etl.indicators import versioned_artifact_path
 from varta.services.prozorro.sampling import read_regimes
+from varta.viz.figures.benchmarks import plot_engine_benchmark
 
 _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
@@ -914,6 +918,13 @@ def _accepted_scorer_train_end() -> date:
     return load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json").train_end
 
 
+def _accepted_scorer_train_window() -> tuple[date, date]:
+    """Повертає межі навчання замороженого скорера."""
+    spec = _accepted_scorer_spec()
+    artifact = load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json")
+    return artifact.train_start, artifact.train_end
+
+
 @app.command("external-validity")
 def external_validity(
     ctx: typer.Context, n_bins: Annotated[int, typer.Option("--n-bins", help="кількість бінів рангу; 10 - децилі")] = 10
@@ -1548,10 +1559,137 @@ def auc_ceiling(
     )
 
 
+@pipeline_step("benchmark_engines")
+def _engine_benchmark(source: Path, dsn: str, rows: int, repeats: int) -> dict[str, Any]:
+    """Запускає порівняння рушіїв із записом у журнал конвеєра."""
+    from varta.services.analysis.benchmarks import compute_engine_benchmark  # noqa: PLC0415
+
+    return compute_engine_benchmark(source, dsn, rows=rows, repeats=repeats)
+
+
+@pipeline_step("baseline_comparison")
+def _baseline_comparison_run(
+    silver_path: Path,
+    bronze_path: Path,
+    scores_path: Path,
+    labels_path: Path,
+    train_start: date,
+    train_end: date,
+    seed: int,
+    bootstrap_repeats: int,
+) -> dict[str, Any]:
+    """Запускає порівняння індикатора із записом у журнал конвеєра."""
+    return compute_baseline_comparison(
+        silver_path,
+        bronze_path,
+        scores_path,
+        labels_path,
+        train_start=train_start,
+        train_end=train_end,
+        seed=seed,
+        bootstrap_repeats=bootstrap_repeats,
+    )
+
+
 @app.command()
-def benchmark(rows: Annotated[int, typer.Option("--rows", help="Кількість рядків для заміру")]) -> None:
-    """Порівнює продуктивність обробників."""
-    not_implemented(f"analysis benchmark --rows {rows}")
+def benchmark(
+    ctx: typer.Context,
+    rows: Annotated[int, typer.Option("--rows", help="Рядків у фіксованій підвибірці")] = 1_000_000,
+    repeats: Annotated[int, typer.Option("--repeats", help="Повторів кожного рушія")] = 3,
+) -> None:
+    """Вимірює три рушії на спільному контрольованому ядрі оброблення."""
+    settings: Settings = ctx.obj
+    source = settings.paths.bronze_dir / "tenders.parquet"
+    started = time.perf_counter()
+    try:
+        report = _engine_benchmark(source, settings.db.dsn, rows, repeats)
+    except (VartaError, duckdb.Error, pl.exceptions.PolarsError, psycopg.Error, ImportError, OSError) as exc:
+        typer.echo(f"Benchmark: {exc}", err=True)
+        raise typer.Exit(1) from None
+    suffix = "" if rows == 1_000_000 and repeats == 3 else "_pilot"
+    metrics_path = settings.paths.reports_dir / "metrics" / f"benchmark_engines{suffix}.json"
+    table_path = settings.paths.reports_dir / "tables" / f"benchmark_engines{suffix}.md"
+    figure_path = settings.paths.reports_dir / "figures" / f"рисунок_3_х_benchmark{suffix}.png"
+    report["input_sha256"] = {"bronze": _file_sha256(source)}
+    _write_metrics(
+        metrics_path,
+        "benchmark_engines",
+        {"rows": rows, "repeats": repeats},
+        rows,
+        rows,
+        time.perf_counter() - started,
+        report,
+    )
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    from varta.services.analysis.benchmarks import render_engine_markdown  # noqa: PLC0415
+
+    table_path.write_text(render_engine_markdown(report), encoding="utf-8")
+    plot_engine_benchmark(report, figure_path)
+    typer.echo(f"Benchmark: {rows} рядків, {repeats} повтори; {table_path}")
+
+
+@app.command("baseline-comparison")
+def baseline_comparison(
+    ctx: typer.Context,
+    bootstrap_repeats: Annotated[
+        int, typer.Option("--bootstrap-repeats", help="Повторів бутстрепа для інтервалів")
+    ] = 2000,
+) -> None:
+    """Оцінює CPV-проксі R048 на однаковому перетині з фінальним скорером."""
+    settings: Settings = ctx.obj
+    silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
+    bronze_path = settings.paths.bronze_dir / "tenders.parquet"
+    scores_path = settings.paths.data_dir / "gold" / "scores.parquet"
+    labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
+    started = time.perf_counter()
+    try:
+        train_start, train_end = _accepted_scorer_train_window()
+        report = _baseline_comparison_run(
+            silver_path,
+            bronze_path,
+            scores_path,
+            labels_path,
+            train_start,
+            train_end,
+            settings.pipeline.pipeline_seed,
+            bootstrap_repeats,
+        )
+    except (VartaError, duckdb.Error, pl.exceptions.PolarsError) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    report["input_sha256"] = {
+        name: _file_sha256(path)
+        for name, path in {
+            "silver": silver_path,
+            "bronze": bronze_path,
+            "scores": scores_path,
+            "labels": labels_path,
+        }.items()
+    }
+    spec = _accepted_scorer_spec()
+    report["input_sha256"]["scorer_artifact"] = _file_sha256(
+        _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
+    )
+    metrics_path = settings.paths.reports_dir / "metrics" / "baseline_comparison.json"
+    table_path = settings.paths.reports_dir / "tables" / "porivniannia_z_bazovoiu_liniieiu.md"
+    _write_metrics(
+        metrics_path,
+        "baseline_comparison",
+        {
+            "train_start": train_start.isoformat(),
+            "train_end": train_end.isoformat(),
+            "bootstrap_repeats": bootstrap_repeats,
+        },
+        report["n_labeled_scored"],
+        report["n_labeled_common"],
+        time.perf_counter() - started,
+        report,
+    )
+    table_path.parent.mkdir(parents=True, exist_ok=True)
+    table_path.write_text(render_baseline_markdown(report), encoding="utf-8")
+    typer.echo(
+        f"Порівняння: спільних мічених {report['n_labeled_common']} із {report['n_labeled_scored']}; {table_path}"
+    )
 
 
 @app.command()

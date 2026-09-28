@@ -219,7 +219,13 @@ manual-review-score:
     uv run varta analysis manual-review-score
 
 benchmark:
-    uv run varta analysis benchmark --rows 1000000
+    uv run --group bench varta analysis benchmark --rows 1000000 --repeats 3
+
+benchmark-pilot:
+    uv run --group bench varta analysis benchmark --rows 100 --repeats 1
+
+baseline-comparison:
+    uv run varta analysis baseline-comparison
 
 metrics:
     uv run varta analysis metrics
