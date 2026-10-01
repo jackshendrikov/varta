@@ -6,8 +6,12 @@ import numpy.typing as npt
 
 @runtime_checkable
 class Scorer(Protocol):
-    """Спільний контракт трьох моделей згортання: вищий бал score() завжди означає вищий ризик."""
+    """Визначає уніфікований інтерфейс оцінювання."""
 
-    def fit(self, X: npt.NDArray[np.float64], y: npt.NDArray[np.int8] | None = None) -> Self: ...
+    def fit(self, X: npt.NDArray[np.float64], y: npt.NDArray[np.int8] | None = None) -> Self:
+        """Навчає параметри моделі на переданій матриці ознак та мітках."""
+        ...
 
-    def score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]: ...
+    def score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
+        """Обчислює вектор оцінок ризику для переданої матриці ознак."""
+        ...

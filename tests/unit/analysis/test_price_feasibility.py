@@ -396,7 +396,7 @@ def test_compute_price_feasibility_when_direct_true_then_population_estimate_sti
 
 
 def test_compute_price_feasibility_when_direct_true_then_overall_group_covers_full_basket(tmp_path: Path) -> None:
-    """Група (a) в прямому режимі - весь кошик CPV ING-5c, не лише префікс 0913 групи (b)."""
+    """Група (a) в прямому режимі суцільного збору - весь кошик CPV, не лише префікс 0913 групи (b)."""
     # Arrange: t1/t2 у фокусі (0913), t3 - інший код кошика (15890), теж сегмент C
     silver = _silver(
         ("t1", _FOCUS_CPV, _FOCUS_SEGMENT), ("t2", _FOCUS_CPV, _FOCUS_SEGMENT), ("t3", "15890", _FOCUS_SEGMENT)
@@ -410,8 +410,8 @@ def test_compute_price_feasibility_when_direct_true_then_overall_group_covers_fu
     overall, focus = metrics["groups"][0], metrics["groups"][1]
     assert (overall["group"], focus["group"]) == ("all", "focus")
     assert (overall["n_all"], focus["n_all"]) == (3, 2)
-    assert "ING-5c" in overall["rule"]
-    assert "ING-5c" in metrics["base_note"]
+    assert "суцільного збору" in overall["rule"]
+    assert "суцільного збору" in metrics["base_note"]
 
 
 def test_compute_when_mixed_sample_then_counts_and_unit_distribution_are_exact(tmp_path: Path) -> None:

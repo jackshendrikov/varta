@@ -8,26 +8,27 @@ from math import exp, sqrt
 from typing import Any, Final
 
 from varta.core.exceptions import SchemaError
+from varta.domain.constants import Z_95_ROUNDED
+from varta.domain.enums import DisclosureRegime
+from varta.domain.indicators._common import share as _share
 from varta.domain.thresholds import TIER0_AMBIGUOUS_WINDOW
 
 _KOPIYKY_PER_UAH: Final = 100
 _UAH: Final = "UAH"
-_DEFERRED: Final = "deferred"
-_VOLUNTARY: Final = "voluntary"
+_DEFERRED: Final = DisclosureRegime.DEFERRED.value
+_VOLUNTARY: Final = DisclosureRegime.VOLUNTARY.value
 _LOT_VALUE_SOURCE: Final = "lot"
 
-# Смуги щільності навколо порога T: [0,9T, T) під ним і [T, 1,1T) над ним; смуга скупчення - [0,99T, T).
-# Множники цілочисельні, бо межа смуги в копійках не має округлюватися через float.
+# Цілочисельні коефіцієнти меж смуг навколо T для уникнення похибок float у копійках:
+# [0,9T, T) - знизу, [T, 1,1T) - згори, [0,99T, T) - 1% скупчення.
 _BAND_NUMERATOR: Final = 9
 _BAND_DENOMINATOR: Final = 10
 _ABOVE_BAND_NUMERATOR: Final = 11
 _TIGHT_NUMERATOR: Final = 99
 _TIGHT_DENOMINATOR: Final = 100
 
-Z_95: Final = 1.96
+Z_95: Final = Z_95_ROUNDED
 
-# Негативний контроль: суми, що не є порогом у жодному режимі довідника (легальні - 50k, 100k,
-# 200k, 1M, 1,5M, 5M грн), але оточують той самий діапазон - сигнал на них є артефактом округлення.
 CONTROL_VALUES_KOP: Final[tuple[int, ...]] = tuple(
     uah * _KOPIYKY_PER_UAH for uah in (10_000, 25_000, 75_000, 300_000, 750_000, 2_000_000)
 )
@@ -77,7 +78,7 @@ _NOTES: Final[dict[str, str]] = {
     "local_density": (
         "Клітинки цього блоку - річні агрегати за CPV і роком, призначені для огляду звіту, не для "
         "прямого приєднання як ознаки рядка: density_ratio групи включає доданок від самого рядка, якому "
-        "ознака приписується. Для приєднання ознаки до конкретного рядка (напр. в IND-5) використовуй "
+        "ознака приписується. Для приєднання ознаки до конкретного рядка (напр. у конвеєрі ознак) використовуй "
         "функцію leave_one_out_ratio(n_below, n_above, value_kop, threshold_kop) з тими самими n_below/"
         "n_above клітинки - вона виключає власний внесок рядка з тієї смуги, куди він потрапив."
     ),
@@ -93,7 +94,7 @@ _NOTES: Final[dict[str, str]] = {
 
 
 class Exclusion(StrEnum):
-    """Причини виключення рядка з індикатора; кожна рахується окремо й звітується часткою."""
+    """Визначає причини виключення рядка з розрахунку індикатора."""
 
     NON_UAH = "non_uah"
     AMBIGUOUS_WINDOW = "ambiguous_window"
@@ -105,7 +106,7 @@ class Exclusion(StrEnum):
 
 @dataclass(slots=True, frozen=True)
 class ThresholdProximity:
-    """Ознаки близькості суми до порога: сам поріг, нормована відстань і потрапляння у смугу 1 %."""
+    """Містить метрики близькості вартості до найближчого зверху порога."""
 
     threshold_kop: int | None
     distance_to_threshold: float | None
@@ -114,7 +115,7 @@ class ThresholdProximity:
 
 @dataclass(slots=True, frozen=True)
 class TenderRecord:
-    """Процедура в термінах індикатора: усе, що потрібно для фільтрів, смуг і групування."""
+    """Містить нормалізовані атрибути процедури для розрахунку скупчення."""
 
     regime_date: date | None
     value_kop: int | None
@@ -131,7 +132,7 @@ class TenderRecord:
 
 @dataclass(slots=True)
 class _Tally:
-    """Накопичувач однієї клітинки; мутабельний, бо заповнюється в одному проході по рядках."""
+    """Акумулює кількість спостережень у смугах порога під час лінійного проходу."""
 
     n_total: int = 0
     n_below: int = 0
@@ -143,7 +144,7 @@ class _Tally:
 
 @dataclass(slots=True, frozen=True)
 class DensityCell:
-    """Скупчення біля одного порога в одній групі: кількості під і над смугою, відношення й інтервал."""
+    """Представляє агреговану комірку щільності спостережень біля порога."""
 
     threshold_kop: int
     n_total: int
@@ -159,40 +160,34 @@ class DensityCell:
 
     @property
     def density_ratio(self) -> float | None:
-        """Відношення щільностей n_below/n_above; порожня смуга робить його невизначеним, а не нескінченним."""
+        """Обчислює співвідношення щільностей n_below/n_above; повертає None для порожніх смуг."""
         if self.n_below == 0 or self.n_above == 0:
             return None
         return self.n_below / self.n_above
 
     @property
     def se_ln(self) -> float | None:
-        """Стандартна похибка логарифма відношення; None там, де саме відношення невизначене."""
+        """Обчислює стандартну похибку логарифма відношення щільностей."""
         if self.density_ratio is None:
             return None
         return sqrt(1 / self.n_below + 1 / self.n_above)
 
     @property
     def confidence_interval(self) -> tuple[float, float] | None:
-        """95 % інтервал відношення на логарифмічній шкалі: se_ln = sqrt(1/n_below + 1/n_above)."""
+        """Обчислює 95% довірчий інтервал відношення щільностей на логарифмічній шкалі."""
         ratio, se_ln = self.density_ratio, self.se_ln
         if ratio is None or se_ln is None:
             return None
-        return ratio * exp(-Z_95 * se_ln), ratio * exp(Z_95 * se_ln)
+        margin = Z_95 * se_ln
+        return ratio * exp(-margin), ratio * exp(margin)
 
     @property
     def lower_bound_estimate(self) -> bool:
-        """Нижня оцінка лише тоді, коли є саме відношення, самовідбір ушкоджує суто нижню смугу, а верхня
-        лишається повною і непорожньою.
-
-        Для сум, що цілком лежать нижче добровільної межі (обидві смуги під нею), самовідбір діє
-        симетрично на n_below і n_above, тож напрям зсуву відношення не однозначний. Для порожньої
-        верхньої смуги (n_above = 0) відношення й так невизначене (density_ratio = None) - називати
-        неіснуючу величину "нижньою оцінкою" нема підстав.
-        """
+        """Перевіряє, чи є відношення нижньою оцінкою через односторонній добровільний самовідбір."""
         return self.density_ratio is not None and self.n_below_voluntary > 0 and self.n_above_voluntary == 0
 
     def as_dict(self) -> dict[str, Any]:
-        """Клітинка у форматі метрик; незастосовні до блоку ключі групи опускаються."""
+        """Серіалізує комірку в словник метрик, відкидаючи невизначені групувальні ключі."""
         keys = {"year": self.year, "category": self.category, "cpv2": self.cpv2, "vat_included": self.vat_included}
         interval = self.confidence_interval
         return {name: value for name, value in keys.items() if value is not None} | {
@@ -212,20 +207,20 @@ class DensityCell:
 
 @dataclass(slots=True, frozen=True)
 class ExclusionCount:
-    """Одне виключення: скільки рядків під нього підпадає і яка це частка входу."""
+    """Зберігає кількість та частку рядків, виключених за конкретною причиною."""
 
     reason: Exclusion
     n_rows: int
     share: float
 
     def as_dict(self) -> dict[str, Any]:
-        """Виключення у форматі метрик."""
+        """Серіалізує запис про виключення у словник метрик."""
         return {"reason": str(self.reason), "n_rows": self.n_rows, "share": self.share}
 
 
 @dataclass(slots=True, frozen=True)
 class BunchingReport:
-    """Результат індикатора: клітинки щільності по блоках і облік обов'язкових виключень."""
+    """Містить повний звіт розрахунку індикатора скупчення та статистику виключень."""
 
     input_rows: int
     retained_rows: int
@@ -243,11 +238,11 @@ class BunchingReport:
 
     @property
     def excluded_rows(self) -> int:
-        """Скільки рядків не потрапило в індикатор через обов'язкові виключення."""
+        """Повертає загальну кількість виключених із розрахунку рядків."""
         return self.input_rows - self.retained_rows
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI."""
+        """Експортує метрики індикатора у формат словника."""
         return {
             "input_rows": self.input_rows,
             "retained_rows": self.retained_rows,
@@ -274,69 +269,66 @@ class BunchingReport:
 
 
 def nearest_threshold(value_kop: int, ladder: Sequence[int]) -> int | None:
-    """Найменший поріг драбини, не менший за суму; None - сума понад найвищий поріг на дату."""
+    """Знаходить найменший поріг драбини, не менший за вказану суму."""
     _check(value_kop, ladder)
     index = bisect_left(ladder, value_kop)
     return ladder[index] if index < len(ladder) else None
 
 
 def proximity(value_kop: int, ladder: Sequence[int]) -> ThresholdProximity:
-    """Ознаки distance_to_threshold і in_band_1pct: відстань до найближчого зверху порога, нормована на нього."""
+    """Обчислює нормовану відстань до найближчого верхнього порога та прапорець потрапляння в смугу 1%."""
     threshold = nearest_threshold(value_kop, ladder)
     if threshold is None:
         return ThresholdProximity(threshold_kop=None, distance_to_threshold=None, in_band_1pct=None)
     return ThresholdProximity(
         threshold_kop=threshold,
         distance_to_threshold=(threshold - value_kop) / threshold,
-        # Піввідкритий інтервал [0,99T, T): сам поріг належить уже смузі над ним
+        # Піввідкритий діапазон [0,99T, T): межа T зараховується до смуги над порогом.
         in_band_1pct=threshold * _TIGHT_NUMERATOR <= value_kop * _TIGHT_DENOMINATOR < threshold * _TIGHT_DENOMINATOR,
     )
 
 
 def band_bounds(threshold_kop: int) -> tuple[int, int]:
-    """Крайні суми смуг навколо порога: найменша у [0,9T, T) і найбільша у [T, 1,1T)."""
-    # Стеля для нижнього краю і остання ціла копійка під 1,1T - щоб обидва краї лишалися
-    # всередині смуг за будь-якого порога, не кратного десяти копійкам.
+    """Обчислює межі значень у копійках для діапазонів [0,9T, T) та [T, 1,1T)."""
+    # Стеля для 0.9T і остання ціла копійка строго до 1.1T при недесяткових порогах.
     low = -(-threshold_kop * _BAND_NUMERATOR // _BAND_DENOMINATOR)
     high = (threshold_kop * _ABOVE_BAND_NUMERATOR - 1) // _BAND_DENOMINATOR
     return low, high
 
 
 def is_below_band(value_kop: int, threshold_kop: int) -> bool:
-    """Сума у смузі [0,9T, T) під порогом."""
+    """Перевіряє належність суми до діапазону [0,9T, T) під порогом."""
     return threshold_kop * _BAND_NUMERATOR <= value_kop * _BAND_DENOMINATOR < threshold_kop * _BAND_DENOMINATOR
 
 
 def is_above_band(value_kop: int, threshold_kop: int) -> bool:
-    """Сума у смузі [T, 1,1T) над порогом."""
+    """Перевіряє належність суми до діапазону [T, 1,1T) над порогом."""
     return threshold_kop * _BAND_DENOMINATOR <= value_kop * _BAND_DENOMINATOR < threshold_kop * _ABOVE_BAND_NUMERATOR
 
 
 def is_ambiguous_window(day: date) -> bool:
-    """Дата у вікні 01.01-27.02.2022, де поріг залежить від типу замовника, а в датасеті його немає."""
+    """Перевіряє, чи потрапляє дата у період неоднозначності порогів 01.01-27.02.2022."""
     return TIER0_AMBIGUOUS_WINDOW[0] <= day <= TIER0_AMBIGUOUS_WINDOW[1]
 
 
 def in_voluntary_floor(value_kop: int, ladder: Sequence[int], floor_disclosure: str | None) -> bool:
-    """Сума нижча за найнижчий поріг дати, а підлога на цю дату розкривається добровільно - отже, самовідбір."""
-    return floor_disclosure == _VOLUNTARY and bool(ladder) and value_kop < ladder[0]
+    """Перевіряє, чи знаходиться сума нижче порога в зоні добровільного оприлюднення."""
+    return floor_disclosure == _VOLUNTARY and len(ladder) > 0 and value_kop < ladder[0]
 
 
 def exclusions(record: TenderRecord) -> frozenset[Exclusion]:
-    """Усі причини виключення рядка; рахуються незалежно, бо частка кожної звітується окремо."""
+    """Визначає повну множину причин виключення процедури з аналізу."""
     reasons: set[Exclusion] = set()
     if record.currency != _UAH:
         reasons.add(Exclusion.NON_UAH)
     if record.floor_disclosure == _DEFERRED:
         reasons.add(Exclusion.DEFERRED_DISCLOSURE)
-    # Сума лота при кількох лотах - це сума всіх лотів, а не вартість окремого лота
+    # За наявності кількох лотів агреговане значення закупівлі спотворює суму окремого лота.
     if record.value_source == _LOT_VALUE_SOURCE and record.n_lots is not None and record.n_lots > 1:
         reasons.add(Exclusion.MULTI_LOT_VALUE)
     if record.value_kop is None or record.value_kop < 0:
         reasons.add(Exclusion.NO_VALUE)
-    # Порожня драбина у вікні deferred уже врахована як DEFERRED_DISCLOSURE (порогів там немає за
-    # законом - CLAUDE.md, коректний результат); NO_LADDER лишається лише для дати поза покриттям
-    # довідника, де режим розкриття взагалі не визначений.
+    # Порожня драбина за DEFERRED є валідною через відсутність нормативних порогів.
     if record.regime_date is None or (not record.ladder and record.floor_disclosure != _DEFERRED):
         reasons.add(Exclusion.NO_LADDER)
     if record.regime_date is not None and is_ambiguous_window(record.regime_date):
@@ -345,7 +337,7 @@ def exclusions(record: TenderRecord) -> frozenset[Exclusion]:
 
 
 def summarise(records: Iterable[TenderRecord]) -> BunchingReport:
-    """Один прохід по рядках: облік виключень, а на вцілілих - смуги біля кожного чинного порога."""
+    """Агрегує показники скупчення навколо порогів за один прохід по вхідних записах."""
     counts: dict[Exclusion, int] = dict.fromkeys(Exclusion, 0)
     salient: dict[tuple[int, int], _Tally] = {}
     categorical: dict[tuple[tuple[str, int], int], _Tally] = {}
@@ -353,36 +345,36 @@ def summarise(records: Iterable[TenderRecord]) -> BunchingReport:
     controls_pooled: dict[tuple[None, int], _Tally] = {}
     by_vat: dict[tuple[tuple[bool, int], int], _Tally] = {}
     local: dict[tuple[tuple[str, int], int], _Tally] = {}
+
     input_rows = retained_rows = voluntary_regime = voluntary_floor = 0
     in_band = above_top = vat_known = 0
 
     for record in records:
         input_rows += 1
-        reasons = exclusions(record)
-        for reason in reasons:
+        record_exclusions = exclusions(record)
+        for reason in record_exclusions:
             counts[reason] += 1
+
         value, day = record.value_kop, record.regime_date
-        # Порожні value і regime_date вже дали NO_VALUE та NO_LADDER; перевірка лишається для звуження типу
-        if reasons or value is None or day is None:
+        if record_exclusions or value is None or day is None:
             continue
 
         retained_rows += 1
         year = day.year
         floor = record.floor_disclosure
         in_floor = in_voluntary_floor(value, record.ladder, floor)
+
         voluntary_regime += int(floor == _VOLUNTARY)
         voluntary_floor += int(in_floor)
+
         features = proximity(value, record.ladder)
         in_band += int(features.in_band_1pct is True)
         above_top += int(features.threshold_kop is None)
 
         _accumulate(salient, year, value, record.ladder, floor, in_floor)
-        # Контроль звітується у двох розрізах. Річний (як salient) - щоб порівняти шум контролю
-        # з річним трендом реального порога. Пулований за всі роки (year=None) - бо базовий рівень
-        # округлення сум ~1,1-1,2 статистично значущий лише за сукупної потужності всіх років; розбитий
-        # по роках він губиться в широких інтервалах кожної окремої клітинки.
         _accumulate(controls, year, value, CONTROL_VALUES_KOP, floor, in_floor)
         _accumulate(controls_pooled, None, value, CONTROL_VALUES_KOP, floor, in_floor)
+
         if record.category is not None:
             _accumulate(categorical, (record.category, year), value, record.category_ladder, floor, in_floor)
         if record.cpv2 is not None:
@@ -405,8 +397,8 @@ def summarise(records: Iterable[TenderRecord]) -> BunchingReport:
         vat_known_rows=vat_known,
         salient=tuple(_cell(tally, threshold, year=year) for (year, threshold), tally in _ordered(salient)),
         categorical=tuple(
-            _cell(tally, threshold, year=year, category=category)
-            for ((category, year), threshold), tally in _ordered(categorical)
+            _cell(tally, threshold, year=year, category=cat)
+            for ((cat, year), threshold), tally in _ordered(categorical)
         ),
         controls=(
             tuple(_cell(tally, threshold, year=year) for (year, threshold), tally in _ordered(controls))
@@ -416,13 +408,13 @@ def summarise(records: Iterable[TenderRecord]) -> BunchingReport:
             _cell(tally, threshold, year=year, vat_included=vat) for ((vat, year), threshold), tally in _ordered(by_vat)
         ),
         local_density=tuple(
-            _cell(tally, threshold, year=year, cpv2=cpv2) for ((cpv2, year), threshold), tally in _ordered(local)
+            _cell(tally, threshold, year=year, cpv2=cpv) for ((cpv, year), threshold), tally in _ordered(local)
         ),
     )
 
 
 def local_density_ratios(cells: Iterable[DensityCell]) -> dict[tuple[str, int, int], float | None]:
-    """Індекс (cpv2, рік, поріг) -> density_ratio групи; лише для огляду звіту, не для приєднання до рядків."""
+    """Створює словниковий індекс (cpv2, рік, поріг) -> density_ratio для огляду звіту."""
     return {
         (cell.cpv2, cell.year, cell.threshold_kop): cell.density_ratio
         for cell in cells
@@ -431,7 +423,7 @@ def local_density_ratios(cells: Iterable[DensityCell]) -> dict[tuple[str, int, i
 
 
 def leave_one_out_ratio(n_below: int, n_above: int, value_kop: int, threshold_kop: int) -> float | None:
-    """local_density_ratio для одного рядка без власного внеску до тієї смуги, куди він сам потрапив."""
+    """Обчислює відношення щільностей без урахування власного внеску поточного рядка."""
     below = n_below - 1 if is_below_band(value_kop, threshold_kop) else n_below
     above = n_above - 1 if is_above_band(value_kop, threshold_kop) else n_above
     if below <= 0 or above <= 0:
@@ -440,7 +432,7 @@ def leave_one_out_ratio(n_below: int, n_above: int, value_kop: int, threshold_ko
 
 
 def _check(value_kop: int, ladder: Sequence[int]) -> None:
-    """Драбина має бути строго зростаючим набором додатних порогів, а сума - невід'ємною."""
+    """Перевіряє валідність вхідної суми та сувору монотонність порогів."""
     if value_kop < 0:
         raise SchemaError(f"bunching: сума в копійках має бути невід'ємною, отримано {value_kop}")
     if ladder and ladder[0] <= 0:
@@ -457,7 +449,7 @@ def _accumulate[K](
     floor_disclosure: str | None,
     in_floor: bool,
 ) -> None:
-    """Розкладає суму по смугах кожного порога групи; n_total рахує всі рядки, для яких поріг був чинним."""
+    """Розподіляє суму по діапазонах порогів та оновлює накопичувачі відповідної групи."""
     for threshold in thresholds:
         tally = tallies.setdefault((group, threshold), _Tally())
         tally.n_total += 1
@@ -472,7 +464,7 @@ def _accumulate[K](
 
 
 def _ordered[K](tallies: dict[tuple[K, int], _Tally]) -> list[tuple[tuple[K, int], _Tally]]:
-    """Клітинки у відтворюваному порядку: спершу ключ групи, далі поріг."""
+    """Сортує накопичувачі за ключем групи та значенням порога для детермінованого виводу."""
     return sorted(tallies.items(), key=lambda item: (str(item[0][0]), item[0][1]))
 
 
@@ -485,7 +477,7 @@ def _cell(
     cpv2: str | None = None,
     vat_included: bool | None = None,
 ) -> DensityCell:
-    """Збирає клітинку з накопичувача, фіксуючи ключі групи."""
+    """Створює незмінний екземпляр DensityCell на основі накопичувача _Tally."""
     return DensityCell(
         threshold_kop=threshold_kop,
         n_total=tally.n_total,
@@ -499,8 +491,3 @@ def _cell(
         cpv2=cpv2,
         vat_included=vat_included,
     )
-
-
-def _share(part: int, total: int) -> float:
-    """Частка від загальної кількості; порожній вхід дає 0.0, а не ділення на нуль."""
-    return part / total if total else 0.0

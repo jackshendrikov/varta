@@ -49,7 +49,8 @@ def test_money_columns_when_inspected_then_numeric_18_2() -> None:
 
 
 def test_score_final_when_inspected_then_numeric_10_9() -> None:
-    # Arrange: 9 знаків після коми - увесь діапазон [0;1] і межа 1.0 включно без колізій балів (ADR-029)
+    # Arrange: 9 знаків після коми - увесь діапазон [0;1] і межа 1.0 включно без колізій балів
+    # (правило шкали log_odds скорингу)
     column_type = FactTender.__table__.columns["score_final"].type
 
     # Assert

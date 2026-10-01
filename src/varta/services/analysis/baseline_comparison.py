@@ -1,7 +1,7 @@
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import duckdb
 import numpy as np
@@ -16,18 +16,158 @@ from varta.domain.scoring.baseline_cri import (
 )
 from varta.services.analysis.scoring import _unified_metrics
 
+_KS: Final[tuple[int, ...]] = (100, 500, 1000)
 
-def _path(path: Path) -> str:
+
+def _escape_sql_path(path: Path) -> str:
+    """Екранує одинарні лапки в абсолютному шляху до файлу для безпечного використання в SQL."""
     return path.resolve().as_posix().replace("'", "''")
 
 
-def _metrics(rows: list[tuple[str, int, float]], seed: int, repeats: int) -> dict[str, Any]:
+def _metrics(rows: Sequence[tuple[str, int, float]], seed: int, repeats: int) -> dict[str, Any]:
+    """Обчислює метрики ранжування та класифікації з бутстреп-довірчими інтервалами."""
     if not rows:
         return {"n_labeled": 0, "reason": "немає визначених мічених рядків"}
+
     ids = [row[0] for row in rows]
-    y = np.asarray([row[1] for row in rows], dtype=np.int8)
-    scores = np.asarray([row[2] for row in rows], dtype=np.float64)
-    return _unified_metrics(y, scores, ids, random_state=seed, bootstrap_repeats=repeats, ks=(100, 500, 1000)).as_dict()
+    y = np.fromiter((row[1] for row in rows), dtype=np.int8, count=len(rows))
+    scores = np.fromiter((row[2] for row in rows), dtype=np.float64, count=len(rows))
+
+    return _unified_metrics(y, scores, ids, random_state=seed, bootstrap_repeats=repeats, ks=_KS).as_dict()
+
+
+def _format_metric_cell(metrics: Mapping[str, Any], k: str) -> str:
+    """Форматує значення precision_at_k з 95% довірчим інтервалом для таблиці Markdown."""
+    value = metrics.get("precision_at_k", {}).get(k)
+    if not isinstance(value, int | float):
+        return "—"
+    interval = metrics.get("precision_at_k_ci", {}).get(k)
+    if interval is None:
+        return f"{value:.3f}"
+    return f"{value:.3f} [{interval['low']:.3f}; {interval['high']:.3f}]"
+
+
+def _format_lift_cell(metrics: Mapping[str, Any], k: str) -> str:
+    """Форматує значення lift_at_k для таблиці Markdown."""
+    value = metrics.get("lift_at_k", {}).get(k)
+    return f"{value:.2f}" if isinstance(value, int | float) else "—"
+
+
+def _render_comparison_row(name: str, metrics: Mapping[str, Any]) -> str:
+    """Формує рядок порівняльної таблиці Markdown для однієї моделі або індикатора."""
+    p_100 = _format_metric_cell(metrics, "100")
+    l_100 = _format_lift_cell(metrics, "100")
+    p_500 = _format_metric_cell(metrics, "500")
+    l_500 = _format_lift_cell(metrics, "500")
+    p_1000 = _format_metric_cell(metrics, "1000")
+    l_1000 = _format_lift_cell(metrics, "1000")
+    return f"| {name} | {p_100} | {l_100} | {p_500} | {l_500} | {p_1000} | {l_1000} |"
+
+
+def _validate_inputs(paths: Sequence[Path], bootstrap_repeats: int, train_start: date, train_end: date) -> None:
+    """Перевіряє валідність вхідних файлів і параметрів часових меж та бутстрепу."""
+    for path in paths:
+        if not path.is_file():
+            raise SchemaError(f"Порівняння з індикатором: немає вхідного файлу {path}")
+    if bootstrap_repeats < 1:
+        raise SchemaError("Порівняння з індикатором: bootstrap_repeats має бути додатним")
+    if train_start > train_end:
+        raise SchemaError("Порівняння з індикатором: початок навчання пізніший за кінець")
+
+
+def _init_views(
+    con: duckdb.DuckDBPyConnection,
+    silver_path: Path,
+    bronze_path: Path,
+    scores_path: Path,
+    labels_path: Path,
+    memory_limit: str,
+) -> None:
+    """Ініціалізує конфігурацію сесії DuckDB та монтує parquet-файли як представлення."""
+    con.execute("SET memory_limit = ?", [memory_limit])
+    con.execute("SET threads = 2")
+    con.execute(f"CREATE VIEW silver AS SELECT * FROM read_parquet('{_escape_sql_path(silver_path)}')")
+    con.execute(f"CREATE VIEW bronze AS SELECT * FROM read_parquet('{_escape_sql_path(bronze_path)}')")
+    con.execute(f"CREATE VIEW scores AS SELECT * FROM read_parquet('{_escape_sql_path(scores_path)}')")
+    con.execute(f"CREATE VIEW labels AS SELECT * FROM read_parquet('{_escape_sql_path(labels_path)}')")
+
+
+def _compute_r048_subsets(
+    con: duckdb.DuckDBPyConnection, train_end: date, test_end: date, fence: float | None
+) -> tuple[
+    list[tuple[Any, ...]], list[tuple[str, int, float]], list[tuple[str, int, float]], list[tuple[tuple[Any, ...], int]]
+]:
+    """Виконує вибірку процедур та розраховує бінарні прапорці проксі-індикатора R048."""
+    rows = con.execute(
+        """
+        SELECT s.tender_id, cast(l.primary_label AS INTEGER), cast(s.score_final AS DOUBLE),
+               cast(h.variety AS DOUBLE), cast(h.n_processes AS INTEGER)
+        FROM scores s
+        JOIN silver t ON t.id = s.tender_id
+        JOIN labels l ON l.tender_id = s.tender_id
+        LEFT JOIN supplier_history h ON h.supplier_id = t.supplier_id
+            AND h.n_processes >= 20 AND list_count(t.supplier_ids) = 1
+        WHERE t.regime_date > ? AND t.regime_date <= ? AND s.score_final IS NOT NULL
+          AND l.primary_label IN (0, 1)
+        ORDER BY s.tender_id
+        """,
+        [train_end, test_end],
+    ).fetchall()
+
+    if len({str(row[0]) for row in rows}) != len(rows):
+        raise SchemaError("Порівняння з індикатором: дублікати tender_id у спільному міченому перетині")
+
+    common_flags = [
+        (row, flag)
+        for row in rows
+        if (flag := r048_proxy_flag(int(row[3]) if row[3] is not None else None, fence)) is not None
+    ]
+    model_rows = [(str(row[0]), int(row[1]), float(row[2])) for row, _ in common_flags]
+    proxy_rows = [(str(row[0]), int(row[1]), float(flag)) for row, flag in common_flags]
+
+    return rows, model_rows, proxy_rows, common_flags
+
+
+def _compute_competitive_subsets(
+    con: duckdb.DuckDBPyConnection, train_end: date, test_end: date
+) -> tuple[int, int, list[tuple[str, int, float]]]:
+    """Виконує збір конкурентних процедур і обчислює значення індикатора R018."""
+    competitive = con.execute(
+        """
+        SELECT b.tender_id, cast(l.primary_label AS INTEGER),
+               b.procurement_method, b.number_of_tenderers
+        FROM bronze b
+        JOIN silver t ON t.id = b.tender_id
+        JOIN labels l ON l.tender_id = b.tender_id
+        WHERE t.regime_date > ? AND t.regime_date <= ? AND l.primary_label IN (0, 1)
+        ORDER BY b.tender_id
+        """,
+        [train_end, test_end],
+    ).fetchall()
+
+    if len({str(row[0]) for row in competitive}) != len(competitive):
+        raise SchemaError("Порівняння з індикатором: дублікати tender_id у конкурентному перетині")
+
+    competitive_rows = [
+        (str(row[0]), int(row[1]), float(flag))
+        for row in competitive
+        if (flag := r018_single_bid(row[2], int(row[3]) if row[3] is not None else None)) is not None
+    ]
+
+    count_result = con.execute(
+        """
+        SELECT count(*), count(b.number_of_tenderers)
+        FROM bronze b
+        JOIN silver t ON t.id = b.tender_id
+        WHERE t.regime_date > ? AND t.regime_date <= ?
+          AND b.procurement_method IN ('open', 'selective')
+        """,
+        [train_end, test_end],
+    ).fetchone()
+    if count_result is None:
+        raise SchemaError("Порівняння з індикатором: не вдалося порахувати конкурентну сукупність")
+
+    return int(count_result[0]), int(count_result[1]), competitive_rows
 
 
 def compute_baseline_comparison(
@@ -42,24 +182,14 @@ def compute_baseline_comparison(
     bootstrap_repeats: int = 2000,
     memory_limit: str = "4GB",
 ) -> dict[str, Any]:
-    """Порівнює фінальний бал з історичним CPV-проксі R048 на спільних мічених рядках."""
-    for path in (silver_path, bronze_path, scores_path, labels_path):
-        if not path.is_file():
-            raise SchemaError(f"Порівняння з індикатором: немає вхідного файлу {path}")
-    if bootstrap_repeats < 1:
-        raise SchemaError("Порівняння з індикатором: bootstrap_repeats має бути додатним")
-    if train_start > train_end:
-        raise SchemaError("Порівняння з індикатором: початок навчання пізніший за кінець")
+    """Порівнює фінальну модель оцінювання з евристичними індикаторами R048 та R018."""
+    _validate_inputs([silver_path, bronze_path, scores_path, labels_path], bootstrap_repeats, train_start, train_end)
     test_end = date(train_end.year + 1, 12, 31)
+
     con = duckdb.connect()
     try:
-        con.execute("SET memory_limit = ?", [memory_limit])
-        con.execute("SET threads = 2")
-        con.execute("CREATE VIEW silver AS SELECT * FROM read_parquet('" + _path(silver_path) + "')")
-        con.execute("CREATE VIEW bronze AS SELECT * FROM read_parquet('" + _path(bronze_path) + "')")
-        con.execute("CREATE VIEW scores AS SELECT * FROM read_parquet('" + _path(scores_path) + "')")
-        con.execute("CREATE VIEW labels AS SELECT * FROM read_parquet('" + _path(labels_path) + "')")
-        # CPV у silver належить процедурі, а не позиції присудженого контракту: це проксі, не Cardinal R048.
+        _init_views(con, silver_path, bronze_path, scores_path, labels_path, memory_limit)
+
         con.execute(
             """
             CREATE TEMP TABLE supplier_history AS
@@ -73,68 +203,19 @@ def compute_baseline_comparison(
             """,
             [train_start, train_end],
         )
+
         fence_rows = con.execute("SELECT variety FROM supplier_history WHERE n_processes >= 20").fetchall()
         varieties = [int(row[0]) for row in fence_rows]
         fence = r048_upper_fence(varieties)
-        rows = con.execute(
-            """
-            SELECT s.tender_id, cast(l.primary_label AS INTEGER), cast(s.score_final AS DOUBLE),
-                   cast(h.variety AS DOUBLE), cast(h.n_processes AS INTEGER)
-            FROM scores s JOIN silver t ON t.id = s.tender_id
-            JOIN labels l ON l.tender_id = s.tender_id
-            LEFT JOIN supplier_history h ON h.supplier_id = t.supplier_id
-                AND h.n_processes >= 20 AND list_count(t.supplier_ids) = 1
-            WHERE t.regime_date > ? AND t.regime_date <= ? AND s.score_final IS NOT NULL
-              AND l.primary_label IN (0, 1)
-            ORDER BY s.tender_id
-            """,
-            [train_end, test_end],
-        ).fetchall()
-        if len({str(row[0]) for row in rows}) != len(rows):
-            raise SchemaError("Порівняння з індикатором: дублікати tender_id у спільному міченому перетині")
-        common_flags = [
-            (row, flag)
-            for row in rows
-            if (flag := r048_proxy_flag(int(row[3]) if row[3] is not None else None, fence)) is not None
-        ]
-        common = [row for row, _ in common_flags]
-        model_rows = [(str(row[0]), int(row[1]), float(row[2])) for row in common]
-        proxy_rows = [(str(row[0]), int(row[1]), float(flag)) for row, flag in common_flags]
-        # R018 визначений для open/selective і відомої кількості учасників. На конкурентній
-        # сукупності фінального score немає, тому цей зріз не є head-to-head порівнянням.
-        competitive = con.execute(
-            """
-            SELECT b.tender_id, cast(l.primary_label AS INTEGER),
-                   b.procurement_method, b.number_of_tenderers
-            FROM bronze b JOIN silver t ON t.id = b.tender_id
-            JOIN labels l ON l.tender_id = b.tender_id
-            WHERE t.regime_date > ? AND t.regime_date <= ? AND l.primary_label IN (0, 1)
-            ORDER BY b.tender_id
-            """,
-            [train_end, test_end],
-        ).fetchall()
-        if len({str(row[0]) for row in competitive}) != len(competitive):
-            raise SchemaError("Порівняння з індикатором: дублікати tender_id у конкурентному перетині")
-        competitive_rows = [
-            (str(row[0]), int(row[1]), float(flag))
-            for row in competitive
-            if (flag := r018_single_bid(row[2], int(row[3]) if row[3] is not None else None)) is not None
-        ]
-        competitive_count = con.execute(
-            "SELECT count(*), count(b.number_of_tenderers) FROM bronze b "
-            "JOIN silver t ON t.id = b.tender_id "
-            "WHERE t.regime_date > ? AND t.regime_date <= ? "
-            "AND b.procurement_method IN ('open', 'selective')",
-            [train_end, test_end],
-        ).fetchone()
-        if competitive_count is None:
-            raise SchemaError("Порівняння з індикатором: не вдалося порахувати конкурентну сукупність")
-        n_competitive = int(competitive_count[0])
-        n_competitive_defined = int(competitive_count[1])
+
+        rows, model_rows, proxy_rows, common_flags = _compute_r048_subsets(con, train_end, test_end, fence)
+        n_competitive, n_competitive_def, competitive_rows = _compute_competitive_subsets(con, train_end, test_end)
+
         coverage = con.execute(
             """
             SELECT count(*), count(h.variety)
-            FROM scores s JOIN silver t ON t.id = s.tender_id
+            FROM scores s
+            JOIN silver t ON t.id = s.tender_id
             LEFT JOIN supplier_history h ON h.supplier_id = t.supplier_id
                 AND h.n_processes >= 20 AND list_count(t.supplier_ids) = 1
             WHERE t.regime_date > ? AND t.regime_date <= ? AND s.score_final IS NOT NULL
@@ -143,6 +224,10 @@ def compute_baseline_comparison(
         ).fetchone()
         if coverage is None:
             raise SchemaError("Порівняння з індикатором: не вдалося порахувати покриття проксі")
+
+        n_scored = int(coverage[0])
+        n_defined = int(coverage[1]) if fence is not None else 0
+
         return {
             "baseline": "Cardinal R048-inspired CPV-of-tender proxy; R018 on competitive only",
             "sources": {"R048": CARDINAL_R048_SOURCE, "R018": CARDINAL_R018_SOURCE},
@@ -164,13 +249,13 @@ def compute_baseline_comparison(
             "selection_note": (
                 "Мітки ДАСУ утворюють відібрану, не випадкову сукупність; оцінки не є популяційною precision."
             ),
-            "n_scored_population": int(coverage[0]),
-            "n_proxy_defined_population": int(coverage[1]) if fence is not None else 0,
-            "n_proxy_undefined_population": int(coverage[0]) - (int(coverage[1]) if fence is not None else 0),
+            "n_scored_population": n_scored,
+            "n_proxy_defined_population": n_defined,
+            "n_proxy_undefined_population": n_scored - n_defined,
             "n_labeled_scored": len(rows),
-            "n_labeled_common": len(common),
-            "n_undefined_proxy_labeled": len(rows) - len(common),
-            "coverage_labeled": len(common) / len(rows) if rows else None,
+            "n_labeled_common": len(model_rows),
+            "n_undefined_proxy_labeled": len(rows) - len(model_rows),
+            "coverage_labeled": len(model_rows) / len(rows) if rows else None,
             "n_fence_suppliers": len(varieties),
             "r048_proxy_fence": fence,
             "n_r048_proxy_flagged_common": sum(flag == 1 for _, flag in common_flags),
@@ -180,7 +265,7 @@ def compute_baseline_comparison(
             },
             "competitive_r018": {
                 "n_population": n_competitive,
-                "n_defined_population": n_competitive_defined,
+                "n_defined_population": n_competitive_def,
                 "n_labeled": len(competitive_rows),
                 "n_single_bid_labeled": sum(int(row[2]) for row in competitive_rows),
                 "r018": _metrics(competitive_rows, seed, bootstrap_repeats),
@@ -195,22 +280,7 @@ def compute_baseline_comparison(
 
 
 def render_baseline_markdown(report: Mapping[str, Any]) -> str:
-    """Створює таблицю лише з порівнюваних оцінок і окремий конкурентний зріз."""
-
-    def cell(metrics: Mapping[str, Any], k: str) -> str:
-        value = metrics.get("precision_at_k", {}).get(k)
-        if not isinstance(value, int | float):
-            return "—"
-        interval = metrics.get("precision_at_k_ci", {}).get(k)
-        if interval is None:
-            return f"{value:.3f}"
-        return f"{value:.3f} [{interval['low']:.3f}; {interval['high']:.3f}]"
-
-    def lift(metrics: Mapping[str, Any], k: str) -> str:
-        value = metrics.get("lift_at_k", {}).get(k)
-        return f"{value:.2f}" if isinstance(value, int | float) else "—"
-
-    shared = report["same_cohort"]
+    """Генерує звіту порівняння моделей та евристичних індикаторів у форматі Markdown."""
     lines = [
         "# Порівняння з літературним індикатором",
         "",
@@ -224,12 +294,11 @@ def render_baseline_markdown(report: Mapping[str, Any]) -> str:
         "| Модель | P@100 (95 % ДІ) | Lift@100 | P@500 (95 % ДІ) | Lift@500 | P@1000 (95 % ДІ) | Lift@1000 |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
-    for name, metrics in shared.items():
-        lines.append(
-            f"| {name} | {cell(metrics, '100')} | {lift(metrics, '100')} | "
-            f"{cell(metrics, '500')} | {lift(metrics, '500')} | "
-            f"{cell(metrics, '1000')} | {lift(metrics, '1000')} |"
-        )
+
+    for name, metrics in report["same_cohort"].items():
+        lines.append(_render_comparison_row(name, metrics))
+
+    comp = report["competitive_r018"]
     lines.extend(
         [
             "",
@@ -239,20 +308,15 @@ def render_baseline_markdown(report: Mapping[str, Any]) -> str:
             "",
             "## Конкурентний зріз",
             "",
-            str(report["competitive_r018"]["note"]),
-            f"R018: {report['competitive_r018']['n_labeled']} мічених із "
-            f"{report['competitive_r018']['n_population']} конкурентних процедур; "
-            f"визначений на {report['competitive_r018']['n_defined_population']} процедурах.",
+            str(comp["note"]),
+            f"R018: {comp['n_labeled']} мічених із {comp['n_population']} конкурентних процедур; "
+            f"визначений на {comp['n_defined_population']} процедурах.",
             "",
             "| Індикатор | P@100 (95 % ДІ) | Lift@100 | P@500 (95 % ДІ) | Lift@500 | P@1000 (95 % ДІ) | Lift@1000 |",
             "|---|---:|---:|---:|---:|---:|---:|",
-            f"| R018 | {cell(report['competitive_r018']['r018'], '100')} | "
-            f"{lift(report['competitive_r018']['r018'], '100')} | "
-            f"{cell(report['competitive_r018']['r018'], '500')} | "
-            f"{lift(report['competitive_r018']['r018'], '500')} | "
-            f"{cell(report['competitive_r018']['r018'], '1000')} | "
-            f"{lift(report['competitive_r018']['r018'], '1000')} |",
+            _render_comparison_row("R018", comp["r018"]),
             "",
         ]
     )
+
     return "\n".join(lines)

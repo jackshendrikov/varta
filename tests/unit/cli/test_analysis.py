@@ -1,5 +1,4 @@
 import json
-from collections.abc import Iterator
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -8,7 +7,6 @@ from typing import Any
 
 import polars as pl
 import pytest
-import structlog
 from typer.testing import CliRunner
 
 from tests.unit.analysis.tables import (
@@ -27,9 +25,7 @@ from varta.cli.analysis import _accepted_scorer_inputs, _decree1178_start
 from varta.cli.main import app
 from varta.core.config import get_settings
 from varta.core.exceptions import SchemaError
-from varta.core.pipeline import _git_state
 
-_ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 _REAL_EXTERNAL = Path(__file__).resolve().parents[3] / "data" / "external"
 _REAL_THRESHOLDS = _REAL_EXTERNAL / "thresholds.csv"
 _REAL_PLACEHOLDERS = _REAL_EXTERNAL / "edrpou_placeholders.csv"
@@ -38,37 +34,6 @@ _REAL_COMPARABILITY = _REAL_EXTERNAL / "unit_comparability.csv"
 _THRESHOLDS_HEADER = (
     "valid_from,valid_to,category,buyer_kind,threshold_uah,obligation,disclosure,legal_source,legal_article,note"
 )
-
-
-def _parse_env(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, _, value = stripped.partition("=")
-        values[key.strip()] = value.strip()
-    return values
-
-
-@pytest.fixture
-def cli_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
-    env = _parse_env(_ENV_EXAMPLE)
-    env["DATA_DIR"] = str(tmp_path / "data")
-    env["KAGGLE_DIR"] = str(tmp_path / "data" / "kaggle")
-    env["RAW_API_DIR"] = str(tmp_path / "data" / "raw" / "api")
-    env["BRONZE_DIR"] = str(tmp_path / "data" / "bronze")
-    env["REPORTS_DIR"] = str(tmp_path / "reports")
-    for key, value in env.items():
-        monkeypatch.setenv(key, value)
-    monkeypatch.setattr("varta.cli.main.configure_logging", lambda: None)
-    structlog.configure(logger_factory=structlog.ReturnLoggerFactory(), cache_logger_on_first_use=False)
-    get_settings.cache_clear()
-    _git_state.cache_clear()
-    yield tmp_path
-    structlog.reset_defaults()
-    get_settings.cache_clear()
-    _git_state.cache_clear()
 
 
 def _write_inputs(root: Path, frame_ids: tuple[str, ...], api_ids: tuple[str, ...]) -> None:
@@ -519,7 +484,7 @@ def test_price_feasibility_when_stale_plan_forced_then_metrics_replaced(cli_home
 
 
 def test_price_feasibility_when_plan_is_benchmark_then_verification_metrics_untouched(cli_home: Path) -> None:
-    """Кожен план пише у власний файл (ADR-023/ING-5c): прямий прогін не чіпає вже процитовані числа ML-0."""
+    """Кожен план пише у власний файл: прямий прогін суцільного збору не чіпає вже процитовані попередні числа."""
     _write_price_feasibility_inputs(cli_home, verification=("LTR", "LTR"), benchmark=("H87",))
     _write_crawl_metrics(cli_home, "benchmark", total=1, failed=0)
     runner = CliRunner()
@@ -561,8 +526,8 @@ def test_price_feasibility_when_plan_is_benchmark_then_gate_is_direct_and_messag
     assert metrics["gate"]["basis"] == "direct_count"
     assert metrics["gate"]["provisional"] is False
     assert metrics["gate"]["observed"] == 1.0
-    assert "ING-5c" in metrics["base_note"]
-    assert "ING-5c" in metrics["groups"][0]["rule"]
+    assert "суцільного збору" in metrics["base_note"]
+    assert "суцільного збору" in metrics["groups"][0]["rule"]
     assert "остаточне" in result.stdout
     assert "попереднє" not in result.stdout
 

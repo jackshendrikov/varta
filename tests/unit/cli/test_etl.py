@@ -13,6 +13,7 @@ import structlog
 import zstandard
 from typer.testing import CliRunner
 
+from tests.unit.cli.conftest import _base_cli_env
 from varta.cli.etl import _labeled_tender_ids
 from varta.cli.main import app
 from varta.core.config import get_settings
@@ -51,28 +52,11 @@ from varta.services.analysis.scoring import (
 )
 from varta.services.etl import accepted_snapshot
 
-_ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
-
-
-def _parse_env(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, _, value = stripped.partition("=")
-        values[key.strip()] = value.strip()
-    return values
-
 
 @pytest.fixture
 def cli_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
-    env = _parse_env(_ENV_EXAMPLE)
-    env["DATA_DIR"] = str(tmp_path / "data")
-    env["KAGGLE_DIR"] = str(tmp_path / "data" / "kaggle")
-    env["RAW_API_DIR"] = str(tmp_path / "data" / "raw" / "api")
-    env["BRONZE_DIR"] = str(tmp_path / "data" / "bronze")
-    env["REPORTS_DIR"] = str(tmp_path / "reports")
+    """Каркас CLI з підміною шляху до специфікації замороженого скорера для тестів etl."""
+    env = _base_cli_env(tmp_path)
 
     for key, value in env.items():
         monkeypatch.setenv(key, value)
@@ -388,7 +372,7 @@ _GOLD_FILES = ("mart_tender.parquet", "dim_cpv.parquet", "dim_region.parquet")
 
 
 def _seed_gold(home: Path, *, files: tuple[str, ...] = _GOLD_FILES) -> Path:
-    """Копіює комітовані синтетичні gold-фікстури (CORE-7) у data/gold каркаса CLI."""
+    """Копіює комітовані синтетичні gold-фікстури у data/gold каркаса CLI."""
     gold_dir = home / "data" / "gold"
     gold_dir.mkdir(parents=True, exist_ok=True)
     for name in files:
@@ -581,7 +565,7 @@ def test_indicators_when_inputs_present_then_writes_dating_sensitivity_metrics_a
 # живе на контекстному блоці V2, тому фікстура пише саме indicators_v2.parquet.
 _SCORE_FEATURE_NAMES = feature_space(LabelProvenance.EXTERNAL, version=FeatureSetVersion.V2, registry=FEATURES)
 _CONTEXT_FEATURE_NAMES = tuple(name for name in _SCORE_FEATURE_NAMES if FEATURES[name].group is FeatureGroup.CONTEXT)
-# Реальний config/scoring_weights_v2.csv (SCR-1c: дефолтний довідник ваг) seed не потребує; скейлер
+# Реальний config/scoring_weights_v2.csv (переоцінка ваг скорингу: дефолтний довідник ваг) seed не потребує; скейлер
 # і артефакт скорера пишуться в tmp, бо models/ репозиторію лишається незмінним.
 
 
@@ -724,7 +708,7 @@ def test_score_when_confirmation_flag_absent_then_reused_test_not_confirmed(
     cli_home: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # Arrange: підтвердження одноразового фінального тесту має бути вимкненим за замовчуванням -
-    # інакше звичайний прогін конвеєра мовчки витрачає benchmark 2025 року (ADR-029)
+    # інакше звичайний прогін конвеєра мовчки витрачає benchmark 2025 року (правило шкали log_odds скорингу)
     models_dir = cli_home / "models"
     monkeypatch.setattr("varta.cli.etl._MODELS_DIR", models_dir)
     _seed_score_models(models_dir)
@@ -981,7 +965,7 @@ def test_freeze_scorer_when_self_check_fails_then_nothing_written(
     assert not (cli_home / "reports" / "metrics" / "accepted_scorer_manifest.json").exists()
 
 
-# ── evaluate-protocol: заморожений протокол SCR-1e (SCR-1e) ─────────────────
+# ── evaluate-protocol: заморожений протокол оцінки моделей ─────────────────
 # Домен build_evaluation_protocol_report/run_evaluation_protocol і рендер артефактів уже вичерпно
 # перевірені в tests/unit/analysis/test_scoring.py на реальних вагах і сітці; тут - лише плюмбінг
 # CLI: резолв шляхів, guard відсутніх файлів і те, що три артефакти справді записуються на диск.
@@ -1050,7 +1034,7 @@ def _seed_evaluate_protocol_inputs(home: Path) -> None:
 
 
 def test_evaluate_protocol_when_labels_missing_then_exit_code_is_one(cli_home: Path):
-    # Arrange: без audit_labels_v1 (ING-7b) немає legacy fallback - протокол не має мовчки з'їхати
+    # Arrange: без audit_labels_v1 (версійовані мітки порушення) немає legacy fallback - протокол не має мовчки з'їхати
     # на застарілий monitoring_index
     result = CliRunner().invoke(app, ["etl", "evaluate-protocol"])
 

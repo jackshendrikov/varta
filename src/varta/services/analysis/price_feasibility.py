@@ -9,88 +9,87 @@ from varta.core.exceptions import SchemaError
 from varta.services.analysis.scope import _scan
 from varta.services.analysis.verification import wilson_interval
 
-GATE_MIN_PROCEDURES: Final = 3000
+GATE_MIN_PROCEDURES: Final[int] = 3000
 
-FOCUS_SEGMENT: Final = "C"
-FOCUS_CPV_PREFIX: Final = "0913"
+FOCUS_SEGMENT: Final[str] = "C"
+FOCUS_CPV_PREFIX: Final[str] = "0913"
 
-COMPARABILITY_GRADES: Final = frozenset({"dimensional", "countable", "none"})
+COMPARABILITY_GRADES: Final[frozenset[str]] = frozenset({"dimensional", "countable", "none"})
 
-_DIMENSIONAL: Final = "dimensional"
-_COMPARABLE: Final = ("dimensional", "countable")
-_GATE_BASIS: Final = "extrapolated_lower_bound"
-_DIRECT_BASIS: Final = "direct_count"
+_DIMENSIONAL: Final[str] = "dimensional"
+_COMPARABLE: Final[frozenset[str]] = frozenset({"dimensional", "countable"})
+_GATE_BASIS: Final[str] = "extrapolated_lower_bound"
+_DIRECT_BASIS: Final[str] = "direct_count"
 
-_REFERENCE_COLUMNS: Final = ("unit_code", "comparability", "title_uk", "note")
-_SILVER_COLUMNS: Final = ("id", "cpv5", "segment")
-_ITEM_COLUMNS: Final = ("id", "unit_code", "quantity")
+_REFERENCE_COLUMNS: Final[tuple[str, ...]] = ("unit_code", "comparability", "title_uk", "note")
+_SILVER_COLUMNS: Final[tuple[str, ...]] = ("id", "cpv5", "segment")
+_ITEM_COLUMNS: Final[tuple[str, ...]] = ("id", "unit_code", "quantity")
 
-_SILVER_SOURCE: Final = "silver/tenders.parquet"
-_ITEMS_SOURCE: Final = "позиції ярусу 1"
-_REFERENCE_SOURCE: Final = "unit_comparability.csv"
+_SILVER_SOURCE: Final[str] = "silver/tenders.parquet"
+_ITEMS_SOURCE: Final[str] = "позиції ярусу 1"
+_REFERENCE_SOURCE: Final[str] = "unit_comparability.csv"
 
-_ALL_GROUP: Final = "all"
-_FOCUS_GROUP: Final = "focus"
-_ALL_RULE_SAMPLE: Final = "уся верифікаційна вибірка ярусу 1"
-# Пряма вибірка (ING-5c) несе весь кошик CPV сегмента C, а не лише префікс 0913, - група (a) тут ширша за (b)
-_ALL_RULE_BENCHMARK: Final = "увесь суцільний збір сегмента C у кошику CPV (ярус 2, ING-5c)"
-_FOCUS_RULE: Final = f"segment = {FOCUS_SEGMENT} і cpv5 з префіксом {FOCUS_CPV_PREFIX}"
-
-_SCOPE_NOTE: Final = (
-    "Область обчислення - однопозиційні процедури (рівно одна позиція за `items.parquet`) з `quantity` "
-    "не порожньою і більшою за нуль. Багатопозиційне зважування одиничної ціни належить ML-1 і сюди не входить, "
-    "тому числа ML-0 - нижня оцінка бази цінового шару."
+_ALL_GROUP: Final[str] = "all"
+_FOCUS_GROUP: Final[str] = "focus"
+_ALL_RULE_SAMPLE: Final[str] = "уся верифікаційна вибірка ярусу 1"
+_ALL_RULE_BENCHMARK: Final[str] = (
+    "увесь суцільний збір сегмента C у кошику CPV (ярус 2, пряма вибірка суцільного збору)"
 )
+_FOCUS_RULE: Final[str] = f"segment = {FOCUS_SEGMENT} і cpv5 з префіксом {FOCUS_CPV_PREFIX}"
 
-_DEGENERATE_NOTE: Final = (
+_SCOPE_NOTE: Final[str] = (
+    "Область обчислення - однопозиційні процедури (рівно одна позиція за `items.parquet`) з `quantity` "
+    "не порожньою і більшою за нуль. Багатопозиційне зважування одиничної ціни не входить сюди, "
+    "тому числа попередньої оцінки - нижня оцінка бази цінового шару."
+)
+_DEGENERATE_NOTE: Final[str] = (
     "Вироджені рядки (`quantity` = 1) виключено з `n_dimensional` і `n_countable`: одинична ціна там дорівнює "
     "всій сумі процедури й змісту не має. У `n_all` вони лишаються, тому різниця `n_all - n_countable` - "
     "саме кількість вироджених."
 )
-
-_BASE_NOTE_SAMPLE: Final = (
+_BASE_NOTE_SAMPLE: Final[str] = (
     "База часток - `tenders_with_items`, тобто процедури групи, для яких у вибірці ярусу 1 є хоча б одна позиція, "
     "а не вся сукупність: одинична ціна визначена лише там, де позиції зібрані. Інтервали - Вілсона, 95 %."
 )
-
-_BASE_NOTE_BENCHMARK: Final = (
-    "База часток - `tenders_with_items`, тобто процедури групи, для яких у суцільному зборі ING-5c є хоча б одна "
-    "позиція, а не вся сукупність клітинки: одинична ціна визначена лише там, де позиції зібрані. Інтервали - "
-    "Вілсона, 95 %."
+_BASE_NOTE_BENCHMARK: Final[str] = (
+    "База часток - `tenders_with_items`, тобто процедури групи, для яких у прямій вибірці суцільного збору є "
+    "хоча б одна позиція, а не вся сукупність клітинки: одинична ціна визначена лише там, де позиції зібрані. "
+    "Інтервали - Вілсона, 95 %."
 )
-
-_COMPARABILITY_NOTE: Final = (
-    "Градація порівнянності береться з `data/external/unit_comparability.csv` (ADR-022): `dimensional` - квант "
-    "задає сам код, `countable` - квант задає товар, `none` - квант задає фасування або одиниця не є одиницею "
+_COMPARABILITY_NOTE: Final[str] = (
+    "Градація порівнянності береться з `data/external/unit_comparability.csv` (правило градації "
+    "порівнянності одиниць): `dimensional` - квант задає сам код, `countable` - квант задає товар, "
+    "`none` - квант задає фасування або одиниця не є одиницею "
     "товару. Поріг рішення застосовується лише до `n_dimensional`."
 )
-
-_BASIS_NOTE: Final = (
+_BASIS_NOTE: Final[str] = (
     "База рішення - нижня межа 95 % інтервалу Вілсона, екстрапольована на генеральну сукупність клітинки "
-    "(ADR-023). Вибірка ярусу 1 дає в клітинці «сегмент C ∩ CPV 0913» щонайбільше ~0,32 % сукупності, тому "
+    "(правило екстраполяції на популяцію). Вибірка ярусу 1 дає в клітинці «сегмент C ∩ CPV 0913» "
+    "щонайбільше ~0,32 % сукупності, тому "
     "сирий рахунок вимірює спроможність вибірки, а не здійсненність цінового еталона. Сирі числа лишаються "
     "поруч як прозорість обчислення й у рішенні участі не беруть."
 )
-
-_DIRECT_BASIS_NOTE: Final = (
-    "База рішення - прямий рахунок `n_dimensional` на суцільному зборі сегмента C у CPV 0913 (ING-5c), не "
-    "екстраполяція. Поле `population_estimate` тут пораховане за тією самою формулою (ADR-023), але на цих же "
-    "(майже повних) даних - це НЕ число ML-0: воно окремо лежить у `reports/metrics/price_feasibility.json` "
-    "(план 'verification') і в `docs/journal/ML-0.md`. Поріг застосовується лише до `n_dimensional`."
+_DIRECT_BASIS_NOTE: Final[str] = (
+    "База рішення - прямий рахунок `n_dimensional` на суцільному зборі сегмента C у CPV 0913 (пряма вибірка "
+    "суцільного збору), не екстраполяція. Поле `population_estimate` тут пораховане за тією самою формулою "
+    "(правило екстраполяції на популяцію), але на цих же (майже повних) даних - це НЕ попередня оцінка: вона "
+    "окремо лежить у `reports/metrics/price_feasibility.json` (план 'verification') і в "
+    "`docs/journal/price_feasibility_prelim.md`. Поріг застосовується лише до `n_dimensional`."
 )
-
-_PROVISIONAL_NOTE: Final = (
+_PROVISIONAL_NOTE: Final[str] = (
     "Рішення попереднє: воно спирається на екстрапольовану, а не пряму оцінку. Дані сегмента C у CPV 0913 ще "
-    "не зібрані (ING-5c); прямий рахунок `n_dimensional` на них замінює екстраполяцію, а не доповнює її. Якщо "
-    "прямий рахунок виявиться нижчим за поріг, епік E4 скасовується попри пройдені ворота ML-0."
+    "не зібрані прямою вибіркою суцільного збору; прямий рахунок `n_dimensional` на них замінює екстраполяцію, "
+    "а не доповнює її. Якщо прямий рахунок виявиться нижчим за поріг, аналіз цінової здійсненності "
+    "скасовується попри пройдені ворота попередньої оцінки."
 )
-
-_FINAL_NOTE: Final = "Рішення остаточне: пряма вибірка сегмента C ∩ CPV 0913 (ING-5c), а не екстраполяція ML-0."
+_FINAL_NOTE: Final[str] = (
+    "Рішення остаточне: пряма вибірка сегмента C ∩ CPV 0913 (суцільний збір), а не екстраполяція попередньої оцінки."
+)
 
 
 @dataclass(slots=True, frozen=True)
 class UnitCodeCount:
-    """Один код одиниці виміру в розподілі позицій області обчислення."""
+    """Зберігає кількість позицій та частку для коду одиниці виміру."""
 
     unit_code: str | None
     comparability: str | None
@@ -98,6 +97,7 @@ class UnitCodeCount:
     share: float
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує параметри одиниці виміру у словник."""
         return {
             "unit_code": self.unit_code,
             "comparability": self.comparability,
@@ -108,7 +108,7 @@ class UnitCodeCount:
 
 @dataclass(slots=True, frozen=True)
 class GroupCounts:
-    """Три числа воріт і контекст до них в одній підсукупності."""
+    """Зберігає кількісні показники обчислюваності для аналітичної групи."""
 
     group: str
     rule: str
@@ -121,6 +121,7 @@ class GroupCounts:
     degenerate_excluded: int
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує лічильники групи та частки з довірчими інтервалами у словник."""
         return {
             "group": self.group,
             "rule": self.rule,
@@ -139,7 +140,7 @@ class GroupCounts:
 
 @dataclass(slots=True, frozen=True)
 class PopulationEstimate:
-    """Екстраполяція виміряної частки групи (b) на генеральну сукупність тієї самої клітинки (ADR-023)."""
+    """Зберігає екстрапольовану оцінку процедур цінового еталона на генеральну сукупність."""
 
     numerator: str
     population_total: int
@@ -151,19 +152,21 @@ class PopulationEstimate:
 
     @property
     def extrapolated_point(self) -> float:
-        """Точкова оцінка кількості процедур сукупності з обчислюваною одиничною ціною."""
+        """Повертає точкову оцінку кількості процедур сукупності з обчислюваною ціною."""
         return self.population_total * self.share
 
     @property
     def extrapolated_low(self) -> float:
-        """Нижня межа оцінки - саме вона порівнюється з порогом воріт."""
+        """Повертає нижню межу оцінки кількості процедур за інтервалом Вілсона."""
         return self.population_total * self.ci_low
 
     @property
     def extrapolated_high(self) -> float:
+        """Повертає верхню межу оцінки кількості процедур за інтервалом Вілсона."""
         return self.population_total * self.ci_high
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує параметри екстраполяції на популяцію у словник."""
         return {
             "numerator": self.numerator,
             "population_total": self.population_total,
@@ -180,7 +183,7 @@ class PopulationEstimate:
 
 @dataclass(slots=True, frozen=True)
 class GateDecision:
-    """Рішення воріт епіку E4 із зазначенням числа, що дало підставу."""
+    """Зберігає результат проходження критерію достатності процедур для побудови еталона."""
 
     min_procedures: int
     basis: str
@@ -193,6 +196,7 @@ class GateDecision:
     provisional_note: str
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує параметри рішення валідаційних воріт у словник."""
         return {
             "min_procedures": self.min_procedures,
             "basis": self.basis,
@@ -208,7 +212,7 @@ class GateDecision:
 
 @dataclass(slots=True, frozen=True)
 class PriceFeasibilityArtifact:
-    """Результат воріт цінового шару: числа по обох групах, розподіл одиниць і рішення."""
+    """Зберігає результати аналізу здійсненності побудови цінового шару та рішення воріт."""
 
     input_rows: int
     joined_rows: int
@@ -220,13 +224,12 @@ class PriceFeasibilityArtifact:
     gate: GateDecision
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI."""
+        """Формує фінальний словник метрик аналізу цінової здійсненності."""
         return {
             "joined_rows": self.joined_rows,
             "scope_note": _SCOPE_NOTE,
             "degenerate_note": _DEGENERATE_NOTE,
             "comparability_note": _COMPARABILITY_NOTE,
-            # Обидва тексти йдуть за тим числом, що дало рішення, інакше JSON суперечив би полю `gate.basis`
             "base_note": _BASE_NOTE_BENCHMARK if self.gate.basis == _DIRECT_BASIS else _BASE_NOTE_SAMPLE,
             "basis_note": _DIRECT_BASIS_NOTE if self.gate.basis == _DIRECT_BASIS else _BASIS_NOTE,
             "groups": [self.overall.as_dict(), self.focus.as_dict()],
@@ -237,8 +240,20 @@ class PriceFeasibilityArtifact:
         }
 
 
+def _shown_grade(value: str | None) -> str:
+    """Повертає форматовану назву градації для діагностичних повідомлень про помилки."""
+    return "<порожньо>" if value is None else f"'{value}'"
+
+
+def _invalid_grades(frame: pl.DataFrame) -> list[str]:
+    """Знаходить рядки довідника з невідомою або незаповненою градацією порівнянності."""
+    valid = pl.col("comparability").is_in(COMPARABILITY_GRADES).fill_null(value=False)
+    rows = frame.filter(~valid).select("unit_code", "comparability").sort("unit_code")
+    return [f"{row['unit_code']}={_shown_grade(row['comparability'])}" for row in rows.iter_rows(named=True)]
+
+
 def load_unit_comparability(path: Path) -> dict[str, str]:
-    """Читає unit_comparability.csv у відображення коду одиниці виміру на градацію порівнянності."""
+    """Завантажує класифікатор одиниць виміру та перевіряє цілісність градацій порівнянності."""
     if not path.exists():
         raise SchemaError(f"Довідник не знайдено: {path}")
     try:
@@ -246,7 +261,8 @@ def load_unit_comparability(path: Path) -> dict[str, str]:
     except pl.exceptions.PolarsError as exc:
         raise SchemaError(f"{_REFERENCE_SOURCE}: не вдалося прочитати ({str(exc).strip().splitlines()[0]})") from exc
 
-    missing = [name for name in _REFERENCE_COLUMNS if name not in frame.columns]
+    present = set(frame.columns)
+    missing = [name for name in _REFERENCE_COLUMNS if name not in present]
     if missing:
         raise SchemaError(f"{_REFERENCE_SOURCE}: бракує колонок {', '.join(missing)}")
     if not frame.height:
@@ -258,85 +274,35 @@ def load_unit_comparability(path: Path) -> dict[str, str]:
 
     invalid = _invalid_grades(frame)
     if invalid:
-        raise SchemaError(
-            f"{_REFERENCE_SOURCE}: 'comparability' поза переліком {sorted(COMPARABILITY_GRADES)} - {', '.join(invalid)}"
-        )
+        grades_list = ", ".join(sorted(COMPARABILITY_GRADES))
+        raise SchemaError(f"{_REFERENCE_SOURCE}: 'comparability' поза переліком [{grades_list}] - {', '.join(invalid)}")
 
     duplicates = sorted(set(codes.filter(codes.is_duplicated())))
     if duplicates:
         raise SchemaError(f"{_REFERENCE_SOURCE}: код повторюється - {', '.join(duplicates)}")
 
-    return {str(row["unit_code"]): str(row["comparability"]) for row in frame.to_dicts()}
-
-
-def _invalid_grades(frame: pl.DataFrame) -> list[str]:
-    """Рядки довідника з градацією поза словником: `is_in` на null дає null, тому порожнє ловиться явно."""
-    # Без fill_null рядок із порожньою градацією пройшов би фільтр і став у відображенні літералом 'None' (ADR-022)
-    valid = pl.col("comparability").is_in(COMPARABILITY_GRADES).fill_null(value=False)
-    rows = frame.filter(~valid).select("unit_code", "comparability").sort("unit_code")
-    return [f"{row['unit_code']}={_shown_grade(row['comparability'])}" for row in rows.iter_rows(named=True)]
-
-
-def _shown_grade(value: str | None) -> str:
-    """Фактичне значення градації для повідомлення; відсутнє показується словом, а не порожнім місцем."""
-    return "<порожньо>" if value is None else f"'{value}'"
-
-
-def compute_price_feasibility(
-    silver_path: Path, items_path: Path, comparability: Mapping[str, str], *, direct: bool = False
-) -> PriceFeasibilityArtifact:
-    """Ворота цінового шару: скільки процедур мають обчислювану одиничну ціну при порівнянній одиниці виміру."""
-    if not comparability:
-        raise SchemaError(f"{_REFERENCE_SOURCE}: довідник порожній, класифікувати одиниці нічим")
-
-    items = _scan(items_path, _ITEM_COLUMNS, _ITEMS_SOURCE).collect()
-    silver = _scan(silver_path, _SILVER_COLUMNS, _SILVER_SOURCE)
-    _reject_unknown_units(items, comparability)
-
-    classified = _classify(items, silver, comparability)
-    focus = classified.filter(_focus_scope())
-    focus_counts = _counts(focus, _FOCUS_GROUP, _FOCUS_RULE)
-    # Сукупність клітинки рахується прямо по каркасу silver, а не по вибірці: саме вона - база рішення
-    population_total = int(silver.filter(_focus_scope()).select(pl.len()).collect().item())
-    estimate = _estimate("n_dimensional", focus_counts.n_dimensional, focus_counts, population_total)
-    countable = _estimate("n_countable", focus_counts.n_countable, focus_counts, population_total)
-
-    all_rule = _ALL_RULE_BENCHMARK if direct else _ALL_RULE_SAMPLE
-    return PriceFeasibilityArtifact(
-        input_rows=items.height,
-        joined_rows=classified.height,
-        overall=_counts(classified, _ALL_GROUP, all_rule),
-        focus=focus_counts,
-        focus_unit_codes=_unit_codes(focus),
-        estimate=estimate,
-        countable_estimate=countable,
-        gate=_gate(estimate, countable, direct=direct),
-    )
+    return {str(row["unit_code"]): str(row["comparability"]) for row in frame.iter_rows(named=True)}
 
 
 def _normalized_code() -> pl.Expr:
-    """Код одиниці без країв і з порожнім рядком як відсутнім значенням - у даних це те саме."""
+    """Нормалізує код одиниці виміру, видаляючи пробіли та зводячи порожні рядки до null."""
     return pl.col("unit_code").cast(pl.String).str.strip_chars().replace("", None)
 
 
 def _reject_unknown_units(items: pl.DataFrame, comparability: Mapping[str, str]) -> None:
-    """Невідомий код зупиняє крок із повним переліком: типового значення немає, інакше код мовчки став би 'none'."""
-    unknown = (
-        items.select(_normalized_code().alias("unit_code"))
-        .drop_nulls()
-        .unique()
-        .filter(~pl.col("unit_code").is_in(list(comparability)))
-        .get_column("unit_code")
-        .sort()
-        .to_list()
+    """Перевіряє відсутність невідомих кодів одиниць виміру серед зібраних позицій."""
+    comparability_keys = frozenset(comparability.keys())
+    unique_codes = (
+        items.select(_normalized_code().alias("unit_code")).drop_nulls().get_column("unit_code").unique().to_list()
     )
+    unknown = sorted(code for code in unique_codes if code not in comparability_keys)
     if unknown:
         codes = ", ".join(str(code) for code in unknown)
         raise SchemaError(f"{_REFERENCE_SOURCE}: у позиціях трапилися коди поза довідником - {codes}")
 
 
 def _classify(items: pl.DataFrame, silver: pl.LazyFrame, comparability: Mapping[str, str]) -> pl.DataFrame:
-    """Позиції з градацією порівнянності, кількістю позицій у процедурі та cpv5/сегментом із silver."""
+    """Збагачує позиції градаціями порівнянності та з'єднує з атрибутами процедури із silver."""
     per_tender = items.lazy().group_by("id").agg(pl.len().alias("n_items"))
     return (
         items.lazy()
@@ -345,7 +311,6 @@ def _classify(items: pl.DataFrame, silver: pl.LazyFrame, comparability: Mapping[
             pl.col("unit_code")
             .replace_strict(dict(comparability), default=None, return_dtype=pl.String)
             .alias("comparability"),
-            # Кількість у даних - Decimal(38,15); для порівнянь із 0 і 1 достатньо Float64, це не гроші
             pl.col("quantity").cast(pl.Float64, strict=False).alias("quantity"),
         )
         .join(per_tender, on="id", how="left")
@@ -355,27 +320,27 @@ def _classify(items: pl.DataFrame, silver: pl.LazyFrame, comparability: Mapping[
 
 
 def _focus_scope() -> pl.Expr:
-    """Група (b): конкурентний сегмент у товарній групі CPV 0913."""
+    """Визначає предикат виділення фокусної групи конкурентних процедур палива."""
     return (pl.col("segment") == FOCUS_SEGMENT) & pl.col("cpv5").fill_null("").str.starts_with(FOCUS_CPV_PREFIX)
 
 
 def _in_scope() -> pl.Expr:
-    """Позиція в області обчислення: процедура однопозиційна й кількість придатна як знаменник."""
+    """Визначає критерій придатності однопозиційної закупівлі для розрахунку одиничної ціни."""
     return (pl.col("n_items") == 1) & pl.col("quantity").is_not_null() & (pl.col("quantity") > 0)
 
 
 def _computable() -> pl.Expr:
-    """Одинична ціна обчислювана: область обчислення й одиниця, порівнянна хоча б емпірично."""
+    """Визначає процедури з потенційно обчислюваною ціною у порівнянних одиницях."""
     return _in_scope() & pl.col("comparability").is_in(_COMPARABLE)
 
 
 def _degenerate() -> pl.Expr:
-    """Вироджений рядок: `quantity` = 1, тому одинична ціна дорівнює сумі процедури."""
+    """Виявляє вироджені записи з одиничним обсягом закупівлі."""
     return _computable() & (pl.col("quantity") == 1)
 
 
 def _counts(frame: pl.DataFrame, group: str, rule: str) -> GroupCounts:
-    """Три числа воріт і контекст до них по одній підсукупності класифікованих позицій."""
+    """Обчислює агреговані лічильники процедур та позицій для аналітичної вибірки."""
     row = frame.select(
         pl.col("id").n_unique().alias("tenders"),
         pl.col("id").filter(pl.col("n_items") == 1).n_unique().alias("single"),
@@ -385,6 +350,7 @@ def _counts(frame: pl.DataFrame, group: str, rule: str) -> GroupCounts:
         _computable().sum().alias("all"),
         _degenerate().sum().alias("degenerate"),
     ).row(0, named=True)
+
     return GroupCounts(
         group=group,
         rule=rule,
@@ -399,12 +365,12 @@ def _counts(frame: pl.DataFrame, group: str, rule: str) -> GroupCounts:
 
 
 def _unit_codes(focus: pl.DataFrame) -> tuple[UnitCodeCount, ...]:
-    """Розподіл кодів одиниці серед позицій області обчислення групи (b) - разом із градацією 'none'."""
+    """Формує розподіл кодів одиниць виміру серед валідних позицій фокусної групи."""
     scope = focus.filter(_in_scope())
     total = scope.height
     if not total:
         return ()
-    # За рівної кількості перемагає лексикографічно менший код, інакше звіт не був би відтворюваним
+
     grouped = (
         scope.group_by("unit_code", "comparability")
         .agg(pl.len().alias("n_items"))
@@ -422,7 +388,7 @@ def _unit_codes(focus: pl.DataFrame) -> tuple[UnitCodeCount, ...]:
 
 
 def _estimate(numerator: str, observed: int, focus: GroupCounts, population_total: int) -> PopulationEstimate:
-    """Частка клітинки з інтервалом Вілсона, перенесена на її генеральну сукупність."""
+    """Розраховує частку спостережень із довірчим інтервалом та проектує її на обсяг популяції."""
     base = focus.tenders_with_items
     low, high = wilson_interval(observed, base)
     return PopulationEstimate(
@@ -436,48 +402,22 @@ def _estimate(numerator: str, observed: int, focus: GroupCounts, population_tota
     )
 
 
-def _gate(estimate: PopulationEstimate, countable: PopulationEstimate, *, direct: bool = False) -> GateDecision:
-    """Рішення воріт за нижньою межею екстрапольованої оцінки `n_dimensional` (ADR-023) або прямим рахунком."""
-    if direct:
-        return _gate_direct(estimate, countable)
-    continues = estimate.extrapolated_low >= GATE_MIN_PROCEDURES
-    # Прапорець рахується на тій самій базі, що й рішення: інакше він порівнював би різні величини
-    countable_only = not continues and countable.extrapolated_low >= GATE_MIN_PROCEDURES
-    return GateDecision(
-        min_procedures=GATE_MIN_PROCEDURES,
-        basis=_GATE_BASIS,
-        observed=estimate.extrapolated_low,
-        raw_n_dimensional=estimate.observed,
-        epic_e4_continues=continues,
-        holds_on_countable_only=countable_only,
-        provisional=True,
-        note=_gate_note(estimate, countable, continues=continues, countable_only=countable_only),
-        provisional_note=_PROVISIONAL_NOTE,
-    )
+def _coverage(estimate: PopulationEstimate) -> float:
+    """Обчислює відсоток покриття генеральної сукупності зібраними даними."""
+    total = estimate.population_total
+    return 100.0 * estimate.n_max_possible / total if total else 0.0
 
 
-def _gate_direct(estimate: PopulationEstimate, countable: PopulationEstimate) -> GateDecision:
-    """Рішення воріт на прямій вибірці ING-5c: поріг застосовується до сирого `n_dimensional`."""
-    continues = estimate.observed >= GATE_MIN_PROCEDURES
-    countable_only = not continues and countable.observed >= GATE_MIN_PROCEDURES
-    return GateDecision(
-        min_procedures=GATE_MIN_PROCEDURES,
-        basis=_DIRECT_BASIS,
-        # `observed` - сирий рахунок, а не екстраполяція: саме він дав рішення, тому дублює raw_n_dimensional
-        observed=float(estimate.observed),
-        raw_n_dimensional=estimate.observed,
-        epic_e4_continues=continues,
-        holds_on_countable_only=countable_only,
-        provisional=False,
-        note=_gate_note_direct(estimate, countable, continues=continues, countable_only=countable_only),
-        provisional_note=_FINAL_NOTE,
-    )
+def _proportion(successes: int, total: int) -> dict[str, Any]:
+    """Обчислює частку подій та межі її 95% довірчого інтервалу Вілсона."""
+    low, high = wilson_interval(successes, total)
+    return {"point": successes / total if total else 0.0, "ci_low": low, "ci_high": high, "base": total}
 
 
 def _gate_note(
     estimate: PopulationEstimate, countable: PopulationEstimate, *, continues: bool, countable_only: bool
 ) -> str:
-    """Формулювання рішення разом із числом, що дало підставу, - для тексту дисертації."""
+    """Формує текстовий висновок щодо проходження воріт за екстрапольованою оцінкою."""
     observed = (
         f"нижня межа екстрапольованої оцінки n_dimensional = {estimate.extrapolated_low:.0f} проти порогу "
         f"{GATE_MIN_PROCEDURES} (точкова оцінка {estimate.extrapolated_point:.0f}, верхня межа "
@@ -492,7 +432,8 @@ def _gate_note(
     if countable_only:
         return (
             f"{observed}: поріг не пройдено. Нижня межа для n_countable = {countable.extrapolated_low:.0f} його "
-            "перетинає, але це одиниці, чия порівнянність не гарантована самим кодом (ADR-022) і перевіряється "
+            "перетинає, але це одиниці, чия порівнянність не гарантована самим кодом (правило градації "
+            "порівнянності одиниць) і перевіряється "
             "лише виміром однорідності всередині cpv5; розширювати критерій після заміру не можна, тому епік "
             "E4 скасовано."
         )
@@ -505,13 +446,16 @@ def _gate_note(
 def _gate_note_direct(
     estimate: PopulationEstimate, countable: PopulationEstimate, *, continues: bool, countable_only: bool
 ) -> str:
-    """Формулювання рішення на прямій вибірці разом із покриттям збору - для тексту дисертації."""
+    """Формує текстовий висновок щодо проходження воріт за результатами прямого підрахунку."""
     observed = (
         f"прямий рахунок n_dimensional = {estimate.observed} проти порогу {GATE_MIN_PROCEDURES} "
         f"(покриття збору {estimate.n_max_possible} процедур із {estimate.population_total} у сукупності "
         f"клітинки, {_coverage(estimate):.2f} %)"
     )
-    replaces = "Це остаточне число ING-5c: воно замінює екстрапольовану оцінку ML-0 в рішенні, а не доповнює її."
+    replaces = (
+        "Це остаточне число прямої вибірки суцільного збору: воно замінює екстрапольовану попередню оцінку "
+        "в рішенні, а не доповнює її."
+    )
     if continues:
         return (
             f"{observed}: поріг пройдено на кількості процедур із обчислюваною одиничною ціною при вимірній "
@@ -520,23 +464,81 @@ def _gate_note_direct(
     if countable_only:
         return (
             f"{observed}: поріг не пройдено. Прямий рахунок n_countable = {countable.observed} його перетинає, "
-            "але це одиниці, чия порівнянність не гарантована самим кодом (ADR-022) і перевіряється лише виміром "
+            "але це одиниці, чия порівнянність не гарантована самим кодом (правило градації "
+            "порівнянності одиниць) і перевіряється лише виміром "
             f"однорідності всередині cpv5; розширювати критерій після заміру не можна, тому епік E4 скасовано. "
             f"{replaces}"
         )
     return (
-        f"{observed}: ціновий еталон не має статистичної бази, епік E4 скасовано попри пройдені ворота ML-0. "
+        f"{observed}: ціновий еталон не має статистичної бази, епік E4 скасовано попри пройдені ворота "
+        f"попередньої оцінки. "
         f"Ширше число порогу теж не перетинає: прямий рахунок n_countable = {countable.observed}. {replaces}"
     )
 
 
-def _coverage(estimate: PopulationEstimate) -> float:
-    """Частка сукупності клітинки, для якої зібрано позиції, у відсотках; порожня сукупність дає 0."""
-    total = estimate.population_total
-    return 100.0 * estimate.n_max_possible / total if total else 0.0
+def _gate_direct(estimate: PopulationEstimate, countable: PopulationEstimate) -> GateDecision:
+    """Приймає остаточне рішення воріт на основі прямого підрахунку вимірних позицій."""
+    continues = estimate.observed >= GATE_MIN_PROCEDURES
+    countable_only = not continues and countable.observed >= GATE_MIN_PROCEDURES
+    return GateDecision(
+        min_procedures=GATE_MIN_PROCEDURES,
+        basis=_DIRECT_BASIS,
+        observed=float(estimate.observed),
+        raw_n_dimensional=estimate.observed,
+        epic_e4_continues=continues,
+        holds_on_countable_only=countable_only,
+        provisional=False,
+        note=_gate_note_direct(estimate, countable, continues=continues, countable_only=countable_only),
+        provisional_note=_FINAL_NOTE,
+    )
 
 
-def _proportion(successes: int, total: int) -> dict[str, Any]:
-    """Частка з інтервалом Вілсона: нормальне наближення на малих частках дає межі поза [0, 1]."""
-    low, high = wilson_interval(successes, total)
-    return {"point": successes / total if total else 0.0, "ci_low": low, "ci_high": high, "base": total}
+def _gate(estimate: PopulationEstimate, countable: PopulationEstimate, *, direct: bool = False) -> GateDecision:
+    """Визначає рішення валідаційних воріт за екстраполяцією або фактичним прямим спостереженням."""
+    if direct:
+        return _gate_direct(estimate, countable)
+    continues = estimate.extrapolated_low >= GATE_MIN_PROCEDURES
+    countable_only = not continues and countable.extrapolated_low >= GATE_MIN_PROCEDURES
+    return GateDecision(
+        min_procedures=GATE_MIN_PROCEDURES,
+        basis=_GATE_BASIS,
+        observed=estimate.extrapolated_low,
+        raw_n_dimensional=estimate.observed,
+        epic_e4_continues=continues,
+        holds_on_countable_only=countable_only,
+        provisional=True,
+        note=_gate_note(estimate, countable, continues=continues, countable_only=countable_only),
+        provisional_note=_PROVISIONAL_NOTE,
+    )
+
+
+def compute_price_feasibility(
+    silver_path: Path, items_path: Path, comparability: Mapping[str, str], *, direct: bool = False
+) -> PriceFeasibilityArtifact:
+    """Оцінює статистичну спроможність та обчислюваність одиничних цін у закупівлях."""
+    if not comparability:
+        raise SchemaError(f"{_REFERENCE_SOURCE}: довідник порожній, класифікувати одиниці нічим")
+
+    items = _scan(items_path, _ITEM_COLUMNS, _ITEMS_SOURCE).collect()
+    silver = _scan(silver_path, _SILVER_COLUMNS, _SILVER_SOURCE)
+    _reject_unknown_units(items, comparability)
+
+    classified = _classify(items, silver, comparability)
+    focus = classified.filter(_focus_scope())
+    focus_counts = _counts(focus, _FOCUS_GROUP, _FOCUS_RULE)
+
+    population_total = int(silver.filter(_focus_scope()).select(pl.len()).collect().item())
+    estimate = _estimate("n_dimensional", focus_counts.n_dimensional, focus_counts, population_total)
+    countable = _estimate("n_countable", focus_counts.n_countable, focus_counts, population_total)
+
+    all_rule = _ALL_RULE_BENCHMARK if direct else _ALL_RULE_SAMPLE
+    return PriceFeasibilityArtifact(
+        input_rows=items.height,
+        joined_rows=classified.height,
+        overall=_counts(classified, _ALL_GROUP, all_rule),
+        focus=focus_counts,
+        focus_unit_codes=_unit_codes(focus),
+        estimate=estimate,
+        countable_estimate=countable,
+        gate=_gate(estimate, countable, direct=direct),
+    )

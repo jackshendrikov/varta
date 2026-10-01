@@ -10,37 +10,22 @@ import structlog
 import zstandard
 from typer.testing import CliRunner
 
+from tests.unit.cli.conftest import _base_cli_env
 from varta.cli.main import app
 from varta.core.config import ProzorroSettings, get_settings
 from varta.core.pipeline import _git_state
 from varta.services.prozorro.crawler import CrawlResult, read_plan
 
 _BASE_URL = "https://api.test"
-_ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
-
-
-def _parse_env(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, _, value = stripped.partition("=")
-        values[key.strip()] = value.strip()
-    return values
 
 
 @pytest.fixture
 def cli_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
-    env = _parse_env(_ENV_EXAMPLE)
+    """Каркас CLI з додатковими налаштуваннями Prozorro-клієнта для тестів crawl."""
+    env = _base_cli_env(tmp_path)
     env["PROZORRO_BASE_URL"] = _BASE_URL
     env["PROZORRO_RPS"] = "500"
     env["PROZORRO_MAX_RETRIES"] = "1"  # без реальних sleep між спробами в тестах
-    env["DATA_DIR"] = str(tmp_path / "data")
-    env["KAGGLE_DIR"] = str(tmp_path / "data" / "kaggle")
-    env["RAW_API_DIR"] = str(tmp_path / "data" / "raw" / "api")
-    env["BRONZE_DIR"] = str(tmp_path / "data" / "bronze")
-    env["REPORTS_DIR"] = str(tmp_path / "reports")
 
     for key, value in env.items():
         monkeypatch.setenv(key, value)
@@ -578,7 +563,7 @@ _BENCHMARK_SILVER_SCHEMA: dict[str, object] = {
 
 
 def _write_scope_metrics(home: Path, chosen_cpv5: list[str]) -> None:
-    """Готує reports/metrics/scope.json так, як його лишає завершена ING-5, - тут лише читається."""
+    """Готує reports/metrics/scope.json так, як його лишає завершені ворота обсягу, - тут лише читається."""
     metrics_dir = home / "reports" / "metrics"
     metrics_dir.mkdir(parents=True, exist_ok=True)
     (metrics_dir / "scope.json").write_text(json.dumps({"chosen": {"cpv5": chosen_cpv5}}), encoding="utf-8")
@@ -633,7 +618,7 @@ def test_crawl_plan_benchmark_when_scope_metrics_missing_then_exit_1(cli_home: P
 
     assert result.exit_code == 1
     assert "Traceback" not in result.output
-    assert "ING-5" in result.output
+    assert "ворота обсягу" in result.output
 
 
 def test_crawl_plan_benchmark_when_chosen_cpv5_key_missing_then_exit_1(cli_home: Path) -> None:

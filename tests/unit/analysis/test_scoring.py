@@ -26,7 +26,7 @@ from varta.domain.features import (
     robust_scaler_to_dict,
 )
 from varta.domain.scoring.artifact import ScorerArtifact, replay_scores
-from varta.domain.scoring.gbm import _ADR_010_TRAIN_FLOOR, GBM_DEFAULT_PARAMS, ClassWeight, balanced_scale_pos_weight
+from varta.domain.scoring.gbm import _TRAIN_WINDOW_FLOOR, GBM_DEFAULT_PARAMS, ClassWeight, balanced_scale_pos_weight
 from varta.services.analysis import scoring as scoring_module
 from varta.services.analysis.scoring import (
     PRACTICAL_DEV_DELTA_AUC,
@@ -165,7 +165,7 @@ def _sha256(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
-# ── імпутація й скейлінг збагачених ознак (SCR-1 review fix) ────────────────
+# ── імпутація й скейлінг збагачених ознак (прогону скорингу review fix) ────────────────
 
 
 def test_impute_and_scale_when_enrichment_feature_missing_then_uses_scaler_center_not_frame_median() -> None:
@@ -204,7 +204,7 @@ def test_impute_and_scale_when_scaled_value_within_knee_then_transform_is_identi
     # Arrange: центр 500.0, масштаб 10.0 -> сирі 501.0, 500.1, 530.0 і 470.0 дають z=0,1, z=0,01, z=3 і z=-3.
     # Коліно на |z|=3 (_SCALED_KNEE): увесь типовий діапазон робастно відскейленої ознаки лишається
     # тотожністю. Softsign 5z/(5+|z|) стискав тут же: z=1 -> 0,833 (-16,7 %), z=3 -> 1,875 (-37,5 %) -
-    # деформація типового діапазону заради патологічного хвоста (рев'ю SCR-1c).
+    # деформація типового діапазону заради патологічного хвоста (рев'ю переоцінки ваг скорингу).
     matrix = _scaled([501.0, 500.1, 530.0, 470.0])
 
     assert matrix[0, 0] == pytest.approx(0.1, abs=1e-12)
@@ -228,7 +228,7 @@ def test_impute_and_scale_when_scaled_value_crosses_knee_then_transform_is_conti
 
 def test_impute_and_scale_when_scaled_value_in_tail_then_values_remain_distinct() -> None:
     # Arrange: центр 500.0, масштаб 10.0 -> сирі 550.0, 560.0 і 600.0 дають z=5, z=6 і z=10, усі за колiном.
-    # Жорсткий clip зробив би z=6 і z=10 тотожними 5.0 (SCR-1: 146 967 рядків, 4,6 % тестової популяції
+    # Жорсткий clip зробив би z=6 і z=10 тотожними 5.0 (прогін скорингу: 146 967 рядків, 4,6 % тестової популяції
     # 2025, дістали нерозрізненний бал у хвості). Soft-knee: u=(|z|-3)/2, f=5-2/(1+u).
     # z=5 -> u=1, 5-2/2 = 4,0; z=6 -> u=1,5, 5-2/2,5 = 4,2; z=10 -> u=3,5, 5-2/4,5 = 4,5555555556.
     matrix = _scaled([550.0, 560.0, 600.0, 440.0])
@@ -432,7 +432,7 @@ def test_load_scoring_weights_when_file_missing_then_scoring_error(tmp_path: Pat
         load_scoring_weights(tmp_path / "absent.csv")
 
 
-# ── пріори GBM: напрям ознаки й вага класу (SCR-1c) ──────────────────────────
+# ── пріори GBM: напрям ознаки й вага класу (переоцінка ваг скорингу) ──────────────────────────
 
 
 def test_monotone_constraints_when_weight_sign_known_then_direction_vector_follows_order() -> None:
@@ -475,7 +475,7 @@ def test_monotone_constraints_when_feature_absent_from_weights_then_scoring_erro
         _monotone_constraints(names, {})
 
 
-# ── довірчий інтервал AUC і AUC-PR (SCR-1c) ──────────────────────────────────
+# ── довірчий інтервал AUC і AUC-PR (переоцінка ваг скорингу) ──────────────────────────────────
 
 
 def test_bootstrap_auc_ci_when_labels_have_both_classes_then_interval_brackets_point_estimate() -> None:
@@ -754,7 +754,7 @@ def test_compute_scoring_when_train_and_test_populations_differ_then_isolation_f
 ) -> None:
     # Arrange: три рядки навчального вікна, два тестового - розміри мають розійтися в звіті, інакше
     # n_train_rows == n_test_rows за випадковим збігом, і регрес (IsolationForest, фітований на
-    # тестовій популяції замість навчальної - рев'ю SCR-1) непомітний жодним assert
+    # тестовій популяції замість навчальної - рев'ю прогону скорингу) непомітний жодним assert
     paths = _seed(tmp_path)
     _write_indicators(
         paths["indicators"],
@@ -1012,7 +1012,7 @@ def test_compute_scoring_when_development_test_year_then_confirmation_not_requir
     assert report.noncompetitive_test_population == 2
 
 
-# ── підбір гіперпараметрів, довірчий інтервал, відтворюваність (SCR-1c) ──────
+# ── підбір гіперпараметрів, довірчий інтервал, відтворюваність (переоцінка ваг скорингу) ──────
 
 
 def _seed_searchable(paths: dict[str, Path], test_rows: list[tuple[str, float, str]]) -> None:
@@ -1258,7 +1258,7 @@ def test_compute_scoring_when_test_rows_read_in_reverse_order_then_bootstrap_auc
     # Arrange: та сама мічена тестова вибірка, у другому прогоні прочитана у зворотному порядку.
     # _bootstrap_auc_ci ресемплить ПОЗИЦІЇ рядків, тому межі інтервалу залежать від порядку вибірки,
     # тоді як точкові AUC і average_precision - ні. Без сортування тестової популяції той самий
-    # вхід давав різні межі між прогонами (рев'ю SCR-1c: 0,5806858 проти 0,5795881).
+    # вхід давав різні межі між прогонами (рев'ю переоцінки ваг скорингу: 0,5806858 проти 0,5795881).
     straight = _seed(tmp_path / "a")
     reversed_paths = _seed(tmp_path / "b")
     _seed_bootstrap_ci(straight)
@@ -1341,7 +1341,7 @@ def test_forward_block_splits_when_class_drifts_in_time_then_fold_weight_uses_on
     assert fold_weights == pytest.approx([1.0, 1.0, 1.0, 0.3333333333])
 
 
-# Недегенеративна фікстура підбору (рев'ю SCR-1c, другий раунд). Продакшн-сітка містить
+# Недегенеративна фікстура підбору (рев'ю переоцінки ваг скорингу, другий раунд). Продакшн-сітка містить
 # min_child_samples=40, а 20 мічених рядків _seed_searchable дають 16 на навчальну частину фолду:
 # жоден вузол не ділиться, усі кандидати вироджуються в константу і mean_auc == 0,5 тотожно,
 # незалежно від даних. На такій фікстурі тести сортування й ваги класу проходили б і після
@@ -2032,7 +2032,7 @@ def test_precision_at_k_when_identifiers_do_not_cover_rows_then_scoring_error() 
         _precision_at_k(_TIE_LABELS, _TIE_SCORES, _TIE_IDS[:2], (2,))
 
 
-# ── сітка підбору з довідника і відбиток конфігурації (SCR-1e) ──────────────
+# ── сітка підбору з довідника і відбиток конфігурації (заморожений протокол оцінки моделей) ──────────────
 
 
 def test_load_tuning_grid_when_real_config_read_then_version_and_values_match_file() -> None:
@@ -2157,7 +2157,7 @@ def test_tuning_fingerprint_when_grid_value_changes_then_fingerprint_differs() -
     assert len({baseline, changed_grid, changed_seed, changed_config}) == 4
 
 
-# ── незмінний split/cohort-маніфест (SCR-1e, §14.5) ─────────────────────────
+# ── незмінний split/cohort-маніфест (заморожений протокол оцінки моделей, §14.5) ─────────────────────────
 
 _MANIFEST_POPULATION_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
     "tender_id": pl.String,
@@ -2229,7 +2229,7 @@ def test_build_split_manifest_when_protocol_frozen_then_2025_is_reused_test_and_
     manifest = build_split_manifest(population, labels)
 
     assert [fold.cohort_status for fold in manifest] == ["development", "development", "reused_test"]
-    assert {fold.train_start for fold in manifest} == {_ADR_010_TRAIN_FLOOR}
+    assert {fold.train_start for fold in manifest} == {_TRAIN_WINDOW_FLOOR}
     assert manifest[-1].as_dict() == {
         "fold_id": "reused_2025",
         "train_start": "2022-10-19",
@@ -2311,7 +2311,7 @@ def test_build_split_manifest_when_availability_column_absent_then_schema_error(
         build_split_manifest(population, labels.drop("label_available_at"))
 
 
-# ── мітки навчання, уніфіковані метрики й sensitivity-блоки (SCR-1e) ────────
+# ── мітки навчання, уніфіковані метрики й sensitivity-блоки (заморожений протокол оцінки моделей) ────────
 
 
 def _planned_fold(fold_id: str) -> FoldSpec:
@@ -2981,7 +2981,7 @@ def test_fold_spec_when_constructed_then_windows_are_immutable() -> None:
         fold.train_end = date(2024, 12, 31)  # type: ignore[misc]
 
 
-# ── спільне читання сукупності для скорингу й протоколу (SCR-1e) ────────────
+# ── спільне читання сукупності для скорингу й протоколу (заморожений протокол оцінки моделей) ────────────
 
 
 def test_noncompetitive_population_when_segment_or_pair_missing_then_row_dropped_and_mismatch_counted(
@@ -3039,7 +3039,7 @@ def test_noncompetitive_population_when_extra_column_absent_in_silver_then_schem
         _noncompetitive_population(paths["indicators"], paths["silver"], _FEATURE_NAMES, extra_columns=("buyer_id",))
 
 
-# ── повний вхід протоколу оцінювання з диска (SCR-1e) ───────────────────────
+# ── повний вхід протоколу оцінювання з диска (заморожений протокол оцінки моделей) ───────────────────────
 
 # Одна комбінація в сітці: підбір тоді має повернути саме її, і вибір GBM перевіряється літералом,
 # а не "щось не None". n_iter=1 обов'язковий - ParameterSampler попереджає, коли бюджет більший за
@@ -3254,7 +3254,7 @@ def test_build_evaluation_protocol_report_when_labels_lack_availability_then_sch
         _build_from_disk(paths)
 
 
-# ── markdown-звіт протоколу (SCR-1e) ────────────────────────────────────────
+# ── markdown-звіт протоколу (заморожений протокол оцінки моделей) ────────────────────────────────────────
 
 
 def _golden_metrics(
@@ -3413,7 +3413,7 @@ def _golden_report() -> ProtocolReport:
 
 
 _GOLDEN_MARKDOWN_LINES: list[str] = [
-    "# Протокол розвитку та оцінки моделей (SCR-1e)",
+    "# Протокол розвитку та оцінки моделей",
     "",
     "Протокол зафіксовано до порівняння кандидатів: межі фолдів, склад метрик і робочий поріг "
     "користі не переглядаються за результатами прогону.",
@@ -3551,7 +3551,7 @@ def test_render_evaluation_protocol_markdown_when_threshold_reported_then_text_d
     assert "не контролює помилку першого роду" in text
 
 
-# ── артефакти маніфесту й відбитка конфігурації (SCR-1e) ────────────────────
+# ── артефакти маніфесту й відбитка конфігурації (заморожений протокол оцінки моделей) ────────────────────
 
 
 def test_render_split_manifest_json_when_report_given_then_folds_and_block_counts_serialised() -> None:

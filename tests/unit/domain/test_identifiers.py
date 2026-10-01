@@ -276,7 +276,7 @@ def test_init_when_checksum_token_unexpected_then_schema_error() -> None:
         IdentifierClassifier(rules)
 
 
-# ── предикат маскування назви постачальника (CORE-8) ────────────────────────
+# ── предикат маскування назви постачальника (логіка маскування ПІБ) ────────────────────────
 
 
 def test_should_mask_supplier_name_when_code_is_ten_digit_rnokpp_then_true(classifier: IdentifierClassifier) -> None:
@@ -322,7 +322,7 @@ def test_should_mask_supplier_name_when_code_is_empty_then_false(classifier: Ide
 
 
 def test_should_mask_supplier_name_when_code_is_passport_then_true(classifier: IdentifierClassifier) -> None:
-    # Паспорт замість РНОКПП (VER-3) - фізособа за формою коду, тож назва організації є ПІБ
+    # Паспорт замість РНОКПП (перевірка валідності) - фізособа за формою коду, тож назва організації є ПІБ
     code = "123456789"
 
     result = should_mask_supplier_name(code, classifier)

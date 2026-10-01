@@ -244,8 +244,8 @@ def test_verdict_when_placebo_is_significant_but_tiny_then_prereg_fails_and_magn
     assert verdict["placebo_significant"] == 1
     assert verdict["natural_experiment_supported"] is False
     assert verdict["natural_experiment_supported_magnitude"] is True
-    # 40/40 → 700/100 дає контраст 1,9459101 з інтервалом [1,4601283; 2,4316920];
-    # плацебо 200/200 → 600/400 дає 0,4054651 з інтервалом [0,1721784; 0,6387518]
+    # 40/40 -> 700/100 дає контраст 1,9459101 з інтервалом [1,4601283; 2,4316920];
+    # плацебо 200/200 -> 600/400 дає 0,4054651 з інтервалом [0,1721784; 0,6387518]
     assert verdict["primary_contrast_floor"] == pytest.approx(1.4601283, abs=1e-7)
     assert verdict["placebo_contrast_ceiling"] == pytest.approx(0.6387518, abs=1e-7)
     assert verdict["placebo_magnitude_ratio"] == pytest.approx(2.2859088, abs=1e-7)
@@ -274,7 +274,7 @@ def test_verdict_when_significant_placebo_outweighs_primary_then_magnitude_rule_
 
     verdict = compute_regime_break(path, resolver).as_metrics()["verdict"]
 
-    # 40/40 → 200/100 дає нижню межу 0,1934433; плацебо 100/100 → 300/100 дає стелю 1,4564577
+    # 40/40 -> 200/100 дає нижню межу 0,1934433; плацебо 100/100 -> 300/100 дає стелю 1,4564577
     assert (verdict["primary_signals"], verdict["placebo_significant"]) == (3, 1)
     assert verdict["primary_contrast_floor"] == pytest.approx(0.1934433, abs=1e-7)
     assert verdict["placebo_contrast_ceiling"] == pytest.approx(1.4564577, abs=1e-7)
@@ -304,7 +304,7 @@ def test_verdict_when_significant_placebo_drifts_against_effect_then_ceiling_and
 
     verdict = compute_regime_break(path, resolver).as_metrics()["verdict"]
 
-    # Плацебо 300/100 → 100/100 дає -1,0986123 [-1,4564577; -0,7407669]: значущий, але протилежного
+    # Плацебо 300/100 -> 100/100 дає -1,0986123 [-1,4564577; -0,7407669]: значущий, але протилежного
     # знаку, тому в стелю не входить; обидва поля лишаються узгоджено додатними
     assert (verdict["placebo_significant"], verdict["natural_experiment_supported"]) == (1, False)
     assert verdict["placebo_contrast_ceiling"] is None

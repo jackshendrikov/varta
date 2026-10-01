@@ -10,6 +10,7 @@ import typer
 from alembic.config import Config
 from pydantic import SecretStr
 
+from varta.cli._common import catch_varta_error
 from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
@@ -64,11 +65,10 @@ from varta.services.etl.indicators import (
     validate_pair_history_artifact,
     versioned_artifact_path,
 )
-from varta.services.etl.silver import SilverReport, build_silver
+from varta.services.etl.silver import SilverReport, build_silver, expected_enriched_count
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
-_LAYER_CONTRACTS: dict[str, LayerContract] = {"bronze": BRONZE_CONTRACT, "silver": SILVER_CONTRACT}
-# Назва gold-файлу для кожного контракту з GOLD_CONTRACT; порядок - порядок перевірки й запису метрик
+_LAYER_CONTRACTS: Final[dict[str, LayerContract]] = {"bronze": BRONZE_CONTRACT, "silver": SILVER_CONTRACT}
 _GOLD_FILES: Final[dict[str, str]] = {
     "mart_tender": "mart_tender.parquet",
     "dim_cpv": "dim_cpv.parquet",
@@ -82,32 +82,23 @@ _CONCENTRATION_SQL: Final = _REPO_ROOT / "sql" / "indicators_concentration.sql"
 _PAIR_HISTORY_SQL: Final = _REPO_ROOT / "sql" / "pair_history.sql"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
 _CONFIG_DIR: Final = _REPO_ROOT / "config"
-# SCR-1c: дефолтний прогін іде на v2 (вага перерозподілена за виміряним покриттям ознак);
-# v1 лишається на диску як довідник попередньої версії для відтворення ранніх прогонів.
 _SCORING_WEIGHTS_PATH: Final = _CONFIG_DIR / "scoring_weights_v2.csv"
-# SCR-1e: сітка підбору GBM заморожена разом із протоколом, версія в назві файлу
 _TUNING_GRID_PATH: Final = _CONFIG_DIR / "gbm_tuning_grid_v1.csv"
-# Реєстр кандидатів абляції: перелік порівнюваних моделей - дані довідника, а не код команди
 _CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
 _AUC_CEILING_REGISTRY_PATH: Final = _CONFIG_DIR / "auc_ceiling_v1.json"
 _AUDIT_VIOLATION_MAPPING_PATH: Final = _CONFIG_DIR / "audit_violation_types_v1.csv"
-# Довідник прийнятого продуктового скорера: кандидат, сила регуляризації, вікно навчання
 _FROZEN_SCORER_SPEC_PATH: Final = _CONFIG_DIR / "frozen_scorer_v1.json"
 
 
 def _layer_path(settings: "Settings", layer: str) -> Path:
-    """Шлях до Parquet шару: bronze у bronze_dir, silver у data_dir/silver."""
+    """Повертає абсолютний шлях до Parquet-файла зазначеного шару даних."""
     if layer == "silver":
         return settings.paths.data_dir / "silver" / "tenders.parquet"
     return settings.paths.bronze_dir / "tenders.parquet"
 
 
 def _write_metrics_json(path: Path, payload: dict[str, Any]) -> None:
-    """Пише JSON метрик кроку з доданою провенансом (generated_at/git_sha/git_dirty/source_sha256).
-
-    Поля йдуть першими й адитивно - report.as_metrics() власних однойменних полів не має, тож
-    колізій немає; той самий набір імен, що й `_write_metrics` у `cli/analysis.py`.
-    """
+    """Записує метрики кроку конвеєра разом із метаданими походження у форматі JSON."""
     git_sha, git_dirty, source_sha256 = git_state()
     enriched: dict[str, Any] = {
         "generated_at": datetime.now(UTC).isoformat(),
@@ -122,9 +113,9 @@ def _write_metrics_json(path: Path, payload: dict[str, Any]) -> None:
 
 
 def _contract_columns(contract: LayerContract) -> list[str]:
-    """Колонки, потрібні для перевірки контракту: цільові плюс предикати not_null_when."""
+    """Формує відсортований перелік колонок, необхідних для валідації контракту шару."""
     columns = {rule.column for rule in contract.rules}
-    columns |= {rule.not_null_when for rule in contract.rules if rule.not_null_when is not None}
+    columns.update(rule.not_null_when for rule in contract.rules if rule.not_null_when is not None)
     return sorted(columns)
 
 
@@ -136,7 +127,7 @@ app = typer.Typer(no_args_is_help=True, help="Конвеєр обробленн�
 
 @pipeline_step("bronze")
 def _bronze(frame_paths: list[Path], out_path: Path) -> BronzeReport:
-    """Крок конвеєра: сирі CSV каркаса -> типізований Parquet bronze."""
+    """Перетворює сирі CSV-вивантаження каркаса на типізований Parquet-файл bronze."""
     return build_bronze(frame_paths, out_path)
 
 
@@ -147,7 +138,7 @@ def bronze(
         Path | None, typer.Option("--frame-dir", help="каталог із tenders_*.csv замість data/raw/kaggle")
     ] = None,
 ) -> None:
-    """raw -> bronze: нормалізація сирих CSV у типізований Parquet."""
+    """Нормалізує вихідні CSV-файли каркаса у типізований Parquet-архів bronze."""
     settings: Settings = ctx.obj
     source_dir = frame_dir if frame_dir is not None else settings.paths.kaggle_dir
     frame_paths = sorted(source_dir.glob("tenders_*.csv"))
@@ -158,11 +149,8 @@ def bronze(
         typer.echo(f"Каркас не знайдено: {source_dir}/tenders_*.csv", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         report = _bronze(frame_paths, out_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
 
@@ -185,7 +173,7 @@ def bronze(
 
 @pipeline_step("parse")
 def _parse(raw_root: Path, out_tenders: Path, out_items: Path, out_cause_details: Path) -> ParseReport:
-    """Крок конвеєра: сирі відповіді API -> api_tenders/api_items + емпіричний довідник підстав."""
+    """Розбирає сирі JSON-відповіді API Prozorro у нормалізовані Parquet-таблиці та реєстр підстав."""
     parser = TenderParser(raw_root)
     report = parser.run(out_tenders, out_items)
     write_cause_details(parser.tender_rows, out_cause_details)
@@ -197,7 +185,7 @@ def parse(
     ctx: typer.Context,
     plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/raw/api")] = "verification",
 ) -> None:
-    """raw -> bronze: розбір сирих відповідей API у таблиці процедур і позицій."""
+    """Парсить сирі відповіді Prozorro API у структуровані таблиці процедур і номенклатури."""
     settings: Settings = ctx.obj
     raw_root = settings.paths.raw_api_dir / plan
     out_dir = settings.paths.bronze_dir / "api" / plan
@@ -211,11 +199,8 @@ def parse(
         typer.echo(f"Сирі відповіді плану '{plan}' не знайдено: {raw_root}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         report = _parse(raw_root, out_tenders, out_items, cause_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
 
@@ -229,9 +214,9 @@ def parse(
 
 @pipeline_step("contracts")
 def _validate_layer(layer: str, layer_path: Path) -> ContractReport:
-    """Крок конвеєра: перевірка Parquet шару за контрактом даних."""
+    """Валідує структуру та обмеження Parquet-файла зазначеного шару проти схеми контракту."""
     contract = _LAYER_CONTRACTS[layer]
-    # silver ширший за контракт, тому читаємо лише потрібні колонки й не тримаємо решту в пам'яті
+    # Оптимізація пам'яті: зчитуються лише задіяні у правилах валідації стовпці
     if layer == "silver":
         frame = pl.read_parquet(layer_path, columns=_contract_columns(contract))
     else:
@@ -240,22 +225,19 @@ def _validate_layer(layer: str, layer_path: Path) -> ContractReport:
 
 
 def _gold_dir(settings: "Settings") -> Path:
-    """Каталог трьох gold-файлів: data_dir/gold."""
+    """Повертає цільову директорію артефактів вітрини даних gold."""
     return settings.paths.data_dir / "gold"
 
 
 def _file_digest(path: Path) -> str:
-    """sha256 записаного файлу, щоб маніфест називав саме ті байти, які лежать на диску."""
+    """Обчислює контрольний хеш SHA-256 для бінарного вмісту вказаного файла."""
     with path.open("rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 @pipeline_step("contracts")
 def _validate_gold(gold_dir: Path) -> dict[str, ContractReport]:
-    """Крок конвеєра: перевірка трьох gold-файлів (mart_tender, dim_cpv, dim_region) за GOLD_CONTRACT.
-
-    Не для gold/indicators.parquet - ind_tender з IND-5 вектор ознак моделі, не джерело вітрини.
-    """
+    """Перевіряє сукупність таблиць gold-шару проти зафіксованих правил GOLD_CONTRACT."""
     return {
         name: validate_layer(GOLD_CONTRACT[name], pl.read_parquet(gold_dir / filename))
         for name, filename in _GOLD_FILES.items()
@@ -263,29 +245,22 @@ def _validate_gold(gold_dir: Path) -> dict[str, ContractReport]:
 
 
 def _write_gold_contract_metrics(metrics_path: Path, reports: dict[str, ContractReport], *, gold_dir: Path) -> None:
-    """Пише один reports/metrics/contracts_gold.json - три ContractReport під ключами файлів.
-
-    `gold_dir` завжди пишеться поруч: `--gold-dir` підміняє джерело даних без сліду в артефакті
-    інакше зробив би метрику непридатною для відтворення прогону.
-    """
+    """Зберігає консолідований звіт валідації контрактів gold-шару у JSON-файл."""
     payload: dict[str, Any] = {"gold_dir": str(gold_dir)}
     payload.update({_GOLD_FILES[name]: report.as_metrics() for name, report in reports.items()})
     _write_metrics_json(metrics_path, payload)
 
 
 def _run_gold_contracts(settings: "Settings") -> dict[str, ContractReport]:
-    """Перевіряє всі три gold-файли за GOLD_CONTRACT і записує об'єднаний звіт метрик."""
+    """Координує валідацію всіх вітрин gold-шару та зберігає фінальні метрики відповідності."""
     gold_dir = _gold_dir(settings)
     missing = [filename for filename in _GOLD_FILES.values() if not (gold_dir / filename).exists()]
     if missing:
         typer.echo(f"Не знайдено Parquet gold: {', '.join(str(gold_dir / name) for name in missing)}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         reports = _validate_gold(gold_dir)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_path = settings.paths.reports_dir / "metrics" / "contracts_gold.json"
     _write_gold_contract_metrics(metrics_path, reports, gold_dir=gold_dir)
@@ -299,7 +274,7 @@ def contracts(
         str, typer.Option("--layer", help="назва шару: " + ", ".join((*_LAYER_CONTRACTS, "gold")))
     ] = "bronze",
 ) -> None:
-    """Перевіряє Parquet шару за контрактом даних; зіпсовані рядки понад допуск валять крок."""
+    """Перевіряє цілісність Parquet-файлів шару за строгими правилами контракту даних."""
     settings: Settings = ctx.obj
 
     if layer == "gold":
@@ -320,11 +295,8 @@ def contracts(
 
     metrics_path = settings.paths.reports_dir / "metrics" / f"contracts_{layer}.json"
 
-    try:
+    with catch_varta_error():
         report = _validate_layer(layer, layer_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
 
@@ -342,7 +314,7 @@ def _silver(
     expected_enriched: int,
     pii_hash_pepper: SecretStr,
 ) -> SilverReport:
-    """Крок конвеєра: bronze + перепис + збагачення API -> silver."""
+    """Об'єднує дані bronze, результати перепису та збагачення API у вітрину silver."""
     return build_silver(
         bronze_path,
         census_path,
@@ -353,21 +325,6 @@ def _silver(
         expected_enriched=expected_enriched,
         pii_hash_pepper=pii_hash_pepper,
     )
-
-
-def _expected_enriched(settings: "Settings", api_tenders_path: Path) -> int:
-    """Count this plan's unique IDs present in this frame, independent of old verification reports."""
-    bronze_path = settings.paths.bronze_dir / "tenders.parquet"
-    if api_tenders_path.exists() and bronze_path.exists():
-        return int(
-            pl.scan_parquet(bronze_path)
-            .select("id")
-            .join(pl.scan_parquet(api_tenders_path).select("id").unique(), on="id", how="semi")
-            .select(pl.len())
-            .collect()
-            .item()
-        )
-    return 0
 
 
 @app.command()
@@ -382,7 +339,7 @@ def silver(
         str | None, typer.Option("--snapshot", help="відновити незмінний accepted snapshot за ID")
     ] = None,
 ) -> None:
-    """bronze -> silver: сегмент, категорія предмета, вартісні пороги, знеособлення кодів фізосіб."""
+    """Формує шар silver: класифікує процедури, застосовує вартісні пороги та маскує персональні дані."""
     settings: Settings = ctx.obj
     if snapshot and (plan != "accepted" or source_plan):
         typer.echo("--snapshot потребує --plan accepted і не поєднується з --source-plan", err=True)
@@ -412,9 +369,9 @@ def silver(
     out_path = settings.paths.data_dir / "silver" / "tenders.parquet"
     metrics_path = settings.paths.reports_dir / "metrics" / "silver.json"
 
-    expected_enriched = _expected_enriched(settings, api_tenders_path)
+    expected_enriched = expected_enriched_count(bronze_path, api_tenders_path)
 
-    try:
+    with catch_varta_error():
         report = _silver(
             bronze_path,
             census_path,
@@ -425,9 +382,6 @@ def silver(
             expected_enriched,
             settings.pipeline.pii_hash_pepper,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
 
@@ -444,7 +398,7 @@ def silver(
 
 
 def _labeled_tender_ids(settings: "Settings") -> list[str] | None:
-    """Ідентифікатори процедур із міткою для зрізу покриття; None - версійних міток немає, зріз не будується."""
+    """Витягує список унікальних ідентифікаторів розмічених процедур для оцінки покриття ознак."""
     labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     if not labels_path.exists():
         return None
@@ -476,7 +430,7 @@ def _indicators(
     feature_set_version: FeatureSetVersion,
     pair_history_path: Path | None = None,
 ) -> IndicatorsReport:
-    """Крок конвеєра: silver -> вектор ознак ind_tender + робастний scaler навчального вікна."""
+    """Розраховує вектор ознак ind_tender та калібрує нормалізатор ознак на вікні навчання."""
     return build_ind_tender(
         silver_path,
         external_dir,
@@ -505,7 +459,7 @@ def indicators(
         ),
     ] = DEFAULT_FEATURE_SET_VERSION,
 ) -> None:
-    """silver -> вектор ознак ind_tender (gold/indicators.parquet), scaler і реєстр ознак; вітрини не торкається."""
+    """Генерує вектор ризик-індикаторів ind_tender, фітує скейлер та оновлює реєстр ознак."""
     settings: Settings = ctx.obj
     silver_path = _layer_path(settings, "silver")
     external_dir = settings.paths.data_dir / "external"
@@ -518,8 +472,6 @@ def indicators(
         settings.paths.reports_dir / "metrics" / "indicators.json", feature_set_version
     )
     coverage_path = settings.paths.reports_dir / "metrics" / "feature_coverage.json"
-    # Діагностика датування HHI лишається артефактом того самого кроку - вона рахується з тих
-    # самих портфелів, і окрема команда означала б другий важкий прохід по silver заради тих самих чисел
     dating_metrics_path = settings.paths.reports_dir / "metrics" / "dating_sensitivity.json"
     dating_table_path = settings.paths.reports_dir / "tables" / "dating_sensitivity.md"
     if not silver_path.exists():
@@ -530,13 +482,10 @@ def indicators(
     if feature_set_version is FeatureSetVersion.V3:
         pair_history_path = _gold_dir(settings) / "pair_history_v3.parquet"
         history_metrics_path = settings.paths.reports_dir / "metrics" / "history_features.json"
-        try:
+        with catch_varta_error():
             validate_pair_history_artifact(pair_history_path, history_metrics_path, silver_path)
-        except VartaError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from None
 
-    try:
+    with catch_varta_error():
         report = _indicators(
             silver_path,
             external_dir,
@@ -553,13 +502,9 @@ def indicators(
             feature_set_version,
             pair_history_path,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     if feature_set_version is not FeatureSetVersion.V1:
-        # Покриття нових ознак - той самий крок: розкриває, скільки в них справжніх значень, а не станів пропуску
         coverage = build_feature_coverage(
             out_path, silver_path, version=feature_set_version, labeled_ids=_labeled_tender_ids(settings)
         )
@@ -592,7 +537,7 @@ def _history_features(
     pii_hash_pepper: SecretStr,
     focal_ids_path: Path | None,
 ) -> HistoryFeaturesReport:
-    """Крок конвеєра: silver -> таблиця ознак історії пари (повна сукупність або labeled pilot)."""
+    """Генерує ретроспективні показники взаємодії пар замовник-постачальник на даних silver."""
     return build_pair_history(
         silver_path, external_dir, sql_path, out_path, pii_hash_pepper=pii_hash_pepper, focal_ids_path=focal_ids_path
     )
@@ -605,7 +550,7 @@ def history_features(
         bool, typer.Option("--pilot", help="лише рядки з відомою primary-міткою; історія все одно з повного silver")
     ] = False,
 ) -> None:
-    """silver -> ознаки історії пари замовник-постачальник (gold/pair_history_v3.parquet) і history_features.json."""
+    """Розраховує ознаки історії взаємодії пар замовник-постачальник та фіксує метрики."""
     settings: Settings = ctx.obj
     silver_path = _layer_path(settings, "silver")
     external_dir = settings.paths.data_dir / "external"
@@ -626,7 +571,7 @@ def history_features(
                 raise typer.Exit(1)
             focal_ids_path = Path(tmp_dir) / "focal_ids.parquet"
             pl.DataFrame({"tender_id": labeled}, schema={"tender_id": pl.String}).write_parquet(focal_ids_path)
-        try:
+        with catch_varta_error():
             report = _history_features(
                 silver_path,
                 external_dir,
@@ -635,9 +580,6 @@ def history_features(
                 settings.pipeline.pii_hash_pepper,
                 focal_ids_path,
             )
-        except VartaError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
     typer.echo(
@@ -648,12 +590,12 @@ def history_features(
 
 
 def _frozen_scorer_spec() -> FrozenScorerSpec:
-    """Довідник прийнятого скорера; він же називає версію набору ознак і файл артефакту."""
+    """Завантажує специфікацію зафіксованої продуктової конфігурації моделі скорингу."""
     return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_AUC_CEILING_REGISTRY_PATH))
 
 
 def _frozen_scorer_settings() -> tuple[FrozenScorerSpec, ClassWeight]:
-    """Довідник прийнятого скорера разом із вагою класу його кандидата з реєстру абляції."""
+    """Повертає специфікацію замороженого скорера та налаштування вагових коефіцієнтів класів."""
     registry = load_candidate_registry(_AUC_CEILING_REGISTRY_PATH)
     spec = load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, registry)
     candidate = next(item for item in registry.candidates if item.name == spec.candidate)
@@ -661,12 +603,12 @@ def _frozen_scorer_settings() -> tuple[FrozenScorerSpec, ClassWeight]:
 
 
 def _scorer_artifact_path(spec: FrozenScorerSpec) -> Path:
-    """Шлях артефакту заморозки; ім'я несе кандидата й версію довідника, як і scaler_<версія>.json."""
+    """Формує шлях до серіалізованого артефакту скорера відповідно до його назви та версії."""
     return _MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json"
 
 
 def _required_audit_inputs(spec: FrozenScorerSpec, details_path: Path) -> tuple[Path, ...]:
-    """Історія аудитів обов'язкова лише для скорера, який справді використовує її ознаки."""
+    """Визначає перелік обов'язкових вхідних файлів історії аудитів для обраної моделі."""
     registry = load_candidate_registry(_AUC_CEILING_REGISTRY_PATH)
     candidate = next(item for item in registry.candidates if item.name == spec.candidate)
     if candidate.scope is FeatureScope.CONTEXT_AUDIT_HISTORY:
@@ -677,11 +619,7 @@ def _required_audit_inputs(spec: FrozenScorerSpec, details_path: Path) -> tuple[
 def _category_vocabulary_path(
     settings: "Settings", spec: FrozenScorerSpec, feature_set_version: FeatureSetVersion | None = None
 ) -> Path:
-    """Словник категорій, яким закодовані номінальні ознаки відповідної версії ind_tender.
-
-    Score/freeze використовують версію скорера; протокол може читати v3, тому там звіряється словник
-    саме оцінюваного parquet. Його хеш усе одно має дорівнювати хешу в артефакті скорера.
-    """
+    """Повертає шлях до словника категоріальних ознак для конкретної версії пайплайну."""
     version = feature_set_version or spec.feature_set_version
     return _MODELS_DIR / f"category_vocabulary_{settings.pipeline.scaler_version}_{version.value}.json"
 
@@ -704,7 +642,7 @@ def _score(
     audit_details_path: Path,
     audit_violation_mapping_path: Path,
 ) -> ScoringReport:
-    """Крок конвеєра: заморожений скорер у score_final плюс три моделі порівняння; пише gold/scores.parquet."""
+    """Обчислює фінальні оцінки ризику процедур та результати порівняльних бейзлайнів."""
     return compute_scoring(
         indicators_path,
         silver_path,
@@ -735,22 +673,16 @@ def score(
         ),
     ] = False,
 ) -> None:
-    """ind_tender -> бал замороженого скорера у gold/scores.parquet і три моделі порівняння поруч."""
+    """Застосовує заморожений скорер і бейзлайн-моделі для формування фінального скорингу."""
     settings: Settings = ctx.obj
-    try:
+    with catch_varta_error():
         spec = _frozen_scorer_spec()
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
-    # Продуктовий скорер живе на контекстному блоці версійного набору, тому читається саме та
-    # версія ind_tender, яку називає довідник заморозки; V1-колонки моделей порівняння в ній є.
     indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", spec.feature_set_version)
     silver_path = _layer_path(settings, "silver")
     conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
-    # Fallback лишається видимим лише для відтворення історії до появи перевірених conclusions ING-7b.
-    # Нові accepted-прогони завжди вибирають версійні labels.
+    # Пріоритет віддається версійованим міткам, фолбек зберігається для сумісності з ранніми даними
     monitoring_index_path = conclusion_labels_path if conclusion_labels_path.exists() else legacy_monitoring_path
     scaler_path = _MODELS_DIR / f"scaler_{settings.pipeline.scaler_version}.json"
     scorer_artifact_path = _scorer_artifact_path(spec)
@@ -778,7 +710,7 @@ def score(
 
     scores_output_path = _gold_dir(settings) / "scores.parquet"
 
-    try:
+    with catch_varta_error():
         report = _score(
             indicators_path,
             silver_path,
@@ -796,9 +728,6 @@ def score(
             audit_details_path,
             _AUDIT_VIOLATION_MAPPING_PATH,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     _write_metrics_json(metrics_path, report.as_metrics())
 
@@ -828,7 +757,7 @@ def _freeze_scorer(
     git_sha: str,
     fitted_at: datetime,
 ) -> FrozenScorerReport:
-    """Крок конвеєра: фінальний фіт продуктового скорера на вікні навчання й самоперевірка відтворення."""
+    """Навчає фінальну версію скорера на навчальному вікні та верифікує відтворюваність результату."""
     return build_frozen_scorer_report(
         indicators_path,
         silver_path,
@@ -845,13 +774,10 @@ def _freeze_scorer(
 
 @app.command("freeze-scorer")
 def freeze_scorer(ctx: typer.Context) -> None:
-    """ind_tender + audit_labels_v1 -> заморожений продуктовий скорер: артефакт моделі й маніфест прийняття."""
+    """Фіксує фінальний скорер: навчає модель, генерує артефакт і реєструє маніфест прийняття."""
     settings: Settings = ctx.obj
-    try:
+    with catch_varta_error():
         spec = _frozen_scorer_spec()
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", spec.feature_set_version)
     silver_path = _layer_path(settings, "silver")
@@ -878,7 +804,7 @@ def freeze_scorer(ctx: typer.Context) -> None:
         raise typer.Exit(1)
 
     git_sha, git_dirty, source_sha256 = git_state()
-    try:
+    with catch_varta_error():
         report = _freeze_scorer(
             indicators_path,
             silver_path,
@@ -891,11 +817,6 @@ def freeze_scorer(ctx: typer.Context) -> None:
             git_sha,
             datetime.now(UTC),
         )
-    # Самоперевірка відтворення живе всередині кроку, тому до запису файлів справа доходить лише
-    # тоді, коли перезавантажений артефакт дав ті самі бали, що й щойно навчена модель.
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     persist_scorer_artifact(report.artifact, artifact_path)
     manifest = report.as_manifest()
@@ -932,39 +853,22 @@ def _evaluate_protocol(
     audit_details_path: Path | None = None,
     audit_violation_mapping_path: Path | None = None,
 ) -> ProtocolReport:
-    """Крок конвеєра: заморожений протокол SCR-1e - продуктовий скорер, WeightedIndex/IsolationForest/GBM
-    і дві опорні лінії на трьох хронологічних фолдах плюс sensitivity-блок за замовниками."""
-    if feature_set_version is DEFAULT_FEATURE_SET_VERSION:
-        return build_evaluation_protocol_report(
-            indicators_path,
-            silver_path,
-            monitoring_index_path,
-            weights_path,
-            tuning_grid_path,
-            random_state=random_state,
-            additive_c=additive_c,
-            additive_balanced=additive_balanced,
-            confirm_reused_test=confirm_reused_test,
-            scorer_artifact=scorer_artifact,
-            category_vocabulary_sha256=category_vocabulary_sha256,
-            audit_details_path=audit_details_path,
-            audit_violation_mapping_path=audit_violation_mapping_path,
-        )
+    """Виконує валідацію моделей за фіксованим протоколом на хронологічних вибірках."""
+    kwargs: dict[str, Any] = {
+        "random_state": random_state,
+        "additive_c": additive_c,
+        "additive_balanced": additive_balanced,
+        "confirm_reused_test": confirm_reused_test,
+        "scorer_artifact": scorer_artifact,
+        "category_vocabulary_sha256": category_vocabulary_sha256,
+        "audit_details_path": audit_details_path,
+        "audit_violation_mapping_path": audit_violation_mapping_path,
+    }
+    if feature_set_version is not DEFAULT_FEATURE_SET_VERSION:
+        kwargs["feature_set_version"] = feature_set_version
+
     return build_evaluation_protocol_report(
-        indicators_path,
-        silver_path,
-        monitoring_index_path,
-        weights_path,
-        tuning_grid_path,
-        random_state=random_state,
-        additive_c=additive_c,
-        additive_balanced=additive_balanced,
-        feature_set_version=feature_set_version,
-        confirm_reused_test=confirm_reused_test,
-        scorer_artifact=scorer_artifact,
-        category_vocabulary_sha256=category_vocabulary_sha256,
-        audit_details_path=audit_details_path,
-        audit_violation_mapping_path=audit_violation_mapping_path,
+        indicators_path, silver_path, monitoring_index_path, weights_path, tuning_grid_path, **kwargs
     )
 
 
@@ -986,7 +890,7 @@ def evaluate_protocol(
         ),
     ] = False,
 ) -> None:
-    """ind_tender + audit_labels_v1 -> заморожений протокол SCR-1e: маніфест, блоки метрик, fingerprint підбору."""
+    """Запускає заморожений протокол тестування моделей із побудовою маніфестів та метрик."""
     settings: Settings = ctx.obj
     indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", feature_set_version)
     silver_path = _layer_path(settings, "silver")
@@ -994,24 +898,17 @@ def evaluate_protocol(
     tables_dir = settings.paths.reports_dir / "tables"
     audit_details_path = settings.paths.data_dir / "bronze" / "audit" / "monitoring_details_audit_history_v1.parquet"
 
-    # Протокол не має legacy fallback (рев'ю SCR-1e): без версійних міток ING-7b час доступності
-    # навчальних міток фолду обрізати нічим, а мовчазний перехід на застарілий monitoring_index
-    # приховав би саме це.
+    # Протокол не підтримує legacy fallback для уникнення ліку даних та викривлення горизонтів
     if not monitoring_index_path.exists():
         typer.echo(
-            f"Не знайдено версійних міток {monitoring_index_path}: протокол SCR-1e потребує "
-            "audit_labels_v1 (ING-7b) і не підтримує застарілий monitoring_index",
+            f"Не знайдено версійних міток {monitoring_index_path}: заморожений протокол оцінки моделей потребує "
+            "audit_labels_v1 (версійовані мітки порушення) і не підтримує застарілий monitoring_index",
             err=True,
         )
         raise typer.Exit(1)
 
-    try:
-        # Сила регуляризації й вага класу продуктового скорера - довідникові, а не аргумент команди:
-        # протокол має міряти той самий вибір, який заморожено, а не той, який набрано в терміналі.
+    with catch_varta_error():
         scorer_spec, class_weight = _frozen_scorer_settings()
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     scorer_artifact_path = _scorer_artifact_path(scorer_spec)
     category_vocabulary_path = _category_vocabulary_path(settings, scorer_spec, feature_set_version)
@@ -1036,7 +933,7 @@ def evaluate_protocol(
     scorer_artifact = load_scorer_artifact(scorer_artifact_path) if confirm_reused_test else None
     category_vocabulary_sha256 = _file_digest(category_vocabulary_path) if confirm_reused_test else None
 
-    try:
+    with catch_varta_error():
         report = _evaluate_protocol(
             indicators_path,
             silver_path,
@@ -1053,15 +950,9 @@ def evaluate_protocol(
             audit_details_path=audit_details_path,
             audit_violation_mapping_path=_AUDIT_VIOLATION_MAPPING_PATH,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     tables_dir.mkdir(parents=True, exist_ok=True)
 
-    # Артефакти пізніших версій набору пишуться під власними іменами: таблиці v1 не перезаписуються.
-    # --confirm-reused-test додає ще й суфікс _final: одноразове конфірмаційне оцінювання не
-    # перезаписує попередні неконфірмаційні таблиці того самого набору ознак.
     def _final(path: Path) -> Path:
         return path.with_name(f"{path.stem}_final{path.suffix}") if confirm_reused_test else path
 
@@ -1069,6 +960,7 @@ def evaluate_protocol(
     manifest_path = _final(versioned_artifact_path(tables_dir / "split_cohort_manifest.json", feature_set_version))
     fingerprint_path = _final(versioned_artifact_path(tables_dir / "gbm_tuning_fingerprint.json", feature_set_version))
     metrics_path = _final(versioned_artifact_path(tables_dir / "model_evaluation_protocol.json", feature_set_version))
+
     with protocol_path.open("w", encoding="utf-8", newline="\n") as handle:
         handle.write(render_evaluation_protocol_markdown(report))
     with manifest_path.open("w", encoding="utf-8", newline="\n") as handle:
@@ -1080,19 +972,17 @@ def evaluate_protocol(
             )
         )
     if confirm_reused_test:
-        # Повні метрики за блоком і моделлю (AUC, AP, P@k, ліфт, ДІ, n) - лише у _final: маніфест
-        # структурний навмисно (render_split_manifest_json), а це джерело для evidence-маніфесту й robustness.
         with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
             json.dump(report.as_dict(), handle, ensure_ascii=False, indent=2, sort_keys=True)
 
     chronological = [block for block in report.blocks if block.block_kind == "chronological_fold"]
-    # Підсумок веде продуктовий скорер, якщо він у цьому просторі ознак існує; інакше - GBM
     summaries = []
     for block in chronological:
-        name = next((name for name in block.models if name.startswith("additive_context")), "gbm")
+        name = next((candidate for candidate in block.models if candidate.startswith("additive_context")), "gbm")
         model = block.models.get(name)
         value = f"{model.metrics.auc_roc:.4f}" if model and model.metrics.auc_roc is not None else "?/?"
         summaries.append(f"{block.block_id} {name}={value}")
+
     typer.echo(
         f"Evaluate-protocol: {len(report.manifest)} фолдів, {len(report.blocks)} блоків, "
         f"кандидатів {len(report.models)} ({', '.join(report.models)}); "
@@ -1111,7 +1001,7 @@ def _model_development(
     random_state: int,
     feature_set_version: FeatureSetVersion,
 ) -> DevelopmentReport:
-    """Крок конвеєра: обмежене порівняння кандидатів на міченій development-матриці без 2025 року."""
+    """Проводить абляційні експерименти над моделями-кандидатами на historical development-вибірці."""
     return build_model_development_report(
         indicators_path,
         silver_path,
@@ -1132,7 +1022,7 @@ def model_development(
         typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
     ] = FeatureSetVersion.V3,
 ) -> None:
-    """ind_tender + audit_labels_v1 -> абляція кандидатів: метрики, парні різниці, журнал підбору й бали."""
+    """Виконує абляційний аналіз архітектур моделей та вивантажує порівняльні метрики."""
     settings: Settings = ctx.obj
     indicators_path = versioned_artifact_path(_gold_dir(settings) / "indicators.parquet", feature_set_version)
     silver_path = _layer_path(settings, "silver")
@@ -1146,7 +1036,7 @@ def model_development(
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         report = _model_development(
             indicators_path,
             silver_path,
@@ -1157,13 +1047,9 @@ def model_development(
             settings.pipeline.pipeline_seed,
             feature_set_version,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_dir.mkdir(parents=True, exist_ok=True)
     tables_dir.mkdir(parents=True, exist_ok=True)
-    # Артефакти пізніших версій набору пишуться під власними іменами: результат v2 не перезаписує v3
     metrics_path = versioned_artifact_path(metrics_dir / "model_development.json", feature_set_version)
     ablation_path = versioned_artifact_path(tables_dir / "model_ablation.md", feature_set_version)
     trials_path = versioned_artifact_path(tables_dir / "model_development_trials.json", feature_set_version)
@@ -1205,7 +1091,7 @@ def _gold(
     out_dir: Path,
     sql_path: Path,
 ) -> GoldReport:
-    """Крок конвеєра: silver + scores + перепис + довідники імен -> gold/mart_tender.parquet."""
+    """Генерує вітрину mart_tender та супутні довідники вимірів gold-шару."""
     return build_gold(
         silver_path, bronze_path, scores_path, census_path, api_tenders_path, external_dir, out_dir, sql_path
     )
@@ -1216,7 +1102,7 @@ def gold(
     ctx: typer.Context,
     plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
 ) -> None:
-    """silver + scores -> gold/mart_tender.parquet (+ довідники імен dim_buyer_name/dim_supplier_name)."""
+    """Створює цільові вітрини mart_tender і довідники суб'єктів на основі silver та скорингу."""
     settings: Settings = ctx.obj
     silver_path = _layer_path(settings, "silver")
     bronze_path = settings.paths.bronze_dir / "tenders.parquet"
@@ -1236,7 +1122,7 @@ def gold(
         typer.echo(f"Не знайдено вхідних файлів: {', '.join(missing)}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         report = _gold(
             silver_path,
             bronze_path,
@@ -1247,9 +1133,6 @@ def gold(
             out_dir,
             _MART_TENDER_SQL,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     mart_path = out_dir / "mart_tender.parquet"
     gold_metrics = {
@@ -1273,7 +1156,7 @@ def gold(
 
 
 def _alembic_config() -> Config:
-    """Конфіг Alembic, націлений на пакетний каталог міграцій; URL будує env.py із налаштувань."""
+    """Ініціалізує та повертає об'єкт конфігурації Alembic для виконання міграцій."""
     cfg = Config(str(_REPO_ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(_REPO_ROOT / "alembic"))
     return cfg
@@ -1281,12 +1164,8 @@ def _alembic_config() -> Config:
 
 @pipeline_step("load")
 def _load(gold_dir: Path, alembic_cfg: Config, batch_size: int) -> BulkCopyReport:
-    """Крок конвеєра: gold -> Postgres (TRUNCATE -> COPY -> індекси 0002 -> ANALYZE).
-
-    conninfo будується тут, а не приймається аргументом: pipeline_step біндить усі аргументи
-    функції в журнал (data/meta/pipeline_runs.jsonl, meta_pipeline_run.params) - пароль БД
-    не має туди потрапляти навіть на провальних прогонах.
-    """
+    """Виконує пакетне завантаження вітрин gold-шару в реляційну базу PostgreSQL."""
+    # conninfo будується всередині, щоб уникнути витоку конфіденційних даних у логи пайплайну
     conninfo = build_conninfo(get_settings().db)
     return bulk_copy_gold(conninfo, gold_dir, alembic_cfg, batch_size=batch_size)
 
@@ -1296,7 +1175,7 @@ def load(
     ctx: typer.Context,
     gold_dir: Annotated[Path | None, typer.Option("--gold-dir", help="каталог gold Parquet замість data/gold")] = None,
 ) -> None:
-    """gold -> PostgreSQL (COPY)."""
+    """Завантажує Parquet-файли gold-шару у базу даних PostgreSQL через COPY."""
     settings: Settings = ctx.obj
     directory = gold_dir if gold_dir is not None else _gold_dir(settings)
 
@@ -1305,20 +1184,14 @@ def load(
         typer.echo(f"Не знайдено Parquet gold: {', '.join(str(directory / name) for name in missing)}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         reports = _validate_gold(directory)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_path = settings.paths.reports_dir / "metrics" / "contracts_gold.json"
     _write_gold_contract_metrics(metrics_path, reports, gold_dir=directory)
 
-    try:
+    with catch_varta_error():
         report = _load(directory, _alembic_config(), settings.pipeline.copy_batch_size)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     load_metrics_path = settings.paths.reports_dir / "metrics" / "load.json"
     _write_metrics_json(load_metrics_path, report.as_metrics())

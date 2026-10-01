@@ -22,25 +22,19 @@ _N_ESTIMATORS: Final = 200
 _LEARNING_RATE: Final = 0.05
 _NUM_LEAVES: Final = 31
 _MIN_CHILD_SAMPLES: Final = 20
-# Дефолт LightGBM: без регуляризації. Ненульові значення приходять із підбору в сервісному шарі.
+# Базові нульові значення регуляризації LightGBM за замовчуванням
 _REG_ALPHA: Final = 0.0
 _REG_LAMBDA: Final = 0.0
-# Одне ядро плюс deterministic: інакше той самий random_state дає різні дерева між прогонами.
+# Фіксоване одне ядро для детермінізму результатів навчання між прогонами
 _N_JOBS: Final = 1
 _VERBOSE: Final = -1
 _POSITIVE_CLASS_COLUMN: Final = 1
-# ADR-010: до цієї дати вікно disclosure=deferred і немає порога 100 тис. - рядок раніший за неї
-# навчив би модель законодавчого артефакту, а не поведінки. Константа домену, не параметр виклику:
-# якщо межу можна передати ззовні, її можна й забути передати (SCR-1, рев'ю) - викликач, що обходить
-# сервісний шар (нова CLI-команда, ноутбук, інтеграційний тест), тоді пройшов би без жодної перевірки.
-_ADR_010_TRAIN_FLOOR: Final = date(2022, 10, 19)
-# Ранжувальна метрика: поріг відбору топ-k не фіксований, тож logloss зупиняв би за калібруванням,
-# а не за якістю впорядкування. first_metric_only відсікає дефолтний binary_logloss LightGBM.
+# Нижня дата вікна навчання для виключення артефактів нестабільності законодавства
+_TRAIN_WINDOW_FLOOR: Final = date(2022, 10, 19)
+# Ранжувальна метрика для зупинки за якістю впорядкування, а не калібруванням
 _EVAL_METRIC: Final = "auc"
 
-# Ті самі дефолти як дані: коли підбір гіперпараметрів пропущено, сервісний шар звітує саме ці
-# значення як фактично використані у фінальному фіті (SCR-1c), а порожній словник у звіті не давав
-# би відрізнити їх від дефолтів LightGBM. Звіряються з сигнатурою конструктора окремим тестом.
+# Явні дефолтні значення для звітування сервісним шаром без підбору гіперпараметрів
 GBM_DEFAULT_PARAMS: Final[Mapping[str, float | int]] = {
     "n_estimators": _N_ESTIMATORS,
     "learning_rate": _LEARNING_RATE,
@@ -52,36 +46,24 @@ GBM_DEFAULT_PARAMS: Final[Mapping[str, float | int]] = {
 
 
 class ClassWeight(StrEnum):
-    """Режим ваги класу: без ваги або відношення класів навчальної вибірки як scale_pos_weight."""
+    """Визначає режим балансування ваги класів для цільової мітки."""
 
     NONE = "none"
     BALANCED = "balanced"
 
 
 def balanced_scale_pos_weight(y: npt.NDArray[np.int8]) -> float:
-    """Відношення негативних до позитивних міток; на однокласовій вибірці - нейтральна 1.0.
-
-    Дисбаланс зовнішньої мітки інакше зміщує бустинг у бік більшості. Однокласову вибірку зупиняє
-    fit моделі, тут вона лише не ділиться на нуль.
-    """
+    """Обчислює коефіцієнт ваги позитивного класу для компенсації дисбалансу міток."""
     n_positive = int(np.count_nonzero(y == 1))
     n_negative = int(len(y) - n_positive)
+    # Запобігає діленню на нуль на однокласовій вибірці
     if n_positive == 0 or n_negative == 0:
         return 1.0
     return n_negative / n_positive
 
 
 class GBMScorer:
-    """Градієнтний бустинг на зовнішній мітці ДАСУ: бал процедури - ймовірність класу порушення.
-
-    Гіперпараметри параметризовані (SCR-1c) з дефолтами, рівними константам модуля, тому підбір
-    на крос-валідації живе в сервісному шарі, а не тут. scale_pos_weight (дисбаланс класів) і
-    monotone_constraints (напрям ознаки з довідника ваг) - вбудований пріор, а не предмет підбору.
-
-    categorical_features називає колонки, які LightGBM має ділити як множини кодів, а не за порогом:
-    коди словника номінальні, числова відстань між ними змісту не має. class_weight=balanced - той
-    самий scale_pos_weight, лише порахований із міток навчальної частини замість передання ззовні.
-    """
+    """Оцінює процедури закупівлі за допомогою градієнтного бустингу на зовнішніх мітках."""
 
     def __init__(
         self,
@@ -100,13 +82,14 @@ class GBMScorer:
         class_weight: ClassWeight = ClassWeight.NONE,
         feature_set_version: FeatureSetVersion = DEFAULT_FEATURE_SET_VERSION,
     ) -> None:
+        """Ініціалізує класифікатор LightGBM із заданими гіперпараметрами та обмеженнями ознак."""
         names = tuple(feature_names)
         allowed = feature_space(LabelProvenance.EXTERNAL, version=feature_set_version, registry=FEATURES)
-        # Перевірка витоку - у конструкторі, а не у fit: недопустима ознака має зупинити модель до навчання.
+        # Валідація простору ознак у конструкторі запобігає витоку даних до запуску навчання
         forbidden = [name for name in names if name not in set(allowed)]
         if forbidden:
             raise ScoringError(f"scoring: поза простором ознак зовнішньої мітки: {', '.join(forbidden)}")
-        # Вектор обмежень позиційний: розбіжність довжин мовчазно зсунула б напрям усіх наступних ознак.
+        # Позиційний вектор монотонних обмежень вимагає точного збігу за довжиною з ознаками
         if monotone_constraints is not None and len(monotone_constraints) != len(names):
             raise ScoringError(
                 f"scoring: monotone_constraints на {len(monotone_constraints)} позицій при {len(names)} ознаках"
@@ -114,7 +97,7 @@ class GBMScorer:
         categorical = tuple(categorical_features)
         indices = categorical_column_indices(names, categorical)
         self._check_constraint_directions(indices, names, monotone_constraints)
-        # Два джерела однієї величини дали б розбіжність між звітованою вагою і застосованою.
+        # Заборона конфлікту автоматичного та явного передання ваги класу
         if class_weight is ClassWeight.BALANCED and scale_pos_weight is not None:
             raise ScoringError("scoring: class_weight=balanced рахує scale_pos_weight сам, окремо його не задають")
         self._feature_names = names
@@ -141,22 +124,22 @@ class GBMScorer:
 
     @property
     def feature_names(self) -> tuple[str, ...]:
-        """Порядок ознак, у якому очікуються колонки матриці."""
+        """Повертає очікуваний порядок і склад колонок матриці ознак."""
         return self._feature_names
 
     @property
     def categorical_features(self) -> tuple[str, ...]:
-        """Колонки, подані в LightGBM як категорійні; перелік іде у звіт прогону."""
+        """Повертає перелік колонок, позначених як категоріальні для бустингу."""
         return self._categorical_features
 
     @property
     def scale_pos_weight_(self) -> float | None:
-        """Вага позитивного класу, фактично застосована у фіті; None - вибірка зважена не була."""
+        """Повертає фактично застосовану вагу позитивного класу або None."""
         return self._scale_pos_weight
 
     @property
     def best_iteration_(self) -> int | None:
-        """Фактична кількість дерев після зупинки; None - коли early stopping не вмикали."""
+        """Повертає кількість побудованих дерев за результатами early stopping або None."""
         return self._best_iteration
 
     def fit(
@@ -170,21 +153,17 @@ class GBMScorer:
         eval_dates: Sequence[date] | None = None,
         early_stopping_rounds: int | None = None,
     ) -> Self:
-        """Навчання на промоніторених процедурах; dates потрібні, щоб звірити вибірку з вікном ADR-010.
-
-        Валідаційний набір (inner forward-фолд, SCR-1e) вирішує лише момент зупинки: у градієнт він не
-        входить, а scale_pos_weight і monotone_constraints лишаються пріорами конструктора.
-        """
+        """Навчає бустинг на розмічених процедурах із валідацією меж застосовності за датами."""
         self._check_shape(X)
         if y is None:
             raise ScoringError("scoring: GBM навчається на зовнішній мітці, вибірка без міток неприйнятна")
         self._check_dates(dates, X.shape[0], part="навчальної")
-        # Вага рахується з міток навчальної частини: валідаційна має іншу частку класів і сюди не входить.
+        # Вага обчислюється виключно з міток навчальної вибірки
         if self._class_weight is ClassWeight.BALANCED:
             self._scale_pos_weight = balanced_scale_pos_weight(y)
             self._model.set_params(scale_pos_weight=self._scale_pos_weight)
         validation = (eval_X, eval_y, eval_dates, early_stopping_rounds)
-        # Часткова конфігурація зупинки мовчки навчила б модель на всіх n_estimators деревах.
+        # Запобігає неповному заданню параметрів ранньої зупинки
         if any(part is not None for part in validation) and any(part is None for part in validation):
             raise ScoringError(
                 "scoring: early stopping вимагає разом eval_X, eval_y, eval_dates і early_stopping_rounds"
@@ -205,12 +184,12 @@ class GBMScorer:
             categorical_feature=self._categorical_indices,
             callbacks=[early_stopping(early_stopping_rounds, first_metric_only=True, verbose=False)],
         )
-        # LightGBM обрізає бустер до best_iteration, тож score() рахується саме на цих деревах.
+        # Збереження найкращої ітерації для скорингу на оптимальному ансамблі дерев
         self._best_iteration = self._model.best_iteration_
         return self
 
     def score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-        """Ймовірність класу 1 (порушення): конвенція вищий бал - вищий ризик дотримана без інверсії."""
+        """Обчислює ймовірність належності до класу порушення для переданої матриці ознак."""
         self._check_shape(X)
         proba: npt.NDArray[np.float64] = np.asarray(self._model.predict_proba(X), dtype=np.float64)
         return proba[:, _POSITIVE_CLASS_COLUMN]
@@ -218,7 +197,7 @@ class GBMScorer:
     def _check_constraint_directions(
         self, indices: Sequence[int], names: tuple[str, ...], monotone_constraints: Sequence[int] | None
     ) -> None:
-        """Напрям для коду словника змісту не має: LightGBM на такій парі падає вже під час навчання."""
+        """Перевіряє неприпустимість монотонних обмежень для категоріальних ознак."""
         if monotone_constraints is None:
             return
         constrained = [names[index] for index in indices if monotone_constraints[index] != 0]
@@ -226,18 +205,18 @@ class GBMScorer:
             raise ScoringError(f"scoring: категорійні ознаки не приймають напряму: {', '.join(constrained)}")
 
     def _check_dates(self, dates: Sequence[date], rows: int, *, part: str) -> None:
-        """До 19.10.2022 правила оприлюднення змінювалися двічі: такий рядок дає модель артефакту закону."""
+        """Перевіряє відповідність кількості дат кількості рядків та поріг вікна застосовності."""
         if len(dates) != rows:
             raise ScoringError(f"scoring: дат {len(dates)} на {rows} рядків {part} вибірки")
-        early = sorted({d for d in dates if d < _ADR_010_TRAIN_FLOOR})
+        early = sorted({d for d in dates if d < _TRAIN_WINDOW_FLOOR})
         if early:
             raise ScoringError(
-                f"scoring: рядки {part} вибірки з датою до {_ADR_010_TRAIN_FLOOR.isoformat()}: "
+                f"scoring: рядки {part} вибірки з датою до {_TRAIN_WINDOW_FLOOR.isoformat()}: "
                 f"{', '.join(d.isoformat() for d in early)}"
             )
 
     def _check_shape(self, X: npt.NDArray[np.float64]) -> None:
-        """Кількість колонок має збігатися з переліком ознак, інакше перевірка витоку нічого не означає."""
+        """Перевіряє розмірність матриці та відповідність кількості колонок зареєстрованим ознакам."""
         if X.ndim != _MATRIX_NDIM or X.shape[1] != len(self._feature_names):
             raise ScoringError(
                 f"scoring: GBM очікує матрицю з {len(self._feature_names)} колонок, отримано форму {X.shape}"

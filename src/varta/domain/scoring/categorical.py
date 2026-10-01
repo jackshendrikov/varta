@@ -9,17 +9,17 @@ from varta.domain.features import FEATURES, RESERVED_CATEGORY_CODES, CategorySta
 
 _MATRIX_NDIM: Final = 2
 _UNKNOWN_CODE: Final = RESERVED_CATEGORY_CODES[CategoryState.UNKNOWN]
-# Стани відсутності значення - самостійні категорії: у train фолду їх може не бути, змісту вони не втрачають.
+# Стани відсутності значення зберігаються як допустимі категорії навіть за відсутності в train
 _RESERVED_CODES: Final[frozenset[int]] = frozenset(RESERVED_CATEGORY_CODES.values())
 
 
 def categorical_column_indices(feature_names: Sequence[str], categorical_features: Sequence[str]) -> tuple[int, ...]:
-    """Позиції категорійних колонок у порядку feature_names; імена звіряються з матрицею і з реєстром ознак."""
+    """Повертає відсортовані індекси категоріальних колонок після перевірки їх наявності в матриці та реєстрі."""
     positions = {name: index for index, name in enumerate(feature_names)}
     missing = [name for name in categorical_features if name not in positions]
     if missing:
         raise ScoringError(f"scoring: категорійних ознак немає серед колонок матриці: {', '.join(missing)}")
-    # Неперервну величину, оголошену категорійною, LightGBM розбив би на категорії-значення, тобто на шум.
+    # Запобігає потраплянню неперервних ознак у категоріальну обробку як шуму
     not_categorical = [
         name
         for name in categorical_features
@@ -33,7 +33,7 @@ def categorical_column_indices(feature_names: Sequence[str], categorical_feature
 def fold_seen_category_codes(
     X_train: npt.NDArray[np.float64], *, feature_names: Sequence[str], categorical_features: Sequence[str]
 ) -> dict[str, frozenset[int]]:
-    """Множина кодів, наявних у train-матриці фолду, окремо по кожній категорійній колонці; NaN кодом не є."""
+    """Визначає набори унікальних цілих кодів для кожної категоріальної колонки навчальної вибірки."""
     names = tuple(feature_names)
     _check_shape(X_train, names)
     indices = categorical_column_indices(names, categorical_features)
@@ -43,11 +43,7 @@ def fold_seen_category_codes(
 def map_unseen_categories_to_unknown(
     X: npt.NDArray[np.float64], *, feature_names: Sequence[str], seen_codes: Mapping[str, Set[int]]
 ) -> npt.NDArray[np.float64]:
-    """Копія матриці, у якій коди, не бачені в train фолду, зведені до UNKNOWN; NaN і зарезервовані стани лишаються.
-
-    Глобальний словник підібраний на всьому development-вікні, тому сам по собі train-only для раннього
-    фолду не є: код, уперше вжитий пізніше за його навчальне вікно, приніс би в оцінювання майбутнє.
-    """
+    """Замінює невідомі для поточного фолду категоріальні коди значенням UNKNOWN, зберігаючи NaN і службові стани."""
     names = tuple(feature_names)
     _check_shape(X, names)
     indices = categorical_column_indices(names, tuple(seen_codes))
@@ -56,13 +52,14 @@ def map_unseen_categories_to_unknown(
         name = names[index]
         present = np.flatnonzero(~np.isnan(mapped[:, index]))
         codes = _column_codes(mapped[:, index], name)
+        # Унеможливлює витік майбутнього від кодів, відсутніх у навчальному вікні фолду
         allowed = np.array(sorted(seen_codes[name] | _RESERVED_CODES), dtype=np.int64)
         mapped[present[~np.isin(codes, allowed)], index] = float(_UNKNOWN_CODE)
     return mapped
 
 
 def _column_codes(column: npt.NDArray[np.float64], name: str) -> npt.NDArray[np.int64]:
-    """Цілі коди колонки без пропусків; дробове, від'ємне чи нескінченне значення кодом категорії не буває."""
+    """Виділяє коректні невід'ємні цілі значення кодів із колонки з пропусками або викликає ScoringError."""
     values = column[~np.isnan(column)]
     invalid = ~np.isfinite(values) | (values < 0.0) | (values != np.floor(values))
     if bool(invalid.any()):
@@ -73,6 +70,6 @@ def _column_codes(column: npt.NDArray[np.float64], name: str) -> npt.NDArray[np.
 
 
 def _check_shape(X: npt.NDArray[np.float64], names: tuple[str, ...]) -> None:
-    """Зсув колонок зібрав би словник із чужої ознаки й не зламав би жодного прогону."""
+    """Перевіряє відповідність розмірності матриці кількості колонок у переданому описі."""
     if X.ndim != _MATRIX_NDIM or X.shape[1] != len(names):
         raise ScoringError(f"scoring: очікувалася матриця з {len(names)} колонок, отримано форму {X.shape}")

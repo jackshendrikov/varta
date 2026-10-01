@@ -16,6 +16,7 @@ import typer
 from rich.console import Console
 from rich.progress import BarColumn, MofNCompleteColumn, Progress, TextColumn, TimeElapsedColumn, TimeRemainingColumn
 
+from varta.cli._common import catch_varta_error, require_files
 from varta.core.config import PipelineSettings, ProzorroSettings, Settings
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
@@ -39,18 +40,12 @@ from varta.services.prozorro.audit_client import (
     plan_audit_history_collection,
 )
 from varta.services.prozorro.client import ProzorroClient
-from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, read_plan
+from varta.services.prozorro.crawler import CrawlResult, TenderCrawler, procedures_per_second, read_plan
 from varta.services.prozorro.feed_census import FeedCensus, summarise
 from varta.services.prozorro.progress import ProgressStore
 from varta.services.prozorro.sampling import SamplingPlan, build_verification_plan
 
 app = typer.Typer(no_args_is_help=True, help="Збір даних із Prozorro API")
-
-_FULL_SCOPE_NOTE = (
-    "Варіант ADR-019, відхилений тоді через бюджет 16 год (дві ночі без нагляду): усі неконкурентні "
-    "процедури вище чинного порогу, без фільтра CPV. Обрано свідомо поза автоматичними воротами - "
-    "рішення й фактичний час збору задокументувати окремим записом у docs/journal, коли прогін завершено."
-)
 
 
 class Plan(enum.StrEnum):
@@ -64,7 +59,7 @@ class Plan(enum.StrEnum):
 def _plan_verification(
     frame_paths: list[Path], thresholds_path: Path, pipeline: PipelineSettings, plan_path: Path, design_path: Path
 ) -> SamplingPlan:
-    """Виконує крок побудови плану стратифікованої вибірки."""
+    """Будує план стратифікованої вибірки процедур для верифікації каркаса."""
     return build_verification_plan(frame_paths, thresholds_path, pipeline, plan_path, design_path)
 
 
@@ -75,7 +70,7 @@ def plan_verification(
         Path | None, typer.Option("--frame-dir", help="каталог із tenders_*.csv замість data/raw/kaggle")
     ] = None,
 ) -> None:
-    """Будує план стратифікованої вибірки для верифікації каркаса."""
+    """Формує план стратифікованої вибірки для верифікації каркаса даних."""
     settings: Settings = ctx.obj
     source_dir = frame_dir if frame_dir is not None else settings.paths.kaggle_dir
     frame_paths = sorted(source_dir.glob("tenders_*.csv"))
@@ -87,11 +82,8 @@ def plan_verification(
         typer.echo(f"Каркас вибірки не знайдено: {source_dir}/tenders_*.csv", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         plan = _plan_verification(frame_paths, thresholds_path, settings.pipeline, plan_path, design_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     typer.echo(
         f"План верифікації: {len(plan.tender_ids)} процедур у {len(plan.strata)} стратах "
@@ -102,29 +94,11 @@ def plan_verification(
     )
 
 
-def _read_procedures_per_second(metrics_path: Path) -> float:
-    """Темп збору ярусу 1 у процедурах/с: `fetched / duration_s`, а не поле `actual_rps`."""
-    if not metrics_path.exists():
-        raise SchemaError(f"Метрики збору верифікації не знайдено: {metrics_path}")
-    try:
-        payload = json.loads(metrics_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise SchemaError(f"{metrics_path.name}: не читається як JSON ({exc})") from exc
-
-    fetched = payload.get("fetched") if isinstance(payload, dict) else None
-    duration = payload.get("duration_s") if isinstance(payload, dict) else None
-    if isinstance(fetched, bool) or not isinstance(fetched, int | float):
-        raise SchemaError(f"{metrics_path.name}: немає числового поля 'fetched'")
-    if isinstance(duration, bool) or not isinstance(duration, int | float) or duration <= 0:
-        raise SchemaError(f"{metrics_path.name}: 'duration_s' має бути додатним числом")
-    return float(fetched) / float(duration)
-
-
 @pipeline_step("plan-enrichment")
 def _plan_enrichment(
     silver_path: Path, items_path: Path, actual_rps: float, plan_path: Path
 ) -> tuple[ScopeReport, int, int]:
-    """Виконує крок воріт обсягу: кошик CPV, оцінка часу і план ярусу 2."""
+    """Обчислює межі вибірки, фіксує кошик CPV та будує план збагачення другого ярусу."""
     report = compute_scope(silver_path, items_path, actual_rps)
     planned = build_enrichment_plan(silver_path, report.chosen_cpv5, plan_path)
     return report, int(pl.scan_parquet(silver_path).select(pl.len()).collect().item()), planned
@@ -132,7 +106,7 @@ def _plan_enrichment(
 
 @pipeline_step("plan-enrichment-full")
 def _plan_enrichment_full(silver_path: Path, plan_path: Path) -> int:
-    """Крок воріт обсягу, варіант "усі": план без фільтра CPV, поза кроками кошика ADR-019."""
+    """Будує повний план збагачення без застосування фільтра за кодами CPV."""
     return build_full_enrichment_plan(silver_path, plan_path)
 
 
@@ -143,12 +117,12 @@ def plan_enrichment(
         bool,
         typer.Option(
             "--full",
-            help="Без фільтра CPV - усі неконкурентні процедури вище порогу, поза воротами ADR-019 і "
-            "NIGHT_BUDGET_HOURS; пише в окремий план `enrichment_full`, не чіпає scope.json",
+            help="Без фільтра CPV - усі неконкурентні процедури вище порогу, поза воротами варіанта плану "
+            "без фільтра CPV і NIGHT_BUDGET_HOURS; пише в окремий план `enrichment_full`, не чіпає scope.json",
         ),
     ] = False,
 ) -> None:
-    """Оцінює обсяг ярусу збагачення, фіксує кошик CPV і будує план збору."""
+    """Оцінює обсяг ярусу збагачення, фіксує кошик CPV і формує план збору."""
     settings: Settings = ctx.obj
     silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
 
@@ -162,16 +136,13 @@ def plan_enrichment(
         crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{Plan.verification.value}.json"
 
         started = perf_counter()
-        try:
+        with catch_varta_error():
             planned = _plan_enrichment_full(silver_path, plan_path)
-        except VartaError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from None
 
         estimate = ""
         if crawl_metrics_path.exists():
             try:
-                actual_rps = _read_procedures_per_second(crawl_metrics_path)
+                actual_rps = procedures_per_second(crawl_metrics_path)
                 estimate = f"; оцінка {planned / actual_rps / 3600:.1f} год при {actual_rps:.2f} процедури/с ярусу 1"
             except VartaError:
                 estimate = ""
@@ -183,10 +154,11 @@ def plan_enrichment(
             planned,
             planned,
             perf_counter() - started,
-            {"note": _FULL_SCOPE_NOTE},
+            {},
         )
         typer.echo(
-            f"Ворота обсягу (усі, поза ADR-019): {planned} процедур у плані{estimate}; {plan_path}, {metrics_path}"
+            f"Ворота обсягу (усі, поза варіантом плану без фільтра CPV): {planned} процедур у "
+            f"плані{estimate}; {plan_path}, {metrics_path}"
         )
         return
 
@@ -197,12 +169,9 @@ def plan_enrichment(
     plan_path = settings.paths.raw_api_dir / Plan.enrichment.value / "plan.jsonl"
 
     started = perf_counter()
-    try:
-        actual_rps = _read_procedures_per_second(crawl_metrics_path)
+    with catch_varta_error():
+        actual_rps = procedures_per_second(crawl_metrics_path)
         report, silver_rows, planned = _plan_enrichment(silver_path, items_path, actual_rps, plan_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "silver": str(silver_path),
@@ -236,9 +205,9 @@ def plan_enrichment(
 
 
 def _read_chosen_cpv5(scope_metrics_path: Path) -> list[str]:
-    """Кошик CPV зафіксований воротами обсягу (ING-5) - тут лише читається, не перераховується."""
+    """Зчитує перелік відібраних кодів CPV із раніше збереженого артефакту scope.json."""
     if not scope_metrics_path.exists():
-        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ING-5)")
+        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ворота обсягу)")
     try:
         payload = json.loads(scope_metrics_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -247,30 +216,27 @@ def _read_chosen_cpv5(scope_metrics_path: Path) -> list[str]:
     chosen = payload.get("chosen") if isinstance(payload, dict) else None
     cpv5 = chosen.get("cpv5") if isinstance(chosen, dict) else None
     if not isinstance(cpv5, list) or not all(isinstance(code, str) for code in cpv5):
-        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ING-5)")
+        raise SchemaError("кошик CPV не визначено - спершу `just scope` (ворота обсягу)")
     return list(cpv5)
 
 
 @pipeline_step("plan-benchmark")
 def _plan_benchmark(silver_path: Path, chosen_cpv5: Sequence[str], plan_path: Path) -> int:
-    """Виконує крок побудови плану бенчмарку над уже зафіксованим кошиком CPV."""
+    """Формує план збору конкурентного сегмента для бенчмарку за зафіксованими кодами CPV."""
     return build_benchmark_plan(silver_path, chosen_cpv5, plan_path)
 
 
 @app.command("plan-benchmark")
 def plan_benchmark(ctx: typer.Context) -> None:
-    """Будує план збору конкурентного сегмента C над кошиком CPV, зафіксованим ING-5."""
+    """Будує план збору конкурентного сегмента C за визначеним кошиком CPV."""
     settings: Settings = ctx.obj
     silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
     scope_metrics_path = settings.paths.reports_dir / "metrics" / "scope.json"
     plan_path = settings.paths.raw_api_dir / Plan.benchmark.value / "plan.jsonl"
 
-    try:
+    with catch_varta_error():
         chosen_cpv5 = _read_chosen_cpv5(scope_metrics_path)
         planned = _plan_benchmark(silver_path, chosen_cpv5, plan_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     typer.echo(f"План бенчмарку: {planned} процедур сегмента C у {len(chosen_cpv5)} кодах cpv5; {plan_path}")
 
@@ -284,7 +250,7 @@ def _write_metrics(
     duration_s: float,
     body: dict[str, Any],
 ) -> None:
-    """Записує метрики, параметри запуску та стан Git."""
+    """Зберігає параметри запуску, тривалість, обсяги даних і стан Git у JSON-файл метрик."""
     sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": step,
@@ -304,7 +270,7 @@ def _write_metrics(
 
 
 def _make_progress(total: int, initial: int, *, enabled: bool) -> tuple[Callable[[], None], Callable[[], None]]:
-    """Створює обробники оновлення та завершення індикатора прогресу."""
+    """Ініціалізує та повертає колбеки оновлення й завершення індикатора прогресу збору."""
 
     def _noop() -> None: ...
 
@@ -335,7 +301,7 @@ def _make_progress(total: int, initial: int, *, enabled: bool) -> tuple[Callable
 
 
 async def _run_crawler(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show_progress: bool) -> CrawlResult:
-    """Запускає краулер і тимчасово встановлює обробник SIGINT."""
+    """Виконує конкурентний збір даних через краулер із коректною обробкою сигналу SIGINT."""
     shutdown = asyncio.Event()
     loop = asyncio.get_running_loop()
 
@@ -363,7 +329,7 @@ async def _run_crawler(prozorro: ProzorroSettings, plan_dir: Path, workers: int,
 
 @pipeline_step("crawl-run")
 def _crawl_run(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show_progress: bool) -> CrawlResult | None:
-    """Виконує крок збору незалежно від подальшого зведення метрик."""
+    """Запускає цикл подій краулера та перехоплює переривання користувача."""
     try:
         return asyncio.run(_run_crawler(prozorro, plan_dir, workers, show_progress=show_progress))
     except KeyboardInterrupt:
@@ -372,11 +338,7 @@ def _crawl_run(prozorro: ProzorroSettings, plan_dir: Path, workers: int, *, show
 
 @pipeline_step("crawl-summarise")
 def _crawl_summarise(result: CrawlResult, metrics_path: Path, *, rps: int, workers: int) -> None:
-    """Записує зведені метрики разом із фактично використаними rps/workers цього прогону.
-
-    Раніше `rps`/`concurrency` ніде не потрапляли в crawl_<plan>.json - оцінки часу заднім числом
-    (ADR-019) спирались на конфіг, який на момент прогону вже міг бути іншим.
-    """
+    """Зберігає підсумкові показники збору разом із конфігурацією пропускної здатності."""
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     payload = {"rps": rps, "workers": workers, **result.as_metrics()}
     with metrics_path.open("w", encoding="utf-8") as handle:
@@ -392,26 +354,23 @@ def run(
     ] = None,
     rps: Annotated[int | None, typer.Option("--rps", min=1, help="Ліміт запитів/с замість PROZORRO_RPS з .env")] = None,
 ) -> None:
-    """Виконує збір за планом із відновленням через `progress.db`."""
+    """Виконує збір за планом із відновленням через progress.db."""
     settings: Settings = ctx.obj
     plan_dir = settings.paths.raw_api_dir / plan.value
     worker_count = workers if workers is not None else settings.prozorro.concurrency
     rps_value = rps if rps is not None else settings.prozorro.rps
-    # Копія налаштувань лише на цей виклик - калібрування rps/concurrency без правки .env і рестарту
+    # Локальний оверрайд налаштувань уникає перезапису глобального конфігураційного файлу
     prozorro = settings.prozorro.model_copy(update={"concurrency": worker_count, "rps": rps_value})
     metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{plan.value}.json"
     show_progress = sys.stderr.isatty()
 
-    try:
+    with catch_varta_error():
         result = _crawl_run(prozorro, plan_dir, worker_count, show_progress=show_progress)
         if result is None:
             typer.echo("Збір перервано, прогрес збережено", err=True)
             return
 
         _crawl_summarise(result, metrics_path, rps=rps_value, workers=worker_count)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     if result.interrupted:
         completed = result.fetched + result.not_found + result.failed
@@ -426,7 +385,7 @@ def run(
 
 @app.command()
 def status(ctx: typer.Context) -> None:
-    """Показує стан збору для кожного наявного плану."""
+    """Відображає поточний стан виконання збору для кожного доступного плану."""
     settings: Settings = ctx.obj
     root = settings.paths.raw_api_dir
     plan_dirs = sorted(p for p in root.iterdir() if (p / "progress.db").exists()) if root.exists() else []
@@ -435,7 +394,7 @@ def status(ctx: typer.Context) -> None:
         typer.echo("немає жодного плану зі станом збору")
         return
 
-    try:
+    with catch_varta_error():
         for plan_dir in plan_dirs:
             with ProgressStore(plan_dir / "progress.db") as store:
                 counts = store.counts()
@@ -454,26 +413,23 @@ def status(ctx: typer.Context) -> None:
                 f"{plan_dir.name}: {counts.fetched} отримано, {counts.not_found} відсутні, "
                 f"{counts.failed} помилок, {queued} у черзі{suffix}"
             )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
 
 async def _run_census(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
-    """Виконує асинхронний обхід стрічки змін."""
+    """Виконує асинхронний обхід стрічки змін Prozorro від зазначеної дати."""
     async with ProzorroClient(prozorro) as client:
         await FeedCensus(client, census_path, since).run()
 
 
 @pipeline_step("crawl-census")
 def _crawl_feed(prozorro: ProzorroSettings, census_path: Path, since: date) -> None:
-    """Виконує крок обходу стрічки змін."""
+    """Запускає процес обходу стрічки змін Prozorro."""
     asyncio.run(_run_census(prozorro, census_path, since))
 
 
 @pipeline_step("census-summarise")
 def _write_summary(census_path: Path, frame: Path | None, metrics_path: Path) -> dict[str, Any]:
-    """Записує підсумок обходу стрічки та повертає його як словник."""
+    """Зводить результати обходу стрічки змін та зберігає їх у JSON-файл метрик."""
     result = summarise(census_path, frame)
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
     with metrics_path.open("w", encoding="utf-8") as handle:
@@ -489,18 +445,15 @@ def census(
         Path | None, typer.Option("--frame", help="bronze-Parquet із колонкою id для оцінки недобору переписом")
     ] = None,
 ) -> None:
-    """Виконує повний перепис procurementMethodType зі стрічки змін Prozorro."""
+    """Виконує суцільний перепис типів процедур procurementMethodType зі стрічки змін Prozorro."""
     settings: Settings = ctx.obj
     census_since = since.date() if since is not None else settings.prozorro.census_since
     census_path = settings.paths.bronze_dir / "census" / "feed_census.parquet"
     metrics_path = settings.paths.reports_dir / "metrics" / "feed_census.json"
 
-    try:
+    with catch_varta_error():
         _crawl_feed(settings.prozorro, census_path, census_since)
         result = _write_summary(census_path, frame, metrics_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     typer.echo(
         f"Перепис: {result['records']} записів, {result['duration_s']:.1f} c, "
@@ -508,27 +461,27 @@ def census(
     )
 
 
-# Перепис стрічки станом на 2026-08; фактичне число лише зростає.
+# Базовий рівень записів стрічки за серпень 2026 року для виявлення аномальних обривів зв'язку
 _MONITORING_CENSUS_FLOOR = 82_486
 _AUDIT_LABEL_VERSION = "v1"
 _AUDIT_TYPE_MAPPING_PATH = Path("config/audit_violation_types_v1.csv")
 
 
 async def _run_audit_index(prozorro: ProzorroSettings, index_path: Path) -> None:
-    """Виконує асинхронний обхід стрічки моніторингів ДАСУ."""
+    """Збирає стрічку моніторингів ДАСУ в індексний файл Parquet."""
     async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
         await MonitoringIndex(AuditClient(client), index_path).run()
 
 
 @pipeline_step("crawl-audit")
 def _crawl_audit(prozorro: ProzorroSettings, index_path: Path) -> None:
-    """Виконує крок обходу стрічки моніторингів ДАСУ."""
+    """Запускає обхід стрічки моніторингів ДАСУ."""
     asyncio.run(_run_audit_index(prozorro, index_path))
 
 
 @pipeline_step("audit-coverage")
 def _audit_coverage(index_path: Path, frame_path: Path, metrics_path: Path) -> dict[str, Any]:
-    """Зводить покриття моніторингами проти каркаса й пише артефакт метрик."""
+    """Зіставляє зібрані моніторинги з каркасом даних та фіксує статистику покриття."""
     result = audit_coverage(index_path, frame_path)
     result["suspected_truncation"] = result["monitorings_total"] < _MONITORING_CENSUS_FLOOR
     metrics_path.parent.mkdir(parents=True, exist_ok=True)
@@ -545,18 +498,15 @@ def audit(
         typer.Option("--frame", help="перепис стрічки Parquet з колонками id, tender_code, procurement_method_type"),
     ] = None,
 ) -> None:
-    """Будує індекс моніторингів ДАСУ і зводить покриття неконкурентного сегмента (ворота ING-7)."""
+    """Будує індекс моніторингів ДАСУ й розраховує частку покриття неконкурентного сегмента."""
     settings: Settings = ctx.obj
     index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
     frame_path = frame if frame is not None else settings.paths.bronze_dir / "census" / "feed_census.parquet"
     metrics_path = settings.paths.reports_dir / "metrics" / "audit_coverage.json"
 
-    try:
+    with catch_varta_error():
         _crawl_audit(settings.prozorro, index_path)
         result = _audit_coverage(index_path, frame_path, metrics_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     if result["suspected_truncation"]:
         typer.echo(
@@ -577,7 +527,7 @@ def audit(
 async def _run_audit_details(
     prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
 ) -> dict[str, int]:
-    """Збирає conclusions за monitoring ID, відібраними з accepted segment A."""
+    """Вивантажує висновки моніторингу за ідентифікаторами для сегмента A."""
     async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
         return await collect_monitoring_conclusions(
             AuditClient(client), index_path, cohort_path, cache_dir, details_path, concurrency=prozorro.concurrency
@@ -588,6 +538,7 @@ async def _run_audit_details(
 def _crawl_audit_details(
     prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
 ) -> dict[str, int]:
+    """Запускає завантаження детальних висновків ДАСУ для процедур сегмента A."""
     return asyncio.run(_run_audit_details(prozorro, index_path, cohort_path, cache_dir, details_path))
 
 
@@ -598,7 +549,7 @@ def audit_details(
         Path | None, typer.Option("--cohort", help="accepted silver із id, segment; дефолт data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Адресно збирає conclusions ДАСУ для segment A і будує versioned target Parquet."""
+    """Вивантажує висновки ДАСУ для сегмента A та генерує версіоновані мітки аудиту."""
     settings: Settings = ctx.obj
     index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
     cohort_path = cohort or settings.paths.data_dir / "silver" / "tenders.parquet"
@@ -608,11 +559,8 @@ def audit_details(
     audit_metrics_path = settings.paths.reports_dir / "metrics" / "label_audit.json"
     sensitivity_metrics_path = settings.paths.reports_dir / "metrics" / "label_sensitivity.json"
 
-    missing = [path for path in (index_path, cohort_path, _AUDIT_TYPE_MAPPING_PATH) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
-    try:
+    require_files(index_path, cohort_path, _AUDIT_TYPE_MAPPING_PATH)
+    with catch_varta_error():
         crawl_result = _crawl_audit_details(settings.prozorro, index_path, cohort_path, cache_dir, details_path)
         label_result = build_audit_labels(
             details_path,
@@ -623,9 +571,6 @@ def audit_details(
             cohort_path=cohort_path,
             collection_metrics=crawl_result,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     primary = label_result.sensitivity["policies"]["primary_label"]
     typer.echo(
@@ -639,7 +584,7 @@ def audit_details(
 def _plan_audit_history(
     index_path: Path, cohort_path: Path, cache_dir: Path, plan_metrics_path: Path
 ) -> AuditHistoryPlan:
-    """Рахує без мережі обсяг дозбору audit-history conclusions для сегментів A/B/C і пише артефакт метрик."""
+    """Розраховує локальний обсяг дозбору висновків моніторингів для сегментів A, B та C."""
     plan = plan_audit_history_collection(index_path, cohort_path, cache_dir, segments=AUDIT_HISTORY_SEGMENTS)
     plan_metrics_path.parent.mkdir(parents=True, exist_ok=True)
     with plan_metrics_path.open("w", encoding="utf-8") as handle:
@@ -650,7 +595,7 @@ def _plan_audit_history(
 async def _run_audit_history(
     prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
 ) -> dict[str, int]:
-    """Збирає conclusions за monitoring ID, відібраними з accepted сегментів A/B/C."""
+    """Вивантажує деталі моніторингів ДАСУ для валідованих процедур сегментів A, B та C."""
     async with ProzorroClient(prozorro, base_url=prozorro.audit_base_url) as client:
         return await collect_monitoring_conclusions(
             AuditClient(client),
@@ -667,6 +612,7 @@ async def _run_audit_history(
 def _crawl_audit_history(
     prozorro: ProzorroSettings, index_path: Path, cohort_path: Path, cache_dir: Path, details_path: Path
 ) -> dict[str, int]:
+    """Запускає асинхронний збір висновків ДАСУ для сегментів A, B та C."""
     return asyncio.run(_run_audit_history(prozorro, index_path, cohort_path, cache_dir, details_path))
 
 
@@ -677,11 +623,7 @@ def audit_history(
         Path | None, typer.Option("--cohort", help="accepted silver із id, segment; дефолт data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Адресно дозбирає conclusions ДАСУ для сегментів A/B/C в окремий versioned Parquet.
-
-    Не чіпає наявні `monitoring_details_v1.parquet`/`audit_labels_v1.parquet` (segment A)
-    і не будує самі audit-history ознаки - лише сирі conclusions для окремого білдера.
-    """
+    """Дозбирає висновки моніторингів ДАСУ для когорт A, B та C у цільовий Parquet-файл."""
     settings: Settings = ctx.obj
     index_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
     cohort_path = cohort or settings.paths.data_dir / "silver" / "tenders.parquet"
@@ -691,19 +633,13 @@ def audit_history(
     )
     plan_metrics_path = settings.paths.reports_dir / "metrics" / "audit_history_plan.json"
 
-    missing = [path for path in (index_path, cohort_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(index_path, cohort_path)
 
-    try:
+    with catch_varta_error():
         plan = _plan_audit_history(index_path, cohort_path, cache_dir, plan_metrics_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     if plan.status == "collection_not_feasible":
-        # Перевищення hard cap - очікуваний результат воріт обсягу, а не помилка команди: без запитів, exit 0.
+        # Перевищення ліміту є валідним завершенням за критерієм обсягу без помилки виконання
         typer.echo(
             f"Дозбір audit-history неможливий у межах cap: total {plan.total}, cached {plan.cached}, "
             f"to_fetch {plan.to_fetch} > cap {plan.cap} -> {plan_metrics_path}"
@@ -714,11 +650,8 @@ def audit_history(
         f"План audit-history: total {plan.total}, cached {plan.cached}, to_fetch {plan.to_fetch} (cap {plan.cap})"
     )
 
-    try:
+    with catch_varta_error():
         crawl_result = _crawl_audit_history(settings.prozorro, index_path, cohort_path, cache_dir, details_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     typer.echo(
         f"Висновки ДАСУ (сегменти A/B/C): selected {crawl_result['selected']}, fetched {crawl_result['fetched']}, "

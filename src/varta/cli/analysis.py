@@ -11,13 +11,21 @@ import psycopg
 import typer
 from pydantic import SecretStr
 
-from varta.cli._common import not_implemented
+from varta.cli._common import catch_varta_error, not_implemented, require_files
+from varta.cli.formatters import (
+    bunching_exclusion_summary,
+    bunching_headline,
+    external_validity_lift_summary,
+    injection_summary,
+    manual_review_lift_summary,
+    manual_review_reliability_summary,
+)
 from varta.core.exceptions import SchemaError, VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.domain.features import FeatureSetVersion
 from varta.domain.identifiers import IdentifierClassifier
-from varta.domain.indicators.bunching import BunchingReport, DensityCell
 from varta.domain.thresholds import ThresholdResolver
+from varta.domain.thresholds import decree1178_start as _decree1178_start
 from varta.services.analysis.auc_ceiling import (
     AUC_CEILING_REGISTRY_PATH,
     AucCeilingReport,
@@ -94,7 +102,6 @@ _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
 _CONFIG_DIR: Final = _REPO_ROOT / "config"
 _MODELS_DIR: Final = _REPO_ROOT / "models"
-# Реєстр кандидатів і довідник прийнятого скорера: звідки береться вікно навчання продуктового бала
 _CANDIDATES_PATH: Final = _CONFIG_DIR / "model_development_v1.json"
 _AUC_CEILING_REGISTRY_PATH: Final = _CONFIG_DIR / "auc_ceiling_v1.json"
 _AUDIT_VIOLATION_MAPPING_PATH: Final = _CONFIG_DIR / "audit_violation_types_v1.csv"
@@ -119,7 +126,7 @@ def _profile(
     placeholders_path: Path,
     layer: str,
 ) -> tuple[QualityReport, ProfileReport]:
-    """Крок конвеєра: профіль якості шару і покриття довідників."""
+    """Профілює якість даних таблиці та розраховує повноту покриття довідників."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     classifier = IdentifierClassifier(load_edrpou_validation_rows(validation_path))
     cpv_map = load_cpv_category_map(cpv_map_path)
@@ -143,7 +150,7 @@ def profile(
     ] = None,
     layer: Annotated[str, typer.Option("--layer", help="назва шару (доступний лише bronze)")] = "bronze",
 ) -> None:
-    """Профіль якості шару й покриття довідників."""
+    """Оцінює технічну якість шару даних і валідує відповідність зовнішнім класифікаторам."""
     settings: Settings = ctx.obj
     if layer != "bronze":
         typer.echo(f"profile: підтримується лише шар bronze, отримано '{layer}'", err=True)
@@ -167,13 +174,10 @@ def profile(
     table_path = settings.paths.reports_dir / "tables" / f"data_quality_{layer}.md"
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         quality, references = _profile(
             frame_path, thresholds_path, cpv_map_path, validation_path, placeholders_path, layer
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     duration_s = time.perf_counter() - started
     params = {
@@ -201,27 +205,11 @@ def profile(
     )
 
 
-def _decree1178_start(thresholds_path: Path) -> date:
-    """Читає дату постанови № 1178 із довідника порогів."""
-    try:
-        starts = (
-            pl.read_csv(thresholds_path, schema_overrides={"valid_from": pl.Date})
-            .filter(pl.col("legal_source").str.contains("1178"))
-            .get_column("valid_from")
-        )
-    except pl.exceptions.PolarsError as exc:
-        raise SchemaError(f"thresholds.csv: не вдалося прочитати колонки valid_from/legal_source ({exc})") from exc
-    earliest = starts.min()
-    if not isinstance(earliest, date):
-        raise SchemaError("thresholds.csv: немає жодного рядка постанови № 1178")
-    return earliest
-
-
 @pipeline_step("verify")
 def _verify(
     frame_path: Path, api_path: Path, items_path: Path, cpv_map_path: Path, thresholds_path: Path
 ) -> tuple[VerificationReport, int]:
-    """Зіставляє вибірковий каркас із первинним джерелом за id."""
+    """Звіряє вибірковий каркас закупівель із первинними даними Prozorro API за ключем id."""
     api = pl.read_parquet(api_path)
     items = pl.read_parquet(items_path)
     cpv_map = pl.read_csv(cpv_map_path, schema_overrides={"cpv_division": pl.String})
@@ -236,7 +224,7 @@ def verify(
     ctx: typer.Context,
     plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
 ) -> None:
-    """Виконує перевірку та записує JSON, Markdown, CSV і LaTeX."""
+    """Порівнює атрибути вибірки з первинним джерелом API та фіксує узгодженість полів."""
     settings: Settings = ctx.obj
     frame_path = settings.paths.bronze_dir / "tenders.parquet"
     api_dir = settings.paths.bronze_dir / "api" / plan
@@ -248,17 +236,11 @@ def verify(
     table_path = settings.paths.reports_dir / "tables" / "verification_agreement"
 
     inputs = (frame_path, api_path, items_path, cpv_map_path, thresholds_path)
-    missing = [path for path in inputs if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(*inputs)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         report, frame_rows = _verify(frame_path, api_path, items_path, cpv_map_path, thresholds_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     if report.matched_rows == 0:
         typer.echo("Verify: перетин ключа порожній, звіряти нічого", err=True)
@@ -306,7 +288,7 @@ def _write_metrics(
     duration_s: float,
     body: dict[str, Any],
 ) -> None:
-    """Записує метрики, параметри запуску та стан Git."""
+    """Записує метрики етапу конвеєра та метадані стану git у JSON-файл."""
     sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": step,
@@ -326,7 +308,7 @@ def _write_metrics(
 
 
 def _write_tables(base_path: Path, report: VerificationReport) -> None:
-    """Експортує таблицю відповідності у Markdown, CSV і LaTeX."""
+    """Експортує результати верифікації у форматах Markdown, CSV та LaTeX."""
     table = report.as_agreement_table()
     base_path.parent.mkdir(parents=True, exist_ok=True)
     base_path.with_suffix(".md").write_text(render_markdown(table), encoding="utf-8")
@@ -336,7 +318,7 @@ def _write_tables(base_path: Path, report: VerificationReport) -> None:
 
 @pipeline_step("coverage")
 def _coverage(frame_path: Path, thresholds_path: Path, focus_year: int, baseline_year: int) -> CoverageReport:
-    """Рахує помісячне покриття каркаса з позначкою режиму розкриття."""
+    """Аналізує помісячну щільність розкриття процедур у розрізі регуляторних режимів."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     scan = pl.scan_parquet(frame_path)
     missing = [name for name in COVERAGE_COLUMNS if name not in scan.collect_schema().names()]
@@ -356,23 +338,17 @@ def coverage(
     focus_year: Annotated[int, typer.Option("--focus-year", help="рік, який перевіряє правило рішення")] = 2022,
     baseline_year: Annotated[int, typer.Option("--baseline-year", help="рік, що задає рівень порівняння")] = 2023,
 ) -> None:
-    """Помісячна кількість процедур із позначкою режиму розкриття - ворота карти режимів."""
+    """Визначає динаміку розкриття даних за місяцями для підтвердження меж регуляторних режимів."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.bronze_dir / "tenders.parquet"
     thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "coverage_by_month.json"
 
-    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, thresholds_path)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         report = _coverage(frame_path, thresholds_path, focus_year, baseline_year)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "layer": layer,
@@ -402,7 +378,7 @@ def coverage(
 def _population(
     frame_path: Path, api_path: Path, items_path: Path, segments_path: Path, thresholds_path: Path, census_path: Path
 ) -> tuple[PopulationReport, int]:
-    """Рахує стратифіковані популяційні оцінки з вагами страт каркаса."""
+    """Екстраполює стратифіковані оцінки повноти та вартості на генеральну сукупність."""
     frame = pl.scan_parquet(frame_path)
     report = estimate_population(
         frame=frame,
@@ -421,7 +397,7 @@ def population(
     ctx: typer.Context,
     plan: Annotated[str, typer.Option("--plan", help="назва плану збору в data/bronze/api")] = "verification",
 ) -> None:
-    """Рахує популяційні оцінки з довірчими інтервалами й записує JSON, Markdown, CSV і LaTeX."""
+    """Обчислює зважені популяційні оцінки з довірчими інтервалами для генеральної сукупності."""
     settings: Settings = ctx.obj
     frame_path = settings.paths.bronze_dir / "tenders.parquet"
     api_dir = settings.paths.bronze_dir / "api" / plan
@@ -434,17 +410,11 @@ def population(
     table_path = settings.paths.reports_dir / "tables" / "population_estimates"
 
     inputs = (frame_path, api_path, items_path, segments_path, thresholds_path, census_path)
-    missing = [path for path in inputs if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(*inputs)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         report, frame_rows = _population(frame_path, api_path, items_path, segments_path, thresholds_path, census_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "plan": plan,
@@ -472,7 +442,7 @@ def population(
 def _write_population_metrics(
     path: Path, report: PopulationReport, params: dict[str, Any], input_rows: int, duration_s: float
 ) -> None:
-    """Записує популяційні оцінки, параметри запуску та стан Git."""
+    """Формує та записує JSON-файл популяційних оцінок і стану пайплайну."""
     sha, dirty, source_sha256 = git_state()
     payload: dict[str, Any] = {
         "step": "population",
@@ -492,7 +462,7 @@ def _write_population_metrics(
 
 
 def _write_population_tables(base_path: Path, report: PopulationReport) -> None:
-    """Експортує оцінки у Markdown для перегляду, CSV для перевірки й LaTeX для вставки."""
+    """Зберігає підсумкові звіти популяційних оцінок у форматах Markdown, CSV та LaTeX."""
     table = report.as_table()
     base_path.parent.mkdir(parents=True, exist_ok=True)
     base_path.with_suffix(".md").write_text(render_population_markdown(report), encoding="utf-8")
@@ -502,7 +472,7 @@ def _write_population_tables(base_path: Path, report: PopulationReport) -> None:
 
 @pipeline_step("bunching")
 def _bunching(frame_path: Path, thresholds_path: Path) -> BunchingArtifact:
-    """Крок конвеєра: щільність сум під і над чинними на дату порогами."""
+    """Оцінює співвідношення емпіричних щільностей сум договорів навколо вартісних порогів."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     return compute_bunching(frame_path, resolver)
 
@@ -514,23 +484,17 @@ def bunching(
         Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Скупчення сум біля вартісних порогів: щільність під і над порогом із довірчим інтервалом."""
+    """Виявляє аномальне скупчення сум контрактів безпосередньо нижче регуляторних меж."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "bunching.json"
 
-    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, thresholds_path)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact = _bunching(frame_path, thresholds_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     report = artifact.report
     params = {"frame": str(frame_path), "thresholds": str(thresholds_path)}
@@ -546,45 +510,14 @@ def bunching(
 
     typer.echo(
         f"Bunching: {report.retained_rows} із {report.input_rows} процедур після виключень "
-        f"({report.excluded_rows} виключено: {_exclusion_summary(report)}); "
-        f"{_headline(report)} Метрики у {metrics_path}"
+        f"({report.excluded_rows} виключено: {bunching_exclusion_summary(report)}); "
+        f"{bunching_headline(report)} Метрики у {metrics_path}"
     )
-
-
-def _exclusion_summary(report: BunchingReport) -> str:
-    """Перелік виключень із виміряними частками для рядка підсумку."""
-    return ", ".join(f"{item.reason} {item.n_rows} ({item.share * 100:.2f} %)" for item in report.exclusions)
-
-
-def _headline(report: BunchingReport) -> str:
-    """Найнаповненіша клітинка основного блоку й найбільше відношення серед пулованих контрольних значень."""
-    # Лише пуловані клітинки (year is None): річні мають значно ширші довірчі інтервали через менший
-    # n, і максимум серед них систематично завищує базовий рівень округлення - невдалий заголовок.
-    pooled_ratios = [item.density_ratio for item in report.controls if item.year is None]
-    ratios = [ratio for ratio in pooled_ratios if ratio is not None]
-    control = f"{max(ratios):.2f}" if ratios else "—"
-    scored = [(cell, text) for cell in report.salient if (text := _ratio(cell)) is not None]
-    if not scored:
-        return f"жодна смуга не має спостережень з обох боків порога; максимум на контрольних значеннях {control}."
-    cell, text = max(scored, key=lambda item: item[0].n_below + item[0].n_above)
-    return (
-        f"поріг {cell.threshold_kop // 100} грн, {cell.year}: нижче {cell.n_below}, вище {cell.n_above}, "
-        f"відношення {text}{' (нижня оцінка)' if cell.lower_bound_estimate else ''}; "
-        f"максимум на контрольних значеннях {control}."
-    )
-
-
-def _ratio(cell: DensityCell) -> str | None:
-    """Відношення щільностей із довірчим інтервалом; None, якщо одна зі смуг порожня."""
-    interval = cell.confidence_interval
-    if cell.density_ratio is None or interval is None:
-        return None
-    return f"{cell.density_ratio:.3f} [{interval[0]:.3f}; {interval[1]:.3f}]"
 
 
 @pipeline_step("splitting")
 def _splitting(frame_path: Path, thresholds_path: Path, placeholders_path: Path) -> SplittingArtifact:
-    """Крок конвеєра: серії дроблення в 30-денному вікні."""
+    """Ідентифікує підозрілі серії договорів дроблення в межах ковзного 30-денного інтервалу."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     placeholders = load_edrpou_placeholders(placeholders_path)
     return compute_splitting(frame_path, resolver, _SPLITTING_SQL, placeholders)
@@ -597,24 +530,18 @@ def splitting(
         Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Серії дроблення (buyer, supplier, cpv5) у ковзному 30-денному вікні."""
+    """Розраховує ознаки штучного дроблення предмета закупівлі між тими самими контрагентами."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
     placeholders_path = settings.paths.data_dir / "external" / "edrpou_placeholders.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "splitting.json"
 
-    missing = [path for path in (frame_path, thresholds_path, placeholders_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, thresholds_path, placeholders_path)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact = _splitting(frame_path, thresholds_path, placeholders_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     report = artifact.report
     params = {"frame": str(frame_path), "thresholds": str(thresholds_path), "placeholders": str(placeholders_path)}
@@ -639,7 +566,7 @@ def splitting(
 def _concentration(
     frame_path: Path, thresholds_path: Path, validation_path: Path, placeholders_path: Path, pii_hash_pepper: SecretStr
 ) -> ConcentrationArtifact:
-    """Крок конвеєра: частка постачальника й HHI у портфелі замовника."""
+    """Обчислює метрики концентрації постачальників та індекс Херфіндаля-Хіршмана."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     classifier = IdentifierClassifier(load_edrpou_validation_rows(validation_path))
     placeholders = load_edrpou_placeholders(placeholders_path)
@@ -653,7 +580,7 @@ def concentration(
         Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Частка постачальника в портфелі замовника за сумою та HHI замовника, загалом і в межах CPV5."""
+    """Визначає монополізацію портфелів замовників через частки постачальників та індекс HHI."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     external = settings.paths.data_dir / "external"
@@ -662,19 +589,13 @@ def concentration(
     placeholders_path = external / "edrpou_placeholders.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "concentration.json"
 
-    missing = [path for path in (frame_path, thresholds_path, validation_path, placeholders_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, thresholds_path, validation_path, placeholders_path)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact = _concentration(
             frame_path, thresholds_path, validation_path, placeholders_path, settings.pipeline.pii_hash_pepper
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     report = artifact.report
     params = {
@@ -702,7 +623,7 @@ def concentration(
 
 @pipeline_step("regime_break")
 def _regime_break(frame_path: Path, thresholds_path: Path) -> RegimeBreakArtifact:
-    """Крок конвеєра: щільність смуг біля порога 100 тис. до й після 19.10.2022."""
+    """Порівнює структурні зміни у щільності сум навколо порога 100 тис. грн до і після постанови №1178."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     return compute_regime_break(frame_path, resolver)
 
@@ -714,23 +635,17 @@ def regime_break(
         Path | None, typer.Option("--frame", help="Parquet шару замість data/silver/tenders.parquet")
     ] = None,
 ) -> None:
-    """Розрив у регулюванні: щільність сум навколо порога 100 тис. до й після його запровадження."""
+    """Аналізує регуляторний розрив у щільності сум для валідації квазі-експериментального дизайну."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     thresholds_path = settings.paths.data_dir / "external" / "thresholds.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "regime_break.json"
 
-    missing = [path for path in (frame_path, thresholds_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, thresholds_path)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact = _regime_break(frame_path, thresholds_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {"frame": str(frame_path), "thresholds": str(thresholds_path)}
     _write_metrics(
@@ -757,12 +672,12 @@ def regime_break(
 def _price_feasibility(
     frame_path: Path, items_path: Path, comparability_path: Path, *, direct: bool
 ) -> PriceFeasibilityArtifact:
-    """Крок конвеєра: ворота цінового шару на вибірці ярусу 1."""
+    """Оцінює придатність та повноту номенклатурних одиниць для побудови цінових порівнянь."""
     return compute_price_feasibility(frame_path, items_path, load_unit_comparability(comparability_path), direct=direct)
 
 
 def _metrics_plan(path: Path) -> str | None:
-    """Назва плану, якій належить наявний файл метрик; None, якщо файла немає або поле нечитабельне."""
+    """Витягує ідентифікатор плану збору із наявного JSON-файла метрик."""
     if not path.exists():
         return None
     try:
@@ -775,7 +690,7 @@ def _metrics_plan(path: Path) -> str | None:
 
 
 def _check_crawl_complete(path: Path, plan: str) -> None:
-    """Пряме рішення довіряє лише завершеному збору - перерваний чи проваленого понад допуск не стає 'остаточним'."""
+    """Перевіряє успішне завершення збору без перевищення ліміту помилок або аварійних обривів."""
     if not path.exists():
         raise SchemaError(f"Метрики збору '{plan}' не знайдено: {path} - спершу `just crawl-{plan}`")
     try:
@@ -812,22 +727,17 @@ def price_feasibility(
         bool, typer.Option("--force", help="перезаписати метрики, що належать іншому плану збору")
     ] = False,
 ) -> None:
-    """Ворота цінового шару: скільки процедур мають обчислювану одиничну ціну при порівнянній одиниці виміру."""
+    """Оцінює технічну можливість розрахунку зіставних цін за специфікацією товарів."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
     comparability_path = settings.paths.data_dir / "external" / "unit_comparability.csv"
-    # Кожен план - окремий файл: інакше прямий прогін ING-5c мовчки затер би вже процитовані числа ML-0
     metrics_filename = "price_feasibility.json" if plan == "verification" else f"price_feasibility_{plan}.json"
     metrics_path = settings.paths.reports_dir / "metrics" / metrics_filename
     direct = plan == _DIRECT_PLAN
 
-    missing = [path for path in (frame_path, items_path, comparability_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(frame_path, items_path, comparability_path)
 
-    # reports/ поза git: мовчазний перезапис числами іншого плану збору незворотний
     owner = _metrics_plan(metrics_path)
     if owner is not None and owner != plan and not force:
         typer.echo(
@@ -839,18 +749,12 @@ def price_feasibility(
 
     if direct:
         crawl_metrics_path = settings.paths.reports_dir / "metrics" / f"crawl_{plan}.json"
-        try:
+        with catch_varta_error():
             _check_crawl_complete(crawl_metrics_path, plan)
-        except VartaError as exc:
-            typer.echo(str(exc), err=True)
-            raise typer.Exit(1) from None
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact = _price_feasibility(frame_path, items_path, comparability_path, direct=direct)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "plan": plan,
@@ -874,7 +778,11 @@ def price_feasibility(
 
     focus, estimate, gate = artifact.focus, artifact.estimate, artifact.gate
     basis = "за нижньою межею" if gate.provisional else "за прямим рахунком n_dimensional"
-    verdict = "рішення попереднє до ING-5c" if gate.provisional else "рішення остаточне (ING-5c)"
+    verdict = (
+        "рішення попереднє до прямої вибірки суцільного збору"
+        if gate.provisional
+        else "рішення остаточне (суцільний збір)"
+    )
     typer.echo(
         f"Price feasibility [{plan}]: сегмент {FOCUS_SEGMENT} у CPV {FOCUS_CPV_PREFIX}* - сирі числа вибірки "
         f"n_dimensional {focus.n_dimensional}, n_countable {focus.n_countable}, n_all {focus.n_all} "
@@ -896,7 +804,7 @@ def _external_validity(
     random_state: int,
     train_end: date,
 ) -> ExternalValidityReport:
-    """Крок конвеєра: розподіл висновків ДАСУ за бінами нашого рангу й ліфт верхнього біна."""
+    """Вимірює концентрацію та показник ліфту підтверджених порушень ДАСУ у верхніх децилях скорингу."""
     return compute_external_validity(
         scores_path,
         monitoring_index_path,
@@ -908,18 +816,18 @@ def _external_validity(
 
 
 def _accepted_scorer_spec() -> FrozenScorerSpec:
-    """Читає прийнятий скорер з реєстру фінального bounded-експерименту SCR-1h."""
+    """Завантажує конфігурацію фінального прийнятого скорера з реєстру моделей."""
     return load_frozen_scorer_spec(_FROZEN_SCORER_SPEC_PATH, load_candidate_registry(_AUC_CEILING_REGISTRY_PATH))
 
 
 def _accepted_scorer_train_end() -> date:
-    """Кінець вікна навчання прийнятого скорера з його ж артефакту (training_window.end маніфесту)."""
+    """Повертає дату завершення навчального інтервалу для зафіксованої моделі."""
     spec = _accepted_scorer_spec()
     return load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json").train_end
 
 
 def _accepted_scorer_train_window() -> tuple[date, date]:
-    """Повертає межі навчання замороженого скорера."""
+    """Визначає початкову та кінцеву дати інтервалу навчання замороженого скорера."""
     spec = _accepted_scorer_spec()
     artifact = load_scorer_artifact(_MODELS_DIR / f"scorer_{spec.candidate}_{spec.version}.json")
     return artifact.train_start, artifact.train_end
@@ -929,11 +837,9 @@ def _accepted_scorer_train_window() -> tuple[date, date]:
 def external_validity(
     ctx: typer.Context, n_bins: Annotated[int, typer.Option("--n-bins", help="кількість бінів рангу; 10 - децилі")] = 10
 ) -> None:
-    """Зовнішня критеріальна валідація: чи концентруються встановлені ДАСУ порушення у верхніх бінах рангу."""
+    """Оцінює зовнішню валідність моделі через зіставлення її рангів із висновками перевірок ДАСУ."""
     settings: Settings = ctx.obj
     scores_path = settings.paths.data_dir / "gold" / "scores.parquet"
-    # regime_date і buyer_id у scores.parquet не пишуться, тому обидва беруться з вітрини за tender_id:
-    # перший відсікає вікно навчання скорера, другий дає кластерний ресемпл ліфта
     population_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
     conclusion_labels_path = settings.paths.data_dir / "silver" / "audit_labels_v1.parquet"
     legacy_monitoring_path = settings.paths.bronze_dir / "audit" / "monitoring_index.parquet"
@@ -941,20 +847,13 @@ def external_validity(
     metrics_path = settings.paths.reports_dir / "metrics" / "external_validity.json"
 
     inputs = (scores_path, monitoring_index_path, population_path, _AUC_CEILING_REGISTRY_PATH, _FROZEN_SCORER_SPEC_PATH)
-    missing = [path for path in inputs if not path.exists()]
-
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(*inputs)
 
     started = time.perf_counter()
     seed = settings.pipeline.pipeline_seed
-    try:
+    with catch_varta_error():
         train_end = _accepted_scorer_train_end()
         report = _external_validity(scores_path, monitoring_index_path, population_path, n_bins, seed, train_end)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     intersection = f"мічених у перетині зі скорованою популяцією {report.n_labeled} з {report.n_scored_population}"
     params = {
@@ -964,8 +863,6 @@ def external_validity(
         "train_end": train_end.isoformat(),
         "n_bins": n_bins,
         "seed": seed,
-        # Знаменники різні за побудовою: score_final існує лише для тестової популяції одного року,
-        # мітки ДАСУ охоплюють 2018-2026 роки й усі методи закупівлі - без цього рядка числа читаються хибно
         "intersection_note": (
             f"{intersection}; частка звітується від міченої підмножини, а не від сукупності моніторингів; "
             f"повний зовнішній критерій (усі методи закупівлі, без перетину зі скорованою популяцією) - "
@@ -999,19 +896,9 @@ def external_validity(
         f"External validity: {intersection} (зовнішній критерій загалом - {report.n_external_labels} міток), "
         f"з них addressed {report.n_addressed}; поза тестом {report.n_train_window_rows} рядків вікна навчання "
         f"(до {train_end.isoformat()}) і {report.n_without_population_match} без пари у вітрині; базова частка "
-        f"{report.base_rate * 100:.2f} %, ліфт верхнього з {n_bins} бінів - {_lift_summary(report)}. "
+        f"{report.base_rate * 100:.2f} %, ліфт верхнього з {n_bins} бінів - {external_validity_lift_summary(report)}. "
         f"Метрики у {metrics_path}"
     )
-
-
-def _lift_summary(report: ExternalValidityReport) -> str:
-    """Ліфт верхнього біна з бутстреп-інтервалом; 'н/д' там, де відношення не визначене."""
-    if report.top_bin_lift is None:
-        return "н/д (у міченій підмножині немає addressed або верхній бін без мічених рядків)"
-    interval = report.top_bin_lift_ci
-    if interval is None:
-        return f"{report.top_bin_lift:.2f} (без інтервалу)"
-    return f"{report.top_bin_lift:.2f} [{interval['low']:.2f}; {interval['high']:.2f}]"
 
 
 _DEFAULT_MANUAL_REVIEW_TOP_N: Final = 60
@@ -1020,7 +907,7 @@ _DEFAULT_MANUAL_REVIEW_CONTROL_N: Final = 60
 
 @pipeline_step("manual_review_export")
 def _manual_review_export(mart_path: Path, top_n: int, control_n: int, seed: int) -> ManualReviewExport:
-    """Крок конвеєра: топ-N + контроль сегмента A, перемішані наосліп, для ручної перевірки (SCR-4)."""
+    """Генерує рандомізовану сліпу вибірку з високоризикових і контрольних процедур для експертної розмітки."""
     return export_blind_review(mart_path, top_n, control_n, seed)
 
 
@@ -1035,15 +922,14 @@ def manual_review_export(
     ] = _DEFAULT_MANUAL_REVIEW_CONTROL_N,
     force: Annotated[bool, typer.Option("--force", help="перезаписати наявні файли ручної перевірки")] = False,
 ) -> None:
-    """Вивантажує топ-N + контроль наосліп: data/external/manual_review.csv (рецензенту) і ключ у reports/."""
+    """Формує деідентифіковану вибірку процедур для сліпого аудиту експертами."""
     settings: Settings = ctx.obj
     mart_path = settings.paths.data_dir / "gold" / "mart_tender.parquet"
     output_path = settings.paths.data_dir / "external" / "manual_review.csv"
     key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
     metrics_path = settings.paths.reports_dir / "metrics" / "manual_review_export.json"
 
-    # Регенерація без --force зробила б наявні review_id в CSV рецензента несумісними з новим
-    # ключем (інший випадковий контроль, інші ранги) - файл із уже введеними вердиктами не чіпаємо
+    # Захист від перезапису робочого файла розмітки з уже проставленими вердиктами
     if (output_path.exists() or key_path.exists()) and not force:
         typer.echo(
             f"Manual review: {output_path} або {key_path} уже існують - можливо, там уже є вердикти; "
@@ -1056,11 +942,8 @@ def manual_review_export(
         raise typer.Exit(1)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         export = _manual_review_export(mart_path, top_n, control_n, settings.pipeline.pipeline_seed)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     key_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1095,13 +978,13 @@ def manual_review_export(
 
 @pipeline_step("manual_review_score")
 def _manual_review_score(review_path: Path, key_path: Path) -> ManualReviewReport:
-    """Крок конвеєра: точність топу, базова частка контролю й ліфт (SCR-4)."""
+    """Обчислює показники точності та ліфту на основі заповнених експертних вердиктів."""
     return compute_manual_review(review_path, key_path, PRECISION_KS)
 
 
 @app.command("manual-review-score")
 def manual_review_score(ctx: typer.Context) -> None:
-    """Рахує точність/ліфт за заповненим manual_review.csv, записує reports/metrics/manual_review.json."""
+    """Розраховує метрики точності та ліфту за результатами сліпого ручного аудиту."""
     settings: Settings = ctx.obj
     review_path = settings.paths.data_dir / "external" / "manual_review.csv"
     key_path = settings.paths.reports_dir / "tables" / "manual_review_key.csv"
@@ -1115,11 +998,8 @@ def manual_review_score(ctx: typer.Context) -> None:
         raise typer.Exit(1)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         report = _manual_review_score(review_path, key_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     payload = report.as_metrics()
     payload["input_sha256"] = {"review": _file_sha256(review_path), "key": _file_sha256(key_path)}
@@ -1142,31 +1022,14 @@ def manual_review_score(ctx: typer.Context) -> None:
     typer.echo(
         f"Manual review: топ {report.precision_lower:.2f}-{report.precision_upper:.2f}, "
         f"контроль {report.base_rate_lower:.2f}-{report.base_rate_upper:.2f}, "
-        f"ліфт {_manual_review_lift(report)}; {_manual_review_reliability(report)}; "
+        f"ліфт {manual_review_lift_summary(report)}; {manual_review_reliability_summary(report)}; "
         f"ключ {report.key_hash[:12]}. Метрики у {metrics_path}"
     )
 
 
-def _manual_review_lift(report: ManualReviewReport) -> str:
-    """Межі ліфта; кожна невизначена окремо, бо знаменники в них різні (перехресна пара меж)."""
-    lower = "н/д" if report.lift_lower is None else f"{report.lift_lower:.2f}"
-    upper = "н/д" if report.lift_upper is None else f"{report.lift_upper:.2f}"
-    return f"{lower}-{upper}"
-
-
-def _manual_review_reliability(report: ManualReviewReport) -> str:
-    """Поріг insufficient_info перевіряється в обох групах: невизначений контроль так само знецінює ліфт."""
-    unreliable = [
-        name for name, reliable in (("топ", report.reliable), ("контроль", report.control_reliable)) if not reliable
-    ]
-    if not unreliable:
-        return "надійно в обох групах"
-    return f"ненадійно ({', '.join(unreliable)}: insufficient_info > поріг)"
-
-
 @pipeline_step("manual_review_reenrich")
 def _manual_review_reenrich(key_path: Path, mart_path: Path, review_path: Path, out_path: Path) -> ContextReenrichment:
-    """Крок конвеєра: адресний добір полів протоколу для рядків із вердиктом insufficient_info."""
+    """Вивантажує розширені контекстні поля для процедур із невизначеним експертним статусом."""
     return export_context_reenrichment(key_path, mart_path, review_path, out_path)
 
 
@@ -1177,7 +1040,7 @@ def manual_review_reenrich(
         Path | None, typer.Option("--mart", help="Parquet вітрини замість data/gold/mart_tender.parquet")
     ] = None,
 ) -> None:
-    """Перелік полів протоколу, які вітрина вже має, а сліпий файл лишив порожніми (окремий файл, не правка CSV)."""
+    """Формує додатковий контекст для процедур, де експертам забракло інформації."""
     settings: Settings = ctx.obj
     mart_path = mart or settings.paths.data_dir / "gold" / "mart_tender.parquet"
     review_path = settings.paths.data_dir / "external" / "manual_review.csv"
@@ -1189,11 +1052,8 @@ def manual_review_reenrich(
         typer.echo("Не знайдено " + ", ".join(str(path) for path in missing), err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         result = _manual_review_reenrich(key_path, mart_path, review_path, out_path)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     typer.echo(
         f"Manual review reenrich: {result.n_insufficient} рядків insufficient_info, "
@@ -1204,7 +1064,7 @@ def manual_review_reenrich(
 
 @dataclass(slots=True, frozen=True)
 class _ScorerInputs:
-    """Файли прийнятого скорера: артефакт, словник категорій його версії набору і сама версія."""
+    """Зберігає шляхи до артефактів скорера, словника категорій та зафіксовану версію набору ознак."""
 
     artifact: Path
     vocabulary: Path
@@ -1212,7 +1072,7 @@ class _ScorerInputs:
 
 
 def _accepted_scorer_inputs(settings: "Settings") -> _ScorerInputs:
-    """Артефакт і словник категорій прийнятого скорера за довідником заморозки - ті самі імена, що й у кроці score."""
+    """Формує структуру шляхів до навченої моделі та відповідного категоріального словника."""
     spec = _accepted_scorer_spec()
     version = spec.feature_set_version
     return _ScorerInputs(
@@ -1236,11 +1096,11 @@ def _injection(
     audit_details_path: Path,
     audit_violation_mapping_path: Path,
 ) -> tuple[InjectionArtifact, ScorerSensitivity]:
-    """Крок конвеєра: ін'єкція трьох патернів у копію silver, повнота індикаторів і чутливість замороженого скорера."""
+    """Виконує симуляцію патернів зловживань та оцінює чутливість моделей до внесених збурень."""
     resolver = ThresholdResolver(load_threshold_rows(thresholds_path))
     placeholders = load_edrpou_placeholders(placeholders_path)
-    # Чутливість скорера рахується першою: підмінений артефакт чи словник зупиняє крок до довгого прогону детекторів
     scorer_artifact = load_scorer_artifact(scorer_artifact_path)
+    # Завантаження висновків аудитів необхідне лише за наявності відповідних ознак у моделі
     audit_conclusions = (
         read_audit_history_conclusions(audit_details_path, frame_path, audit_violation_mapping_path)
         if set(scorer_artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
@@ -1285,7 +1145,7 @@ def injection(
         typer.Option("--indicators", help="Parquet ознак замість data/gold/indicators_<версія набору скорера>.parquet"),
     ] = None,
 ) -> None:
-    """Синтетична ін'єкція патернів: повнота індикаторів і зсув рангу замороженого скорера, по 5 повторів на рівень."""
+    """Проводить тестування стійкості через ін'єкцію синтетичних аномалій у реальний каркас даних."""
     settings: Settings = ctx.obj
     frame_path = frame if frame is not None else settings.paths.data_dir / "silver" / "tenders.parquet"
     items_path = settings.paths.bronze_dir / "api" / plan / "items.parquet"
@@ -1295,11 +1155,8 @@ def injection(
     metrics_path = settings.paths.reports_dir / "metrics" / "injection.json"
     audit_details_path = settings.paths.bronze_dir / "audit" / "monitoring_details_audit_history_v1.parquet"
 
-    try:
+    with catch_varta_error():
         scorer = _accepted_scorer_inputs(settings)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
     indicators_path = indicators or versioned_artifact_path(
         settings.paths.data_dir / "gold" / "indicators.parquet", scorer.feature_set_version
     )
@@ -1313,13 +1170,10 @@ def injection(
         scorer.artifact,
         scorer.vocabulary,
     )
-    missing = [path for path in inputs if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(*inputs)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         artifact, sensitivity = _injection(
             frame_path,
             items_path,
@@ -1333,9 +1187,6 @@ def injection(
             audit_details_path,
             _AUDIT_VIOLATION_MAPPING_PATH,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "plan": plan,
@@ -1363,24 +1214,12 @@ def injection(
     identity = sensitivity.identity
     typer.echo(
         f"Injection: {artifact.total_cases} випадків у носії на {artifact.carrier_rows} рядків "
-        f"({artifact.window[0]}..{artifact.window[1]}); {_injection_summary(artifact)}. Скорер "
+        f"({artifact.window[0]}..{artifact.window[1]}); {injection_summary(artifact)}. Скорер "
         f"{sensitivity.model_id}: {sensitivity.hosts} носіїв сегмента A, еталон рангу {sensitivity.reference_rows} "
         f"рядків, контроль тотожності - {identity.mismatched} розбіжностей з {identity.hosts}. Метрики у {metrics_path}"
     )
 
 
-def _injection_summary(artifact: InjectionArtifact) -> str:
-    """Крайні точки кожної кривої: повнота на найслабшій і на найсильнішій інтенсивності."""
-    # Лише символи cp1251: консоль Windows не друкує стрілку U+2192 і падає на виводі
-    return "; ".join(
-        f"{curve.pattern} {curve.points[0].recall_mean:.2f} -> {curve.points[-1].recall_mean:.2f} "
-        f"({curve.points[0].intensity:g} -> {curve.points[-1].intensity:g} {curve.intensity_unit})"
-        for curve in artifact.curves
-        if curve.points
-    )
-
-
-# Фінальний прогін протоколу оцінювання: P@k з інтервалом стійкість бере звідси, а не рахує вдруге
 _FINAL_PROTOCOL_NAME: Final = "model_evaluation_protocol_v3_final.json"
 
 
@@ -1388,7 +1227,7 @@ _FINAL_PROTOCOL_NAME: Final = "model_evaluation_protocol_v3_final.json"
 def _robustness(
     scores_path: Path, indicators_path: Path, protocol_path: Path, scorer_artifact_path: Path, test_year: int
 ) -> RobustnessReport:
-    """Крок конвеєра: P@k з фінального протоколу, tau-b між чотирма балами й асоціації з ознаками поза скорером."""
+    """Оцінює робастність скорингу, конкордантність рангів та зв'язок з ортогональними ознаками."""
     return compute_robustness(
         scores_path,
         indicators_path,
@@ -1414,12 +1253,12 @@ def robustness(
         typer.Option("--protocol", help=f"JSON фінального протоколу замість reports/tables/{_FINAL_PROTOCOL_NAME}"),
     ] = None,
 ) -> None:
-    """Стійкість балу вітрини: P@k з протоколу, узгодженість рангів і кореляції з ознаками поза скорером."""
+    """Аналізує стабільність точності P@k та рангову узгодженість фінального скорера."""
     settings: Settings = ctx.obj
     metrics_path = settings.paths.reports_dir / "metrics" / "robustness.json"
     test_year = settings.pipeline.pipeline_test_year
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         scorer = _accepted_scorer_inputs(settings)
         scores_path = scores or settings.paths.data_dir / "gold" / "scores.parquet"
         indicators_path = indicators or versioned_artifact_path(
@@ -1427,9 +1266,6 @@ def robustness(
         )
         protocol_path = protocol or settings.paths.reports_dir / "tables" / _FINAL_PROTOCOL_NAME
         report = _robustness(scores_path, indicators_path, protocol_path, scorer.artifact, test_year)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     params = {
         "scores": str(scores_path),
@@ -1473,7 +1309,7 @@ def _auc_ceiling(
     seed: int,
     feature_set_version: FeatureSetVersion,
 ) -> AucCeilingReport:
-    """Крок конвеєра: крива навчання й розклад помилок замороженого кандидата плюс pilot історії ДАСУ."""
+    """Будує емпіричну криву навчання та досліджує теоретичну стелю показника AUC-ROC."""
     return build_auc_ceiling_report(
         indicators_path,
         silver_path,
@@ -1495,7 +1331,7 @@ def auc_ceiling(
         typer.Option("--feature-set-version", help="версія набору ознак; читає indicators_<версія>.parquet"),
     ] = FeatureSetVersion.V3,
 ) -> None:
-    """Остання обмежена перевірка стелі AUC: крива навчання, розклад помилок і один audit-history pilot."""
+    """Аналізує граничні можливості моделі через криві навчання та аналіз помилкових класифікацій."""
     settings: Settings = ctx.obj
     indicators_path = versioned_artifact_path(
         settings.paths.data_dir / "gold" / "indicators.parquet", feature_set_version
@@ -1517,7 +1353,7 @@ def auc_ceiling(
         raise typer.Exit(1)
 
     started = time.perf_counter()
-    try:
+    with catch_varta_error():
         report = _auc_ceiling(
             indicators_path,
             silver_path,
@@ -1529,9 +1365,6 @@ def auc_ceiling(
             settings.pipeline.pipeline_seed,
             feature_set_version,
         )
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_dir.mkdir(parents=True, exist_ok=True)
     tables_dir.mkdir(parents=True, exist_ok=True)
@@ -1561,7 +1394,7 @@ def auc_ceiling(
 
 @pipeline_step("benchmark_engines")
 def _engine_benchmark(source: Path, dsn: str, rows: int, repeats: int) -> dict[str, Any]:
-    """Запускає порівняння рушіїв із записом у журнал конвеєра."""
+    """Вимірює швидкодію обчислювальних рушіїв обробки даних."""
     from varta.services.analysis.benchmarks import compute_engine_benchmark  # noqa: PLC0415
 
     return compute_engine_benchmark(source, dsn, rows=rows, repeats=repeats)
@@ -1578,7 +1411,7 @@ def _baseline_comparison_run(
     seed: int,
     bootstrap_repeats: int,
 ) -> dict[str, Any]:
-    """Запускає порівняння індикатора із записом у журнал конвеєра."""
+    """Порівнює дискримінаційну здатність моделі з правилами базової лінії."""
     return compute_baseline_comparison(
         silver_path,
         bronze_path,
@@ -1597,7 +1430,7 @@ def benchmark(
     rows: Annotated[int, typer.Option("--rows", help="Рядків у фіксованій підвибірці")] = 1_000_000,
     repeats: Annotated[int, typer.Option("--repeats", help="Повторів кожного рушія")] = 3,
 ) -> None:
-    """Вимірює три рушії на спільному контрольованому ядрі оброблення."""
+    """Порівнює продуктивність DuckDB, Polars та PostgreSQL на фіксованій вибірці."""
     settings: Settings = ctx.obj
     source = settings.paths.bronze_dir / "tenders.parquet"
     started = time.perf_counter()
@@ -1635,7 +1468,7 @@ def baseline_comparison(
         int, typer.Option("--bootstrap-repeats", help="Повторів бутстрепа для інтервалів")
     ] = 2000,
 ) -> None:
-    """Оцінює CPV-проксі R048 на однаковому перетині з фінальним скорером."""
+    """Зіставляє ефективність моделі проти простого евристичного правила CPV."""
     settings: Settings = ctx.obj
     silver_path = settings.paths.data_dir / "silver" / "tenders.parquet"
     bronze_path = settings.paths.bronze_dir / "tenders.parquet"
@@ -1694,25 +1527,22 @@ def baseline_comparison(
 
 @app.command()
 def metrics() -> None:
-    """Перераховує reports/metrics/*.json."""
+    """Перераховує та синхронізує розрахункові метрики дослідження."""
     not_implemented("analysis metrics")
 
 
 @app.command("final-manifest")
 def final_manifest(ctx: typer.Context) -> None:
-    """Перевіряє узгодженість, свіжість і походження всіх артефактів карти доказів дисертації (SCR-7)."""
+    """Валідує актуальність, цілісність та зв'язність усіх артефактів карти доказів."""
     settings: Settings = ctx.obj
     if not _EVIDENCE_CONFIG_PATH.exists():
         typer.echo(f"Не знайдено конфіг карти доказів: {_EVIDENCE_CONFIG_PATH}", err=True)
         raise typer.Exit(1)
 
-    try:
+    with catch_varta_error():
         config = load_evidence_config(_EVIDENCE_CONFIG_PATH)
         roots = EvidenceRoots(data_dir=settings.paths.data_dir, reports_dir=settings.paths.reports_dir)
         report = evaluate_evidence(config, roots)
-    except VartaError as exc:
-        typer.echo(str(exc), err=True)
-        raise typer.Exit(1) from None
 
     metrics_path = settings.paths.reports_dir / "metrics" / "final_run_manifest.json"
     metrics_path.parent.mkdir(parents=True, exist_ok=True)

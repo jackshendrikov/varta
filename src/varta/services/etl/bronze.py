@@ -1,4 +1,3 @@
-import threading
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -6,17 +5,16 @@ from pathlib import Path
 from typing import Any, Final
 
 import polars as pl
-import psutil
 
+from varta.core.diagnostics import MemorySampler
+from varta.core.error_text import brief_exception as _brief
 from varta.core.exceptions import IngestError, SchemaError
+from varta.domain.constants import KOPIYKAS_PER_UAH
 
-# 6 знаків після коми вистачає для будь-якої опублікованої суми; зайві відсікаються при читанні
 _VALUE_SCALE: Final = 6
 _KYIV_TZ: Final = "Europe/Kyiv"
-_KOPIYKAS_PER_UAH: Final = 100
+_KOPIYKAS_PER_UAH: Final = KOPIYKAS_PER_UAH
 
-# Арифметика ведеться в цілих мікрогривнях (1 коп = 10_000 мкгрн), щоб не залежати від режиму
-# округлення Decimal у Polars (half-to-even) і отримати ROUND_HALF_UP, як у money.to_kopiyky
 _MICRO_PER_UAH: Final = 1_000_000
 _MICRO_PER_KOPIYKA: Final = _MICRO_PER_UAH // _KOPIYKAS_PER_UAH
 _HALF_MICRO: Final = _MICRO_PER_KOPIYKA // 2
@@ -26,7 +24,6 @@ _INT: Final = pl.Int64
 _FLOAT: Final = pl.Float64
 _MONEY: Final = pl.Decimal(precision=None, scale=_VALUE_SCALE)
 
-# Порядок і назви колонок - із заголовка датасету; типи - з DATA_DICTIONARY; id/CPV завжди рядком
 BRONZE_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "tender_id": _STRING,
     "ocid": _STRING,
@@ -85,6 +82,8 @@ BRONZE_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "active_awards_count": _INT,
 }
 
+_EXPECTED_COLUMNS: Final[tuple[str, ...]] = tuple(BRONZE_SCHEMA)
+
 _ORG_ID_COLUMNS: Final = ("buyer_id", "procuring_entity_id", "supplier_id")
 _DATE_COLUMNS: Final = (
     "published_date",
@@ -105,7 +104,6 @@ _MONEY_COLUMNS: Final = (
     "award_value_std",
 )
 
-# Очікувана кількість рядків кожного річного файлу - для перевірки повноти прогону
 _EXPECTED_ROWS: Final[dict[str, int]] = {
     "tenders_2022.csv": 2385398,
     "tenders_2023.csv": 3491748,
@@ -124,7 +122,7 @@ _POLARS_READ_ERRORS: Final = (
 
 @dataclass(slots=True, frozen=True)
 class BronzeReport:
-    """Підсумок побудови bronze: обсяг, повнота відносно очікуваного, час і ресурси."""
+    """Зберігає результати валідації, метрики обсягу та профілювання побудови шару bronze."""
 
     total_rows: int
     rows_read: int
@@ -137,7 +135,7 @@ class BronzeReport:
     csv_bytes: int
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики у форматі reports/metrics/bronze.json; ключі років переводяться в рядки для JSON."""
+        """Конвертує метрики виконання у словник зі строковими ключами для JSON-серіалізації."""
         return {
             "total_rows": self.total_rows,
             "rows_read": self.rows_read,
@@ -153,35 +151,8 @@ class BronzeReport:
         }
 
 
-class _MemorySampler:
-    """Фоновий замір пікового RSS: sink_parquet стрімить, тож потрібен максимум за прогін, а не кінцеве значення."""
-
-    def __init__(self, interval_s: float = 0.1) -> None:
-        self._interval_s = interval_s
-        self._process = psutil.Process()
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._run, name="bronze-mem-sampler", daemon=True)
-        self.peak = 0
-
-    def _run(self) -> None:
-        """Знімає RSS кожні interval_s секунд і зберігає максимум, поки не встановлено прапорець зупинки."""
-        while not self._stop.is_set():
-            self.peak = max(self.peak, self._process.memory_info().rss)
-            self._stop.wait(self._interval_s)
-
-    def start(self) -> None:
-        """Фіксує стартовий RSS і запускає фоновий потік заміру."""
-        self.peak = self._process.memory_info().rss
-        self._thread.start()
-
-    def stop(self) -> None:
-        """Зупиняє фоновий потік і чекає на його завершення."""
-        self._stop.set()
-        self._thread.join(timeout=1.0)
-
-
 def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
-    """Читає сирі CSV каркаса в типізований Parquet без матеріалізації повного фрейму в пам'яті."""
+    """Трансформує та зберігає вхідні CSV-файли каркаса у типізований Parquet без матеріалізації фрейму."""
     paths = list(frame_paths)
     if not paths:
         raise IngestError("Bronze: не задано жодного вхідного файлу")
@@ -199,7 +170,6 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
     lazy = (
         pl.scan_csv(paths, schema=BRONZE_SCHEMA, infer_schema_length=0)
         .with_columns(
-            # Дубль ключа: feed_census._summarise джойнить каркас по колонці 'id'
             pl.col("tender_id").alias("id"),
             *(org_id_expr(column) for column in _ORG_ID_COLUMNS),
             _cpv_expr("main_cpv_2_digit", 2),
@@ -210,7 +180,7 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
         .select("id", *BRONZE_SCHEMA)
     )
 
-    sampler = _MemorySampler()
+    sampler = MemorySampler("bronze-mem-sampler")
     started = time.perf_counter()
     sampler.start()
     try:
@@ -239,31 +209,27 @@ def build_bronze(frame_paths: Sequence[Path], out_path: Path) -> BronzeReport:
 
 
 def org_id_expr(column: str) -> pl.Expr:
-    """Відновлює провідний нуль ≤8-значного коду, втрачений при читанні як integer; довші коди не займає.
-
-    Публічна (не лише для bronze) - те саме доповнення потрібне в gold.py для довідників імен
-    (CORE-8), і два незалежні визначення тихо розійшлися б, якби ширину змінили лише в одному місці.
-    """
+    """Доповнює ідентифікатор організації провідними нулями до 8 символів або залишає Null."""
     col = pl.col(column)
     return pl.when(col.is_null() | (col == "")).then(None).otherwise(col.str.zfill(8)).alias(column)
 
 
 def _cpv_expr(column: str, width: int) -> pl.Expr:
-    """Доповнює код CPV нулями зліва (наприклад, `9` → `09`) перед з'єднанням із довідником; null не змінюється."""
+    """Доповнює код CPV нулями зліва до заданої довжини або повертає Null для порожніх значень."""
     col = pl.col(column)
     return pl.when(col.is_null() | (col == "")).then(None).otherwise(col.str.zfill(width)).alias(column)
 
 
 def _money_expr(column: str) -> pl.Expr:
-    """Переводить гривні в цілі копійки (округлення "від нуля", як у money.to_kopiyky) через мікрогривні."""
-    # col має тип Decimal(scale=6): множення на 1e6 дає ціле число мікрогривень без похибки округлення
+    """Конвертує грошове значення Decimal у ціле число копійок з округленням від нуля."""
+    # Множення на 1e6 переводить значення в мікрогривні для уникнення похибок Banker's Rounding
     micro = (pl.col(column) * _MICRO_PER_UAH).cast(_INT)
     kopiykas = (micro.abs() + _HALF_MICRO) // _MICRO_PER_KOPIYKA
     return (kopiykas * micro.sign()).alias(column)
 
 
 def _date_expr(column: str) -> pl.Expr:
-    """Парсить рядок з offset у момент часу UTC і конвертує в київський час (місяць/квартал - за локальним часом)."""
+    """Парсить часовий штамп UTC та трансформує його у часовий пояс Києва."""
     return (
         pl.col(column)
         .str.to_datetime(time_unit="us", time_zone="UTC", strict=False)
@@ -273,28 +239,27 @@ def _date_expr(column: str) -> pl.Expr:
 
 
 def _check_header(path: Path) -> None:
-    """Схема застосовується позиційно, тому переназвану чи зайву колонку ловимо звіркою заголовка файлу."""
+    """Перевіряє відповідність та послідовність назв колонок CSV-файлу визначеній схемі."""
     with path.open("r", encoding="utf-8", newline="") as handle:
         header = handle.readline().rstrip("\r\n")
 
     actual = header.split(",")
-    expected = list(BRONZE_SCHEMA)
-    for index, (found, wanted) in enumerate(zip(actual, expected, strict=False)):
+    for index, (found, wanted) in enumerate(zip(actual, _EXPECTED_COLUMNS, strict=False)):
         if found != wanted:
             raise SchemaError(f"Bronze: {path.name}: колонка {index} - очікувано '{wanted}', фактично '{found}'")
-    if len(actual) != len(expected):
-        raise SchemaError(f"Bronze: {path.name}: {len(actual)} колонок проти {len(expected)}")
+    if len(actual) != len(_EXPECTED_COLUMNS):
+        raise SchemaError(f"Bronze: {path.name}: {len(actual)} колонок проти {len(_EXPECTED_COLUMNS)}")
 
 
 def _check_published_date(out_path: Path) -> None:
-    """published_date не має пропусків за DATA_DICTIONARY; null означає тиху втрату формату дати при розборі."""
+    """Перевіряє відсутність порожніх значень у колонці published_date результуючого Parquet-файлу."""
     missing = int(pl.scan_parquet(out_path).select(pl.col("published_date").null_count()).collect().item())
     if missing:
         raise SchemaError(f"Bronze: published_date - {missing} значень не розпарсано, ймовірно змінився формат")
 
 
 def _count_sources(paths: Sequence[Path]) -> tuple[dict[str, int], dict[str, tuple[int, int]]]:
-    """Рахує рядки кожного вхідного файлу і зіставляє з PROVENANCE; файли поза словником лише рахуються."""
+    """Рахує кількість рядків у вхідних файлах та фіксує відхилення від очікуваного обсягу."""
     rows_by_source_file: dict[str, int] = {}
     expected_mismatch: dict[str, tuple[int, int]] = {}
 
@@ -315,12 +280,7 @@ def _count_sources(paths: Sequence[Path]) -> tuple[dict[str, int], dict[str, tup
 
 
 def _count_years(out_path: Path) -> dict[int, int]:
-    """Розподіл рядків bronze за роками з готового Parquet; агрегат маленький - один рядок на рік."""
+    """Обчислює агрегований розподіл кількості записів за роками з вихідного Parquet-файлу."""
     grouped = pl.scan_parquet(out_path).group_by("year").agg(pl.len().alias("n")).collect()
     counts = {int(row["year"]): int(row["n"]) for row in grouped.iter_rows(named=True) if row["year"] is not None}
     return dict(sorted(counts.items()))
-
-
-def _brief(exc: Exception) -> str:
-    """Повертає перший рядок повідомлення Polars - решта, зазвичай, лише службові підказки бібліотеки."""
-    return str(exc).strip().splitlines()[0]

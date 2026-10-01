@@ -173,7 +173,7 @@ _FACT_TENDER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
 def _large_gold_dir(tmp_path: Path, n_rows: int) -> Path:
     """Gold-каталог зі скороченим mart_tender на n_rows рядків - для планувальникового тесту EXPLAIN.
 
-    CORE-6 (docs/journal/CORE-6.md) емпірично підтвердив Index Only Scan лише на ~50 тис.
+    Емпірична перевірка планувальника підтвердила Index Only Scan лише на ~50 тис.
     синтетичних рядків: на десятках рядків planner завжди обирає Seq Scan+Sort, бо це
     дешевше за єдину сторінку таблиці. 100-рядкова комітована фікстура для цього
     непридатна за конструкцією - тут свідомо будується окремий, більший набір.
@@ -203,7 +203,7 @@ def _large_gold_dir(tmp_path: Path, n_rows: int) -> Path:
                 "region": "м. Київ",
                 "supplier_id_hash": f"hash{i:028x}",
                 "supplier_name": None,
-                # Службова колонка вітрини: предикат маскування ПІБ, порахований до хешування (CORE-8)
+                # Службова колонка вітрини: предикат маскування ПІБ, порахований до хешування (логіка маскування ПІБ)
                 "supplier_name_masked": False,
                 "tender_value": Decimal(100_000 + i),
                 "award_value": None,
@@ -254,7 +254,7 @@ def test_bulk_copy_gold_when_fixture_loaded_then_row_counts_match_fixture(migrat
 
 def test_bulk_copy_gold_when_fixture_loaded_then_row_content_matches_fixture_exactly(migration_schema: Config) -> None:
     # Arrange: перший рядок фікстури зі скорингом і непорожніми indicators - те, що якраз впіймало б
-    # дефект типу/масштабу грошей (IND-1 GOLD_CONTRACT) або зсув колонок COPY
+    # дефект типу/масштабу грошей (конвеєр ознак, GOLD_CONTRACT) або зсув колонок COPY
     fixture_row = pl.read_parquet(_FIXTURES / "mart_tender.parquet").row(0, named=True)
 
     # Act

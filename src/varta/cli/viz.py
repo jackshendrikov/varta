@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, Annotated
 
 import typer
 
-from varta.cli._common import not_implemented
+from varta.cli._common import not_implemented, require_files
 from varta.core.pipeline import pipeline_step
 from varta.viz.figures.external_validity import plot_cumulative_capture
 from varta.viz.figures.injection import plot_injection_curve
@@ -27,7 +27,7 @@ def _figures(
     out_dir: Path,
     dpi: int,
 ) -> tuple[Path, ...]:
-    """Крок конвеєра: рисунки розділів верифікації та валідації з уже порахованих метрик."""
+    """Будує та зберігає рисунки верифікації й валідації на основі розрахованих метрик."""
     written = [
         *plot_field_agreement(verification_path, out_dir, dpi),
         *plot_method_type_distribution(population_path, out_dir, dpi),
@@ -43,13 +43,8 @@ def _figures(
 def _warn_run_mismatch(
     verification_path: Path, population_path: Path, injection_path: Path, *optional_paths: Path | None
 ) -> None:
-    """Попереджає, що рисунки зібрані з метрик різних прогонів конвеєра; це не блокує генерацію.
-
-    Необов'язкові входи (external_validity, robustness) беруться в перевірку так само, як обов'язкові:
-    інакше застарілий файл метрик з іншого прогону мовчки потрапляв би на рисунок без жодного попередження.
-    """
-    paths = [verification_path, population_path, injection_path]
-    paths.extend(path for path in optional_paths if path is not None)
+    """Перевіряє консистентність походження вхідних метрик та попереджає про розбіжність їхніх прогонів."""
+    paths = [path for path in (verification_path, population_path, injection_path, *optional_paths) if path is not None]
     provenance = [(path, *_provenance(path)) for path in paths]
     if len({sha for _, sha, _ in provenance}) <= 1:
         return
@@ -58,14 +53,14 @@ def _warn_run_mismatch(
 
 
 def _provenance(metrics_path: Path) -> tuple[str, str]:
-    """Пара (git_sha, generated_at) з файла метрик; відсутні поля дають порожні рядки."""
+    """Витягує ідентифікатор коміту git_sha та позначку часу generated_at з JSON-файла метрик."""
     payload = json.loads(metrics_path.read_text(encoding="utf-8"))
     return str(payload.get("git_sha", "")), str(payload.get("generated_at", ""))
 
 
 @app.command()
 def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="Роздільність рисунків")] = 300) -> None:
-    """Згенерувати reports/figures/*.png і *.svg."""
+    """Генерує графічні матеріали у форматах PNG та SVG для звіту."""
     settings: Settings = ctx.obj
     metrics_dir = settings.paths.reports_dir / "metrics"
     verification_path = metrics_dir / "verification.json"
@@ -75,13 +70,9 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
     injection_path = metrics_dir / "injection.json"
     out_dir = settings.paths.reports_dir / "figures"
 
-    missing = [path for path in (verification_path, population_path, injection_path) if not path.exists()]
-    if missing:
-        typer.echo("Не знайдено вхідних файлів: " + ", ".join(str(path) for path in missing), err=True)
-        raise typer.Exit(1)
+    require_files(verification_path, population_path, injection_path)
 
-    # Крива SCR-5 з'являється пізніше за два рисунки верифікації, тому її відсутність пропускається
-    # з попередженням: інакше локальний прогін без external_validity.json лишався б зовсім без рисунків
+    # Не блокує локальний пайплайн за відсутності необов'язкових артефактів
     external_validity = external_validity_path if external_validity_path.exists() else None
     if external_validity is None:
         typer.echo(
@@ -90,7 +81,6 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
             err=True,
         )
 
-    # Стійкість рахується після фінального протоколу; без неї решта рисунків однаково потрібна
     robustness = robustness_path if robustness_path.exists() else None
     if robustness is None:
         typer.echo(
@@ -113,5 +103,5 @@ def figures(ctx: typer.Context, dpi: Annotated[int, typer.Option("--dpi", help="
 
 @app.command()
 def tables() -> None:
-    """Згенерувати reports/tables/*.md."""
+    """Генерує підсумкові Markdown-таблиці для розділу результатів."""
     not_implemented("viz tables")

@@ -7,6 +7,7 @@ import polars as pl
 import pytest
 import zstandard
 
+from tests.constants import VALID_COMPANY_CODE_1
 from varta.core.exceptions import IngestError, SchemaError
 from varta.services.prozorro.parser import (
     SCHEMA_VERSION,
@@ -361,7 +362,8 @@ def test_parse_tender_when_supplier_code_present_then_kept_verbatim_not_padded()
 
     row, _ = parse_tender(body)
 
-    # Провідний нуль у рядку JSON не губиться, тому доповнювати нема чого; форматну звірку з каркасом робить VER-1
+    # Провідний нуль у рядку JSON не губиться, тому доповнювати нема чого; форматну звірку з
+    # каркасом робить перевірка валідності
     assert row.supplier_ids == ("1234567", "123456789")
 
 
@@ -546,7 +548,7 @@ def test_parse_tender_when_method_type_unknown_then_kept_verbatim():
 
 
 def test_parse_tender_when_entity_kind_unknown_then_kept_verbatim():
-    body = _body(procuringEntity={"identifier": {"id": "12345678"}, "kind": "central"})
+    body = _body(procuringEntity={"identifier": {"id": VALID_COMPANY_CODE_1}, "kind": "central"})
 
     row, _ = parse_tender(body)
 
@@ -789,7 +791,7 @@ def test_build_report_when_scale_unknown_in_cancelled_award_then_still_flagged(t
     body = _body(
         id="1" * 32,
         awards=[
-            {"status": "active", "suppliers": [{"identifier": {"id": "12345678"}, "scale": "sme"}]},
+            {"status": "active", "suppliers": [{"identifier": {"id": VALID_COMPANY_CODE_1}, "scale": "sme"}]},
             {"status": "cancelled", "suppliers": [{"identifier": {"id": "87654321"}, "scale": "colossal"}]},
         ],
     )

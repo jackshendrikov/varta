@@ -11,6 +11,7 @@ import polars as pl
 from scipy import stats
 
 from varta.core.exceptions import IngestError, SchemaError
+from varta.domain.enums import DisclosureRegime
 from varta.domain.scoring.artifact import ScorerArtifact, replay_scores
 from varta.domain.segments import Segment
 from varta.domain.thresholds import RESOLVABLE_CATEGORIES, ThresholdResolver
@@ -36,25 +37,25 @@ from varta.services.analysis.verification import wilson_interval
 from varta.services.etl.indicators import _is_multi_lot_value, amount_context_exprs
 from varta.services.etl.silver import _threshold_lookup, _with_thresholds
 
-# Лише ці дві ознаки залежать від суми; решта контексту береться з indicators без змін
 RECOMPUTED_FEATURES: Final[tuple[str, ...]] = ("log_amount", "amount_to_threshold_ratio")
+_RECOMPUTED_FEATURES_SET: Final[frozenset[str]] = frozenset(RECOMPUTED_FEATURES)
+_AUDIT_HISTORY_FEATURES_SET: Final[frozenset[str]] = frozenset(AUDIT_HISTORY_FEATURES)
 
-_SPLITTING: Final = "splitting"
-_SHIFT: Final = "threshold_shift"
-_PRICE: Final = "price_markup"
-_MEAN_FRAGMENT: Final = "mean_fragment"
-_MAX_FRAGMENT: Final = "max_fragment"
-_INJECTED: Final = "injected"
+_SPLITTING: Final[str] = "splitting"
+_SHIFT: Final[str] = "threshold_shift"
+_PRICE: Final[str] = "price_markup"
+_MEAN_FRAGMENT: Final[str] = "mean_fragment"
+_MAX_FRAGMENT: Final[str] = "max_fragment"
+_INJECTED: Final[str] = "injected"
 
-_SEGMENT_A: Final = str(Segment.A)
-_UAH: Final = "UAH"
-_MANDATORY: Final = "mandatory"
-_PERCENT: Final = 100
-_CI_QUANTILE: Final = 0.975
-# Той самий рядок, оцінений двічі в матрицях різної форми, може розійтися лише округленням float64
-_IDENTITY_TOLERANCE: Final = 1e-12
+_SEGMENT_A: Final[str] = str(Segment.A)
+_UAH: Final[str] = "UAH"
+_MANDATORY: Final[str] = DisclosureRegime.MANDATORY.value
+_PERCENT: Final[float] = 100.0
+_CI_QUANTILE: Final[float] = 0.975
+_IDENTITY_TOLERANCE: Final[float] = 1e-12
 _HOST_COLUMNS: Final[tuple[str, ...]] = (*_CARRIER_COLUMNS, "segment")
-_INDICATORS_SOURCE: Final = "indicators (ознаки замороженого скорера)"
+_INDICATORS_SOURCE: Final[str] = "indicators (ознаки замороженого скорера)"
 
 _ROW_SCHEMA: Final[dict[str, pl.DataType]] = {
     "key": pl.Int64(),
@@ -67,7 +68,7 @@ _ROW_SCHEMA: Final[dict[str, pl.DataType]] = {
     "n_lots": pl.Int64(),
 }
 
-_SCORER_NOTE: Final = (
+_SCORER_NOTE: Final[str] = (
     "Заморожений скорер оцінюється на реальних рядках носія: дев'ять контекстних ознак беруться з indicators "
     "як є, а log_amount і amount_to_threshold_ratio перераховуються для підставленої суми тим самим шляхом, "
     "що й у збірці ознак (поріг - _with_thresholds кроку silver над ThresholdResolver, ознаки - вираз "
@@ -77,7 +78,7 @@ _SCORER_NOTE: Final = (
     "процедуру в ранжуванні. Це чутливість скорера до патерну суми, а не повнота виявлення: порогу "
     "спрацювання у скорера немає."
 )
-_HOST_NOTE: Final = (
+_HOST_NOTE: Final[str] = (
     "Носій випадку - рядок сегмента A (сукупність, яку скорер оцінює у вітрині) у вікні mandatory-режиму, "
     "одна процедура в гривні, чия сума лежить на 101-130 % вище за застосовний поріг своєї категорії - той "
     "самий OVERSHOOT_PCT, що й у дизайні дроблення. Дроблення ділить саме цю суму на N рівних частин, зсув "
@@ -85,16 +86,16 @@ _HOST_NOTE: Final = (
     "лежить у смузі mandatory. Носій розігрується рівномірно з поверненням, окремим генератором на кожен "
     "seed і рівень; рядок без ознак в indicators не імпутується, а рахується як missing_features."
 )
-_SEED_NOTE: Final = (
+_SEED_NOTE: Final[str] = (
     "mean - середнє з середніх по seed, ci95 - t-інтервал за цими середніми (seed - незалежні повтори "
     "розіграшу, їх лише кілька); median - медіана всіх випадків разом; частки напряму - з інтервалом "
     "Вілсона на всіх випадках рівня."
 )
-_PRICE_NOTE: Final = (
+_PRICE_NOTE: Final[str] = (
     "Жодна з ознак замороженого скорера не читає одиничну ціну позиції, тож завищення ціни не змінює вхід "
     "моделі за побудовою. Це не нульова повнота, а відсутність патерну в просторі ознак."
 )
-_IDENTITY_NOTE: Final = (
+_IDENTITY_NOTE: Final[str] = (
     "Негативний контроль: носій із власною сумою, пропущеною через той самий перерахунок, має отримати "
     "свій збережений бал. Розбіжність означає, що indicators зібрано з іншим довідником порогів або іншою "
     "версією виразу, і зсуви вище змішують ефект патерну з цією розбіжністю."
@@ -103,12 +104,12 @@ _IDENTITY_NOTE: Final = (
 
 @dataclass(slots=True, frozen=True)
 class ShiftSummary:
-    """Зсув перцентильного рангу від оригіналу, в.п., окремим набором випадків на кожен seed."""
+    """Зберігає розподіл зсувів перцентильного рангу за випадковими повторами."""
 
     shifts_by_seed: tuple[tuple[float, ...], ...]
 
     def as_dict(self) -> dict[str, Any]:
-        """Центр, t-інтервал за середніми seed і напрям зсуву з інтервалом Вілсона."""
+        """Генерує словник агрегованих статистик зсуву з довірчими інтервалами."""
         pooled = [value for seed in self.shifts_by_seed for value in seed]
         seed_means = [float(np.mean(seed)) if seed else None for seed in self.shifts_by_seed]
         observed = [value for value in seed_means if value is not None]
@@ -126,19 +127,19 @@ class ShiftSummary:
 
 @dataclass(slots=True, frozen=True)
 class RankStatistic:
-    """Одна статистика випадку (частина серії чи підставлена сума): її перцентилі та зсув від оригіналу."""
+    """Зберігає показники перцентилів та статистику зсуву рангу."""
 
     percentiles: tuple[float, ...]
     shift: ShiftSummary
 
     def as_dict(self) -> dict[str, Any]:
-        """Середній перцентиль статистики і підсумок її зсуву."""
+        """Формує словник перцентильної статистики та її відносного зсуву."""
         return {"percentile_mean": _mean(self.percentiles), "shift": self.shift.as_dict()}
 
 
 @dataclass(slots=True, frozen=True)
 class SensitivityPoint:
-    """Один рівень інтенсивності: скільки носіїв придатні, скільки розіграно й без ознак, і зсув рангу."""
+    """Зберігає результати моделювання чутливості скорера для конкретного рівня інтенсивності."""
 
     intensity: float
     eligible_hosts: int
@@ -148,7 +149,7 @@ class SensitivityPoint:
     statistics: Mapping[str, RankStatistic]
 
     def as_dict(self) -> dict[str, Any]:
-        """Точка чутливості у форматі метрик."""
+        """Конвертує точку вимірювання чутливості у словник метрик."""
         return {
             "intensity": self.intensity,
             "eligible_hosts": self.eligible_hosts,
@@ -156,20 +157,20 @@ class SensitivityPoint:
             "missing_features": self.missing_features,
             "scored": self.drawn - self.missing_features,
             "original_percentile_mean": _mean(self.original_percentiles),
-            "statistics": {name: statistic.as_dict() for name, statistic in self.statistics.items()},
+            "statistics": {name: stat.as_dict() for name, stat in self.statistics.items()},
         }
 
 
 @dataclass(slots=True, frozen=True)
 class PatternSensitivity:
-    """Чутливість скорера до одного патерну суми по всіх рівнях його сітки."""
+    """Зберігає оцінки чутливості скорера до маніпуляцій за всією сіткою інтенсивностей."""
 
     pattern: str
     intensity_unit: str
     points: tuple[SensitivityPoint, ...]
 
     def as_dict(self) -> dict[str, Any]:
-        """Патерн у форматі метрик."""
+        """Конвертує метрики чутливості патерну у словниковий вигляд."""
         return {
             "pattern": self.pattern,
             "intensity_unit": self.intensity_unit,
@@ -179,14 +180,14 @@ class PatternSensitivity:
 
 @dataclass(slots=True, frozen=True)
 class IdentityControl:
-    """Носії, оцінені з власною сумою після перерахунку: має збігтися зі збереженим балом."""
+    """Зберігає результати верифікації негативного контролю тотожності скорингу."""
 
     hosts: int
     mismatched: int
     max_abs_score_diff: float
 
     def as_dict(self) -> dict[str, Any]:
-        """Контроль у форматі метрик."""
+        """Формує словник показників перевірки тотожності перерахованих балів."""
         return {
             "hosts": self.hosts,
             "mismatched": self.mismatched,
@@ -198,7 +199,7 @@ class IdentityControl:
 
 @dataclass(slots=True, frozen=True)
 class ScorerSensitivity:
-    """Блок scorer_sensitivity у injection.json: як заморожений скорер ранжує рядки після ін'єкції суми."""
+    """Зберігає повний звіт оцінки стійкості замороженого скорера до штучних ін'єкцій."""
 
     model_id: str
     artifact_sha256: str
@@ -217,7 +218,7 @@ class ScorerSensitivity:
     identity: IdentityControl
 
     def as_dict(self) -> dict[str, Any]:
-        """Блок метрик; ціновий патерн подається статусом, а не нульовою чутливістю."""
+        """Формує фінальний структурований словник результатів аналізу чутливості."""
         return {
             "model_id": self.model_id,
             "artifact_sha256": self.artifact_sha256,
@@ -259,7 +260,7 @@ class ScorerSensitivity:
 
 @dataclass(slots=True, frozen=True)
 class _Host:
-    """Рядок носія, придатний для ін'єкції: сума процедури і поріг, над яким вона лежить."""
+    """Зберігає параметри оригінальної процедури-носія для генерації зсувів."""
 
     tender_id: str
     day: date
@@ -272,7 +273,7 @@ class _Host:
 
 @dataclass(slots=True, frozen=True)
 class _Case:
-    """Один синтетичний випадок: носій, рівень, seed і підставлені суми."""
+    """Зберігає згенерований випадок модифікації суми на основі процедури-носія."""
 
     pattern: str
     level: int
@@ -282,22 +283,82 @@ class _Case:
 
 
 def percentile_rank(reference: npt.NDArray[np.float64], values: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Середній ранг значень серед відсортованого еталону, 0-100: зв'язки з еталоном діляться навпіл."""
+    """Обчислює перцентильні ранги значень відносно відсортованого еталонного масиву."""
     below = np.searchsorted(reference, values, side="left")
     not_above = np.searchsorted(reference, values, side="right")
     return np.asarray(_PERCENT * (below + not_above) / (2.0 * len(reference)), dtype=np.float64)
 
 
 def recompute_amount_features(rows: pl.DataFrame, resolver: ThresholdResolver) -> pl.DataFrame:
-    """key + log_amount і amount_to_threshold_ratio підставленої суми без власної копії формули.
-
-    Поріг, застосовний до нової суми, визначає той самий _with_thresholds кроку silver над ThresholdResolver,
-    а обидві ознаки - той самий вираз, яким збирається indicators. Тому рядок з оригінальною сумою
-    відтворює збережені ознаки, і будь-яка розбіжність видна в контролі тотожності.
-    """
+    """Перераховує ознаки суми процедури та їхнє відношення до законодавчих порогів."""
     lazy = rows.lazy()
     lookup, ladder = _threshold_lookup(lazy, resolver)
     return _with_thresholds(lazy, lookup, ladder).select("key", *amount_context_exprs()).collect()
+
+
+def _validate_sensitivity_inputs(artifact: ScorerArtifact, category_vocabulary_path: Path) -> None:
+    """Перевіряє наявність чутливих до суми ознак у моделі та валідність словника категорій."""
+    absent = sorted(_RECOMPUTED_FEATURES_SET - set(artifact.feature_names))
+    if absent:
+        raise SchemaError(
+            f"injection: заморожений скорер не читає {', '.join(absent)} - чутливість до суми не визначена"
+        )
+    if not category_vocabulary_path.exists():
+        raise IngestError(f"injection: не знайдено словник категорій скорера - {category_vocabulary_path}")
+    _check_category_vocabulary(artifact, category_vocabulary_path)
+
+
+def _prepare_reference_dataset(
+    candidates: pl.DataFrame, indicators_path: Path, artifact: ScorerArtifact, audit_conclusions: pl.DataFrame | None
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Завантажує контекстні ознаки для кандидатів і формує еталонний набір для скорингу."""
+    candidate_ids = candidates.get_column("id").to_list()
+    audit_names = set(artifact.feature_names) & _AUDIT_HISTORY_FEATURES_SET
+    source_names = tuple(name for name in artifact.feature_names if name not in _AUDIT_HISTORY_FEATURES_SET)
+
+    features = _context_features(indicators_path, source_names, candidate_ids)
+    if audit_names:
+        if audit_conclusions is None:
+            raise IngestError("injection: audit-history скорер вимагає висновків ДАСУ")
+        audit_features = build_audit_history_features(
+            candidates.select(pl.col("id").alias("tender_id"), "buyer_id", "regime_date"), audit_conclusions
+        )
+        features = features.join(audit_features, on="tender_id", how="left")
+
+    reference = candidates.select(pl.col("id").alias("tender_id")).join(features, on="tender_id", how="inner")
+    if reference.height == 0:
+        raise SchemaError("injection: у носії немає жодного рядка сегмента A з ознаками скорера - еталону рангу немає")
+
+    return features, reference
+
+
+def _build_patterns_sensitivity(
+    drawn: Mapping[tuple[str, int], tuple[int, tuple[_Case, ...]]],
+    seeds: Sequence[int],
+    original: Mapping[str, float],
+    part_scores: Mapping[tuple[_Case, int], float],
+    ranked: npt.NDArray[np.float64],
+) -> tuple[PatternSensitivity, ...]:
+    """Формує збірку обчислених точок чутливості за всіма патернами та їхніми сітками рівнів."""
+    configs = ((_SPLITTING, "кількість частин серії", SPLIT_PARTS), (_SHIFT, "зсув під поріг, %", SHIFT_DELTAS_BP))
+    patterns: list[PatternSensitivity] = []
+
+    for pattern, unit, levels in configs:
+        points = tuple(
+            _point(
+                pattern,
+                _intensity(pattern, level),
+                *drawn[pattern, level],
+                seeds=seeds,
+                original=original,
+                part_scores=part_scores,
+                ranked=ranked,
+            )
+            for level in levels
+        )
+        patterns.append(PatternSensitivity(pattern=pattern, intensity_unit=unit, points=points))
+
+    return tuple(patterns)
 
 
 def compute_scorer_sensitivity(
@@ -313,41 +374,21 @@ def compute_scorer_sensitivity(
     seeds: Sequence[int] = SEEDS,
     audit_conclusions: pl.DataFrame | None = None,
 ) -> ScorerSensitivity:
-    """Зсув перцентильного рангу замороженого скорера, коли суму реального рядка носія дроблять або зсувають під поріг.
-
-    Носій - та сама систематична вибірка silver і те саме вікно режиму, що й у детекторній частині;
-    сітка рівнів і seed теж ті самі, тож чутливість скорера й повнота індикаторів описують один дизайн.
-    """
-    absent = [name for name in RECOMPUTED_FEATURES if name not in artifact.feature_names]
-    if absent:
-        raise SchemaError(
-            f"injection: заморожений скорер не читає {', '.join(absent)} - чутливість до суми не визначена"
-        )
-    if not category_vocabulary_path.exists():
-        raise IngestError(f"injection: не знайдено словник категорій скорера - {category_vocabulary_path}")
-    _check_category_vocabulary(artifact, category_vocabulary_path)
+    """Оцінює зміну рангу процедур у замороженому скорері під впливом дроблення або зсуву суми."""
+    _validate_sensitivity_inputs(artifact, category_vocabulary_path)
 
     frame = _carrier_rows(silver_path, carrier_rows, _HOST_COLUMNS)
     window = _injection_window(resolver, *_date_span(frame))
     candidates = frame.filter(pl.col("segment") == _SEGMENT_A, pl.col("regime_date").is_between(*window)).sort("id")
-    audit_names = set(artifact.feature_names) & set(AUDIT_HISTORY_FEATURES)
-    source_names = tuple(name for name in artifact.feature_names if name not in audit_names)
-    features = _context_features(indicators_path, source_names, candidates.get_column("id").to_list())
-    if audit_names:
-        if audit_conclusions is None:
-            raise IngestError("injection: audit-history скорер вимагає висновків ДАСУ")
-        audit_features = build_audit_history_features(
-            candidates.select(pl.col("id").alias("tender_id"), "buyer_id", "regime_date"), audit_conclusions
-        )
-        features = features.join(audit_features, on="tender_id", how="left")
-    reference = candidates.select(pl.col("id").alias("tender_id")).join(features, on="tender_id", how="inner")
-    if reference.height == 0:
-        raise SchemaError("injection: у носії немає жодного рядка сегмента A з ознаками скорера - еталону рангу немає")
+
+    features, reference = _prepare_reference_dataset(candidates, indicators_path, artifact, audit_conclusions)
+
     original_scores = _scores(artifact, reference)
     original = dict(zip(reference.get_column("tender_id").to_list(), original_scores.tolist(), strict=True))
     ranked = np.sort(original_scores)
 
     hosts = tuple(host for row in candidates.iter_rows(named=True) if (host := _host(row, resolver)) is not None)
+
     drawn = {
         (pattern, level): _draw(hosts, resolver, pattern, level, cases_per_level, seeds)
         for pattern, levels in ((_SPLITTING, SPLIT_PARTS), (_SHIFT, SHIFT_DELTAS_BP))
@@ -356,28 +397,8 @@ def compute_scorer_sensitivity(
     cases = [case for _, level_cases in drawn.values() for case in level_cases]
     part_scores, identity = _score_cases(cases, features, original, artifact, resolver)
 
-    patterns = tuple(
-        PatternSensitivity(
-            pattern=pattern,
-            intensity_unit=unit,
-            points=tuple(
-                _point(
-                    pattern,
-                    _intensity(pattern, level),
-                    *drawn[pattern, level],
-                    seeds=seeds,
-                    original=original,
-                    part_scores=part_scores,
-                    ranked=ranked,
-                )
-                for level in levels
-            ),
-        )
-        for pattern, unit, levels in (
-            (_SPLITTING, "кількість частин серії", SPLIT_PARTS),
-            (_SHIFT, "зсув під поріг, %", SHIFT_DELTAS_BP),
-        )
-    )
+    patterns = _build_patterns_sensitivity(drawn, seeds, original, part_scores, ranked)
+
     return ScorerSensitivity(
         model_id=artifact.model_id,
         artifact_sha256=artifact_sha256,
@@ -402,7 +423,7 @@ def compute_scorer_sensitivity(
 
 
 def _context_features(path: Path, feature_names: Sequence[str], ids: Sequence[str]) -> pl.DataFrame:
-    """Ознаки скорера для рядків носія; рядок, якого в indicators немає, не імпутується, а відсутній у виході."""
+    """Вибирає вектор контекстних ознак скорера для цільового переліку ідентифікаторів процедур."""
     frame = (
         _scan(path, ("tender_id", *feature_names), _INDICATORS_SOURCE).filter(pl.col("tender_id").is_in(ids)).collect()
     )
@@ -412,12 +433,12 @@ def _context_features(path: Path, feature_names: Sequence[str], ids: Sequence[st
 
 
 def _scores(artifact: ScorerArtifact, frame: pl.DataFrame) -> npt.NDArray[np.float64]:
-    """Бал вітрини тим самим шляхом, що й у скоринговому кроці: препроцесор артефакту і відтворення коефіцієнтів."""
+    """Обчислює модельний бал для набору спостережень через препроцесор артефакту."""
     return replay_scores(artifact, preprocessor_from_artifact(artifact).transform(frame))
 
 
 def _host(row: dict[str, Any], resolver: ThresholdResolver) -> _Host | None:
-    """Рядок носія стає носієм випадку, якщо це одна процедура в гривні на 101-130 % над порогом mandatory-смуги."""
+    """Визначає придатність процедури як носія штучної ін'єкції за валютою, категорією та діапазоном суми."""
     amount, category, day = row["tender_value_kop"], row["category"], row["regime_date"]
     if (
         row["currency"] != _UAH
@@ -427,14 +448,19 @@ def _host(row: dict[str, Any], resolver: ThresholdResolver) -> _Host | None:
         or _is_multi_lot_value(row)
     ):
         return None
+
     band = resolver.resolve(day, category, amount)
-    # Нульова смуга-підлога порогом не є: сума нижче найменшого порога ні від чого не ухиляється
     if band is None or band.amount_kop <= 0:
         return None
-    if not band.amount_kop * OVERSHOOT_PCT[0] <= amount * _PERCENT < band.amount_kop * OVERSHOOT_PCT[1]:
+
+    lower_bound = band.amount_kop * OVERSHOOT_PCT[0]
+    upper_bound = band.amount_kop * OVERSHOOT_PCT[1]
+    if not (lower_bound <= amount * _PERCENT < upper_bound):
         return None
+
     if not _is_mandatory(resolver, day, category, amount):
         return None
+
     return _Host(
         tender_id=str(row["id"]),
         day=day,
@@ -447,21 +473,21 @@ def _host(row: dict[str, Any], resolver: ThresholdResolver) -> _Host | None:
 
 
 def _injected_amounts(pattern: str, host: _Host, level: int) -> tuple[int, ...]:
-    """Підставлені суми: N рівних частин суми носія або сума на level б.п. нижче за його поріг."""
+    """Генерує набір підставлених сум залежно від обраного патерну маніпуляції та рівня інтенсивності."""
     if pattern == _SPLITTING:
         return split_amount(host.amount_kop, level)
     return (shifted_amount(host.threshold_kop, level),)
 
 
 def _intensity(pattern: str, level: int) -> float:
-    """Інтенсивність у тих самих одиницях, що й крива повноти детекторної частини."""
+    """Перетворює дискретний рівень інтенсивності у порівнювану числову шкалу."""
     return float(level) if pattern == _SPLITTING else level / _PERCENT
 
 
 def _draw(
     hosts: Sequence[_Host], resolver: ThresholdResolver, pattern: str, level: int, cases: int, seeds: Sequence[int]
 ) -> tuple[int, tuple[_Case, ...]]:
-    """Придатні на рівні носії і рівномірний розіграш із поверненням, свіжим генератором на кожен seed."""
+    """Здійснює псевдовипадковий вибір процедур-носіїв для кожного seed із поверненням."""
     eligible = [
         host
         for host in hosts
@@ -469,12 +495,17 @@ def _draw(
     ]
     if not eligible:
         return 0, ()
-    drawn = tuple(
-        _Case(pattern, level, seed, host, _injected_amounts(pattern, host, level))
-        for seed in seeds
-        for host in (eligible[int(index)] for index in np.random.default_rng(seed).integers(0, len(eligible), cases))
-    )
-    return len(eligible), drawn
+
+    drawn_cases: list[_Case] = []
+    num_eligible = len(eligible)
+
+    for seed in seeds:
+        indices = np.random.default_rng(seed).integers(0, num_eligible, cases)
+        for idx in indices:
+            host = eligible[int(idx)]
+            drawn_cases.append(_Case(pattern, level, seed, host, _injected_amounts(pattern, host, level)))
+
+    return num_eligible, tuple(drawn_cases)
 
 
 def _score_cases(
@@ -484,22 +515,22 @@ def _score_cases(
     artifact: ScorerArtifact,
     resolver: ThresholdResolver,
 ) -> tuple[dict[tuple[_Case, int], float], IdentityControl]:
-    """Бали всіх підставлених сум одним проходом і контроль тотожності на власних сумах носіїв.
-
-    Ключ балу - (випадок, номер частини); однакові випадки дають однакові рядки, тож збіг ключів нешкідливий.
-    Випадки носіїв без ознак у перерахунок не потрапляють.
-    """
+    """Оцінює скорером модифіковані фрагменти процедур та обчислює негативний контроль тотожності."""
     rows: list[dict[str, Any]] = []
     positions: list[tuple[_Case, int]] = []
+
     for case in cases:
         if case.host.tender_id not in original:
             continue
         for part, amount in enumerate(case.amounts):
             positions.append((case, part))
             rows.append(_row(len(rows), case.host, amount))
+
     identity_hosts = sorted({case.host for case in cases if case.host.tender_id in original}, key=lambda h: h.tender_id)
     identity_start = len(rows)
-    rows.extend(_row(identity_start + index, host, host.amount_kop) for index, host in enumerate(identity_hosts))
+    for index, host in enumerate(identity_hosts):
+        rows.append(_row(identity_start + index, host, host.amount_kop))
+
     if not rows:
         return {}, IdentityControl(hosts=0, mismatched=0, max_abs_score_diff=0.0)
 
@@ -512,6 +543,7 @@ def _score_cases(
     )
     if injected.height != frame.height:
         raise SchemaError(f"injection: перерахунок ознак суми втратив {frame.height - injected.height} рядків")
+
     scores = _scores(artifact, injected).tolist()
 
     diffs = [
@@ -526,7 +558,7 @@ def _score_cases(
 
 
 def _row(key: int, host: _Host, amount_kop: int) -> dict[str, Any]:
-    """Рядок перерахунку: сума підставлена, решта полів, від яких залежить поріг і ознаки, - носія."""
+    """Створює словниковий запис спостереження для подальшого формування DataFrame."""
     return {
         "key": key,
         "tender_id": host.tender_id,
@@ -550,51 +582,65 @@ def _point(
     part_scores: Mapping[tuple[_Case, int], float],
     ranked: npt.NDArray[np.float64],
 ) -> SensitivityPoint:
-    """Перцентилі оригіналу й підставлених сум одного рівня, згруповані за seed."""
+    """Обчислює метрики зсуву перцентилів та рангові статистики для експериментальної точки."""
     names = (_MEAN_FRAGMENT, _MAX_FRAGMENT) if pattern == _SPLITTING else (_INJECTED,)
     originals: list[float] = []
     percentiles: dict[str, list[float]] = {name: [] for name in names}
     shifts: dict[str, dict[int, list[float]]] = {name: {seed: [] for seed in seeds} for name in names}
     missing = 0
+
     for case in cases:
         if case.host.tender_id not in original:
             missing += 1
             continue
+
         base = float(percentile_rank(ranked, np.array([original[case.host.tender_id]]))[0])
-        parts = percentile_rank(ranked, np.array([part_scores[case, part] for part in range(len(case.amounts))]))
+        parts = percentile_rank(
+            ranked,
+            np.fromiter(
+                (part_scores[case, part] for part in range(len(case.amounts))),
+                dtype=np.float64,
+                count=len(case.amounts),
+            ),
+        )
         values = {_MEAN_FRAGMENT: float(parts.mean()), _MAX_FRAGMENT: float(parts.max()), _INJECTED: float(parts[0])}
         originals.append(base)
+
         for name in names:
             percentiles[name].append(values[name])
             shifts[name][case.seed].append(values[name] - base)
+
+    statistics_map = {
+        name: RankStatistic(
+            percentiles=tuple(percentiles[name]),
+            shift=ShiftSummary(shifts_by_seed=tuple(tuple(shifts[name][seed]) for seed in seeds)),
+        )
+        for name in names
+    }
+
     return SensitivityPoint(
         intensity=intensity,
         eligible_hosts=eligible_hosts,
         drawn=len(cases),
         missing_features=missing,
         original_percentiles=tuple(originals),
-        statistics={
-            name: RankStatistic(
-                percentiles=tuple(percentiles[name]),
-                shift=ShiftSummary(shifts_by_seed=tuple(tuple(shifts[name][seed]) for seed in seeds)),
-            )
-            for name in names
-        },
+        statistics=statistics_map,
     )
 
 
 def _t_interval(values: Sequence[float]) -> dict[str, float] | None:
-    """95 % t-інтервал середнього за повторами seed; з одного повтору розкид не оцінюється."""
+    """Обчислює параметри 95% t-довірчого інтервалу Стьюдента для вибіркового середнього."""
     if len(values) < 2:
         return None
     array = np.asarray(values, dtype=np.float64)
     center = float(array.mean())
-    half = float(stats.t.ppf(_CI_QUANTILE, len(values) - 1)) * float(array.std(ddof=1)) / math.sqrt(len(values))
+    scale = float(array.std(ddof=1)) / math.sqrt(len(values))
+    half = float(stats.t.ppf(_CI_QUANTILE, len(values) - 1)) * scale
     return {"low": center - half, "high": center + half}
 
 
 def _direction(count: int, total: int) -> dict[str, Any]:
-    """Частка випадків одного напряму зсуву з інтервалом Вілсона; без випадків частка не визначена."""
+    """Обчислює частку випадків спрямованого зсуву з довірчим інтервалом Вілсона."""
     if total == 0:
         return {"count": 0, "share": None, "ci95": None}
     low, high = wilson_interval(count, total)
@@ -602,5 +648,5 @@ def _direction(count: int, total: int) -> dict[str, Any]:
 
 
 def _mean(values: Sequence[float]) -> float | None:
-    """Середнє або None для порожнього набору."""
+    """Обчислює арифметичне середнє або повертає None для порожньої послідовності."""
     return float(np.mean(values)) if values else None

@@ -1,1 +1,1 @@
-from varta.db import orm_models  # noqa: F401  # реєструє ORM-моделі в Base.metadata при імпорті пакета
+from varta.db import orm_models  # noqa: F401  # Реєструє моделі в Base.metadata під час імпорту пакета.

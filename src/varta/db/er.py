@@ -6,12 +6,11 @@ from sqlalchemy.types import TypeEngine
 
 _NON_TOKEN_CHARS = re.compile(r"[^A-Za-z0-9]+")
 
-# Фіксований діалект компіляції типів: er.py лише документує схему для Postgres, інших цілей немає
 _DIALECT = PGDialect()  # type: ignore[no-untyped-call]
 
 
 def render_mermaid(metadata: MetaData) -> str:
-    """Детермінований Mermaid erDiagram зі схеми SQLAlchemy: таблиці за назвою, потім зв'язки за FK."""
+    """Створює відтворювану Mermaid-діаграму з метаданих SQLAlchemy."""
     tables = sorted(metadata.tables.values(), key=lambda table: table.name)
 
     lines: list[str] = ["erDiagram"]
@@ -25,19 +24,19 @@ def render_mermaid(metadata: MetaData) -> str:
 
 
 def _type_token(type_: TypeEngine[object]) -> str:
-    """Назва типу без пробілів і дужок для Mermaid."""
+    """Перетворює тип PostgreSQL на токен, придатний для Mermaid."""
     compiled = type_.compile(dialect=_DIALECT)
     return _NON_TOKEN_CHARS.sub("_", compiled).strip("_")
 
 
 def _marker(column: "Column[object]") -> str:
-    """Позначка PK/FK/PK,FK для рядка колонки; порожня, якщо колонка не є ключем."""
+    """Повертає позначки PK і FK для колонки або порожній рядок."""
     parts = [*(["PK"] if column.primary_key else []), *(["FK"] if column.foreign_keys else [])]
     return f" {','.join(parts)}" if parts else ""
 
 
 def _relationship_lines(tables: list[Table]) -> list[str]:
-    """Рядки зв'язків для кожного зовнішнього ключа; за поточної схеми mart-таблиць FK немає."""
+    """Повертає впорядковані Mermaid-зв'язки для зовнішніх ключів таблиць."""
     rows: list[str] = []
     for table in tables:
         for fk in sorted(table.foreign_keys, key=lambda item: item.parent.name):

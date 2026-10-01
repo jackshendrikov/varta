@@ -10,7 +10,7 @@ from decimal import Decimal
 from enum import Enum
 from functools import lru_cache, wraps
 from pathlib import Path
-from typing import Literal, ParamSpec, TypeVar
+from typing import Any, Literal, ParamSpec, TypeVar
 
 import structlog
 
@@ -27,10 +27,11 @@ LOGGER_NAME = "varta.pipeline"
 _SELF_PARAMS = frozenset({"self", "cls"})
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _GIT_TIMEOUT_S = 5.0  # Захист від зависання кроку, якщо git-процес заблокований
+_SOURCE_ROOTS = ("src", "sql", "config", "pyproject.toml", "uv.lock")
 
 
 def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
-    """Декоратор кроку пайплайну, що записує рядок у data/meta/pipeline_runs.jsonl."""
+    """Декорує крок пайплайну, фіксуючи метрики запуску у файлі pipeline_runs.jsonl."""
 
     def decorator(func: Callable[P, R]) -> Callable[P, R]:
         signature = inspect.signature(func)
@@ -65,6 +66,7 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                     except Exception:
                         log.error("pipeline_step.journal_write_failed", step=name, run_id=run_id)
                     raise
+
                 duration_s = time.perf_counter() - started_ticks
                 record = _record(run_id, name, started_at, duration_s, "ok", params, None)
                 log.info("pipeline_step.finish", step=name, run_id=run_id, duration_s=record["duration_s"])
@@ -79,18 +81,24 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
 
 
 def git_state() -> tuple[str, bool, str]:
-    """Стан репозиторію (git_sha, git_dirty, source_sha256) для кроків, що пишуть власні файли метрик."""
+    """Повертає стан репозиторію для кроків із власними артефактами."""
     return _git_state()
 
 
+def compatibility_source_sha256() -> str:
+    """Обчислює хеш коду без файлу оцінювання  для запобігання циклічній залежності."""
+    return _source_sha256(excluded=frozenset({"config/thesis_evidence_v1.json"}))
+
+
 def _params(signature: inspect.Signature, args: tuple[object, ...], kwargs: dict[str, object]) -> dict[str, object]:
-    """Повертає параметри виклику функції як словник без self/cls."""
+    """Витягує аргументи виклику функції у вигляді словника значень за замовчуванням без self/cls."""
     bound = signature.bind(*args, **kwargs)
     bound.apply_defaults()
     values: dict[str, object] = dict(bound.arguments)
-    first = next(iter(signature.parameters), None)
-    if first in _SELF_PARAMS:
-        values.pop(first, None)
+    for param_name in signature.parameters:
+        if param_name in _SELF_PARAMS:
+            values.pop(param_name, None)
+        break
     return values
 
 
@@ -102,8 +110,8 @@ def _record(
     status: Status,
     params: dict[str, object],
     error: dict[str, str] | None,
-) -> dict[str, object]:
-    """Формує словник запису журналу виконання кроку пайплайну."""
+) -> dict[str, Any]:
+    """Формує серіалізований словник метаданих виконання для запису в журнал."""
     git_sha, git_dirty, source_sha256 = _git_state()
     return {
         "run_id": run_id,
@@ -121,12 +129,12 @@ def _record(
 
 
 def _runs_path(settings: Settings) -> Path:
-    """Повертає шлях до файлу pipeline_runs.jsonl у директорії даних."""
+    """Повертає абсолютний шлях до файлу журналу pipeline_runs.jsonl."""
     return settings.paths.data_dir / "meta" / "pipeline_runs.jsonl"
 
 
-def _append_run(record: dict[str, object]) -> None:
-    """Дописує один JSONL-рядок у файл виконань пайплайну."""
+def _append_run(record: dict[str, Any]) -> None:
+    """Дописує один JSONL-запис у кінець файлу журналу запусків пайплайну."""
     path = _runs_path(get_settings())
     path.parent.mkdir(parents=True, exist_ok=True)
     line = json.dumps(record, default=_json_default, ensure_ascii=False)
@@ -135,7 +143,7 @@ def _append_run(record: dict[str, object]) -> None:
 
 
 def _json_default(value: object) -> object:
-    """Серіалізує нестандартні типи для JSON: Enum, Decimal, Path, date, datetime, інші об'єкти."""
+    """Серіалізує нестандартні типи (Enum, Decimal, Path, дати) у безпечний для JSON вигляд."""
     if isinstance(value, Enum):
         return value.value
     if isinstance(value, Decimal | Path | date | datetime):
@@ -146,7 +154,7 @@ def _json_default(value: object) -> object:
 
 @lru_cache
 def _git_state() -> tuple[str, bool, str]:
-    """Повертає (git_sha, git_dirty, source_sha256) або ("", False, "") у разі недоступності git."""
+    """Повертає кешований зріз стану git: (sha, is_dirty, source_hash) або порожні значення при збої."""
     try:
         head = _git("rev-parse", "HEAD")
         if head.returncode != 0:
@@ -154,31 +162,28 @@ def _git_state() -> tuple[str, bool, str]:
         status = _git("status", "--porcelain")
     except (OSError, subprocess.TimeoutExpired):
         return "", False, ""
+
     if status.returncode != 0:
         return "", False, ""
+
     # Незакомічені зміни означають, що SHA не описує код, який реально виконувався
     return head.stdout.strip(), bool(status.stdout.strip()), _source_sha256()
 
 
-_SOURCE_ROOTS = ("src", "sql", "config", "pyproject.toml", "uv.lock")
-
-
 def _source_sha256(*, excluded: frozenset[str] = frozenset()) -> str:
-    """Хеш робочого дерева коду й конфігів: sha256 над відсортованими (шлях, sha256 вмісту).
-
-    На відміну від git_sha, реагує на незакомічені правки — саме тому не кешується поза _git_state,
-    а рахується на кожен виклик git_state() (кеш там уже є на рівні lru_cache цілого кортежу).
-    """
+    """Обчислює композитний SHA-256 відстежуваних файлів коду та конфігів робочого дерева."""
     try:
         listed = _git("ls-files", "--cached", "--others", "--exclude-standard", "--", *_SOURCE_ROOTS)
     except (OSError, subprocess.TimeoutExpired):
         return ""
+
     if listed.returncode != 0:
         return ""
+
     paths = sorted(line for line in listed.stdout.splitlines() if line.strip())
     digest = hashlib.sha256()
+
     for rel_path in paths:
-        # Реєстр хешів виходів не керує обчисленнями; його оновлення не змінює код продюсера.
         if rel_path == "config/frozen_inputs_v1.json" or rel_path in excluded:
             continue
         digest.update(rel_path.encode("utf-8"))
@@ -186,24 +191,17 @@ def _source_sha256(*, excluded: frozenset[str] = frozenset()) -> str:
         try:
             content = (_REPO_ROOT / rel_path).read_bytes()
         except OSError:
-            # Видалення tracked-файлу теж мусить змінити відбиток робочого дерева.
             digest.update(b"<missing>\0")
             continue
         digest.update(hashlib.sha256(content).digest())
         digest.update(b"\0")
+
     return digest.hexdigest()
 
 
-def compatibility_source_sha256() -> str:
-    """Код перевіреного стану без самого документа атестації, щоб уникнути циклічного хешу."""
-    return _source_sha256(excluded=frozenset({"config/thesis_evidence_v1.json"}))
-
-
 def _git(*args: str) -> subprocess.CompletedProcess[str]:
-    """Виконує git-команду в корені репозиторію з тайм-аутом."""
+    """Виконує команду git у корені репозиторію з обмеженням за часом виконання."""
     return subprocess.run(
-        # Локальне -c діє лише на цей процес. На Windows шлях із кирилицею може бути перекодований
-        # раніше за Git і точний safe.directory не збігатиметься; cwd усе одно жорстко заданий _REPO_ROOT.
         ["git", "-c", "safe.directory=*", *args],
         cwd=_REPO_ROOT,
         capture_output=True,

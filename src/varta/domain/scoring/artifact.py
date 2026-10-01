@@ -36,28 +36,18 @@ _ARTIFACT_KEYS: Final[tuple[str, ...]] = (
 
 
 def category_column_name(feature_name: str, code: int) -> str:
-    """Ім'я one-hot колонки одного рівня номінальної ознаки."""
+    """Формує ім'я one-hot колонки для вказаного рівня категоріальної ознаки."""
     return f"{feature_name}=={code}"
 
 
 def presence_column_name(feature_name: str) -> str:
-    """Ім'я колонки-прапорця заповненості ознаки; 1.0 означає, що значення є."""
+    """Формує ім'я бінарної колонки наявності значення ознаки."""
     return f"{feature_name}__missing"
 
 
 @dataclass(slots=True, frozen=True)
 class ScorerArtifact:
-    """Заморожений продуктовий скорер: усе, з чого бал відтворюється без повторного навчання.
-
-    Артефакт самодостатній: склад і порядок ознак, статистики скейлера навчального вікна, словник
-    рівнів номінальних ознак, коефіцієнти за колонками матриці й вільний член. Решта полів -
-    походження: вікно навчання, відбитки реєстру й простору ознак, sha256 входів, стан репозиторію
-    і момент фіту. Без них бал відтворювався б, але не був би прив'язаний до даних, на яких навчений.
-
-    category_levels - рівні над Int32-кодами ind_tender, а не над самими значеннями категорій, тому
-    артефакт має нести й відбиток словника, який ці коди призначив: перерахований словник лишає ту
-    саму колонку "<ознака>==<код>" під іншим значенням, і бал тихо стає невірним.
-    """
+    """Містить параметри та метадані моделі, необхідні для детермінованого розрахунку балу."""
 
     model_id: str
     version: str
@@ -83,16 +73,17 @@ class ScorerArtifact:
 
     @property
     def coefficient_vector(self) -> npt.NDArray[np.float64]:
-        """Коефіцієнти в порядку колонок матриці; порядок - частина контракту артефакту."""
+        """Повертає вектор коефіцієнтів у порядку вихідних колонок матриці."""
         return np.array([self.coefficients[name] for name in self.output_feature_names], dtype=np.float64)
 
 
 def artifact_explainer(artifact: ScorerArtifact) -> AdditiveExplainer:
-    """Розкладник, зібраний з артефакту: колонки матриці згортаються назад у ознаки реєстру."""
+    """Створює інтерпретатор моделі на основі структури ознак та коефіцієнтів артефакту."""
+    numeric_names = frozenset(artifact.numeric_feature_names)
     layout = tuple(
         FeatureLayout(
             name=name,
-            value_column=name if name in set(artifact.numeric_feature_names) else None,
+            value_column=name if name in numeric_names else None,
             category_columns=tuple(
                 (code, category_column_name(name, code)) for code in artifact.category_levels.get(name, ())
             ),
@@ -106,25 +97,22 @@ def artifact_explainer(artifact: ScorerArtifact) -> AdditiveExplainer:
 
 
 def replay_score(artifact: ScorerArtifact, row: Mapping[str, float]) -> ScoreExplanation:
-    """Розкладка одного вже перетвореного рядка за артефактом, без повторного навчання."""
+    """Обчислює розкладку фінального балу за ознаками для одного підготовленого рядка."""
     return artifact_explainer(artifact).explain(row)
 
 
 def replay_raw_scores(artifact: ScorerArtifact, matrix: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Бал до посилання для всієї матриці: один прохід множення, тією самою дією, що й у моделі."""
+    """Обчислює лінійну комбінацію ознак з вектором коефіцієнтів та вільним членом."""
     _check_matrix(artifact, matrix)
     return np.asarray(matrix @ artifact.coefficient_vector + artifact.intercept, dtype=np.float64)
 
 
 def replay_scores(artifact: ScorerArtifact, matrix: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
-    """Бал вітрини: сигмоїда балу до посилання у стійкій формі.
-
-    Гілки за знаком: пряме 1/(1+exp(-z)) на великому від'ємному z переповнює експоненту, а бал
-    вітрини має лишатися визначеним на будь-якому вході, зокрема на виродженому вікні навчання.
-    """
+    """Перетворює сирий лінійний бал матриці у ймовірність за допомогою числово стійкої сигмоїди."""
     raw = replay_raw_scores(artifact, matrix)
     positive = raw >= 0.0
     scores = np.empty_like(raw)
+    # Розбиття за знаком z запобігає переповненню exp(-z) на від'ємних значеннях
     scores[positive] = 1.0 / (1.0 + np.exp(-raw[positive]))
     exponent = np.exp(raw[~positive])
     scores[~positive] = exponent / (1.0 + exponent)
@@ -132,7 +120,7 @@ def replay_scores(artifact: ScorerArtifact, matrix: npt.NDArray[np.float64]) -> 
 
 
 def serialize_artifact(artifact: ScorerArtifact) -> dict[str, Any]:
-    """JSON-безпечний вигляд артефакту; ключі відображень відсортовані, порядки послідовностей збережені."""
+    """Серіалізує екземпляр ScorerArtifact у детерміновану JSON-сумісну структуру."""
     return {
         "model_id": artifact.model_id,
         "version": artifact.version,
@@ -158,7 +146,7 @@ def serialize_artifact(artifact: ScorerArtifact) -> dict[str, Any]:
 
 
 def deserialize_artifact(data: Mapping[str, Any]) -> ScorerArtifact:
-    """Відновлення артефакту з JSON; неповний або неузгоджений вміст зупиняє прогін, а не дає дефолт."""
+    """Відновлює екземпляр ScorerArtifact із валідацією повноти ключів та наявності часової зони."""
     missing = [key for key in _ARTIFACT_KEYS if key not in data]
     if missing:
         raise SchemaError(f"scoring: в артефакті скорера бракує ключів {', '.join(missing)}")
@@ -169,7 +157,7 @@ def deserialize_artifact(data: Mapping[str, Any]) -> ScorerArtifact:
         raise SchemaError(f"scoring: в артефакті скорера немає коефіцієнтів для колонок {', '.join(absent)}")
     window = data["training_window"]
     fitted_at = datetime.fromisoformat(str(data["fitted_at"]))
-    # Наївний момент фіту не дає порівняти вікно навчання з часовою межею доступності міток.
+    # Перевірка timezone-aware інваріанту для коректного порівняння з доступністю міток
     if fitted_at.tzinfo is None:
         raise SchemaError("scoring: момент навчання в артефакті скорера без часової зони")
     return ScorerArtifact(
@@ -200,7 +188,7 @@ def deserialize_artifact(data: Mapping[str, Any]) -> ScorerArtifact:
 
 
 def _check_matrix(artifact: ScorerArtifact, matrix: npt.NDArray[np.float64]) -> None:
-    """Форма й заповненість матриці відтворення: зсув колонок помножив би ознаку на чужий коефіцієнт."""
+    """Перевіряє розмірність, кількість колонок та відсутність пропусків у матриці ознак."""
     width = len(artifact.output_feature_names)
     if matrix.ndim != _MATRIX_NDIM or matrix.shape[1] != width:
         raise ScoringError(f"scoring: артефакт очікує матрицю з {width} колонок, отримано форму {matrix.shape}")

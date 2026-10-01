@@ -109,6 +109,7 @@ ignore = [
 "tools/**" = ["T20", "S603", "S607"]  # службові скрипти друкують і викликають підпроцеси
 "src/varta/cli/**" = ["T20"]
 "src/varta/domain/scoring/**" = ["N803"]  # X - усталена назва матриці ознак у контракті sklearn/lightgbm
+"src/varta/services/analysis/scoring/**" = ["N803", "N806"]  # X - матриця ознак у контракті sklearn/lightgbm
 "src/varta/viz/**" = ["PLR0913"]
 
 [tool.ruff.lint.isort]

@@ -1,13 +1,12 @@
-"""Агреговане покриття збагачення без матеріалізації сукупності закупівель."""
-
 import json
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import polars as pl
 
-_FIELDS = (
+_FIELDS: Final[tuple[str, ...]] = (
     "contract_date_signed",
     "supplier_region",
     "procuring_entity_region",
@@ -19,13 +18,16 @@ _FIELDS = (
     "buyer_id",
     "contract_amount_net_kop",
 )
-_THRESHOLD_FIELDS = frozenset({"threshold_applied_kop"})
+_THRESHOLD_FIELDS: Final[frozenset[str]] = frozenset({"threshold_applied_kop"})
+_REQUIRED_POPULATION_COLUMNS: Final[frozenset[str]] = frozenset({"id", "segment", "regime_date", "enriched"})
+_ATTRITION_COLUMNS: Final[tuple[str, ...]] = ("id", "segment", "regime_date", "window", "enriched")
 
 
 def _labels(monitoring_path: Path | None) -> pl.LazyFrame:
-    """Відтворює правила scoring.binary_labels_from_monitoring з виключенням незавершених справ."""
+    """Формує відфільтрований набір бінарних міток моніторингу за процедурами закупівель."""
     if monitoring_path is None:
         return pl.DataFrame(schema={"id": pl.String, "label": pl.Int8}).lazy()
+
     return (
         pl.scan_parquet(monitoring_path)
         .group_by("tender_id")
@@ -40,6 +42,7 @@ def _labels(monitoring_path: Path | None) -> pl.LazyFrame:
 
 
 def _window(train_start: date, train_end: date, test_year: int) -> pl.Expr:
+    """Повертає вираз категоризації процедури до навчального, тестового або іншого часового вікна."""
     day = pl.col("regime_date")
     return (
         pl.when(day.is_between(train_start, train_end))
@@ -52,19 +55,26 @@ def _window(train_start: date, train_end: date, test_year: int) -> pl.Expr:
 
 
 def _population(path: Path, labels: pl.LazyFrame, train_start: date, train_end: date, test_year: int) -> pl.LazyFrame:
+    """Будує підготовлений аналітичний зріз сукупності silver-шару з приєднаними мітками."""
     scan = pl.scan_parquet(path)
     names = set(scan.collect_schema().names())
-    required = {"id", "segment", "regime_date", "enriched"}
-    if missing := required - names:
+    missing = _REQUIRED_POPULATION_COLUMNS - names
+    if missing:
         raise ValueError(f"Для звіту покриття silver потрібні колонки: {', '.join(sorted(missing))}")
+
+    select_exprs: list[pl.Expr] = [pl.col(name) for name in sorted(_REQUIRED_POPULATION_COLUMNS)]
+    for name in _FIELDS:
+        select_exprs.append(pl.col(name) if name in names else pl.lit(None).alias(name))
+
+    threshold_expr = (
+        pl.col("threshold_applicable")
+        if "threshold_applicable" in names
+        else pl.lit(None).alias("threshold_applicable")
+    )
+    select_exprs.append(threshold_expr)
+
     return (
-        scan.select(
-            *sorted(required),
-            *[pl.col(name) if name in names else pl.lit(None).alias(name) for name in _FIELDS],
-            pl.col("threshold_applicable")
-            if "threshold_applicable" in names
-            else pl.lit(None).alias("threshold_applicable"),
-        )
+        scan.select(select_exprs)
         .join(labels, on="id", how="left")
         .with_columns(
             _window(train_start, train_end, test_year),
@@ -81,7 +91,8 @@ def _population(path: Path, labels: pl.LazyFrame, train_start: date, train_end: 
 
 
 def _aggregations() -> list[pl.Expr]:
-    expressions = [pl.len().alias("rows"), pl.col("enriched").sum().alias("enriched_rows")]
+    """Генерує перелік агрегаційних виразів для аналізу заповненості полів та збагачення."""
+    expressions: list[pl.Expr] = [pl.len().alias("rows"), pl.col("enriched").sum().alias("enriched_rows")]
     for name in _FIELDS:
         missing = pl.col(name).is_null()
         inapplicable = (
@@ -101,6 +112,7 @@ def _aggregations() -> list[pl.Expr]:
 
 
 def _record(row: dict[str, Any]) -> dict[str, Any]:
+    """Трансформує плаский рядок агрегатів у структурований словник метрик покриття полів."""
     total = int(row["rows"])
     result = {key: value for key, value in row.items() if "__" not in key}
     result["enriched_share"] = row["enriched_rows"] / total if total else None
@@ -118,20 +130,41 @@ def _record(row: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _compute_window_attrition(joined: pl.LazyFrame, window: str) -> dict[str, Any]:
+    """Обчислює переходи мічених процедур між знімками для конкретного вікна сегмента A."""
+    old_member = ((pl.col("segment") == "A") & (pl.col("window") == window)).fill_null(False)
+    new_member = ((pl.col("segment_new") == "A") & (pl.col("window_new") == window)).fill_null(False)
+    return (
+        joined.select(
+            old_member.sum().alias("previous_rows"),
+            new_member.sum().alias("current_rows"),
+            (old_member & new_member).sum().alias("retained_rows"),
+            (old_member & ~new_member).sum().alias("left_rows"),
+            (~old_member & new_member).sum().alias("entered_rows"),
+        )
+        .collect(engine="streaming")
+        .row(0, named=True)
+    )
+
+
 def _cohort_attrition(current: pl.LazyFrame, previous: pl.LazyFrame | None) -> dict[str, Any]:
+    """Оцінює міграцію, стабільність дат та збереження збагачення між двома знімками даних."""
     if previous is None:
         return {"assessed": False, "reason": "Попередній snapshot silver не передано."}
-    columns = ("id", "segment", "regime_date", "window", "enriched")
-    old = previous.filter(pl.col("label").is_not_null()).select(columns)
-    new = current.filter(pl.col("label").is_not_null()).select(columns)
+
+    old = previous.filter(pl.col("label").is_not_null()).select(_ATTRITION_COLUMNS)
+    new = current.filter(pl.col("label").is_not_null()).select(_ATTRITION_COLUMNS)
+
     joined = old.with_columns(pl.lit(True).alias("present")).join(
         new.with_columns(pl.lit(True).alias("present")), on="id", how="full", suffix="_new", coalesce=True
     )
+
     old_present = pl.col("present").fill_null(False)
     new_present = pl.col("present_new").fill_null(False)
     both = old_present & new_present
     old_enriched = pl.col("enriched").fill_null(False)
     new_enriched = pl.col("enriched_new").fill_null(False)
+
     summary = (
         joined.select(
             old_present.sum().alias("previous_labeled_rows"),
@@ -146,27 +179,71 @@ def _cohort_attrition(current: pl.LazyFrame, previous: pl.LazyFrame | None) -> d
         .collect(engine="streaming")
         .row(0, named=True)
     )
-    windows: dict[str, Any] = {}
-    for window in ("train", "test"):
-        old_member = ((pl.col("segment") == "A") & (pl.col("window") == window)).fill_null(False)
-        new_member = ((pl.col("segment_new") == "A") & (pl.col("window_new") == window)).fill_null(False)
-        windows[window] = (
-            joined.select(
-                old_member.sum().alias("previous_rows"),
-                new_member.sum().alias("current_rows"),
-                (old_member & new_member).sum().alias("retained_rows"),
-                (old_member & ~new_member).sum().alias("left_rows"),
-                (~old_member & new_member).sum().alias("entered_rows"),
-            )
-            .collect(engine="streaming")
-            .row(0, named=True)
-        )
+
+    windows = {window: _compute_window_attrition(joined, window) for window in ("train", "test")}
+
     return {
         "assessed": True,
         "label_policy": "До обох snapshots застосовано ті самі поточні мітки моніторингу.",
         "summary": summary,
         "segment_A_windows": windows,
     }
+
+
+def _render_attrition_markdown(attrition: dict[str, Any]) -> str:
+    """Генерує текстовий звіт динаміки міченої когорти у форматі Markdown."""
+    lines: list[str] = [
+        "# Зміна labeled cohort",
+        "",
+        "Для обох snapshots використано однакову поточну політику міток моніторингу.",
+        "",
+    ]
+    if not attrition["assessed"]:
+        lines.append(f"Не оцінено: {attrition['reason']}")
+        return "\n".join(lines) + "\n"
+
+    lines.extend(["| Показник | Рядки |", "|---|---:|"])
+    lines.extend(f"| {name} | {value} |" for name, value in attrition["summary"].items())
+    lines.extend(
+        [
+            "",
+            "| Вікно сегмента A | Попередні | Поточні | Збережені | Вийшли | Увійшли |",
+            "|---|---:|---:|---:|---:|---:|",
+        ]
+    )
+
+    columns = ("previous_rows", "current_rows", "retained_rows", "left_rows", "entered_rows")
+    for window, counts in attrition["segment_A_windows"].items():
+        values = " | ".join(str(counts[name]) for name in columns)
+        lines.append(f"| {window} | {values} |")
+
+    return "\n".join(lines) + "\n"
+
+
+def _validate_window_parameters(train_start: date, train_end: date, test_year: int) -> None:
+    """Перевіряє коректність часового діапазону та ізольованість тестового року."""
+    if train_start > train_end or train_start.year <= test_year <= train_end.year:
+        raise ValueError("Train-дати мають бути впорядковані й не перетинатися з test-роком.")
+
+
+def _collect_coverage_scopes(
+    current: pl.LazyFrame, aggregations: Sequence[pl.Expr]
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Обчислює загальні та деталізовані за групами метрики покриття для вибірок."""
+    summaries: dict[str, Any] = {}
+    groups: list[dict[str, Any]] = []
+    scopes = (("overall", current), ("segment_A", current.filter(pl.col("segment") == "A")))
+
+    for scope, population in scopes:
+        summary_row = population.select(aggregations).collect(engine="streaming").row(0, named=True)
+        summaries[scope] = _record(summary_row)
+
+        grouped = population.group_by("year", "window", "label_group").agg(aggregations)
+        rows_iter = grouped.sort("year", "window", "label_group").collect(engine="streaming").iter_rows(named=True)
+        for row in rows_iter:
+            groups.append({"scope": scope, **_record(row)})
+
+    return summaries, groups
 
 
 def write_enrichment_coverage(
@@ -179,34 +256,28 @@ def write_enrichment_coverage(
     train_end: date,
     test_year: int,
 ) -> dict[str, Any]:
-    """Записує лише агреговані покриття й attrition без експорту tender ID.
+    """Формує та записує агреговані звіти покриття атрибутів і динаміки міченої когорти."""
+    _validate_window_parameters(train_start, train_end, test_year)
 
-    `no_enrichment` означає пропуск у рядку без API-відповідності, а не причинний висновок.
-    `not_observed` охоплює відсутні або нерозібрані upstream-значення. Достатність
-    історії не визначається зі silver, тому явно не оцінюється.
-    """
-    if train_start > train_end or train_start.year <= test_year <= train_end.year:
-        raise ValueError("Train-дати мають бути впорядковані й не перетинатися з test-роком.")
     labels = _labels(monitoring_path)
     current = _population(silver_path, labels, train_start, train_end, test_year)
     aggregations = _aggregations()
-    summaries = {}
-    groups = []
-    for scope, population in (("overall", current), ("segment_A", current.filter(pl.col("segment") == "A"))):
-        summaries[scope] = _record(population.select(aggregations).collect(engine="streaming").row(0, named=True))
-        grouped = population.group_by("year", "window", "label_group").agg(aggregations)
-        for row in grouped.sort("year", "window", "label_group").collect(engine="streaming").iter_rows(named=True):
-            groups.append({"scope": scope, **_record(row)})
+
+    summaries, groups = _collect_coverage_scopes(current, aggregations)
+
     previous = (
         _population(previous_silver_path, labels, train_start, train_end, test_year)
         if previous_silver_path is not None
         else None
     )
-    attrition: dict[str, Any] = (
+    attrition = (
         _cohort_attrition(current, previous)
         if monitoring_path is not None
         else {"assessed": False, "reason": "Індекс моніторингів не передано; labeled cohort невідомий."}
     )
+
+    unavailable_columns = sorted(set(_FIELDS) - set(pl.scan_parquet(silver_path).collect_schema().names()))
+
     report: dict[str, Any] = {
         "schema_version": 1,
         "labels_assessed": monitoring_path is not None,
@@ -214,36 +285,16 @@ def write_enrichment_coverage(
         "windows": {"train_start": train_start.isoformat(), "train_end": train_end.isoformat(), "test_year": test_year},
         "year_basis": "regime_date",
         "no_history": {"assessed": False, "reason": "Потрібна часова історія ознак, а не лише наявність полів silver."},
-        "unavailable_columns": sorted(set(_FIELDS) - set(pl.scan_parquet(silver_path).collect_schema().names())),
+        "unavailable_columns": unavailable_columns,
         "summary": summaries,
         "groups": groups,
         "cohort_attrition": attrition,
     }
+
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "enrichment_coverage.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    markdown = [
-        "# Зміна labeled cohort",
-        "",
-        "Для обох snapshots використано однакову поточну політику міток моніторингу.",
-        "",
-    ]
-    if attrition["assessed"]:
-        markdown += ["| Показник | Рядки |", "|---|---:|"]
-        markdown += [f"| {name} | {value} |" for name, value in attrition["summary"].items()]
-        markdown += [
-            "",
-            "| Вікно сегмента A | Попередні | Поточні | Збережені | Вийшли | Увійшли |",
-            "|---|---:|---:|---:|---:|---:|",
-        ]
-        for window, counts in attrition["segment_A_windows"].items():
-            values = " | ".join(
-                str(counts[name])
-                for name in ("previous_rows", "current_rows", "retained_rows", "left_rows", "entered_rows")
-            )
-            markdown.append(f"| {window} | {values} |")
-    else:
-        markdown.append(f"Не оцінено: {attrition['reason']}")
-    (output_dir / "cohort_attrition.md").write_text("\n".join(markdown) + "\n", encoding="utf-8")
+    (output_dir / "cohort_attrition.md").write_text(_render_attrition_markdown(attrition), encoding="utf-8")
+
     return report

@@ -9,6 +9,7 @@ from typing import Any
 import polars as pl
 
 from varta.core.exceptions import SchemaError
+from varta.services.prozorro._checkpoint import _checkpoint_path, _load_last_checkpoint, _parts_dir, _tmp_path
 from varta.services.prozorro.client import ProzorroClient
 
 _FEED_PARAMS: dict[str, str] = {
@@ -28,41 +29,15 @@ _SCHEMA = pl.Schema(
 )
 
 
-def _checkpoint_path(census_path: Path) -> Path:
-    """Шлях до файлу чекпойнта поруч із переписом."""
-    return census_path.parent / f"{census_path.stem}.checkpoint.jsonl"
-
-
-def _parts_dir(census_path: Path) -> Path:
-    """Каталог для тимчасових частин Parquet до злиття."""
-    return census_path.parent / f"{census_path.stem}.parts"
-
-
-def _tmp_path(census_path: Path) -> Path:
-    """Тимчасовий файл для атомарної заміни підсумкового Parquet."""
-    return census_path.parent / f"{census_path.stem}.tmp.parquet"
-
-
-def _load_last_checkpoint(path: Path) -> dict[str, Any] | None:
-    """Останній рядок чекпойнта як поточний стан обходу."""
-    if not path.exists():
-        return None
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    if not lines:
-        return None
-    state: dict[str, Any] = json.loads(lines[-1])
-    return state
-
-
 def _before_since(date_modified: str, since: date) -> bool:
-    """Чи `dateModified` елемента раніший за нижню межу `since`."""
+    """Перевіряє, чи дата модифікації є ранішою за граничну дату `since`."""
     if not date_modified:
         return False
     return datetime.fromisoformat(date_modified).date() < since
 
 
 class FeedCensus:
-    """Суцільний перепис `procurementMethodType` зі стрічки змін Prozorro."""
+    """Керує суцільним збором типів закупівель зі стрічки змін Prozorro."""
 
     def __init__(self, client: ProzorroClient, census_path: Path, since: date) -> None:
         self._client = client
@@ -73,7 +48,7 @@ class FeedCensus:
         self._tmp_path = _tmp_path(census_path)
 
     async def run(self) -> dict[str, Any]:
-        """Обходить стрічку до порожнього `data` і зводить частини в Parquet."""
+        """Обходить стрічку змін у зворотному порядку до досягнення межі дати та консолідує Parquet."""
         checkpoint = _load_last_checkpoint(self._checkpoint_path)
         if checkpoint is not None:
             recorded = checkpoint.get("since")
@@ -175,7 +150,7 @@ class FeedCensus:
         last_tender_code: str,
         last_date_modified: str,
     ) -> dict[str, Any]:
-        """Завершення обходу: злиття частин, чекпойнт `done=True`, прибирання тимчасових файлів."""
+        """Завершує процес збору, зливає частини в Parquet та видаляє проміжні файли."""
         self._consolidate()
         self._append_checkpoint(
             next_offset=next_offset,
@@ -191,7 +166,7 @@ class FeedCensus:
         return self._metrics()
 
     def _flush(self, data: list[dict[str, Any]], pages_done: int) -> None:
-        """Записує сторінку як окремий Parquet-файл без дедуплікації."""
+        """Записує елементи отриманої сторінки в окремий файл частини Parquet."""
         self._parts_dir.mkdir(parents=True, exist_ok=True)
         part = self._parts_dir / f"part_{pages_done:06d}.parquet"
         rows = [
@@ -218,7 +193,7 @@ class FeedCensus:
         last_date_modified: str,
         done: bool,
     ) -> None:
-        """Дописує поточний стан обходу рядком JSONL."""
+        """Фіксує поточний стан прогресу та позицію обходу у файлі чекпойнта."""
         line: dict[str, Any] = {
             "next_offset": next_offset,
             "pages_done": pages_done,
@@ -233,40 +208,40 @@ class FeedCensus:
         }
         self._checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
         with self._checkpoint_path.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(line, ensure_ascii=False) + "\n")
+            handle.write(f"{json.dumps(line, ensure_ascii=False)}\n")
 
     def _sorted_parts(self) -> list[Path]:
-        """Частини за зростанням номера сторінки (спадання `dateModified`)."""
+        """Повертає список файлів частин, відсортованих за порядком обходу."""
         if not self._parts_dir.exists():
             return []
         return sorted(self._parts_dir.glob("*.parquet"))
 
     def _consolidate(self) -> None:
-        """Атомарно зливає частини в підсумковий Parquet із дедуплікацією за `id`."""
+        """Атомарно консолідує всі частини в підсумковий Parquet із дедуплікацією за `id`."""
         parts = self._sorted_parts()
+        self._census_path.parent.mkdir(parents=True, exist_ok=True)
         if not parts:
             if not self._census_path.exists():
-                self._census_path.parent.mkdir(parents=True, exist_ok=True)
                 pl.DataFrame(schema=_SCHEMA).write_parquet(self._census_path, compression="zstd")
             return
-        self._census_path.parent.mkdir(parents=True, exist_ok=True)
+
         pl.scan_parquet(parts).unique(subset="id", keep="first", maintain_order=True).sink_parquet(
             self._tmp_path, compression="zstd"
         )
         self._tmp_path.replace(self._census_path)
 
     def _metrics(self) -> dict[str, Any]:
-        """Повертає підсумкові метрики прогону."""
+        """Формує підсумковий звіт метрик після завершення роботи перепису."""
         return _summarise(self._census_path, self._checkpoint_path, None)
 
 
 def summarise(census_path: Path, frame_path: Path | None = None) -> dict[str, Any]:
-    """Зводить перепис до артефакту: розподіл типів по роках і метрики прогону."""
+    """Створює агрегований звіт за типами закупівель, роками та повнотою покриття."""
     return _summarise(census_path, _checkpoint_path(census_path), frame_path)
 
 
 def _summarise(census_path: Path, checkpoint_path: Path, frame_path: Path | None) -> dict[str, Any]:
-    """Спільна реалізація `summarise` та обліку прогону."""
+    """Обчислює статистичний звіт розподілу типів процедур та параметри обходу."""
     lazy = pl.scan_parquet(census_path)
     year = pl.col("tender_code").str.extract(r"UA-(\d{4})", 1).fill_null("unknown").alias("year")
     grouped = (

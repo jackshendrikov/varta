@@ -14,7 +14,7 @@ app = typer.Typer(no_args_is_help=True, help="Обслуговування ба�
 
 @app.command()
 def dump() -> None:
-    """Бекап бази після успішного завантаження."""
+    """Створює резервну копію бази даних після успішного завантаження."""
     not_implemented("db dump")
 
 
@@ -23,7 +23,7 @@ def er_diagram(
     ctx: typer.Context,
     check: Annotated[bool, typer.Option("--check", help="Звірити наявний файл, не перезаписувати")] = False,
 ) -> None:
-    """Записати або звірити reports/figures/er_diagram.mmd зі схеми ORM."""
+    """Генерує або валідує ER-діаграму у форматі Mermaid зі схеми ORM."""
     settings: Settings = ctx.obj
     target = settings.paths.reports_dir / "figures" / "er_diagram.mmd"
     rendered = render_mermaid(Base.metadata)
