@@ -77,7 +77,7 @@ def _write_monitoring(path: Path, rows: Sequence[tuple[str, str, str]]) -> None:
 
 
 def _write_audit_labels(path: Path, rows: Sequence[tuple[str, int | None, int | None, int | None]]) -> None:
-    """Пише silver/audit_labels_v1.parquet із трьома політиками мітки ING-7b."""
+    """Пише silver/audit_labels_v1.parquet із трьома політиками версійованої мітки порушення."""
     pl.DataFrame(
         {
             "tender_id": [row[0] for row in rows],
@@ -224,7 +224,8 @@ def test_external_validity_when_labels_uniform_across_ranks_then_lift_is_one(tmp
 def test_external_validity_when_monitoring_has_active_without_addressed_then_row_leaves_labeled_subset(
     tmp_path: Path,
 ) -> None:
-    # Arrange: t19 має пару {declined, active} - вирок не винесено, рядок не мічений (дефект дедупу ING-7)
+    # Arrange: t19 має пару {declined, active} - вирок не винесено, рядок не мічений
+    # (дефект дедупу покриття моніторингу)
     scores_path, monitoring_path, population_path = _seed(tmp_path, _linear_population())
     _write_monitoring(
         monitoring_path,

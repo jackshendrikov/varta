@@ -1,4 +1,5 @@
 import math
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
@@ -7,18 +8,15 @@ from varta.core.exceptions import ScoringError
 
 LOG_ODDS_SPACE: Final = "log_odds"
 SIGMOID_LINK: Final = "sigmoid"
-# Прапорець заповненості препроцесора несе 1.0 там, де значення ознаки Є (історична назва колонки
-# <ознака>__missing читається навпаки, тому порівняння винесене в іменовану сталу).
+# Прапорець 1.0 вказує на наявність спостереженого значення ознаки препроцесора
 _PRESENT: Final = 1.0
-# Допуск інваріанта адитивності. Розкладка підсумовує внески за ознаками, а raw_score - усі колонки
-# матриці одним проходом; у float64 два порядки додавання тих самих ~40 доданків розходяться в
-# останніх знаках. Допуск відносний до модуля бала: log-odds на реальних ознаках сягає десятків.
+# Відносний допуск адитивності для компенсації розбіжностей сумування float64
 _ADDITIVITY_TOLERANCE: Final = 1e-9
 
 
 @dataclass(slots=True, frozen=True)
 class FeatureContribution:
-    """Внесок однієї ознаки контракту в бал: значення, доданок і те, чи було значення спостережене."""
+    """Зберігає розрахований внесок конкретної ознаки у фінальний бал моделі."""
 
     value: float | None
     contribution: float
@@ -27,12 +25,7 @@ class FeatureContribution:
 
 @dataclass(slots=True, frozen=True)
 class ScoreExplanation:
-    """Розкладка бала однієї процедури в шкалі, де модель адитивна.
-
-    base_value - вільний член, тобто частина бала, не приписана жодній ознаці; raw_score - бал
-    моделі до посилання. Бал вітрини виходить з raw_score застосуванням output_link, тому сама
-    розкладка лишається в log-odds: у шкалі ймовірності доданки не сумуються.
-    """
+    """Містить розкладку компонентів балу моделі в адитивній шкалі log-odds."""
 
     model_id: str
     explanation_space: str
@@ -44,12 +37,7 @@ class ScoreExplanation:
 
 @dataclass(slots=True, frozen=True)
 class FeatureLayout:
-    """Як одна ознака контракту представлена колонками матриці моделі.
-
-    Числова ознака дає одну колонку значення, номінальна - блок one-hot з кодом кожного рівня.
-    Прапорець заповненості належить тій самій ознаці, а не окремому псевдопредиктору: інакше сума
-    внесків за ознаками не дорівнювала б балу моделі.
-    """
+    """Описує відповідність колонок матриці моделі структурі ознаки контракту."""
 
     name: str
     value_column: str | None
@@ -58,21 +46,16 @@ class FeatureLayout:
 
     @property
     def columns(self) -> tuple[str, ...]:
-        """Усі колонки матриці, внесок яких належить цій ознаці."""
+        """Повертає повний перелік імен колонок матриці, що формують цю ознаку."""
         value = (self.value_column,) if self.value_column is not None else ()
         categories = tuple(column for _, column in self.category_columns)
         presence = (self.presence_column,) if self.presence_column is not None else ()
-        return (*value, *categories, *presence)
+        return *value, *categories, *presence
 
 
 @dataclass(slots=True, frozen=True)
 class AdditiveExplainer:
-    """Згортає колонки лінійної моделі назад у ознаки контракту й розкладає бал за ними.
-
-    Модель рахує на розгорнутих колонках (числові, one-hot рівні, прапорці заповненості), а контракт
-    вітрини говорить про ознаки реєстру. Внесок ознаки - сума доданків усіх її колонок; за лінійністю
-    сума внесків дорівнює балу, тому агрегація не втрачає нічого, крім деталізації за рівнями.
-    """
+    """Агрегує лінійні внески колонок моделі у фінальні складові ознак контракту."""
 
     model_id: str
     intercept: float
@@ -80,23 +63,19 @@ class AdditiveExplainer:
     layout: tuple[FeatureLayout, ...]
 
     def __post_init__(self) -> None:
-        """Колонка поза коефіцієнтами або ознака-дублікат зламали б розкладку тихо, а не при виклику."""
-        unknown = sorted({column for item in self.layout for column in item.columns} - set(self.coefficients))
+        """Перевіряє відсутність невідомих або повторюваних колонок у розкладці ознак."""
+        unknown = sorted({column for item in self.layout for column in item.columns} - self.coefficients.keys())
         if unknown:
             raise ScoringError(f"scoring: розкладка називає колонки поза коефіцієнтами моделі: {', '.join(unknown)}")
-        names = [item.name for item in self.layout]
-        duplicated = sorted({name for name in names if names.count(name) > 1})
+        name_counts = Counter(item.name for item in self.layout)
+        duplicated = sorted(name for name, count in name_counts.items() if count > 1)
         if duplicated:
             raise ScoringError(f"scoring: ознака повторюється в розкладці: {', '.join(duplicated)}")
 
     def explain(self, row: Mapping[str, float]) -> ScoreExplanation:
-        """Розкладка одного рядка матриці, поданого як значення за іменами колонок моделі.
-
-        raw_score рахується по всіх колонках коефіцієнтів, а не як сума внесків: інакше інваріант
-        base + Σcontributions == raw_score виконувався б тотожно й не ловив би колонки, яка не
-        потрапила в жодну ознаку.
-        """
+        """Обчислює структуровану декомпозицію балу для одного рядка ознак моделі."""
         values = {column: self._value(row, column) for column in self.coefficients}
+        # raw_score обчислюється незалежно від внесків для валідації повноти покриття колонок
         raw_score = self.intercept + math.fsum(
             coefficient * values[column] for column, coefficient in self.coefficients.items()
         )
@@ -110,7 +89,7 @@ class AdditiveExplainer:
         )
 
     def _contribution(self, item: FeatureLayout, values: Mapping[str, float]) -> FeatureContribution:
-        """Доданок ознаки, її значення в шкалі моделі й факт спостереження значення."""
+        """Розраховує сумарний адитивний внесок усіх колонок відповідної ознаки."""
         contribution = math.fsum(self.coefficients[column] * values[column] for column in item.columns)
         observed = item.presence_column is None or values[item.presence_column] == _PRESENT
         return FeatureContribution(
@@ -119,7 +98,7 @@ class AdditiveExplainer:
 
     @staticmethod
     def _feature_value(item: FeatureLayout, values: Mapping[str, float]) -> float | None:
-        """Значення ознаки: сама величина для числової, код активного рівня для номінальної."""
+        """Визначає числове значення або код активного one-hot рівня для ознаки."""
         if item.value_column is not None:
             return values[item.value_column]
         active = [code for code, column in item.category_columns if values[column] == 1.0]
@@ -127,7 +106,7 @@ class AdditiveExplainer:
 
     @staticmethod
     def _value(row: Mapping[str, float], column: str) -> float:
-        """Значення колонки з рядка; пропуск і нескінченність тут вже неприйнятні - їх знімає препроцесор."""
+        """Видобуває та валідує скінченне числове значення колонки з рядка."""
         if column not in row:
             raise ScoringError(f"scoring: у рядку немає колонки моделі '{column}'")
         value = float(row[column])
@@ -137,13 +116,10 @@ class AdditiveExplainer:
 
 
 def explanation_probability(explanation: ScoreExplanation) -> float:
-    """Бал вітрини з розкладки: єдине місце, де log-odds перетворюється на ймовірність.
-
-    Гілки за знаком: пряме 1/(1+exp(-z)) на великому від'ємному z переповнює експоненту помилкою
-    замість того, щоб дати нуль, а бал має лишатися визначеним на будь-якому вході.
-    """
+    """Перетворює сирий адитивний бал у ймовірність за формулою логістичної функції."""
     if explanation.output_link != SIGMOID_LINK:
         raise ScoringError(f"scoring: розкладка називає невідоме посилання '{explanation.output_link}'")
+    # Розгалуження за знаком виключає переповнення експоненти для великих від'ємних чисел
     if explanation.raw_score >= 0.0:
         return 1.0 / (1.0 + math.exp(-explanation.raw_score))
     exponent = math.exp(explanation.raw_score)
@@ -157,12 +133,7 @@ def verify_explanation(
     score: float,
     tolerance: float = _ADDITIVITY_TOLERANCE,
 ) -> None:
-    """Ворота перед gold: розкладка, що не сходиться з балом, у вітрину не потрапляє.
-
-    Перевіряються чотири речі: шкала розкладки, склад ознак, скінченність усіх чисел і дві рівності -
-    base + Σcontributions == raw_score та link(raw_score) == бал. Перша ловить колонку, що випала з
-    ознак, друга - розбіжність між балом і тим, чим його пояснюють.
-    """
+    """Перевіряє шкалу, узгодженість складу ознак та точність виконання адитивного інваріанта."""
     if explanation.explanation_space != LOG_ODDS_SPACE:
         raise ScoringError(f"scoring: розкладка подана в шкалі '{explanation.explanation_space}', очікувалася log_odds")
     expected, present = tuple(feature_names), tuple(explanation.contributions)
@@ -192,7 +163,7 @@ def verify_explanation(
 
 
 def explanation_to_dict(explanation: ScoreExplanation) -> dict[str, Any]:
-    """JSON-безпечний вигляд розкладки для колонки indicators вітрини."""
+    """Серіалізує структуру пояснення балу в детермінований словник."""
     return {
         "model_id": explanation.model_id,
         "explanation_space": explanation.explanation_space,

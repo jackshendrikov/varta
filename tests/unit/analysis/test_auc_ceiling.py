@@ -182,7 +182,7 @@ def test_registry_when_read_then_two_logistic_candidates_and_empty_ladder():
 
 
 def test_reference_candidate_when_compared_with_frozen_registry_then_identical_specification():
-    # Arrange: опорний кандидат має бути дослівною копією замороженого SCR-1g
+    # Arrange: опорний кандидат має бути дослівною копією замороженого результату протоколу оцінки
     frozen = next(
         spec
         for spec in load_candidate_registry(MODEL_DEVELOPMENT_REGISTRY_PATH).candidates

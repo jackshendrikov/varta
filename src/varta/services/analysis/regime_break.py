@@ -8,7 +8,8 @@ from typing import Any, Final
 
 import polars as pl
 
-from varta.core.exceptions import RegimeBreakError, SchemaError
+from varta.core.exceptions import RegimeBreakError
+from varta.domain.enums import DisclosureRegime
 from varta.domain.indicators.bunching import (
     CONTROL_VALUES_KOP,
     Z_95,
@@ -18,40 +19,39 @@ from varta.domain.indicators.bunching import (
     is_below_band,
 )
 from varta.domain.thresholds import ThresholdResolver
+from varta.services.analysis._schema import scan_parquet_with_columns
 
-_SILVER_SOURCE: Final = "silver/tenders.parquet"
-_SILVER_COLUMNS: Final = ("regime_date", "tender_value_kop", "currency", "category")
+_SILVER_SOURCE: Final[str] = "silver/tenders.parquet"
+_SILVER_COLUMNS: Final[tuple[str, ...]] = ("regime_date", "tender_value_kop", "currency", "category")
 
-_UAH: Final = "UAH"
-_MANDATORY: Final = "mandatory"
-_DEFERRED: Final = "deferred"
+_UAH: Final[str] = "UAH"
+_MANDATORY: Final[str] = DisclosureRegime.MANDATORY.value
+_DEFERRED: Final[str] = DisclosureRegime.DEFERRED.value
 
-# Поріг 100 тис. чинний саме для цих категорій (постанова № 1178, п. 10); у works і current_repair
-# власні пороги, тому їхні рядки в сукупність розриву не входять.
+# Поріг 100 тис. грн діє для товарів та послуг (постанова № 1178, п. 10).
 _ANCHOR_CATEGORIES: Final[tuple[str, ...]] = ("goods", "services")
+_ANCHOR_CATEGORIES_SET: Final[frozenset[str]] = frozenset(_ANCHOR_CATEGORIES)
 
 
 @dataclass(slots=True, frozen=True)
 class Period:
-    """Іменований діапазон дат публікації, у межах якого рахується щільність смуг."""
+    """Зберігає параметри іменованого часового діапазону для розрахунку щільності."""
 
     name: str
     start: date
     end: date
 
 
-ANCHOR_KOP: Final = 10_000_000
-REFORM_DATE: Final = date(2022, 10, 19)
+ANCHOR_KOP: Final[int] = 10_000_000
+REFORM_DATE: Final[date] = date(2022, 10, 19)
 
-# Контрольні якорі: 75 і 300 тис. беруться з доменного набору негативного контролю, 125 і 150 тис.
-# потрібні саме тут - вони оточують справжній якір зблизька, лишаючись у смузі від 50 тис.
 _EXTRA_CONTROL_KOP: Final[tuple[int, ...]] = (12_500_000, 15_000_000)
 PLACEBO_ANCHORS_KOP: Final[tuple[int, ...]] = tuple(
-    sorted({value for value in CONTROL_VALUES_KOP if 7_500_000 <= value <= 30_000_000} | set(_EXTRA_CONTROL_KOP))
+    sorted({val for val in CONTROL_VALUES_KOP if 7_500_000 <= val <= 30_000_000} | set(_EXTRA_CONTROL_KOP))
 )
 
-BEFORE_PRIMARY: Final = Period("before_primary", date(2022, 1, 1), date(2022, 2, 27))
-BEFORE_ROBUST: Final = Period("before_robust", date(2022, 1, 1), date(2022, 2, 23))
+BEFORE_PRIMARY: Final[Period] = Period("before_primary", date(2022, 1, 1), date(2022, 2, 27))
+BEFORE_ROBUST: Final[Period] = Period("before_robust", date(2022, 1, 1), date(2022, 2, 23))
 IMPACT_PERIODS: Final[tuple[Period, ...]] = (
     Period("impact_2023", date(2023, 1, 1), date(2023, 2, 27)),
     Period("impact_2024", date(2024, 1, 1), date(2024, 2, 27)),
@@ -61,7 +61,7 @@ _ANALYSIS_PERIODS: Final[tuple[Period, ...]] = (BEFORE_PRIMARY, BEFORE_ROBUST, *
 
 
 class ContrastKind(StrEnum):
-    """Вид пари періодів: справжня або одне з двох плацебо."""
+    """Визначає категорію аналітичного контрасту між періодами."""
 
     PRIMARY = "primary"
     PLACEBO_ANCHOR = "placebo_anchor"
@@ -155,7 +155,7 @@ _NOTES: Final[dict[str, str]] = {
 
 @dataclass(slots=True)
 class _Tally:
-    """Накопичувач однієї клітинки; мутабельний, бо заповнюється в одному проході по рядках."""
+    """Акумулює кількість спостережень усередині та навколо смуги порога."""
 
     n_total: int = 0
     n_below: int = 0
@@ -164,7 +164,7 @@ class _Tally:
 
 @dataclass(slots=True, frozen=True)
 class _PairSpec:
-    """Пара періодів, що порівнюються на одному якорі."""
+    """Зберігає специфікацію порівнюваної пари періодів та контрольного якоря."""
 
     kind: ContrastKind
     anchor_kop: int
@@ -174,7 +174,7 @@ class _PairSpec:
 
 @dataclass(slots=True, frozen=True)
 class PeriodDensity:
-    """Щільність смуг одного якоря в одному періоді разом із режимом розкриття."""
+    """Зберігає параметри розподілу щільності смуг якоря та регуляторний режим розкриття."""
 
     period: Period
     anchor_kop: int
@@ -182,7 +182,7 @@ class PeriodDensity:
     cell: DensityCell
 
     def as_dict(self) -> dict[str, Any]:
-        """Клітинка у форматі метрик."""
+        """Конвертує метрики щільності періоду у словниковий вигляд."""
         interval = self.cell.confidence_interval
         return {
             "period": self.period.name,
@@ -201,7 +201,7 @@ class PeriodDensity:
 
 @dataclass(slots=True, frozen=True)
 class Contrast:
-    """Різниця логарифмів щільностей між двома періодами на одному якорі."""
+    """Зберігає статистику зміни відношення щільностей між двома періодами спостереження."""
 
     kind: ContrastKind
     anchor_kop: int
@@ -210,7 +210,7 @@ class Contrast:
 
     @property
     def value(self) -> float | None:
-        """ln(відношення після) - ln(відношення до); порожня смуга робить різницю невизначеною."""
+        """Обчислює різницю логарифмів відношень щільності між періодами."""
         before, after = self.before.cell.density_ratio, self.after.cell.density_ratio
         if before is None or after is None:
             return None
@@ -218,7 +218,7 @@ class Contrast:
 
     @property
     def standard_error(self) -> float | None:
-        """Об'єднана похибка різниці: періоди незалежні, тому дисперсії додаються."""
+        """Обчислює стандартну похибку логарифмічного контрасту двох незалежних вибірок."""
         before, after = self.before.cell.se_ln, self.after.cell.se_ln
         if before is None or after is None:
             return None
@@ -226,26 +226,26 @@ class Contrast:
 
     @property
     def confidence_interval(self) -> tuple[float, float] | None:
-        """95 % інтервал різниці логарифмів."""
-        value, error = self.value, self.standard_error
-        if value is None or error is None:
+        """Обчислює асимптотичний 95% довірчий інтервал для величини контрасту."""
+        val, err = self.value, self.standard_error
+        if val is None or err is None:
             return None
-        return value - Z_95 * error, value + Z_95 * error
+        return val - Z_95 * err, val + Z_95 * err
 
     @property
     def is_significant(self) -> bool:
-        """Інтервал не накриває нуль - різниця відмінна від нуля в будь-який бік."""
+        """Перевіряє статистичну значущість відмінності контрасту від нуля в будь-який бік."""
         interval = self.confidence_interval
         return interval is not None and (interval[0] > 0 or interval[1] < 0)
 
     @property
     def is_signal(self) -> bool:
-        """Сигнал - додатна різниця, чий інтервал не накриває нуль."""
+        """Перевіряє наявність статистично значущого додатного регуляторного зсуву."""
         interval = self.confidence_interval
         return interval is not None and interval[0] > 0
 
     def as_dict(self) -> dict[str, Any]:
-        """Пара у форматі метрик: щільність до, після, різниця, інтервал і режими розкриття."""
+        """Конвертує характеристики контрасту періодів у словниковий вигляд."""
         interval = self.confidence_interval
         return {
             "kind": str(self.kind),
@@ -271,7 +271,7 @@ class Contrast:
 
 @dataclass(slots=True, frozen=True)
 class RegimeBreakArtifact:
-    """Результат аналізу розриву: клітинки щільності, контрасти пар і присуд."""
+    """Зберігає результати квазіекспериментального аналізу розриву регуляторного режиму."""
 
     input_rows: int
     retained_rows: int
@@ -279,7 +279,7 @@ class RegimeBreakArtifact:
     contrasts: tuple[Contrast, ...]
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI."""
+        """Формує підсумковий словник метрик етапу для серіалізації."""
         return {
             "anchor_kop": ANCHOR_KOP,
             "reform_date": REFORM_DATE.isoformat(),
@@ -295,21 +295,10 @@ class RegimeBreakArtifact:
 
     @property
     def verdict(self) -> dict[str, Any]:
-        """Присуд за двома правилами: попередньо зафіксованим (natural_experiment_supported) і доданим
-        після прогону (natural_experiment_supported_magnitude).
-
-        Перше вимагає відсутності будь-яких значущих плацебо - критерій наявності ефекту, чутливий до
-        обсягу смуги. Друге порівнює величину: нижня межа інтервалу найслабшої справжньої пари має
-        перевищувати найбільшу за модулем межу інтервалу серед значущих плацебо. Друге позначене окремо
-        саме тому, що зафіксоване вже після того, як результат першого був відомий.
-        """
+        """Обчислює агреговані критерії підтвердження природного експерименту та стійкості величини ефекту."""
         primary = [item for item in self.contrasts if item.kind == ContrastKind.PRIMARY]
         placebo = [item for item in self.contrasts if item.kind != ContrastKind.PRIMARY]
 
-        # Стелю й поправку на дрейф задає одна й та сама підмножина: плацебо статистично значущі й
-        # спрямовані в бік справжнього ефекту. Незначущий плацебо з малим n має широкий інтервал через
-        # брак потужності, а не через ефект; значущий плацебо протилежного знаку ефекту на справжньому
-        # порозі не пояснює - його ловить попередньо зафіксоване правило через placebo_significant.
         drifting_placebo = [
             item for item in placebo if item.is_significant and item.value is not None and item.value > 0
         ]
@@ -321,6 +310,7 @@ class RegimeBreakArtifact:
             else None
         )
         drift_corrected = _drift_corrected_contrast(primary, drifting_placebo)
+
         return {
             "primary_pairs": len(primary),
             "primary_signals": sum(item.is_signal for item in primary),
@@ -340,24 +330,17 @@ class RegimeBreakArtifact:
 
 
 def guard_period(resolver: ThresholdResolver, period: Period, anchor_kop: int) -> str:
-    """Режим розкриття смуг якоря в періоді; відмовляє, щойно він десь відрізняється від mandatory.
-
-    Перевіряються краї діапазону дат і кожна дата зміни режиму строго всередині нього. На кожній такій
-    даті беруться обидві категорії якоря і кожна сума, на якій режим розкриття може змінитися: краї
-    смуг [0,9T, T) і [T, 1,1T), сам поріг і кожен чинний на дату поріг усередині цих смуг. Режим
-    сталий між сусідніми порогами й між сусідніми межами довідника, тому цей перелік вичерпний.
-    """
+    """Перевіряє обов'язковість режиму оприлюднення в межах смуги якоря на всьому інтервалі дат."""
     low, high = band_bounds(anchor_kop)
     inner = tuple(day for day in resolver.regime_boundaries() if period.start < day < period.end)
+
     for day in (period.start, period.end, *inner):
-        # Вікно 28.02-18.10.2022 виключене з усіх часових порівнянь: звіти про прямі договори
-        # відкладено законом, тому сукупність періоду неповна незалежно від смуги якоря.
         if resolver.floor_disclosure(day) == _DEFERRED:
             raise RegimeBreakError(
                 f"regime_break: період {period.name} захоплює {day}, коли розкриття відкладене (deferred)"
             )
         amounts = sorted(
-            {low, anchor_kop, high} | {value for value in resolver.salient_thresholds(day) if low <= value <= high}
+            {low, anchor_kop, high} | {val for val in resolver.salient_thresholds(day) if low <= val <= high}
         )
         for category in _ANCHOR_CATEGORIES:
             for amount in amounts:
@@ -370,15 +353,111 @@ def guard_period(resolver: ThresholdResolver, period: Period, anchor_kop: int) -
     return _MANDATORY
 
 
+def _scan(path: Path) -> pl.LazyFrame:
+    """Відкриває silver-шар у режимі LazyFrame із валідацією обов'язкових атрибутів."""
+    return scan_parquet_with_columns(path, _SILVER_COLUMNS, _SILVER_SOURCE)
+
+
+def _retained(frame: pl.DataFrame) -> pl.DataFrame:
+    """Виділяє процедури з валідними параметрами дати, валюти та категорії для аналізу розриву."""
+    windows = pl.any_horizontal(
+        *(pl.col("regime_date").is_between(period.start, period.end) for period in _ANALYSIS_PERIODS)
+    )
+    return frame.filter(
+        pl.col("currency") == _UAH,
+        pl.col("category").is_in(_ANCHOR_CATEGORIES_SET),
+        pl.col("regime_date").is_not_null(),
+        pl.col("tender_value_kop").is_not_null(),
+        pl.col("tender_value_kop") >= 0,
+        windows,
+    ).select("regime_date", "tender_value_kop")
+
+
+def _cell_keys() -> tuple[tuple[Period, int], ...]:
+    """Генерує детермінований перелік пар періодів та якірних значень для розрахунку щільностей."""
+    real = tuple((period, ANCHOR_KOP) for period in _ANALYSIS_PERIODS)
+    placebo = tuple(
+        (period, anchor) for anchor in PLACEBO_ANCHORS_KOP for period in (BEFORE_PRIMARY, IMPACT_PERIODS[0])
+    )
+    return real + placebo
+
+
+def _pairs() -> tuple[_PairSpec, ...]:
+    """Формує сукупність специфікацій цільових та плацебо-контрастів між періодами."""
+    primary = tuple(_PairSpec(ContrastKind.PRIMARY, ANCHOR_KOP, BEFORE_PRIMARY, period) for period in IMPACT_PERIODS)
+    by_anchor = tuple(
+        _PairSpec(ContrastKind.PLACEBO_ANCHOR, anchor, BEFORE_PRIMARY, IMPACT_PERIODS[0])
+        for anchor in PLACEBO_ANCHORS_KOP
+    )
+    by_date = (_PairSpec(ContrastKind.PLACEBO_DATE, ANCHOR_KOP, IMPACT_PERIODS[1], IMPACT_PERIODS[2]),)
+    return primary + by_anchor + by_date
+
+
+def _tally(frame: pl.DataFrame, keys: Sequence[tuple[Period, int]]) -> dict[tuple[str, int], _Tally]:
+    """Агрегує процедури за смугами якірних значень та вікнами періодів за один прохід."""
+    tallies = {(period.name, anchor): _Tally() for period, anchor in keys}
+
+    for day, value in frame.iter_rows():
+        for period, anchor in keys:
+            if not period.start <= day <= period.end:
+                continue
+            tally = tallies[(period.name, anchor)]
+            tally.n_total += 1
+            if is_below_band(value, anchor):
+                tally.n_below += 1
+            elif is_above_band(value, anchor):
+                tally.n_above += 1
+
+    return tallies
+
+
+def _cell(tally: _Tally, anchor_kop: int) -> DensityCell:
+    """Формує доменний об'єкт клітинки щільності для обов'язкового режиму розкриття."""
+    return DensityCell(
+        threshold_kop=anchor_kop,
+        n_total=tally.n_total,
+        n_below=tally.n_below,
+        n_above=tally.n_above,
+        n_below_voluntary=0,
+        n_above_voluntary=0,
+        floor_disclosures=(),
+    )
+
+
+def _min_ci_low(contrasts: Sequence[Contrast]) -> float | None:
+    """Визначає найменшу нижню межу довірчого інтервалу серед аналізованих контрастів."""
+    lows = [item.confidence_interval[0] for item in contrasts if item.confidence_interval is not None]
+    return min(lows) if lows else None
+
+
+def _max_ci_abs(contrasts: Sequence[Contrast]) -> float | None:
+    """Визначає максимальну за модулем межу довірчого інтервалу серед плацебо-контрастів."""
+    bounds = [
+        max(abs(item.confidence_interval[0]), abs(item.confidence_interval[1]))
+        for item in contrasts
+        if item.confidence_interval is not None
+    ]
+    return max(bounds) if bounds else None
+
+
+def _drift_corrected_contrast(primary: Sequence[Contrast], placebo: Sequence[Contrast]) -> float | None:
+    """Обчислює мінімальний справжній контраст за вирахуванням максимального спостережуваного дрейфу."""
+    real = [item.value for item in primary if item.value is not None]
+    drift = [item.value for item in placebo if item.value is not None]
+    if not real:
+        return None
+    return min(real) - max(drift, default=0.0)
+
+
 def compute_regime_break(silver_path: Path, resolver: ThresholdResolver) -> RegimeBreakArtifact:
-    """Розрив у регулюванні на порозі 100 тис.: щільності смуг до й після 19.10.2022 з двома плацебо."""
+    """Оцінює структурний розрив регуляторного режиму на порозі 100 тис. грн із валідацією плацебо."""
     frame = _scan(silver_path).collect()
     retained = _retained(frame)
 
     keys = _cell_keys()
-    # Вартовий проходить першим: непридатний режим розкриття зупиняє обчислення, а не псує його результат.
     disclosures = {(period.name, anchor): guard_period(resolver, period, anchor) for period, anchor in keys}
     tallies = _tally(retained, keys)
+
     densities = tuple(
         PeriodDensity(
             period=period,
@@ -399,117 +478,7 @@ def compute_regime_break(silver_path: Path, resolver: ThresholdResolver) -> Regi
         )
         for pair in _pairs()
     )
+
     return RegimeBreakArtifact(
         input_rows=frame.height, retained_rows=retained.height, densities=densities, contrasts=contrasts
     )
-
-
-def _scan(path: Path) -> pl.LazyFrame:
-    """Відкриває silver з перевіркою наявності потрібних колонок."""
-    if not path.exists():
-        raise SchemaError(f"{_SILVER_SOURCE}: файл не знайдено - {path}")
-    try:
-        scan = pl.scan_parquet(path)
-        present = set(scan.collect_schema().names())
-    except pl.exceptions.PolarsError as exc:
-        raise SchemaError(f"{path.name}: не вдалося прочитати ({str(exc).strip().splitlines()[0]})") from exc
-    missing = [name for name in _SILVER_COLUMNS if name not in present]
-    if missing:
-        raise SchemaError(f"{_SILVER_SOURCE}: бракує колонок {', '.join(missing)}")
-    return scan.select(_SILVER_COLUMNS)
-
-
-def _retained(frame: pl.DataFrame) -> pl.DataFrame:
-    """Сукупність розриву: гривня, категорії з чинним якорем, невід'ємна сума й дата в одному з вікон аналізу.
-
-    Вікна входять саме об'єднанням, а не сумою: before_robust вкладений у before_primary, тому рядок,
-    що потрапив в обидва, лишається одним рядком сукупності.
-    """
-    windows = pl.any_horizontal(
-        *(pl.col("regime_date").is_between(period.start, period.end) for period in _ANALYSIS_PERIODS)
-    )
-    return frame.filter(
-        pl.col("currency") == _UAH,
-        pl.col("category").is_in(_ANCHOR_CATEGORIES),
-        pl.col("regime_date").is_not_null(),
-        pl.col("tender_value_kop").is_not_null(),
-        pl.col("tender_value_kop") >= 0,
-        windows,
-    ).select("regime_date", "tender_value_kop")
-
-
-def _cell_keys() -> tuple[tuple[Period, int], ...]:
-    """Пари період-якір, які треба порахувати: справжній якір у всіх періодах, контрольні - лише 2022 ↔ 2023."""
-    real = tuple((period, ANCHOR_KOP) for period in _ANALYSIS_PERIODS)
-    placebo = tuple(
-        (period, anchor) for anchor in PLACEBO_ANCHORS_KOP for period in (BEFORE_PRIMARY, IMPACT_PERIODS[0])
-    )
-    return real + placebo
-
-
-def _pairs() -> tuple[_PairSpec, ...]:
-    """Порівнювані пари: три справжні (2022 ↔ 2023/2024/2025) і п'ять плацебо - чотири за якорем, одне за датою."""
-    primary = tuple(_PairSpec(ContrastKind.PRIMARY, ANCHOR_KOP, BEFORE_PRIMARY, period) for period in IMPACT_PERIODS)
-    by_anchor = tuple(
-        _PairSpec(ContrastKind.PLACEBO_ANCHOR, anchor, BEFORE_PRIMARY, IMPACT_PERIODS[0])
-        for anchor in PLACEBO_ANCHORS_KOP
-    )
-    by_date = (_PairSpec(ContrastKind.PLACEBO_DATE, ANCHOR_KOP, IMPACT_PERIODS[1], IMPACT_PERIODS[2]),)
-    return primary + by_anchor + by_date
-
-
-def _tally(frame: pl.DataFrame, keys: Sequence[tuple[Period, int]]) -> dict[tuple[str, int], _Tally]:
-    """Один прохід по утриманій сукупності: кожен рядок розкладається у смуги всіх потрібних клітинок.
-
-    Вхід уже звужений до вікон аналізу в _retained, тому додаткового відсіювання за датою тут немає.
-    """
-    tallies = {(period.name, anchor): _Tally() for period, anchor in keys}
-    for day, value in frame.iter_rows():
-        for period, anchor in keys:
-            if not period.start <= day <= period.end:
-                continue
-            tally = tallies[(period.name, anchor)]
-            tally.n_total += 1
-            if is_below_band(value, anchor):
-                tally.n_below += 1
-            elif is_above_band(value, anchor):
-                tally.n_above += 1
-    return tallies
-
-
-def _cell(tally: _Tally, anchor_kop: int) -> DensityCell:
-    """Доменна клітинка щільності; лічильники добровільного розкриття тут нульові за побудовою сукупності."""
-    return DensityCell(
-        threshold_kop=anchor_kop,
-        n_total=tally.n_total,
-        n_below=tally.n_below,
-        n_above=tally.n_above,
-        n_below_voluntary=0,
-        n_above_voluntary=0,
-        floor_disclosures=(),
-    )
-
-
-def _min_ci_low(contrasts: Sequence[Contrast]) -> float | None:
-    """Найнижча нижня межа інтервалу серед пар - консервативна оцінка найслабшого ефекту."""
-    lows = [item.confidence_interval[0] for item in contrasts if item.confidence_interval is not None]
-    return min(lows) if lows else None
-
-
-def _max_ci_abs(contrasts: Sequence[Contrast]) -> float | None:
-    """Найбільша за модулем межа інтервалу серед пар - консервативна стеля можливого плацебо-ефекту."""
-    bounds = [
-        max(abs(item.confidence_interval[0]), abs(item.confidence_interval[1]))
-        for item in contrasts
-        if item.confidence_interval is not None
-    ]
-    return max(bounds) if bounds else None
-
-
-def _drift_corrected_contrast(primary: Sequence[Contrast], placebo: Sequence[Contrast]) -> float | None:
-    """Найслабший справжній контраст мінус найбільший плацебо-контраст; вхід уже звужений до дрейфу в бік ефекту."""
-    real = [item.value for item in primary if item.value is not None]
-    drift = [item.value for item in placebo if item.value is not None]
-    if not real:
-        return None
-    return min(real) - max(drift, default=0.0)

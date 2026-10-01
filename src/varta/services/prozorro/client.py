@@ -24,12 +24,12 @@ _log = structlog.get_logger("varta.prozorro")
 
 
 def _is_retryable_status(status_code: int) -> bool:
-    """Чи є HTTP-статус підставою для повтору запиту."""
+    """Визначає, чи є HTTP-статус підставою для повторення запиту."""
     return status_code == _TOO_MANY_REQUESTS or status_code >= _SERVER_ERROR_MIN
 
 
 class _RetryableStatusError(Exception):
-    """Виняток для HTTP-статусів, що потребують повтору."""
+    """Позначає HTTP-відповідь із кодом, що дозволяє повторний запит."""
 
     def __init__(self, status_code: int, retry_after: float | None) -> None:
         super().__init__(f"retryable status {status_code}")
@@ -38,7 +38,7 @@ class _RetryableStatusError(Exception):
 
 
 class _RateLimiter:
-    """Обмежує частоту запитів до заданого RPS."""
+    """Обмежує частоту викликів відповідно до заданого RPS."""
 
     def __init__(self, rps: int) -> None:
         self._min_interval = 1.0 / rps
@@ -46,19 +46,18 @@ class _RateLimiter:
         self._next_allowed = 0.0
 
     async def acquire(self) -> None:
-        """Очікує дозволу на наступний запит згідно з RPS."""
+        """Очікує настання дозволеного моменту для виконання наступного запиту."""
         async with self._lock:
             now = time.monotonic()
             wait = self._next_allowed - now
             if wait > 0:
                 await asyncio.sleep(wait)
-            # Після затримки планувальника відлічуємо інтервал від фактичного пробудження.
-            # Інакше прострочені дозволи накопичуються, а наступні запити виходять пачкою.
+            # Запобігає спалахам запитів через накопичення застарілих слотів
             self._next_allowed = time.monotonic() + self._min_interval
 
 
 def _parse_retry_after(value: str | None) -> float | None:
-    """Перетворює заголовок Retry-After у секунди очікування."""
+    """Парсить заголовок Retry-After у секунди затримки або повертає `None`."""
     if value is None:
         return None
     try:
@@ -69,7 +68,7 @@ def _parse_retry_after(value: str | None) -> float | None:
 
 
 class ProzorroClient:
-    """Асинхронний клієнт Prozorro API з повторами, лімітом RPS і concurrency."""
+    """Виконує асинхронні запити до Prozorro API з підтримкою rate limiting та ретраїв."""
 
     def __init__(
         self,
@@ -84,9 +83,7 @@ class ProzorroClient:
             http2=True,
             headers={"User-Agent": settings.user_agent},
             timeout=httpx.Timeout(settings.timeout_s, connect=settings.connect_timeout_s),
-            # httpx.Limits за замовчуванням - max_connections=100: без явного ліміту, підігнаного під
-            # concurrency, вищий за 100 PROZORRO_CONCURRENCY мовчки притискається пулом з'єднань,
-            # а не заданим семафором нижче.
+            # Синхронізація ліміту пулу з семафором для уникнення блокувань при concurrency > 100
             limits=httpx.Limits(max_connections=settings.concurrency, max_keepalive_connections=settings.concurrency),
         )
         self._semaphore = asyncio.Semaphore(settings.concurrency)
@@ -97,21 +94,21 @@ class ProzorroClient:
 
     @property
     def request_count(self) -> int:
-        """Кількість фактично відправлених HTTP-запитів, включно з повторами tenacity."""
+        """Повертає загальну кількість виконаних HTTP-запитів з урахуванням ретраїв."""
         return self._request_count
 
     async def __aenter__(self) -> Self:
-        """Входить у async-контекст клієнта."""
+        """Відкриває асинхронний контекст клієнта."""
         return self
 
     async def __aexit__(
         self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
     ) -> None:
-        """Закриває HTTP-клієнт при виході з контексту."""
+        """Закриває базову HTTP-сесію при виході з асинхронного контексту."""
         await self._http.aclose()
 
     async def get_tender(self, tender_id: str) -> RawTender:
-        """Отримує тендер за ID або повертає заглушку для NOT_FOUND."""
+        """Завантажує дані тендера за його ідентифікатором або повертає 404-заглушку."""
         try:
             response = await self._request("GET", f"/tenders/{tender_id}")
         except RetryError as exc:
@@ -136,7 +133,7 @@ class ProzorroClient:
         return RawTender(id=tender_id, status_code=HTTPStatus.OK, body=payload["data"], fetched_at=fetched_at)
 
     async def get_feed_page(self, params: dict[str, str], path: str = "/tenders") -> dict[str, Any]:
-        """Отримує одну сторінку стрічки змін за вказаним шляхом (усталено `/tenders`)."""
+        """Отримує та валідує одну сторінку стрічки змін за вказаним ендпоінтом."""
         try:
             response = await self._request("GET", path, params=params)
         except RetryError as exc:
@@ -157,7 +154,7 @@ class ProzorroClient:
         return payload
 
     async def _request(self, method: str, url: str, *, params: dict[str, str] | None = None) -> httpx.Response:
-        """Виконує HTTP-запит із повторами та експоненційною затримкою."""
+        """Виконує HTTP-запит з автоматичними повторами при збоях транспорту чи статусах ретраю."""
         retrying = AsyncRetrying(
             sleep=self._sleep,
             stop=stop_after_attempt(self._max_retries),
@@ -168,7 +165,7 @@ class ProzorroClient:
         return await retrying(self._send, method, url, params=params)
 
     async def _send(self, method: str, url: str, params: dict[str, str] | None = None) -> httpx.Response:
-        """Відправляє один запит із дотриманням ліміту RPS і concurrency."""
+        """Надсилає одиничний HTTP-запит через пул з обмеженням паралелізму та частоти."""
         async with self._semaphore:
             await self._limiter.acquire()
             self._request_count += 1
@@ -180,7 +177,7 @@ class ProzorroClient:
             return response
 
     def _wait(self, retry_state: RetryCallState) -> float:
-        """Обчислює затримку перед наступною спробою запиту."""
+        """Визначає час очікування перед наступною спробою з урахуванням Retry-After."""
         outcome = retry_state.outcome
         exc = outcome.exception() if outcome is not None else None
         if isinstance(exc, _RetryableStatusError) and exc.retry_after is not None:

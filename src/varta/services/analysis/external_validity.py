@@ -21,65 +21,60 @@ __all__ = [
     "compute_external_validity",
 ]
 
-# score_final обов'язковий, решта балів читається за наявності: файли ранніх прогонів несуть лише його
-_REQUIRED_SCORES_COLUMNS: Final = ("tender_id", "score_final")
-# Відповідність кандидата колонці балів у gold/scores.parquet; порядок - порядок звіту
+_REQUIRED_SCORES_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "score_final")
 _MODEL_SCORE_COLUMNS: Final[Mapping[str, str]] = {
     "additive_context": "score_final",
     "weighted_index": "score_weighted_index",
     "isolation_forest": "score_isolation",
     "gbm": "score_gbm",
 }
-_POPULATION_COLUMNS: Final = ("tender_id", "regime_date", "buyer_id")
-_LEGACY_MONITORING_COLUMNS: Final = ("tender_id", "status")
-_PRIMARY_POLICY: Final = "primary_label"
-# Політики мітки, які звітуються поруч; склад і назви - ті самі, що в reports/metrics/label_sensitivity.json
+_POPULATION_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "regime_date", "buyer_id")
+_LEGACY_MONITORING_COLUMNS: Final[tuple[str, ...]] = ("tender_id", "status")
+_PRIMARY_POLICY: Final[str] = "primary_label"
 _LABEL_POLICIES: Final[tuple[str, ...]] = (_PRIMARY_POLICY, "status_compat_label", "status_terminal_label")
-_LABEL_AVAILABILITY_COLUMN: Final = "label_available_at"
-_SCORES_SOURCE: Final = "gold/scores.parquet"
-_POPULATION_SOURCE: Final = "gold/mart_tender.parquet"
-_MONITORING_SOURCE: Final = "silver/audit_labels_v1.parquet"
+_LABEL_AVAILABILITY_COLUMN: Final[str] = "label_available_at"
+_SCORES_SOURCE: Final[str] = "gold/scores.parquet"
+_POPULATION_SOURCE: Final[str] = "gold/mart_tender.parquet"
+_MONITORING_SOURCE: Final[str] = "silver/audit_labels_v1.parquet"
 
-_RANK_KEY: Final = ("score_final", "tender_id")
+_RANK_KEY: Final[tuple[str, ...]] = ("score_final", "tender_id")
 
-# Перцентильний бутстреп ліфта: точкове відношення двох часток на кількох тисячах мічених рядків
-# без інтервалу не показує, чи відрізняється воно від 1,0. Та сама схема, що й _bootstrap_auc_ci (SCR-1c).
-_BOOTSTRAP_REPEATS: Final = 2000
-_BOOTSTRAP_PERCENTILES: Final = (2.5, 97.5)
+_BOOTSTRAP_REPEATS: Final[int] = 2000
+_BOOTSTRAP_PERCENTILES: Final[tuple[float, float]] = (2.5, 97.5)
 
-_DESIGN_NOTE: Final = (
+_DESIGN_NOTE: Final[str] = (
     "Моніторинги ДАСУ призначаються не випадково: відомство відбирає процедури за власними ризик-індикаторами. "
     "Тому це порівняння за схемою «випадок - контроль», а не оцінювання на генеральній сукупності, і результат "
     "формулюється як узгодженість рангу із зовнішнім критерієм, а не як точність виявлення порушень."
 )
 
-_COVERAGE_NOTE: Final = (
+_COVERAGE_NOTE: Final[str] = (
     "`n_labeled` - це перетин, а не весь обсяг зовнішнього критерію: мітки ДАСУ охоплюють 2018-2026 роки й усі "
     "методи закупівлі, тоді як `score_final` існує лише для неконкурентної тестової популяції одного року "
-    "(`gold/scores.parquet`, SCR-1). Повний обсяг критерію - `n_external_labels` (усі методи закупівлі, без "
+    "(`gold/scores.parquet`, прогін скорингу). Повний обсяг критерію - `n_external_labels` (усі методи закупівлі, без "
     "перетину зі скорованою популяцією); `n_scored_population` наводиться окремо саме тому, що знаменники різні."
 )
 
-_LABEL_RULE_NOTE: Final = (
-    "ING-7b primary label: будь-який conclusion.violationOccurred=true дає 1; 0 можливий лише за явно "
+_LABEL_RULE_NOTE: Final[str] = (
+    "Основна версійована мітка порушення: будь-який conclusion.violationOccurred=true дає 1; 0 можливий лише за явно "
     "опублікованим false без невирішеного моніторингу; missing/invalid conclusion лишається unknown. "
     "Дата доступності - conclusion.datePublished; target-поля не входять до predictors."
 )
 
-_TRAIN_WINDOW_NOTE: Final = (
+_TRAIN_WINDOW_NOTE: Final[str] = (
     "Процедури з `regime_date` у вікні навчання продуктового скорера виключені з тестової популяції: на них "
     "бал порахований in-sample, і залишити їх заради більшого `n_labeled` означало б назвати навчальну вибірку "
     "незалежною перевіркою. Скільки саме рядків вибуло, показують `n_train_window_rows` і "
     "`n_without_population_match` - без них зменшення перетину не відрізнити від зміни даних."
 )
 
-_LABEL_POLICY_NOTE: Final = (
+_LABEL_POLICY_NOTE: Final[str] = (
     "Знаменник тут - скорована тестова популяція, а не весь versioned-шар міток: `unknown` означає скорований "
     "рядок без визначеної мітки за цією політикою. Структура полів збігається з "
     "reports/metrics/label_sensitivity.json, щоб рахунки двох знаменників читалися поруч."
 )
 
-_CLUSTER_NOTE: Final = (
+_CLUSTER_NOTE: Final[str] = (
     "Процедури одного замовника корельовані, тому поруч із рядковим інтервалом ліфта подається кластерний: "
     "одиниця ресемплу - замовник цілком. Він ширший і є sensitivity, а не заміною рядковому."
 )
@@ -87,7 +82,7 @@ _CLUSTER_NOTE: Final = (
 
 @dataclass(slots=True, frozen=True)
 class DecileBin:
-    """Один бін рангу: обсяг популяції в ньому й що з нього потрапило під моніторинг ДАСУ."""
+    """Зберігає кількісні характеристики біна рангу та зафіксовані порушення."""
 
     bin: int
     n_scored: int
@@ -96,6 +91,7 @@ class DecileBin:
     addressed_share: float | None
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує атрибути біна у словник."""
         return {
             "bin": self.bin,
             "n_scored": self.n_scored,
@@ -107,13 +103,14 @@ class DecileBin:
 
 @dataclass(slots=True, frozen=True)
 class ModelRanking:
-    """Уніфіковані метрики одного бала на тому самому міченому перетині, що й решта кандидатів."""
+    """Зберігає розраховані метрики ранжування моделі на міченому перетині."""
 
     model: str
     score_column: str
     metrics: UnifiedMetrics
 
     def as_dict(self) -> dict[str, Any]:
+        """Конвертує метрики моделі у словник із зазначенням вихідної колонки бала."""
         payload = self.metrics.as_dict()
         payload["score_column"] = self.score_column
         return payload
@@ -121,7 +118,7 @@ class ModelRanking:
 
 @dataclass(slots=True, frozen=True)
 class ExternalValidityReport:
-    """Підсумок SCR-5: розподіл встановлених порушень за бінами нашого рангу, ліфт верхнього біна й крива."""
+    """Зберігає агреговані результати аналізу зовнішньої валідності моделі скорингу."""
 
     n_input_rows: int
     n_without_population_match: int
@@ -141,11 +138,11 @@ class ExternalValidityReport:
 
     @property
     def n_addressed(self) -> int:
-        """Чисельник базової частки; без нього base_rate у звіті не звіряється з бінами."""
+        """Повертає сумарну кількість процедур із підтвердженими порушеннями за всіма бінами."""
         return sum(item.n_addressed for item in self.bins)
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики у форматі reports/metrics/external_validity.json; обгортку (git_sha, params) додає CLI."""
+        """Повертає серіалізований словник метрик валідності для формування звіту."""
         return {
             "n_input_rows": self.n_input_rows,
             "n_without_population_match": self.n_without_population_match,
@@ -176,6 +173,240 @@ class ExternalValidityReport:
         }
 
 
+def _score_columns(path: Path) -> tuple[str, ...]:
+    """Визначає перелік наявних у файлі колонок модельних балів."""
+    _scan(path, _REQUIRED_SCORES_COLUMNS, _SCORES_SOURCE)
+    present = set(pl.scan_parquet(path).collect_schema().names())
+    return tuple(dict.fromkeys(col for col in _MODEL_SCORE_COLUMNS.values() if col in present))
+
+
+def _ranked_population(
+    scores_path: Path, population_path: Path, *, n_bins: int, train_end: date
+) -> tuple[pl.DataFrame, dict[str, int]]:
+    """Формує ранжовану тестову популяцію за скоринговим балом та розбиває її на квантильні біни."""
+    columns = _score_columns(scores_path)
+    scores = _scan(scores_path, ("tender_id", *columns), _SCORES_SOURCE).collect()
+    population = _scan(population_path, _POPULATION_COLUMNS, _POPULATION_SOURCE).collect()
+
+    joined = scores.join(population, on="tender_id", how="left")
+    matched = joined.filter(pl.col("regime_date").is_not_null())
+    frame = matched.filter(pl.col("regime_date") > train_end).sort(_RANK_KEY)
+
+    intake = {
+        "n_input_rows": scores.height,
+        "n_without_population_match": scores.height - matched.height,
+        "n_train_window_rows": matched.height - frame.height,
+    }
+    if frame.height == 0:
+        raise SchemaError(
+            f"{_SCORES_SOURCE}: після відсікання вікна навчання (до {train_end.isoformat()} включно) "
+            "тестова популяція порожня - ранг не будується"
+        )
+
+    # Детермінований розрахунок номерів бінів за позицією рангу без використання квантильних функцій.
+    ranked = frame.with_row_index("row_rank").with_columns(
+        ((pl.col("row_rank").cast(pl.Int64) * n_bins) // frame.height + 1)
+        .clip(upper_bound=n_bins)
+        .cast(pl.Int32)
+        .alias("bin"),
+        pl.col("buyer_id").fill_null(pl.col("tender_id")).alias("buyer_id"),
+    )
+    return ranked, intake
+
+
+def _read_monitoring(path: Path) -> pl.DataFrame:
+    """Зчитує датафрейм моніторингу, адаптуючись до поточної або застарілої схеми колонок."""
+    present = set(pl.scan_parquet(path).collect_schema().names()) if path.exists() else set()
+    if _PRIMARY_POLICY not in present:
+        return _scan(path, _LEGACY_MONITORING_COLUMNS, _MONITORING_SOURCE).collect()
+
+    policies = tuple(name for name in _LABEL_POLICIES if name in present)
+    return _scan(path, ("tender_id", *policies, _LABEL_AVAILABILITY_COLUMN), _MONITORING_SOURCE).collect()
+
+
+def _labeled_subset(ranked: pl.DataFrame, labels: Mapping[str, int]) -> pl.DataFrame:
+    """Виділяє мічену підмножину тестової вибірки зі збереженням детермінованого сортування."""
+    label_frame = pl.DataFrame(
+        {"tender_id": list(labels), "label": list(labels.values())}, schema={"tender_id": pl.String, "label": pl.Int8}
+    )
+    return ranked.join(label_frame, on="tender_id", how="inner").sort(_RANK_KEY)
+
+
+def _model_rankings(labeled: pl.DataFrame, *, random_state: int, bootstrap_repeats: int) -> tuple[ModelRanking, ...]:
+    """Обчислює метрики узгодженості ранжування для всіх наявних модельних скорів на міченому зрізі."""
+    if labeled.height == 0:
+        return ()
+
+    tender_ids = labeled.get_column("tender_id").to_list()
+    y_true: npt.NDArray[np.int8] = labeled.get_column("label").to_numpy().astype(np.int8)
+
+    return tuple(
+        ModelRanking(
+            model=model,
+            score_column=column,
+            metrics=_unified_metrics(
+                y_true,
+                labeled.get_column(column).to_numpy().astype(np.float64),
+                tender_ids,
+                random_state=random_state,
+                bootstrap_repeats=bootstrap_repeats,
+            ),
+        )
+        for model, column in _MODEL_SCORE_COLUMNS.items()
+        if column in labeled.columns
+    )
+
+
+def _policy_labels(monitoring: pl.DataFrame, policy: str) -> Mapping[str, int]:
+    """Витягує зіставлення процедур та бінарних міток відповідно до обраної політики."""
+    if policy not in monitoring.columns:
+        return binary_labels_from_monitoring(monitoring)
+    return binary_labels_from_audit(monitoring, label_column=policy)
+
+
+def _bins(ranked: pl.DataFrame, labeled: pl.DataFrame, n_bins: int) -> tuple[DecileBin, ...]:
+    """Групує скоровану та мічену вибірки за бінами рангу та розраховує частки порушень."""
+    scored = {
+        int(row["bin"]): int(row["n_scored"])
+        for row in ranked.group_by("bin").agg(pl.len().alias("n_scored")).iter_rows(named=True)
+    }
+    marked = {
+        int(row["bin"]): (int(row["n_labeled"]), int(row["n_addressed"]))
+        for row in labeled.group_by("bin")
+        .agg(pl.len().alias("n_labeled"), pl.col("label").sum().alias("n_addressed"))
+        .iter_rows(named=True)
+    }
+
+    result: list[DecileBin] = []
+    for index in range(1, n_bins + 1):
+        n_labeled_count, n_addressed_count = marked.get(index, (0, 0))
+        result.append(
+            DecileBin(
+                bin=index,
+                n_scored=scored.get(index, 0),
+                n_labeled=n_labeled_count,
+                n_addressed=n_addressed_count,
+                addressed_share=n_addressed_count / n_labeled_count if n_labeled_count else None,
+            )
+        )
+    return tuple(result)
+
+
+def _top_bin_lift(top: DecileBin, base_rate: float) -> float | None:
+    """Обчислює коефіцієнт ліфта концентрації порушень у верхньому біні відносно базової частки."""
+    if base_rate == 0.0 or top.addressed_share is None:
+        return None
+    return top.addressed_share / base_rate
+
+
+def _lift_from_resample(labels: npt.NDArray[np.int64], in_top: npt.NDArray[np.bool_]) -> float | None:
+    """Обчислює значення ліфта для однієї бутстреп-вибірки з перевіркою визначеності знаменника."""
+    n_top = int(np.count_nonzero(in_top))
+    base_rate = float(labels.mean()) if labels.size else 0.0
+    if base_rate == 0.0 or n_top == 0:
+        return None
+    return float(labels[in_top].sum()) / n_top / base_rate
+
+
+def _percentile_interval(values: Sequence[float], extra: Mapping[str, int] | None = None) -> dict[str, float | int]:
+    """Визначає границі перцентильного інтервалу та формує результуючий словник."""
+    low, high = np.percentile(np.asarray(values, dtype=np.float64), _BOOTSTRAP_PERCENTILES)
+    interval: dict[str, float | int] = {"low": float(low), "high": float(high), "n_bootstrap": len(values)}
+    interval.update(extra or {})
+    return interval
+
+
+def _bootstrap_lift_ci(
+    labeled: pl.DataFrame, *, n_bins: int, random_state: int, repeats: int = _BOOTSTRAP_REPEATS
+) -> dict[str, float | int] | None:
+    """Обчислює перцентильний довірчий інтервал ліфта верхнього біна шляхом рядкового бутстрепу."""
+    n_rows = labeled.height
+    if n_rows == 0:
+        return None
+
+    labels: npt.NDArray[np.int64] = labeled.get_column("label").to_numpy().astype(np.int64)
+    in_top: npt.NDArray[np.bool_] = labeled.get_column("bin").to_numpy() == n_bins
+
+    rng = np.random.default_rng(random_state)
+    values: list[float] = []
+    for _ in range(repeats):
+        index = rng.integers(0, n_rows, n_rows)
+        lift = _lift_from_resample(labels[index], in_top[index])
+        if lift is not None:
+            values.append(lift)
+
+    return _percentile_interval(values) if values else None
+
+
+def _bootstrap_lift_ci_by_buyer(
+    labeled: pl.DataFrame, *, n_bins: int, random_state: int, repeats: int = _BOOTSTRAP_REPEATS
+) -> dict[str, float | int] | None:
+    """Обчислює довірчий інтервал ліфта через кластерний бутстреп на рівні замовників."""
+    if labeled.height == 0:
+        return None
+
+    labels: npt.NDArray[np.int64] = labeled.get_column("label").to_numpy().astype(np.int64)
+    in_top: npt.NDArray[np.bool_] = labeled.get_column("bin").to_numpy() == n_bins
+
+    clusters: dict[str, list[int]] = {}
+    for position, buyer in enumerate(labeled.get_column("buyer_id").to_list()):
+        clusters.setdefault(str(buyer), []).append(position)
+
+    blocks = [np.array(clusters[buyer], dtype=np.intp) for buyer in sorted(clusters)]
+    rng = np.random.default_rng(random_state)
+    values: list[float] = []
+
+    for _ in range(repeats):
+        chosen = rng.integers(0, len(blocks), len(blocks))
+        index = np.concatenate([blocks[int(i)] for i in chosen])
+        lift = _lift_from_resample(labels[index], in_top[index])
+        if lift is not None:
+            values.append(lift)
+
+    return _percentile_interval(values, {"n_clusters": len(blocks)}) if values else None
+
+
+def _cumulative_curve(labeled: pl.DataFrame) -> tuple[dict[str, float], ...]:
+    """Будує кумулятивну криву захоплення порушень у міру зростання частки скорованого рангу."""
+    ordered = labeled.sort(_RANK_KEY, descending=[True, True])
+    labels = ordered.get_column("label").to_numpy().astype(np.int64)
+    total = int(labels.sum())
+    if total == 0:
+        return ()
+
+    n_rows = len(labels)
+    cumulative = np.cumsum(labels).tolist()
+    return tuple(
+        {"population_share": (pos + 1) / n_rows, "capture_share": int(val) / total}
+        for pos, val in enumerate(cumulative)
+    )
+
+
+def _label_policies(ranked: pl.DataFrame, monitoring: pl.DataFrame, *, n_bins: int) -> dict[str, dict[str, Any]]:
+    """Розраховує метрики валідності для різних альтернативних політик розмітки порушень."""
+    policies = tuple(name for name in _LABEL_POLICIES if name in monitoring.columns) or (_PRIMARY_POLICY,)
+    result: dict[str, dict[str, Any]] = {}
+
+    for policy in policies:
+        labels = _policy_labels(monitoring, policy)
+        subset = _labeled_subset(ranked, labels)
+        values: npt.NDArray[np.int8] = subset.get_column("label").to_numpy().astype(np.int8)
+        positive = int(np.count_nonzero(values == 1))
+        base_rate = float(values.mean()) if subset.height else 0.0
+        bins = _bins(ranked, subset, n_bins)
+        result[policy] = {
+            "positive": positive,
+            "negative": subset.height - positive,
+            "unknown": ranked.height - subset.height,
+            "n_labeled": subset.height,
+            "base_rate": base_rate,
+            "top_bin_lift": _top_bin_lift(bins[-1], base_rate),
+            "auc_roc": _auc_roc(values, subset.get_column("score_final").to_numpy().astype(np.float64)),
+        }
+
+    return result
+
+
 def compute_external_validity(
     scores_path: Path,
     monitoring_index_path: Path,
@@ -186,12 +417,7 @@ def compute_external_validity(
     random_state: int,
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
 ) -> ExternalValidityReport:
-    """Зовнішня критеріальна валідація: чи концентруються встановлені ДАСУ порушення у верхніх бінах рангу.
-
-    population_path приносить `regime_date` і `buyer_id`, яких у gold/scores.parquet немає: перший
-    відсікає навчальне вікно скорера від тестової популяції, другий дає кластерний ресемпл. Обидва
-    бали моделей порівняння й обидві додаткові політики мітки рахуються на тому самому перетині.
-    """
+    """Оцінює зовнішню валідність моделі скорингу шляхом порівняння з результатами моніторингів."""
     if n_bins < 1:
         raise SchemaError(f"external_validity: кількість бінів має бути додатною, отримано {n_bins}")
 
@@ -225,272 +451,4 @@ def compute_external_validity(
         cumulative_curve=_cumulative_curve(labeled),
         models=_model_rankings(labeled, random_state=random_state, bootstrap_repeats=bootstrap_repeats),
         label_policies=_label_policies(ranked, monitoring, n_bins=n_bins),
-    )
-
-
-def _score_columns(path: Path) -> tuple[str, ...]:
-    """Колонки балів, справді присутні у файлі: score_final обов'язковий, решта кандидатів - за наявності."""
-    _scan(path, _REQUIRED_SCORES_COLUMNS, _SCORES_SOURCE)
-    present = set(pl.scan_parquet(path).collect_schema().names())
-    return tuple(dict.fromkeys(column for column in _MODEL_SCORE_COLUMNS.values() if column in present))
-
-
-def _ranked_population(
-    scores_path: Path, population_path: Path, *, n_bins: int, train_end: date
-) -> tuple[pl.DataFrame, dict[str, int]]:
-    """Ранг тестової популяції за (score_final, tender_id) і номер біна від 1 до n_bins.
-
-    Тай-брейк по tender_id обов'язковий: за збігу score_final сортування лише за балом лишає порядок
-    читання parquet, і два прогони з тими самими даними дають різні межі бінів. Біни рахуються цілим
-    діленням рангу, а не квантилями бібліотеки: межа залежить лише від позиції рядка.
-
-    Перед побудовою рангу відсікаються два класи рядків, і обидва рахуються у звіті: без пари
-    (regime_date, buyer_id) з вітрини рядок неможливо ні перевірити на навчальне вікно, ні віднести
-    до кластера; рядок із датою всередині вікна навчання скорера оцінюється своєю ж навчальною
-    вибіркою, і його присутність завищила б узгодженість рангу із зовнішнім критерієм.
-    """
-    columns = _score_columns(scores_path)
-    scores = _scan(scores_path, ("tender_id", *columns), _SCORES_SOURCE).collect()
-    population = _scan(population_path, _POPULATION_COLUMNS, _POPULATION_SOURCE).collect()
-    joined = scores.join(population, on="tender_id", how="left")
-    matched = joined.filter(pl.col("regime_date").is_not_null())
-    frame = matched.filter(pl.col("regime_date") > train_end).sort(_RANK_KEY)
-    intake = {
-        "n_input_rows": scores.height,
-        "n_without_population_match": scores.height - matched.height,
-        "n_train_window_rows": matched.height - frame.height,
-    }
-    if frame.height == 0:
-        raise SchemaError(
-            f"{_SCORES_SOURCE}: після відсікання вікна навчання (до {train_end.isoformat()} включно) "
-            f"тестова популяція порожня - ранг не будується"
-        )
-    ranked = frame.with_row_index("row_rank").with_columns(
-        # clip - арифметичний запобіжник: ранг не перевищує n_rows-1, тому формула й так не виходить за n_bins
-        ((pl.col("row_rank").cast(pl.Int64) * n_bins) // frame.height + 1)
-        .clip(upper_bound=n_bins)
-        .cast(pl.Int32)
-        .alias("bin"),
-        # Замовник невідомий -> рядок стає власним кластером: злиття всіх невідомих в один роздуло б
-        # інтервал штучно, а відкидання таких рядків змінило б саму популяцію.
-        pl.col("buyer_id").fill_null(pl.col("tender_id")).alias("buyer_id"),
-    )
-    return ranked, intake
-
-
-def _read_monitoring(path: Path) -> pl.DataFrame:
-    """Версійовані мітки ING-7b з усіма доступними політиками або застарілий monitoring index."""
-    present = set(pl.scan_parquet(path).collect_schema().names()) if path.exists() else set()
-    if _PRIMARY_POLICY not in present:
-        return _scan(path, _LEGACY_MONITORING_COLUMNS, _MONITORING_SOURCE).collect()
-    policies = tuple(name for name in _LABEL_POLICIES if name in present)
-    return _scan(path, ("tender_id", *policies, _LABEL_AVAILABILITY_COLUMN), _MONITORING_SOURCE).collect()
-
-
-def _labeled_subset(ranked: pl.DataFrame, labels: Mapping[str, int]) -> pl.DataFrame:
-    """Мічена підмножина: inner-join міток ДАСУ на ранжовану популяцію, у тому самому порядку рангу.
-
-    Порядок фіксується сортуванням, а не порядком join: ресемпли бутстрепа адресують ПОЗИЦІЇ цієї
-    підмножини, тож при заданому random_state межі інтервалу мають не залежати від реалізації join.
-    """
-    label_frame = pl.DataFrame(
-        {"tender_id": list(labels), "label": list(labels.values())}, schema={"tender_id": pl.String, "label": pl.Int8}
-    )
-    return ranked.join(label_frame, on="tender_id", how="inner").sort(_RANK_KEY)
-
-
-def _model_rankings(labeled: pl.DataFrame, *, random_state: int, bootstrap_repeats: int) -> tuple[ModelRanking, ...]:
-    """Однаковий набір метрик для кожного наявного бала на тому самому міченому перетині.
-
-    Формули не дублюються: AUC, AUC-PR, P@k і ліфт рахує _unified_metrics зі scoring.py тим самим
-    tie-break (бал спадає, tender_id зростає), тому числа тут і в протоколі порівнянні між собою.
-    """
-    if labeled.height == 0:
-        return ()
-    tender_ids = labeled.get_column("tender_id").to_list()
-    y_true: npt.NDArray[np.int8] = labeled.get_column("label").to_numpy().astype(np.int8)
-    return tuple(
-        ModelRanking(
-            model=model,
-            score_column=column,
-            metrics=_unified_metrics(
-                y_true,
-                labeled.get_column(column).to_numpy().astype(np.float64),
-                tender_ids,
-                random_state=random_state,
-                bootstrap_repeats=bootstrap_repeats,
-            ),
-        )
-        for model, column in _MODEL_SCORE_COLUMNS.items()
-        if column in labeled.columns
-    )
-
-
-def _policy_labels(monitoring: pl.DataFrame, policy: str) -> Mapping[str, int]:
-    """Мітки однієї політики; застарілий monitoring index має лише правило status для primary."""
-    if policy not in monitoring.columns:
-        return binary_labels_from_monitoring(monitoring)
-    return binary_labels_from_audit(monitoring, label_column=policy)
-
-
-def _label_policies(ranked: pl.DataFrame, monitoring: pl.DataFrame, *, n_bins: int) -> dict[str, dict[str, Any]]:
-    """Рахунки й ліфт для кожної політики мітки на тій самій скорованій популяції.
-
-    addressed/declined (primary) і completed/closed (status_*) - різні правила, і розбіжність між
-    ними є властивістю критерію, а не наслідком іншої вибірки: усі вони міряються на тих самих рядках.
-    """
-    policies = tuple(name for name in _LABEL_POLICIES if name in monitoring.columns) or (_PRIMARY_POLICY,)
-    result: dict[str, dict[str, Any]] = {}
-    for policy in policies:
-        labels = _policy_labels(monitoring, policy)
-        subset = _labeled_subset(ranked, labels)
-        values: npt.NDArray[np.int8] = subset.get_column("label").to_numpy().astype(np.int8)
-        positive = int(np.count_nonzero(values == 1))
-        base_rate = float(values.mean()) if subset.height else 0.0
-        bins = _bins(ranked, subset, n_bins)
-        result[policy] = {
-            "positive": positive,
-            "negative": subset.height - positive,
-            "unknown": ranked.height - subset.height,
-            "n_labeled": subset.height,
-            "base_rate": base_rate,
-            "top_bin_lift": _top_bin_lift(bins[-1], base_rate),
-            "auc_roc": _auc_roc(values, subset.get_column("score_final").to_numpy().astype(np.float64)),
-        }
-    return result
-
-
-def _bins(ranked: pl.DataFrame, labeled: pl.DataFrame, n_bins: int) -> tuple[DecileBin, ...]:
-    """Рахунки по кожному біну від 1 до n_bins; бін без мічених рядків має частку None, а не 0."""
-    scored = {
-        int(row["bin"]): int(row["n_scored"])
-        for row in ranked.group_by("bin").agg(pl.len().alias("n_scored")).iter_rows(named=True)
-    }
-    marked = {
-        int(row["bin"]): (int(row["n_labeled"]), int(row["n_addressed"]))
-        for row in labeled.group_by("bin")
-        .agg(pl.len().alias("n_labeled"), pl.col("label").sum().alias("n_addressed"))
-        .iter_rows(named=True)
-    }
-    result: list[DecileBin] = []
-    for index in range(1, n_bins + 1):
-        n_labeled, n_addressed = marked.get(index, (0, 0))
-        result.append(
-            DecileBin(
-                bin=index,
-                n_scored=scored.get(index, 0),
-                n_labeled=n_labeled,
-                n_addressed=n_addressed,
-                addressed_share=n_addressed / n_labeled if n_labeled else None,
-            )
-        )
-    return tuple(result)
-
-
-def _top_bin_lift(top: DecileBin, base_rate: float) -> float | None:
-    """Частка addressed у верхньому біні відносно базової частки міченої підмножини.
-
-    None означає невизначеність, а не одиницю: без жодного addressed у підмножині ділити нема на що,
-    без мічених рядків у верхньому біні - нема що ділити.
-    """
-    if base_rate == 0.0 or top.addressed_share is None:
-        return None
-    return top.addressed_share / base_rate
-
-
-def _lift_from_resample(labels: npt.NDArray[np.int64], in_top: npt.NDArray[np.bool_]) -> float | None:
-    """Ліфт одного ресемплу; невизначений (без addressed або без рядків верхнього біна) відкидається."""
-    n_top = int(np.count_nonzero(in_top))
-    base_rate = float(labels.mean()) if labels.size else 0.0
-    if base_rate == 0.0 or n_top == 0:
-        return None
-    return float(labels[in_top].sum()) / n_top / base_rate
-
-
-def _percentile_interval(values: Sequence[float], extra: Mapping[str, int] | None = None) -> dict[str, float | int]:
-    """Межі перцентильного інтервалу разом із кількістю ресемплів, на яких він справді порахований."""
-    low, high = np.percentile(np.asarray(values, dtype=np.float64), _BOOTSTRAP_PERCENTILES)
-    interval: dict[str, float | int] = {"low": float(low), "high": float(high), "n_bootstrap": len(values)}
-    interval.update(extra or {})
-    return interval
-
-
-def _bootstrap_lift_ci(
-    labeled: pl.DataFrame, *, n_bins: int, random_state: int, repeats: int = _BOOTSTRAP_REPEATS
-) -> dict[str, float | int] | None:
-    """Перцентильний бутстреп ліфта верхнього біна по позиціях міченої підмножини.
-
-    Належність до верхнього біна береться з початкового рангу всієї популяції і на ресемплі не
-    перераховується: межі бінів - властивість скорованої популяції, а не міченої підмножини.
-    Ресемпл без addressed або без жодного рядка верхнього біна дає невизначене відношення й
-    відкидається; n_bootstrap у звіті - скільки ресемплів справді пораховано, а не repeats.
-    """
-    n_rows = labeled.height
-    if n_rows == 0:
-        return None
-    labels: npt.NDArray[np.int64] = labeled.get_column("label").to_numpy().astype(np.int64)
-    in_top: npt.NDArray[np.bool_] = labeled.get_column("bin").to_numpy() == n_bins
-
-    rng = np.random.default_rng(random_state)
-    values: list[float] = []
-    for _ in range(repeats):
-        index = rng.integers(0, n_rows, n_rows)
-        lift = _lift_from_resample(labels[index], in_top[index])
-        if lift is not None:
-            values.append(lift)
-    return _percentile_interval(values) if values else None
-
-
-def _bootstrap_lift_ci_by_buyer(
-    labeled: pl.DataFrame, *, n_bins: int, random_state: int, repeats: int = _BOOTSTRAP_REPEATS
-) -> dict[str, float | int] | None:
-    """Той самий інтервал ліфта, але одиниця ресемплу - замовник цілком, а не окремий рядок.
-
-    Окрема функція, а не виклик _bootstrap_auc_ci_by_buyer зі scoring.py: спільним лишається лише
-    принцип кластерного ресемплу, а статистика тут - відношення двох часток, а не AUC, і належність
-    до верхнього біна береться з рангу популяції. Процедури одного замовника корельовані (спільні
-    віконні агрегати портфеля, та сама закупівельна практика), тож рядковий інтервал трактує їх як
-    незалежні спостереження й систематично вужчий. buyer_id - код організації, не персональні дані.
-    """
-    if labeled.height == 0:
-        return None
-    labels: npt.NDArray[np.int64] = labeled.get_column("label").to_numpy().astype(np.int64)
-    in_top: npt.NDArray[np.bool_] = labeled.get_column("bin").to_numpy() == n_bins
-    clusters: dict[str, list[int]] = {}
-    for position, buyer in enumerate(labeled.get_column("buyer_id").to_list()):
-        clusters.setdefault(str(buyer), []).append(position)
-    # Ключі впорядковані: інакше склад ресемплу залежав би від порядку читання рядків, а не від seed.
-    blocks = [np.array(clusters[buyer], dtype=np.intp) for buyer in sorted(clusters)]
-
-    rng = np.random.default_rng(random_state)
-    values: list[float] = []
-    for _ in range(repeats):
-        chosen = rng.integers(0, len(blocks), len(blocks))
-        index = np.concatenate([blocks[int(i)] for i in chosen])
-        lift = _lift_from_resample(labels[index], in_top[index])
-        if lift is not None:
-            values.append(lift)
-    return _percentile_interval(values, {"n_clusters": len(blocks)}) if values else None
-
-
-def _cumulative_curve(labeled: pl.DataFrame) -> tuple[dict[str, float], ...]:
-    """Крива накопиченої частки порушень: яку частку addressed зібрано в перших k % рангу за спаданням балу.
-
-    Без жодного addressed крива не існує (знаменник нульовий), тому повертається порожня послідовність.
-    Порядок - точний розворот _RANK_KEY (score_final, tender_id), обидва зростаючі: `descending=[True, True]`,
-    а не лише за балом. Інакше в межах зв'язки за баллом тай-брейк лишався б зростаючим по tender_id і в
-    прямому, і в зворотному проході, тобто НЕ був би розворотом рангу з `_ranked_population`/`_bins` - той
-    самий бал за різного порядку рядків давав би різний внесок у капчу (реальний зсув на реальних даних:
-    604 унікальних бали на 666 мічених рядків, 62 у зв'язках).
-    """
-    ordered = labeled.sort(_RANK_KEY, descending=[True, True])
-    labels = ordered.get_column("label").to_numpy().astype(np.int64)
-    total = int(labels.sum())
-    if total == 0:
-        return ()
-    n_rows = len(labels)
-    cumulative = np.cumsum(labels).tolist()
-    return tuple(
-        {"population_share": (position + 1) / n_rows, "capture_share": int(value) / total}
-        for position, value in enumerate(cumulative)
     )

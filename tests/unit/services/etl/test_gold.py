@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 import polars as pl
 import pytest
 
+from tests.constants import INVALID_CHECKSUM_CODE, VALID_COMPANY_CODE_2
 from varta.core.exceptions import IngestError, SchemaError
 from varta.services.etl.contracts import GOLD_CONTRACT, validate_layer
 from varta.services.etl.gold import GoldReport, build_gold
@@ -18,8 +19,8 @@ _SQL = _ROOT / "sql" / "mart_tender.sql"
 
 # Тестові вектори звірені з tests/unit/domain/test_identifiers.py - реальні коди над справжнім довідником
 _LEGAL_OK = "32855961"  # контрольна сума сходиться - юрособа, не маскується
-_LEGAL_BAD = "10000009"  # вісім цифр, контрольна сума НЕ сходиться - форма LEGAL_ENTITY, не маскується
-_NATURAL = "1234567890"  # десять цифр РНОКПП - маскується (сирий код - лише в bronze/api, не в silver)
+_LEGAL_BAD = INVALID_CHECKSUM_CODE  # вісім цифр, контрольна сума НЕ сходиться - форма LEGAL_ENTITY, не маскується
+_NATURAL = VALID_COMPANY_CODE_2  # десять цифр РНОКПП - маскується (сирий код - лише в bronze/api, не в silver)
 # silver._with_pii хешує РНОКПП HMAC-SHA256 (64 hex) до того, як він потрапляє в mart_tender.sql -
 # використовуємо в фікстурах silver.supplier_id замість сирого _NATURAL, інакше dim_supplier_name
 # (ключ - сирий bronze/api-код) хибно збігався б у JOIN, чого в реальному конвеєрі не буває.
@@ -158,7 +159,7 @@ def test_build_gold_when_legal_entity_checksum_ok_then_supplier_name_not_masked(
     silver = [_silver_row(0, supplier_id=_LEGAL_OK)]
     bronze = [{"id": _tender_id(0), "supplier_id": _LEGAL_OK}]
     census = [{"id": _tender_id(0), "tender_code": "UA-2023-06-01-000001-a"}]
-    scores = [{"tender_id": _tender_id(0), "score_final": 0.5, "indicators": '{"IND-1": {"value": 1.0}}'}]
+    scores = [{"tender_id": _tender_id(0), "score_final": 0.5, "indicators": '{"bunching": {"value": 1.0}}'}]
     api = [_api_row(0, supplier_ids=[_LEGAL_OK], supplier_names=["ТОВ «Постачальник»"])]
 
     # Act
@@ -177,7 +178,7 @@ def test_build_gold_when_supplier_id_is_ten_digit_rnokpp_then_masked_flag_true_a
     # Arrange: silver несе ХЕШОВАНИЙ supplier_id (як реальний _with_pii), bronze/api - сирий РНОКПП,
     # з якого рахується прапорець. dim_supplier_name ключується сирим кодом, тож JOIN у mart_tender.sql
     # з хешованим silver.supplier_id не збігається - "Іванов Іван Іванович" у вітрину не потрапляє
-    # взагалі, не лише під плейсхолдером (рев'ю CORE-8, другий раунд).
+    # взагалі, не лише під плейсхолдером (рев'ю логіки маскування ПІБ, другий раунд).
     silver = [_silver_row(0, supplier_id=_NATURAL_HASHED)]
     bronze = [{"id": _tender_id(0), "supplier_id": _NATURAL}]
     census = [{"id": _tender_id(0), "tender_code": "UA-2023-06-01-000001-a"}]
@@ -195,7 +196,7 @@ def test_build_gold_when_supplier_id_is_ten_digit_rnokpp_then_masked_flag_true_a
 
 def test_build_gold_when_eight_digit_code_fails_checksum_then_name_kept(tmp_path: Path) -> None:
     # Arrange: 8 цифр за формою - LEGAL_ENTITY, навіть якщо контрольна сума не сходиться. Узгоджено
-    # з silver._with_pii (CORE-4/CORE-5): форма визначається структурою рядка, не контрольною сумою,
+    # з silver._with_pii (перевірка узгодженості форми ПІБ): форма визначається структурою рядка, не контрольною сумою,
     # тож той самий код, який silver не хешує, gold не має маскувати інакше.
     silver = [_silver_row(0, supplier_id=_LEGAL_BAD)]
     bronze = [{"id": _tender_id(0), "supplier_id": _LEGAL_BAD}]

@@ -187,7 +187,7 @@ def test_compute_concentration_when_supplier_is_confirmed_candidate_88888888_the
     tmp_path: Path, resolver: ThresholdResolver, classifier: IdentifierClassifier
 ) -> None:
     # 88888888 лишається action=candidate у edrpou_placeholders.csv (провалений подвійний критерій -
-    # частота+чексум - підтверджений лише в reports/metrics/profile.json, VER-3), тому саме
+    # частота+чексум - підтверджений лише в reports/metrics/profile.json, перевірка валідності), тому саме
     # _CONFIRMED_CANDIDATE_PLACEHOLDERS у services/analysis/concentration.py має виключити цей рядок,
     # а не сам довідник. Форма legal_entity (8 цифр) лишається сирою в silver.
     path = _write(tmp_path, _row("00000004", "88888888", 400_000))
@@ -206,7 +206,7 @@ def test_compute_concentration_when_supplier_is_unconfirmed_candidate_then_not_e
     tmp_path: Path, resolver: ThresholdResolver, classifier: IdentifierClassifier
 ) -> None:
     # Негативний контроль: "11111111" лишається кандидатом без емпіричного підтвердження
-    # (profile.json: decision=keep) - IND-3 не повинен виключати його самовільно.
+    # (profile.json: decision=keep) - розширене правило виявлення плейсхолдерів не повинно виключати його самовільно.
     path = _write(tmp_path, _row("00000005", "11111111", 400_000))
     placeholders = load_edrpou_placeholders(_PLACEHOLDERS_CSV)
 

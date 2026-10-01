@@ -148,12 +148,12 @@ def test_compute_scope_when_basket_built_then_steps_follow_fixed_order(tmp_path:
     # Arrange / Act
     report = _basket(tmp_path)
 
-    # Assert: порядок розширення зафіксовано ADR-013 і не залежить від даних
+    # Assert: порядок розширення зафіксовано правилом порядку розширення вибірки і не залежить від даних
     assert [candidate.step for candidate in report.candidates] == ["0913*", "+09310", "+09320", "+15890", "+44110"]
 
 
 def test_compute_scope_when_extension_crosses_budget_then_last_fitting_step_chosen(tmp_path: Path) -> None:
-    # Arrange / Act: кумулятивно 30 → 50 → 70 → 75 → 80 процедур при межі 57,6
+    # Arrange / Act: кумулятивно 30 -> 50 -> 70 -> 75 -> 80 процедур при межі 57,6
     report = _basket(tmp_path)
 
     # Assert

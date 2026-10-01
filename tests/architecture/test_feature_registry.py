@@ -34,7 +34,8 @@ def test_deferred_features_excluded_from_every_label_provenance():
 
     # Assert
     # Блок audit_history теж відкладений: конвеєр ind_tender його не наповнює, значення рахує окремий
-    # pilot-білдер SCR-1h, тому в простір навчання жодної замороженої моделі ці колонки не входять.
+    # pilot-білдер фінального bounded-експерименту скорингу, тому в простір навчання жодної
+    # замороженої моделі ці колонки не входять.
     assert deferred == {
         "distance_to_category_threshold",
         "in_category_band_1pct",

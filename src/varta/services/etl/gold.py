@@ -6,26 +6,20 @@ from typing import Any, Final
 import duckdb
 import polars as pl
 
+from varta.core.error_text import brief_exception_or_type as _brief
 from varta.core.exceptions import IngestError, SchemaError
+from varta.core.sql_utils import as_literal as _as_literal
 from varta.domain.identifiers import MASKED_SUPPLIER_NAME, IdentifierClassifier, should_mask_supplier_name
 from varta.services.etl.bronze import org_id_expr
 from varta.services.etl.external import load_edrpou_validation_rows
 
 _STAGE_NAME: Final = "_stage_mart_tender.parquet"
-
 _STAGE_ERRORS: Final[tuple[type[Exception], ...]] = (pl.exceptions.PolarsError, duckdb.Error)
 
 
 @dataclass(slots=True, frozen=True)
 class GoldReport:
-    """Підсумок побудови gold/mart_tender.parquet: обсяг, покриття скорингом, маскування ПІБ ФОП.
-
-    masked_supplier_names - скільки НАЗВ реально замінено плейсхолдером (мало, часто 0 - dim_supplier_name
-    ключується сирим кодом, а silver хешує саме той код, що потребує маскування, тож JOIN зазвичай не
-    збігається). masked_predicate_rows - скільки рядків структурно класифіковано як не-LEGAL_ENTITY
-    (незалежно від того, чи була відома назва) - справжній масштаб частки контрагентів-фізосіб/
-    непідтверджених юросіб у сукупності.
-    """
+    """Зберігає результати збирання, метрики якості та статистику маскування вітрини gold."""
 
     total_rows: int
     unscored_rows: int
@@ -38,7 +32,7 @@ class GoldReport:
     duration_s: float
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики у форматі reports/metrics/gold.json."""
+        """Формує словник розрахованих метрик для серіалізації у звіт."""
         return {
             "total_rows": self.total_rows,
             "unscored_rows": self.unscored_rows,
@@ -62,7 +56,7 @@ def build_gold(
     out_dir: Path,
     sql_path: Path,
 ) -> GoldReport:
-    """silver + scores + перепис + довідники імен -> gold/mart_tender.parquet, маскування ПІБ ФОП (CORE-8)."""
+    """Будує підсумкову вітрину mart_tender.parquet та нормалізовані довідники найменувань."""
     inputs = {
         "silver": silver_path,
         "bronze": bronze_path,
@@ -80,7 +74,7 @@ def build_gold(
     dim_supplier_path = out_dir / "dim_supplier_name.parquet"
     stage_path = out_dir / _STAGE_NAME
     out_path = out_dir / "mart_tender.parquet"
-    tmp_path = out_path.with_name(out_path.name + ".tmp")
+    tmp_path = out_path.with_name(f"{out_path.name}.tmp")
 
     classifier = IdentifierClassifier(load_edrpou_validation_rows(external_dir / "edrpou_validation.csv"))
 
@@ -130,7 +124,7 @@ def build_gold(
 
 
 def _build_buyer_name_dim(api_tenders_path: Path) -> pl.DataFrame:
-    """Довідник назв замовників без агрегатів: один рядок на buyer_id, тай-брейк - найновіший date_modified."""
+    """Створює дедуплікований довідник замовників за останнім часом модифікації."""
     lf = (
         pl.scan_parquet(api_tenders_path)
         .select(
@@ -145,12 +139,7 @@ def _build_buyer_name_dim(api_tenders_path: Path) -> pl.DataFrame:
 
 
 def _build_supplier_name_dim(api_tenders_path: Path) -> tuple[pl.DataFrame, int]:
-    """Довідник назв постачальників: позиційні пари (id, name) з того самого активного award.
-
-    У реальному API трапляються рядки, де кількість ідентифікаторів і назв різна. Polars
-    навмисно відхиляє паралельний ``explode`` таких списків. Беремо лише спільний позиційний
-    префікс: це зберігає підтверджені пари й не приписує зайвому ID чужу назву.
-    """
+    """Створює дедуплікований довідник постачальників за спільним позиційним префіксом списків."""
     source = pl.scan_parquet(api_tenders_path).select("supplier_ids", "supplier_names", "date_modified")
     mismatch_rows = int(
         source.select(
@@ -159,6 +148,7 @@ def _build_supplier_name_dim(api_tenders_path: Path) -> tuple[pl.DataFrame, int]
         .collect()
         .item()
     )
+    # Зберігає лише спільний позиційний префікс пар для запобігання зміщенню зв'язків
     lf = (
         source.with_columns(
             pl.int_ranges(
@@ -180,13 +170,8 @@ def _build_supplier_name_dim(api_tenders_path: Path) -> tuple[pl.DataFrame, int]
 
 
 def _dedup_by_id(lf: pl.LazyFrame, id_col: str) -> pl.DataFrame:
-    """Один рядок на id: найновіший date_modified серед непорожніх імен.
-
-    `maintain_order=True` на sort() обов'язковий: за замовчуванням Polars сортує багатопотоково
-    (`multithreaded=True`) і не гарантує порядок серед рядків з однаковим date_modified - без
-    стабільного сортування `.unique(keep="first")` міг би обирати різний рядок для того самого id
-    у різних прогонах, і повторний just gold переставав би бути ідемпотентним.
-    """
+    """Залишає найновіший запис для кожного ідентифікатора зі збереженням детермінованого порядку."""
+    # maintain_order гарантує детермінованість вибору при однакових датах модифікації
     return (
         lf.sort("date_modified", descending=True, nulls_last=True, maintain_order=True)
         .unique(subset=id_col, keep="first", maintain_order=True)
@@ -198,7 +183,7 @@ def _dedup_by_id(lf: pl.LazyFrame, id_col: str) -> pl.DataFrame:
 def _run_stage_sql(
     sql_path: Path, silver: Path, census: Path, scores: Path, dim_buyer: Path, dim_supplier: Path, stage: Path
 ) -> None:
-    """Виконує mart_tender.sql у DuckDB in-memory зі стрімом у проміжний Parquet без матеріалізації фрейму."""
+    """Виконує трансформацію вітрини в пам'яті DuckDB зі збереженням у проміжний Parquet."""
     template = sql_path.read_text(encoding="utf-8")
     sql = (
         template.replace("__SILVER__", _as_literal(silver))
@@ -215,39 +200,16 @@ def _run_stage_sql(
         connection.close()
 
 
-def _as_literal(path: Path) -> str:
-    """Шлях у формі, придатній для вставки в одинарні лапки рядкового літерала DuckDB."""
-    return path.as_posix().replace("'", "''")
-
-
 def _mask_supplier_names(
     frame: pl.DataFrame, bronze_path: Path, classifier: IdentifierClassifier
 ) -> tuple[pl.DataFrame, int, int]:
-    """Ворота маскування ПІБ ФОП: предикат рахується за СИРИМ (до хешування silver) supplier_id з bronze.
-
-    Класифікація йде по DISTINCT кодах (як silver._with_pii), не по рядку: різних кодів на порядки
-    менше за рядки (Python-виклик should_mask_supplier_name на повному масиві інакше - пік у кілька
-    ГБ і десятки хвилин у циклі по 12,9М рядків). Приєднаний код лише транзитний для обчислення
-    прапорця - у фінальний mart_tender.parquet не пишеться (CLAUDE.md §4).
-
-    `supplier_name_masked` - структурна класифікація коду (не LEGAL_ENTITY), рахується завжди й
-    незалежно від того, чи є `supplier_name`. Сама назва замінюється на плейсхолдер лише коли
-    щось ІСНУЄ, що треба приховати: якщо `supplier_name` вже NULL (dim_supplier_name не має
-    цього коду - типово для неенрічених рядків, а для маскованих кодів JOIN систематично не
-    збігається, бо silver._with_pii хешує supplier_id саме для тієї ж множини кодів), безумовна
-    заміна перетворила б "даних немає" на видиму, але фіктивну заяву "це ФОП з такою назвою".
-    Прапорець і так несе всю інформацію про класифікацію коду - плейсхолдер у назві не додає їй
-    нічого, крім оманливого вигляду заповненого поля.
-
-    Повертає (фрейм, скільки НАЗВ реально замінено, скільки рядків класифіковано як masked
-    незалежно від наявності назви) - друге число показує справжній масштаб частки контрагентів,
-    не підтверджених як юрособа, перше - наскільки рідко для них взагалі відома назва.
-    """
+    """Визначає контрагентів-фізосіб за сирим ЄДРПОУ з bronze та маскує наявні імена."""
     raw = pl.scan_parquet(bronze_path).select(pl.col("id").alias("tender_id"), pl.col("supplier_id").alias("_raw"))
     joined = frame.lazy().join(raw, on="tender_id", how="left").collect()
     if joined.height != frame.height:
         raise SchemaError("Gold: приєднання сирого supplier_id з bronze розмножило рядки mart_tender")
 
+    # Класифікація унікальних кодів усуває ресурсомісткий виклик Python-функції для мільйонів рядків
     distinct_codes = joined.get_column("_raw").drop_nulls().unique().to_list()
     mask_map = {code: should_mask_supplier_name(code, classifier) for code in distinct_codes}
     should_mask_expr = (
@@ -265,9 +227,3 @@ def _mask_supplier_names(
     masked_count = int((masked_flag & joined.get_column("supplier_name").is_not_null()).sum())
     predicate_count = int(masked_flag.sum())
     return result, masked_count, predicate_count
-
-
-def _brief(exc: Exception) -> str:
-    """Повертає перший рядок повідомлення - решта, зазвичай, службові підказки бібліотеки."""
-    text = str(exc).strip()
-    return text.splitlines()[0] if text else exc.__class__.__name__

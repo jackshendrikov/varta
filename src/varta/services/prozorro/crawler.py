@@ -14,10 +14,12 @@ from varta.core.exceptions import IngestError, ProzorroRequestError, SchemaError
 from varta.services.prozorro.client import ProzorroClient
 from varta.services.prozorro.progress import ProgressStore
 
+_COMPRESSOR = zstandard.ZstdCompressor()
+
 
 @dataclass(slots=True, frozen=True)
 class CrawlResult:
-    """Підсумок виконання краулера за планом."""
+    """Містить підсумкові метрики та стан виконання краулера за планом."""
 
     total: int
     skipped: int
@@ -30,7 +32,7 @@ class CrawlResult:
     interrupted: bool
 
     def as_metrics(self) -> dict[str, Any]:
-        """Повертає метрики у форматі звіту `crawl_*.json`."""
+        """Конвертує метрики виконання у словник формату звіту crawl."""
         return {
             "total": self.total,
             "fetched": self.fetched,
@@ -44,7 +46,7 @@ class CrawlResult:
 
 
 def read_plan(path: Path) -> list[str]:
-    """Читає JSONL-план, зберігаючи порядок і вилучаючи дублікати."""
+    """Зчитує JSONL-файл плану та повертає впорядкований список унікальних tender_id."""
     if not path.exists():
         raise IngestError(f"План не знайдено: {path}")
 
@@ -75,8 +77,26 @@ def read_plan(path: Path) -> list[str]:
     return tender_ids
 
 
+def procedures_per_second(metrics_path: Path) -> float:
+    """Обчислює темп збору процедур на секунду на основі звіту метрик."""
+    if not metrics_path.exists():
+        raise SchemaError(f"Метрики збору верифікації не знайдено: {metrics_path}")
+    try:
+        payload = json.loads(metrics_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SchemaError(f"{metrics_path.name}: не читається як JSON ({exc})") from exc
+
+    fetched = payload.get("fetched") if isinstance(payload, dict) else None
+    duration = payload.get("duration_s") if isinstance(payload, dict) else None
+    if isinstance(fetched, bool) or not isinstance(fetched, int | float):
+        raise SchemaError(f"{metrics_path.name}: немає числового поля 'fetched'")
+    if isinstance(duration, bool) or not isinstance(duration, int | float) or duration <= 0:
+        raise SchemaError(f"{metrics_path.name}: 'duration_s' має бути додатним числом")
+    return float(fetched) / float(duration)
+
+
 class TenderCrawler:
-    """Відновлювано завантажує процедури за планом ідентифікаторів."""
+    """Керує паралельним відновлюваним завантаженням та збереженням тендерів Prozorro."""
 
     def __init__(
         self,
@@ -96,7 +116,7 @@ class TenderCrawler:
         self._on_advance = on_advance
 
     async def run(self) -> CrawlResult:
-        """Завантажує процедури та повертає накопичені метрики виконання."""
+        """Виконує цикл завантаження тендерів за планом та повертає підсумкові метрики."""
         if self._workers < 1:
             raise IngestError(f"Кількість воркерів має бути не меншою за 1, отримано {self._workers}")
 
@@ -149,7 +169,7 @@ class TenderCrawler:
         )
 
     async def _worker(self, queue: asyncio.Queue[str], store: ProgressStore) -> None:
-        """Обробляє елементи черги до її спорожнення або завершення роботи."""
+        """Зчитує тендери з черги для завантаження до настання сигналу зупинки."""
         while not self._shutdown.is_set():
             try:
                 tender_id = queue.get_nowait()
@@ -161,7 +181,7 @@ class TenderCrawler:
                 self._on_advance()
 
     async def _fetch(self, tender_id: str, store: ProgressStore) -> None:
-        """Виконує один запит, не перериваючи весь прогін через локальну помилку."""
+        """Завантажує окрему процедуру та фіксує статус обробки в сховищі прогресу."""
         try:
             response = await self._client.get_tender(tender_id)
         except (ProzorroRequestError, SchemaError) as exc:
@@ -176,13 +196,13 @@ class TenderCrawler:
         store.record(tender_id, status_code=int(HTTPStatus.OK), attempts=1, error=None)
 
     def _write_body(self, tender_id: str, body: Any) -> None:
-        """Стискає тіло відповіді zstd і атомарно записує його у відповідний шард."""
+        """Стискає тіло відповіді алгоритмом zstd та атомарно зберігає у шардований файл."""
         shard = self._plan_dir / tender_id[:2]
         shard.mkdir(parents=True, exist_ok=True)
 
         target = shard / f"{tender_id}.json.zst"
         temporary = shard / f"{tender_id}.json.zst.tmp"
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
-        compressed = zstandard.ZstdCompressor().compress(payload)
+        compressed = _COMPRESSOR.compress(payload)
         temporary.write_bytes(compressed)
         temporary.replace(target)

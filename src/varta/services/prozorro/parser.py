@@ -15,18 +15,15 @@ from pydantic import ValidationError
 
 from varta.core import money
 from varta.core.exceptions import IngestError, SchemaError
+from varta.core.math_utils import safe_share as _share
 from varta.models.tender import Item, RawAmount, TenderRaw
 
-# Версія схеми обох таблиць; зростає щоразу, коли змінюється набір або тип колонок.
 SCHEMA_VERSION: Final = 2
 
 _KYIV_TZ_NAME: Final = "Europe/Kyiv"
 _KYIV_TZ: Final = ZoneInfo(_KYIV_TZ_NAME)
 _ACTIVE: Final = "active"
 
-# 10 було замало: постачання теплової енергії (CPV 09320000-8, гігакалорії) в живих даних (ярус 2,
-# план enrichment) регулярно несе до 12 знаків після коми - точний лічильник, не шум округлення float.
-# 15 - запас поверх спостереженого максимуму й приблизна стеля значущої точності float64.
 _QUANTITY_SCALE: Final = 15
 _QUANTITY_PRECISION: Final = 38
 
@@ -131,7 +128,7 @@ ITEM_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
 
 @dataclass(slots=True, frozen=True)
 class TenderRow:
-    """Рядок api_tenders: поля процедури та агрегати її рішень і договорів."""
+    """Зберігає атрибути процедури закупівлі, рішень та договорів для бронзового шару."""
 
     schema_version: int
     id: str
@@ -184,7 +181,7 @@ class TenderRow:
 
 @dataclass(slots=True, frozen=True)
 class ItemRow:
-    """Рядок api_items. item_id ідентифікує позицію, item_index зберігає її порядок у відповіді API."""
+    """Зберігає атрибути окремої позиції закупівлі із зазначенням порядкового індексу."""
 
     schema_version: int
     id: str
@@ -201,7 +198,7 @@ class ItemRow:
 
 @dataclass(slots=True, frozen=True)
 class ParseReport:
-    """Підсумок кроку parse: обсяги даних, розподіли значень і невідомі енуми."""
+    """Містить підсумкові метрики обробки файлів, обсяги та розподіли статусів."""
 
     files: int = 0
     tenders: int = 0
@@ -232,7 +229,7 @@ class ParseReport:
     unknown_enums: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def as_metrics(self) -> dict[str, Any]:
-        """Формує метрики для reports/metrics/parse.json: лічильники та відповідні частки."""
+        """Формує словник метрик парсингу для збереження у форматі JSON-звіту."""
         return {
             "schema_version": SCHEMA_VERSION,
             "files": self.files,
@@ -273,7 +270,7 @@ class ParseReport:
 
 
 def iter_raw_bodies(root: Path) -> Iterator[tuple[str, dict[str, Any]]]:
-    """Повертає пари (id процедури, тіло JSON) з плоского або шардованого каталогу сирих відповідей."""
+    """Ітерує пари ідентифікатора процедури та тіла JSON із каталогу сирих відповідей."""
     if not root.is_dir():
         raise IngestError(f"Parser: каталог сирих відповідей не знайдено: {root}")
 
@@ -282,8 +279,26 @@ def iter_raw_bodies(root: Path) -> Iterator[tuple[str, dict[str, Any]]]:
         yield _file_stem(path), _read_body(path, decompressor)
 
 
+def _extract_bids_metrics(bids: Sequence[Any]) -> tuple[int, int]:
+    """Обчислює кількість унікальних ідентифікованих учасників та число анонімних пропозицій."""
+    tenderer_ids: set[str] = set()
+    bids_without_identifier = 0
+
+    for bid in bids:
+        has_identifier = False
+        for tenderer in bid.tenderers:
+            clean = _clean_code(tenderer.id)
+            if clean is not None:
+                tenderer_ids.add(clean)
+                has_identifier = True
+        if not has_identifier:
+            bids_without_identifier += 1
+
+    return len(tenderer_ids), bids_without_identifier
+
+
 def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
-    """Валідує тіло API та будує рядок процедури й рядки її позицій; суми переводить у копійки."""
+    """Валідує тіло API-відповіді та будує об'єкти процедури й списку її товарних позицій."""
     if not isinstance(body, dict):
         raise SchemaError(f"Parser: тіло відповіді не є об'єктом процедури: {type(body).__name__}")
 
@@ -293,20 +308,13 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
         raise SchemaError(f"Parser: {_validation_brief(body, exc)}") from exc
 
     active_contracts = [contract for contract in raw.contracts if contract.status == _ACTIVE]
-    # До постачальників процедури входять лише контрагенти з чинних рішень; скасовані та невдалі award не враховуються.
+    # До постачальників входять контрагенти виключно чинних рішень
     active_awards = [award for award in raw.awards if award.status == _ACTIVE]
     suppliers = [supplier for award in active_awards for supplier in award.suppliers]
     signed = [contract.date_signed for contract in active_contracts if contract.date_signed is not None]
     entity = raw.procuring_entity
 
-    # number_of_tenderers каркаса - кількість організацій із поданою пропозицією: унікальні непорожні identifier.id.
-    tenderer_ids = {
-        code for bid in raw.bids for tenderer in bid.tenderers if (code := _clean_code(tenderer.id)) is not None
-    }
-    # Замаскована пропозиція (без розпізнаваного identifier.id) не додає учасника, але лишається в number_of_bids.
-    bids_without_identifier = sum(
-        1 for bid in raw.bids if not any(_clean_code(tenderer.id) for tenderer in bid.tenderers)
-    )
+    n_tenderers, bids_without_id = _extract_bids_metrics(raw.bids)
 
     row = TenderRow(
         schema_version=SCHEMA_VERSION,
@@ -335,8 +343,8 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
         procuring_entity_name=entity.name if entity is not None else None,
         n_items=len(raw.items),
         n_bids=len(raw.bids),
-        n_tenderers=len(tenderer_ids),
-        n_bids_without_identifier=bids_without_identifier,
+        n_tenderers=n_tenderers,
+        n_bids_without_identifier=bids_without_id,
         n_awards=len(raw.awards),
         award_statuses=tuple(award.status for award in raw.awards),
         award_amount_kop=_sum_kopiyky(award.value_amount for award in active_awards),
@@ -363,7 +371,7 @@ def parse_tender(body: dict[str, Any]) -> tuple[TenderRow, list[ItemRow]]:
 
 
 def write_cause_details(rows: Sequence[TenderRow], path: Path) -> None:
-    """Записує емпіричний розподіл кодів і схем causeDetails у JSON-звіт."""
+    """Записує розподіл кодів і схем підстав неконкурентних закупівель у JSON-файл."""
     codes = Counter(row.cause_code for row in rows if row.cause_code is not None)
     schemes = Counter(row.cause_scheme for row in rows if row.cause_scheme is not None)
     with_cause = sum(1 for row in rows if row.cause_code is not None)
@@ -383,7 +391,7 @@ def write_cause_details(rows: Sequence[TenderRow], path: Path) -> None:
 
 
 class TenderParser:
-    """Крок parse: перетворює сирі відповіді API на api_tenders.parquet і api_items.parquet."""
+    """Перетворює збережені сирі API-відповіді на Parquet-таблиці процедур та товарних позицій."""
 
     def __init__(self, raw_root: Path) -> None:
         self._raw_root = raw_root
@@ -391,11 +399,11 @@ class TenderParser:
 
     @property
     def tender_rows(self) -> Sequence[TenderRow]:
-        """Рядки процедур останнього прогону; звіти будуються з них без повторного читання Parquet."""
+        """Повертає згенеровані під час останнього запуску рядки процедур."""
         return self._tender_rows
 
     def run(self, out_tenders: Path, out_items: Path) -> ParseReport:
-        """Парсить усі файли, перевіряє повноту обробки та записує обидві таблиці."""
+        """Здійснює повний парсинг каталогів сирих відповідей та формує фінальні Parquet-файли."""
         if not self._raw_root.is_dir():
             raise IngestError(f"Parser: каталог сирих відповідей не знайдено: {self._raw_root}")
 
@@ -423,7 +431,7 @@ class TenderParser:
         )
 
     def _collect(self, paths: Sequence[Path]) -> tuple[list[TenderRow], list[ItemRow], list[tuple[str, str]]]:
-        """Обробляє файли по черзі та накопичує помилки, щоб повідомити всі проблемні id за один запуск."""
+        """Обробляє файли відповідей та акумулює помилки для зведеного звіту."""
         decompressor = zstandard.ZstdDecompressor()
         tender_rows: list[TenderRow] = []
         item_rows: list[ItemRow] = []
@@ -442,7 +450,7 @@ class TenderParser:
 
 
 def _item_row(tender_id: str, index: int, item: Item) -> ItemRow:
-    """Будує рядок позиції; основне позначення одиниці виміру - unit.code, unit.name лишається довідковим."""
+    """Створює об'єкт `ItemRow` із сутностей позиції закупівлі."""
     return ItemRow(
         schema_version=SCHEMA_VERSION,
         id=tender_id,
@@ -459,7 +467,7 @@ def _item_row(tender_id: str, index: int, item: Item) -> ItemRow:
 
 
 def _reject_duplicate_ids(rows: Sequence[TenderRow]) -> None:
-    """Відхиляє повтори id: .json і .json.zst однієї процедури дали б дубльовані рядки у bronze."""
+    """Перевіряє унікальність ідентифікаторів процедур та піднімає `SchemaError` при виявленні дублікатів."""
     duplicates = [tender_id for tender_id, count in Counter(row.id for row in rows).items() if count > 1]
     if duplicates:
         shown = ", ".join(duplicates[:_MAX_REPORTED_IDS])
@@ -468,7 +476,7 @@ def _reject_duplicate_ids(rows: Sequence[TenderRow]) -> None:
 
 
 def _clean_code(code: str | None) -> str | None:
-    """Прибирає лише крайні пробіли з коду організації, не змінюючи його значення та провідні нулі."""
+    """Видаляє крайні пробіли з коду організації зі збереженням провідних нулів."""
     if not code:
         return None
     code = code.strip()
@@ -476,18 +484,18 @@ def _clean_code(code: str | None) -> str | None:
 
 
 def _kopiyky(amount: RawAmount | None) -> int | None:
-    """Переводить суму RawAmount у цілі копійки; None лишається None."""
+    """Конвертує значення грошової суми в цілі копійки або повертає `None`."""
     return None if amount is None else money.parse_amount(amount)
 
 
 def _sum_kopiyky(amounts: Iterable[RawAmount | None]) -> int | None:
-    """Підсумовує наявні суми в копійках; повертає None, якщо жодної суми немає."""
+    """Підсумовує наявні суми у копійках або повертає `None`, якщо колекція порожня."""
     present = [value for value in (_kopiyky(amount) for amount in amounts) if value is not None]
     return sum(present) if present else None
 
 
 def _quantity(value: Decimal | None) -> Decimal | None:
-    """Перевіряє сумісність кількості з Decimal(38,15), не допускаючи мовчазного обрізання розрядності Polars."""
+    """Валідує допустиму розрядність дробової частини кількості товару."""
     if value is None:
         return None
     exponent = value.as_tuple().exponent
@@ -497,22 +505,22 @@ def _quantity(value: Decimal | None) -> Decimal | None:
 
 
 def _to_kyiv(value: datetime | None) -> datetime | None:
-    """Конвертує часову позначку в київський час для коректного визначення локального місяця й кварталу."""
+    """Переводить часову мітку в часовий пояс Києва."""
     return None if value is None else value.astimezone(_KYIV_TZ)
 
 
 def _raw_paths(root: Path) -> list[Path]:
-    """Повертає всі .json.zst і .json файли в детермінованому порядку."""
+    """Повертає відсортований перелік шляхів до сирих файлів відповідей."""
     return sorted([*root.rglob("*.json.zst"), *root.rglob("*.json")])
 
 
 def _file_stem(path: Path) -> str:
-    """Витягує id процедури з імені файлу .json або .json.zst."""
+    """Вилучає чистий ідентифікатор процедури з імені файлу відповіді."""
     return path.stem.removesuffix(".json")
 
 
 def _read_body(path: Path, decompressor: zstandard.ZstdDecompressor) -> dict[str, Any]:
-    """Читає одну відповідь; .json.zst розпаковується, а .json читається без змін."""
+    """Зчитує та розпаковує вміст сирого файлу відповіді у словник."""
     try:
         raw = path.read_bytes()
         payload = decompressor.decompress(raw) if path.suffix == ".zst" else raw
@@ -530,7 +538,7 @@ def _read_body(path: Path, decompressor: zstandard.ZstdDecompressor) -> dict[str
 
 
 def _write(path: Path, rows: Sequence[TenderRow] | Sequence[ItemRow], schema: dict[str, Any]) -> None:
-    """Записує рядки у Parquet за явною схемою, не виводячи типи колонок із даних."""
+    """Зберігає сутності у Parquet-файл за визначеною схемою типізації."""
     path.parent.mkdir(parents=True, exist_ok=True)
     data = [[getattr(row, column) for column in schema] for row in rows]
     pl.DataFrame(data, schema=schema, orient="row").write_parquet(path, compression="zstd")
@@ -544,7 +552,7 @@ def _build_report(
     tenders_bytes: int,
     items_bytes: int,
 ) -> ParseReport:
-    """Збирає метрики прогону й окремо фіксує значення енумів поза відомими переліками."""
+    """Агрегує показники прогону та фіксує невідомі значення переліків у звіт."""
     method_types = _counts(row.procurement_method_type for row in tender_rows)
     tender_statuses = _counts(row.status for row in tender_rows)
     entity_kinds = _counts(row.procuring_entity_kind for row in tender_rows)
@@ -594,23 +602,18 @@ def _build_report(
 
 
 def _counts(values: Iterable[str | None]) -> dict[str, int]:
-    """Рахує частоти непорожніх значень у порядку спадання; None не є значенням енуму."""
+    """Підраховує частоти непорожніх значень у порядку спадання."""
     counter = Counter(value for value in values if value is not None)
     return dict(counter.most_common())
 
 
 def _unknown(counts: dict[str, int], known: frozenset[str]) -> dict[str, int]:
-    """Повертає значення поза відомим переліком: вони не зупиняють парсинг, а потрапляють у звіт."""
+    """Виділяє зі словника підрахунків значення, відсутні в множині відомих."""
     return {value: count for value, count in counts.items() if value not in known}
 
 
-def _share(part: int, total: int) -> float:
-    """Обчислює частку; за нульового знаменника повертає 0.0."""
-    return part / total if total else 0.0
-
-
 def _failure_message(files: int, parsed: int, failures: Sequence[tuple[str, str]]) -> str:
-    """Формує повідомлення про неповний парсинг зі скороченим переліком проблемних id."""
+    """Формує повідомлення про помилку обробки частини файлів із переліком ідентифікаторів."""
     shown = ", ".join(tender_id for tender_id, _ in failures[:_MAX_REPORTED_IDS])
     tail = f" та ще {len(failures) - _MAX_REPORTED_IDS}" if len(failures) > _MAX_REPORTED_IDS else ""
     reason = f"; перша причина: {failures[0][1]}" if failures else ""
@@ -618,7 +621,7 @@ def _failure_message(files: int, parsed: int, failures: Sequence[tuple[str, str]
 
 
 def _validation_brief(body: dict[str, Any], exc: ValidationError) -> str:
-    """Стисло описує помилку Pydantic: id процедури, перше поле та текст помилки без значень полів."""
+    """Повертає компактний рядок опису першої знайденої помилки валідації Pydantic."""
     tender_id = body.get("id", "<без id>")
     first = exc.errors()[0]
     location = ".".join(str(part) for part in first["loc"]) or "<корінь>"

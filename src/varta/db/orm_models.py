@@ -27,7 +27,7 @@ from varta.db.base import Base
 
 
 class FactTender(Base):
-    """Єдина денормалізована вітрина тендерів: у Postgres тільки віддача, join'ів на читанні немає."""
+    """Денормалізована таблиця тендерів для читання з PostgreSQL."""
 
     __tablename__ = "fact_tender"
     __table_args__ = (
@@ -61,7 +61,7 @@ class FactTender(Base):
     procuring_entity_kind: Mapped[str | None] = mapped_column(Text)
     region: Mapped[str | None] = mapped_column(Text)
     supplier_id_hash: Mapped[str | None] = mapped_column(Text)
-    supplier_name: Mapped[str | None] = mapped_column(Text)  # те саме застереження, що й buyer_name
+    supplier_name: Mapped[str | None] = mapped_column(Text)
     tender_value: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
     award_value: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
     contract_amount_net: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
@@ -75,16 +75,9 @@ class FactTender(Base):
     is_above_open_tender: Mapped[bool | None] = mapped_column(Boolean)
     disclosure: Mapped[str | None] = mapped_column(Text)
     enriched: Mapped[bool] = mapped_column(Boolean, nullable=False)
-    # Numeric(10, 9): весь діапазон ймовірності [0;1] і межа 1.0 включно, 9 знаків після коми -
-    # на noncompetitive_test_population = 3 173 379 (reports/metrics/scoring_models.json)
-    # колізії двох різних тендерів на один бал практично неможливі, keyset-пагінація лишається
-    # впорядкованою за ризиком, а не за tender_id усередині зв'язки (ADR-029)
+    # Дев'ять знаків після коми зберігають шкалу ймовірності від 0 до 1.
     score_final: Mapped[Decimal | None] = mapped_column(Numeric(10, 9))
-    # Розкладка скорингу в шкалі log_odds (ADR-029, docs/DATA_DICTIONARY.md): поля model_id,
-    # explanation_space, base_value, raw_score, output_link і contributions, де кожен внесок -
-    # об'єкт з полями value, contribution, observed
     indicators: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
-    # Матеріалізована обчислювана колонка повнотекстового пошуку, оновлюється Postgres на запис
     search_tsv: Mapped[str | None] = mapped_column(
         TSVECTOR,
         Computed(
@@ -96,7 +89,7 @@ class FactTender(Base):
 
 
 class DimCpv(Base):
-    """Довідник CPV: назва й категорія за 5-значним кодом для збагачення вітрини."""
+    """Довідник назв і категорій для п'ятизначних кодів CPV."""
 
     __tablename__ = "dim_cpv"
 
@@ -108,7 +101,7 @@ class DimCpv(Base):
 
 
 class DimRegion(Base):
-    """Довідник регіонів: людночитана назва за кодом регіону."""
+    """Довідник назв регіонів за їхніми кодами."""
 
     __tablename__ = "dim_region"
 
@@ -117,7 +110,7 @@ class DimRegion(Base):
 
 
 class MetaPipelineRun(Base):
-    """Дзеркало журналу прогонів конвеєра (INF-4) у БД: крок, статус, git SHA, параметри."""
+    """Журнал кроків, статусів і параметрів прогонів конвеєра."""
 
     __tablename__ = "meta_pipeline_run"
     __table_args__ = (

@@ -6,9 +6,11 @@ from statistics import median
 from typing import Any, Final
 
 from varta.core.exceptions import SchemaError
+from varta.domain.enums import DisclosureRegime
+from varta.domain.indicators._common import share as _share
 
 _UAH: Final = "UAH"
-_DEFERRED: Final = "deferred"
+_DEFERRED: Final = DisclosureRegime.DEFERRED.value
 
 _NOTES: Final[dict[str, str]] = {
     "hhi": (
@@ -55,16 +57,16 @@ _NOTES: Final[dict[str, str]] = {
     ),
     "period": (
         "Портфель рахується за весь період каркасу (2022-2025), без часової межі на дату процедури: це "
-        "описовий агрегат для звіту, а не готова ознака. Пряме використання як ознаки IND-5 дало б витік "
-        "майбутнього в кожен рядок замовника (todo.md IND-5 забороняє саме це для buyers.csv/suppliers.csv) - "
-        "щоб уникнути того самого дефекту тут, IND-5 має перерахувати частки й HHI у вікні до дати процедури, "
+        "описовий агрегат для звіту, а не готова ознака. Пряме використання як ознаки конвеєра ознак дало б витік "
+        "майбутнього в кожен рядок замовника (конвеєр ознак забороняє саме це для buyers.csv/suppliers.csv) - "
+        "щоб уникнути того самого дефекту тут, конвеєр ознак має перерахувати частки й HHI у вікні до дати процедури, "
         "а не читати цей звіт напряму."
     ),
 }
 
 
 class Exclusion(StrEnum):
-    """Причини виключення рядка з індикатора; кожна рахується окремо й звітується часткою."""
+    """Визначає причини виключення процедури з розрахунку індикатора концентрації."""
 
     NON_UAH = "non_uah"
     SUPPLIER_UNKNOWN = "supplier_unknown"
@@ -75,7 +77,7 @@ class Exclusion(StrEnum):
 
 @dataclass(slots=True, frozen=True)
 class ConcentrationRecord:
-    """Рядок портфеля: одна процедура замовника з нормалізованим кодом постачальника й сумою в копійках."""
+    """Містить нормалізовані атрибути процедури для розрахунку концентрації портфеля."""
 
     buyer_id: str
     supplier_id: str | None = None
@@ -87,7 +89,7 @@ class ConcentrationRecord:
 
 @dataclass(slots=True, frozen=True)
 class SupplierShare:
-    """Частка одного постачальника в портфелі за сумою; None - портфель із нульовою сумою."""
+    """Зберігає частку одного постачальника в портфелі замовника."""
 
     supplier_id: str
     total_value_kop: int
@@ -96,7 +98,7 @@ class SupplierShare:
 
 @dataclass(slots=True, frozen=True)
 class Portfolio:
-    """Портфель однієї групи: замовник загалом (cpv5 = None) або замовник у межах одного CPV5."""
+    """Представляє агрегований портфель замовника загалом або в розрізі CPV5."""
 
     buyer_id: str
     cpv5: str | None
@@ -104,17 +106,17 @@ class Portfolio:
 
     @property
     def total_value_kop(self) -> int:
-        """Сума портфеля в цілих копійках."""
+        """Обчислює сукупну вартість портфеля в копійках."""
         return sum(value for _, value in self.supplier_totals)
 
     @property
     def n_suppliers(self) -> int:
-        """Скільки різних постачальників утримано в портфелі."""
+        """Повертає кількість унікальних постачальників у портфелі."""
         return len(self.supplier_totals)
 
     @property
     def shares(self) -> tuple[SupplierShare, ...]:
-        """Частки постачальників за сумою, від найбільшої; нульова сума робить частку невизначеною."""
+        """Обчислює частки постачальників за сумою; повертає None для нульового портфеля."""
         total = self.total_value_kop
         return tuple(
             SupplierShare(supplier_id=supplier, total_value_kop=value, share=value / total if total else None)
@@ -123,51 +125,49 @@ class Portfolio:
 
     @property
     def hhi(self) -> float | None:
-        """HHI портфеля у шкалі 0..1 (див. _NOTES['hhi'])."""
+        """Обчислює індекс Герфіндаля-Гіршмана у шкалі від 0 до 1."""
         return herfindahl(value for _, value in self.supplier_totals)
 
     @property
     def top_supplier_id(self) -> str | None:
-        """Код найбільшого за сумою постачальника; None - порожній портфель."""
+        """Повертає ідентифікатор найбільшого постачальника або None для порожнього портфеля."""
         return self.supplier_totals[0][0] if self.supplier_totals else None
 
     @property
     def top_supplier_share(self) -> float | None:
-        """Частка найбільшого постачальника: концентрація одним числом поряд із HHI."""
+        """Повертає частку найбільшого постачальника або None для порожнього портфеля."""
         return self.shares[0].share if self.supplier_totals else None
 
     def as_dict(self) -> dict[str, Any]:
-        """Портфель у форматі метрик; ключ cpv5 опускається для портфеля замовника загалом."""
-        keys = {"cpv5": self.cpv5} if self.cpv5 is not None else {}
-        return (
-            {"buyer_id": self.buyer_id}
-            | keys
-            | {
-                "n_suppliers": self.n_suppliers,
-                "total_value_kop": self.total_value_kop,
-                "hhi": self.hhi,
-                "top_supplier_id": self.top_supplier_id,
-                "top_supplier_share": self.top_supplier_share,
-            }
-        )
+        """Серіалізує портфель у словник метрик, опускаючи незастосовні поля."""
+        base: dict[str, Any] = {"buyer_id": self.buyer_id}
+        if self.cpv5 is not None:
+            base["cpv5"] = self.cpv5
+        return base | {
+            "n_suppliers": self.n_suppliers,
+            "total_value_kop": self.total_value_kop,
+            "hhi": self.hhi,
+            "top_supplier_id": self.top_supplier_id,
+            "top_supplier_share": self.top_supplier_share,
+        }
 
 
 @dataclass(slots=True, frozen=True)
 class ExclusionCount:
-    """Одне виключення: скільки рядків під нього підпадає і яка це частка входу."""
+    """Зберігає кількість та частку рядків, виключених за конкретною причиною."""
 
     reason: Exclusion
     n_rows: int
     share: float
 
     def as_dict(self) -> dict[str, Any]:
-        """Виключення у форматі метрик."""
+        """Серіалізує запис про виключення у словник метрик."""
         return {"reason": str(self.reason), "n_rows": self.n_rows, "share": self.share}
 
 
 @dataclass(slots=True, frozen=True)
 class ConcentrationReport:
-    """Результат індикатора: портфелі замовників у двох розрізах і облік обов'язкових виключень."""
+    """Містить звіт показників концентрації та статистику виключень процедур."""
 
     input_rows: int
     retained_rows: int
@@ -177,22 +177,18 @@ class ConcentrationReport:
 
     @property
     def excluded_rows(self) -> int:
-        """Скільки рядків не потрапило в індикатор через обов'язкові виключення."""
+        """Повертає загальну кількість виключених із розрахунку рядків."""
         return self.input_rows - self.retained_rows
 
     @property
     def _hhi_values(self) -> tuple[float, ...]:
-        """HHI визначених (непорожніх, ненульових) портфелів замовників, без сортування."""
+        """Повертає значення HHI непорожніх портфелів замовників."""
         return tuple(portfolio.hhi for portfolio in self.by_buyer if portfolio.hhi is not None)
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI.
-
-        Summary - агреговані числа, які можна цитувати напряму: без нього єдиний спосіб отримати
-        медіану чи частку монопольних портфелів - порахувати вручну з масиву by_buyer (CLAUDE.md §9,
-        числа в reports/ не рахуються руками).
-        """
+        """Експортує метрики концентрації у формат словника."""
         values = self._hhi_values
+        n_hhi = len(values)
         return {
             "input_rows": self.input_rows,
             "retained_rows": self.retained_rows,
@@ -200,10 +196,10 @@ class ConcentrationReport:
             "exclusions": [item.as_dict() for item in self.exclusions],
             "summary": {
                 "n_buyers": len(self.by_buyer),
-                "n_buyers_with_hhi": len(values),
-                "hhi_mean": sum(values) / len(values) if values else None,
-                "hhi_median": median(values) if values else None,
-                "share_single_supplier": sum(1 for v in values if v == 1.0) / len(values) if values else None,
+                "n_buyers_with_hhi": n_hhi,
+                "hhi_mean": sum(values) / n_hhi if n_hhi else None,
+                "hhi_median": median(values) if n_hhi else None,
+                "share_single_supplier": sum(1 for v in values if v == 1.0) / n_hhi if n_hhi else None,
             },
             "by_buyer": [item.as_dict() for item in self.by_buyer],
             "by_buyer_cpv5": [item.as_dict() for item in self.by_buyer_cpv5],
@@ -212,10 +208,7 @@ class ConcentrationReport:
 
 
 def herfindahl(supplier_totals: Iterable[int]) -> float | None:
-    """Сума квадратів часток постачальників за сумою портфеля, шкала 0..1 (не 0..10000).
-
-    None - портфель порожній або має нульову суму: частки 0/0 не визначені.
-    """
+    """Обчислює індекс Герфіндаля-Гіршмана у шкалі від 0 до 1."""
     values = tuple(supplier_totals)
     if any(value < 0 for value in values):
         raise SchemaError(f"concentration: сума постачальника має бути невід'ємною, отримано {values}")
@@ -226,17 +219,14 @@ def herfindahl(supplier_totals: Iterable[int]) -> float | None:
 
 
 def exclusions(record: ConcentrationRecord) -> frozenset[Exclusion]:
-    """Усі причини виключення рядка; рахуються незалежно, бо частка кожної звітується окремо."""
+    """Визначає повну множину причин виключення процедури з розрахунку концентрації."""
     reasons: set[Exclusion] = set()
     if record.currency != _UAH:
         reasons.add(Exclusion.NON_UAH)
-    # Заглушки ЄДРПОУ сервісний шар уже нормалізував у None: домен бачить лише порожній код
     if not record.supplier_id:
         reasons.add(Exclusion.SUPPLIER_UNKNOWN)
-    # Нуль - відома сума, а не її відсутність, тому виключаються тільки порожня й від'ємна
     if record.value_kop is None or record.value_kop < 0:
         reasons.add(Exclusion.NO_VALUE)
-    # buyer_id, не підтверджений формою юрособи (РНОКПП/паспорт/OTHER), сервісний шар теж нормалізував у None
     if not record.buyer_id:
         reasons.add(Exclusion.NO_BUYER)
     if record.floor_disclosure == _DEFERRED:
@@ -245,7 +235,7 @@ def exclusions(record: ConcentrationRecord) -> frozenset[Exclusion]:
 
 
 def summarise(records: Iterable[ConcentrationRecord]) -> ConcentrationReport:
-    """Один прохід по рядках: облік виключень, а на вцілілих - суми за постачальниками у двох розрізах."""
+    """Агрегує суми постачальників та формує портфелі замовників за один прохід."""
     counts: dict[Exclusion, int] = dict.fromkeys(Exclusion, 0)
     by_buyer: defaultdict[str, Counter[str]] = defaultdict(Counter)
     by_cpv5: defaultdict[tuple[str, str], Counter[str]] = defaultdict(Counter)
@@ -253,17 +243,16 @@ def summarise(records: Iterable[ConcentrationRecord]) -> ConcentrationReport:
 
     for record in records:
         input_rows += 1
-        reasons = exclusions(record)
-        for reason in reasons:
+        record_exclusions = exclusions(record)
+        for reason in record_exclusions:
             counts[reason] += 1
+
         supplier, value = record.supplier_id, record.value_kop
-        # Порожні поля вже дали причину; перевірка лишається для звуження типу
-        if reasons or not supplier or value is None:
+        if record_exclusions or not supplier or value is None:
             continue
 
         retained_rows += 1
         by_buyer[record.buyer_id][supplier] += value
-        # Рядок без CPV5 лишається в портфелі замовника, але розрізу за категорією не утворює
         if record.cpv5:
             by_cpv5[(record.buyer_id, record.cpv5)][supplier] += value
 
@@ -280,11 +269,6 @@ def summarise(records: Iterable[ConcentrationRecord]) -> ConcentrationReport:
 
 
 def _portfolio(buyer_id: str, cpv5: str | None, totals: Mapping[str, int]) -> Portfolio:
-    """Портфель із сум за постачальниками; порядок - за спаданням суми, далі за кодом, щоб звіт був сталим."""
+    """Формує екземпляр Portfolio зі спадним сортуванням за сумою та детермінованим за кодом."""
     ordered = tuple(sorted(totals.items(), key=lambda item: (-item[1], item[0])))
     return Portfolio(buyer_id=buyer_id, cpv5=cpv5, supplier_totals=ordered)
-
-
-def _share(part: int, total: int) -> float:
-    """Частка від загальної кількості; порожній вхід дає 0.0, а не ділення на нуль."""
-    return part / total if total else 0.0

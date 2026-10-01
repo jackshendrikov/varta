@@ -1,6 +1,6 @@
 import json
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,35 +9,42 @@ from typing import Final
 import polars as pl
 
 from varta.core.config import PipelineSettings
+from varta.core.error_text import brief_exception as _brief
 from varta.core.exceptions import IngestError, SchemaError
+from varta.core.math_utils import safe_share
+from varta.domain.constants import KOPIYKAS_PER_UAH, Z_95_ROUNDED
 
-Z_95: Final = 1.96
+Z_95: Final = Z_95_ROUNDED
 PRIOR_NONCOMPETITIVE_SHARE: Final = 0.91
 WORST_CASE_SHARE: Final = 0.5
 MIN_STRATUM_SIZE: Final = 30
 
-# Дробових розрядів достатньо для будь-якої опублікованої суми; зайві відсікаються при читанні
 _VALUE_SCALE: Final = 6
 
-_FRAME_COLUMNS: Final = ("tender_id", "year", "procurement_method", "tender_value", "currency", "published_date")
+_FRAME_COLUMNS: Final[tuple[str, ...]] = (
+    "tender_id",
+    "year",
+    "procurement_method",
+    "tender_value",
+    "currency",
+    "published_date",
+)
 _FRAME_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "tender_id": pl.Utf8,
     "year": pl.Int32,
     "procurement_method": pl.Utf8,
-    # Суму читаємо як Decimal: float округлює копійку і зсуває значення в сусідній інтервал
+    # Читання Decimal захищає від похибок округлення float при розбитті на цінові кошики
     "tender_value": pl.Decimal(precision=None, scale=_VALUE_SCALE),
     "currency": pl.Utf8,
     "published_date": pl.Utf8,
 }
-# Режим розкриття (`disclosure`) не входить у ключ страти: страти зливаються за фактичною межею й підписом
-# інтервалу. Часові порівняння з фільтром `disclosure` резолвлять його за записом напряму з thresholds.csv.
-STRATUM_KEYS: Final = ["year", "procurement_method", "price_bin_floor", "price_bin"]
-_REQUIRED_KEYS: Final = ("tender_id", "year", "procurement_method")
+STRATUM_KEYS: Final[list[str]] = ["year", "procurement_method", "price_bin_floor", "price_bin"]
+_REQUIRED_KEYS: Final[frozenset[str]] = frozenset({"tender_id", "year", "procurement_method"})
 
 _FRAME_CURRENCY: Final = "UAH"
-_KOPIYKAS_PER_UAH: Final = 100
+_KOPIYKAS_PER_UAH: Final = KOPIYKAS_PER_UAH
 
-_THRESHOLD_COLUMNS: Final = ("valid_from", "valid_to", "buyer_kind", "threshold_uah")
+_THRESHOLD_COLUMNS: Final[tuple[str, ...]] = ("valid_from", "valid_to", "buyer_kind", "threshold_uah")
 _THRESHOLD_SCHEMA: Final[dict[str, pl.DataType | type[pl.DataType]]] = {
     "valid_from": pl.Date,
     "valid_to": pl.Date,
@@ -50,13 +57,12 @@ _ONE_DAY: Final = timedelta(days=1)
 
 _U64_MASK: Final = 0xFFFF_FFFF_FFFF_FFFF
 
-# valid_from, valid_to (None - відкритий інтервал), threshold_uah
-_ThresholdRow = tuple[date, date | None, int]
+type _ThresholdRow = tuple[date, date | None, int]
 
 
 @dataclass(slots=True, frozen=True)
 class Regime:
-    """Відрізок часу з незмінною множиною значущих порогів; цінова шкала похідна від неї."""
+    """Зберігає межі періоду дії регуляторних порогів та відповідні цінові інтервали."""
 
     start: date
     end: date | None
@@ -64,7 +70,7 @@ class Regime:
 
     @property
     def bins(self) -> tuple[tuple[int, str], ...]:
-        """Нижня межа в копійках і підпис для кожного цінового інтервалу періоду."""
+        """Обчислює нижні межі в копійках і текстові підписи цінових інтервалів."""
         if not self.thresholds_uah:
             return ((0, _NO_THRESHOLDS_LABEL),)
         marks = [_format_uah(value) for value in self.thresholds_uah]
@@ -74,13 +80,13 @@ class Regime:
 
     @property
     def period(self) -> str:
-        """Підпис періоду для звіту; відкритий інтервал позначається як «з дати»."""
+        """Формує текстове представлення діапазону дат дії режиму."""
         return f"{self.start.isoformat()} – {self.end.isoformat()}" if self.end else f"з {self.start.isoformat()}"
 
 
 @dataclass(slots=True, frozen=True)
 class _FrameCounts:
-    """Облік рядків джерела: скільки прочитано і скільки відсіяно кожним виключенням."""
+    """Фіксує лічильники оброблених та виключених рядків вибіркового каркаса."""
 
     source_rows: int
     duplicate_id: int
@@ -91,7 +97,7 @@ class _FrameCounts:
 
 @dataclass(slots=True, frozen=True)
 class Stratum:
-    """Одна страта плану: ключ, обсяг у каркасі та кількість відібраних процедур."""
+    """Містить параметри страти, генеральну сукупність та обсяг алокованої вибірки."""
 
     year: int
     procurement_method: str
@@ -102,7 +108,7 @@ class Stratum:
 
 @dataclass(slots=True, frozen=True)
 class SamplingPlan:
-    """Результат побудови плану вибірки разом з обліком виключених процедур."""
+    """Зберігає сформований план вибірки процедур та детальну статистику фільтрації."""
 
     strata: tuple[Stratum, ...]
     tender_ids: tuple[str, ...]
@@ -116,17 +122,17 @@ class SamplingPlan:
 
     @property
     def non_uah_share(self) -> float:
-        """Частка процедур не в гривні у відсотках від рядків джерела."""
+        """Обчислює відсоток процедур з негривневою валютою від загального обсягу джерела."""
         return _share(self.excluded_non_uah, self.source_rows)
 
     @property
     def invalid_value_share(self) -> float:
-        """Частка процедур із невизначеною вартістю у відсотках від рядків джерела."""
+        """Обчислює відсоток процедур із некоректною сумою від загального обсягу джерела."""
         return _share(self.excluded_invalid_value, self.source_rows)
 
 
 def required_sample_size(e: float, z: float, p: float) -> int:
-    """Обсяг вибірки за формулою Кокрана n = z^2*p(1-p)/e^2 з округленням угору."""
+    """Розраховує мінімально необхідний обсяг вибірки за формулою Кокрана."""
     if e <= 0 or z <= 0 or not 0.0 <= p <= 1.0:
         raise ValueError("required_sample_size: очікується e > 0, z > 0 і p у межах [0, 1]")
     return math.ceil(z**2 * p * (1.0 - p) / e**2)
@@ -139,7 +145,7 @@ def build_verification_plan(
     plan_path: Path,
     design_report_path: Path,
 ) -> SamplingPlan:
-    """Будує стратифікований план верифікаційної вибірки й пише plan.jsonl та звіт про дизайн."""
+    """Будує план стратифікованої вибірки, зберігає plan.jsonl і звіт про дизайн."""
     regimes = read_regimes(thresholds_path)
     frame, counts = _read_frame(frame_paths, regimes)
     if frame.height == 0:
@@ -149,7 +155,6 @@ def build_verification_plan(
             f"поза довідником порогів {counts.unknown_period}"
         )
 
-    # Заявлений обсяг не може перевищити каркас: інакше сума за стратами не зійдеться
     target = min(settings.verification_sample_size, frame.height)
     sizes = frame.group_by(STRATUM_KEYS).len(name="population").sort(STRATUM_KEYS)
     populations: list[int] = sizes["population"].to_list()
@@ -173,7 +178,7 @@ def build_verification_plan(
 
 
 def _read_thresholds(thresholds_path: Path) -> tuple[_ThresholdRow, ...]:
-    """Читає рядки довідника порогів для загального типу замовника."""
+    """Зчитує та валідує періоди порогів для загальної категорії замовників із CSV-файлу."""
     if not thresholds_path.exists():
         raise IngestError(f"Довідник порогів не знайдено: {thresholds_path}")
 
@@ -199,16 +204,14 @@ def _read_thresholds(thresholds_path: Path) -> tuple[_ThresholdRow, ...]:
 
 
 def read_regimes(thresholds_path: Path) -> tuple[Regime, ...]:
-    """Розбиває довідник на відрізки з незмінною множиною значущих порогів (DISTINCT threshold_uah > 0)."""
+    """Формує послідовність регуляторних режимів із незмінним набором порогових значень."""
     rows = _read_thresholds(thresholds_path)
-    # Множина чинних рядків змінюється лише в дати початку і в день після кінця дії
     changes = sorted({row[0] for row in rows} | {row[1] + _ONE_DAY for row in rows if row[1] is not None})
 
     regimes: list[Regime] = []
     for index, start in enumerate(changes):
         end = changes[index + 1] - _ONE_DAY if index + 1 < len(changes) else None
         covering = [row for row in rows if row[0] <= start and (row[1] is None or start <= row[1])]
-        # Проміжок без жодного чинного рядка означає не період без порогів, а прогалину в довіднику
         if not covering:
             continue
         thresholds = tuple(sorted({row[2] for row in covering if row[2] > 0}))
@@ -217,7 +220,7 @@ def read_regimes(thresholds_path: Path) -> tuple[Regime, ...]:
 
 
 def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[Regime]) -> tuple[pl.DataFrame, _FrameCounts]:
-    """Читає каркас із сирих CSV і виключає повтори, валюту не в гривні, порожні суми й дати поза довідником."""
+    """Завантажує каркас вибірки із CSV, валідує колонки та відфільтровує непридатні процедури."""
     if not frame_paths:
         raise IngestError("Каркас вибірки: не задано жодного файлу")
     missing = [path for path in frame_paths if not path.exists()]
@@ -240,9 +243,7 @@ def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[Regime]) -> tuple
     if source.height == 0:
         raise IngestError("Каркас вибірки порожній: у джерелі немає жодного рядка")
 
-    # Краулер читає план як множину, тому повтор tender_id завищив би заявлений обсяг збору
     unique_rows = source.unique(subset=["tender_id"], keep="first", maintain_order=True)
-    # Офсет у published_date уже київський, тому календарна дата береться з рядка без конверсії
     published_day = pl.col("published_date").str.slice(0, 10).str.to_date("%Y-%m-%d", strict=False)
 
     try:
@@ -251,6 +252,7 @@ def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[Regime]) -> tuple
         )
     except (pl.exceptions.ComputeError, pl.exceptions.InvalidOperationError) as exc:
         raise SchemaError(f"Каркас вибірки: вартість не переводиться в копійки ({_brief(exc)})") from exc
+
     valued = in_uah.filter(pl.col("value_kop").is_not_null() & (pl.col("value_kop") > 0))
     binned = valued.with_columns(price_bin_columns(regimes)).filter(pl.col("price_bin").is_not_null())
 
@@ -267,12 +269,12 @@ def _read_frame(frame_paths: Sequence[Path], regimes: Sequence[Regime]) -> tuple
 
 
 def _value_kopiykas() -> pl.Expr:
-    """Переводить гривні в цілі копійки десятковою арифметикою, щоб порівняння з межами були точними."""
+    """Генерує вираз переведення гривень у цілі копійки через точне десяткове округлення."""
     return (pl.col("tender_value") * _KOPIYKAS_PER_UAH).round(0).cast(pl.Int64).alias("value_kop")
 
 
 def price_bin_columns(regimes: Sequence[Regime]) -> tuple[pl.Expr, pl.Expr]:
-    """Підпис і нижня межа цінового інтервалу: шкала залежить від дати, бо множина порогів змінювалася."""
+    """Формує вирази визначення цінового інтервалу та його нижньої межі за датою публікації."""
     value = pl.col("value_kop")
     published = pl.col("published_day")
     label = pl.lit(None, dtype=pl.Utf8)
@@ -282,7 +284,6 @@ def price_bin_columns(regimes: Sequence[Regime]) -> tuple[pl.Expr, pl.Expr]:
         in_regime = published >= pl.lit(regime.start)
         if regime.end is not None:
             in_regime = in_regime & (published <= pl.lit(regime.end))
-        # Інтервали додаються знизу вгору, тому зовнішнім у ланцюжку `when` опиняється найвищий
         for lower, text in regime.bins:
             matched = in_regime & (value >= lower)
             label = pl.when(matched).then(pl.lit(text)).otherwise(label)
@@ -291,7 +292,7 @@ def price_bin_columns(regimes: Sequence[Regime]) -> tuple[pl.Expr, pl.Expr]:
 
 
 def _require_complete_keys(frame: pl.DataFrame) -> None:
-    """Порожній ключ страти зробив би план тихо коротшим за заявлений обсяг, тому це помилка схеми."""
+    """Перевіряє відсутність пропусків в обов'язкових полях стратифікації."""
     counts = frame.select(pl.col(column).null_count().alias(column) for column in _REQUIRED_KEYS).row(0, named=True)
     empty = {column: int(value) for column, value in counts.items() if value}
     if empty:
@@ -300,7 +301,7 @@ def _require_complete_keys(frame: pl.DataFrame) -> None:
 
 
 def _format_uah(amount: int) -> str:
-    """Компактний підпис суми в гривнях: 50000 -> 50k, 1500000 -> 1.5M."""
+    """Форматує ціле число гривень у компактний текстовий суфіксний вигляд."""
     for unit, suffix in ((1_000_000, "M"), (1_000, "k")):
         if amount >= unit:
             whole, rest = divmod(amount, unit)
@@ -310,12 +311,11 @@ def _format_uah(amount: int) -> str:
 
 
 def _allocate(populations: Sequence[int], target: int, minimum: int) -> list[int]:
-    """Розподіляє обсяг вибірки за стратами: спершу мінімум, решта - пропорційно вільному залишку."""
+    """Розподіляє цільовий розмір вибірки за стратами з урахуванням базового ліміту."""
     if target >= sum(populations):
         return list(populations)
 
     base = [min(minimum, population) for population in populations]
-    # Мінімум поступається заявленому обсягу: інакше сума за стратами перевищила б вибірку
     if sum(base) > target:
         base = [0] * len(populations)
 
@@ -325,18 +325,15 @@ def _allocate(populations: Sequence[int], target: int, minimum: int) -> list[int
 
 
 def _largest_remainder(weights: Sequence[int], total: int) -> list[int]:
-    """Ділить total пропорційно до weights цілими числами за методом найбільших залишків."""
+    """Пропорційно розподіляє цілочисельний ліміт за методом найбільших залишків Гамільтона."""
     pool = sum(weights)
     if total <= 0 or pool == 0:
         return [0] * len(weights)
-    # Єдиний наявний виклик сюди не потрапляє, бо _allocate уже відсік target ≥ обсягу; охоронець
-    # зберігає контракт функції для інших можливих викликів - інакше вона роздала б більше, ніж є у стратах
     if total >= pool:
         return list(weights)
 
     quotas = [total * weight / pool for weight in weights]
     counts = [int(quota) for quota in quotas]
-    # Порядок роздачі залишку детермінований: спадання дробової частини, далі індекс страти
     order = sorted(range(len(weights)), key=lambda index: (-(quotas[index] - counts[index]), index))
 
     remainder = total - sum(counts)
@@ -349,14 +346,13 @@ def _largest_remainder(weights: Sequence[int], total: int) -> list[int]:
                 counts[index] += 1
                 remainder -= 1
                 progressed = True
-        # Так само недосяжно, коли total < pool; без охоронця виклик з іншими умовами зациклився б
         if not progressed:
             break
     return counts
 
 
 def _strata(sizes: pl.DataFrame) -> tuple[Stratum, ...]:
-    """Перетворює таблицю страт на впорядкований кортеж DTO."""
+    """Конвертує агреговані розміри страт у кортеж об'єктів `Stratum`."""
     return tuple(
         Stratum(
             year=int(row["year"]),
@@ -370,14 +366,12 @@ def _strata(sizes: pl.DataFrame) -> tuple[Stratum, ...]:
 
 
 def _select(frame: pl.DataFrame, sizes: pl.DataFrame, seed: int) -> tuple[str, ...]:
-    """Відбирає процедури всередині страт за детермінованим псевдовипадковим рангом."""
-    # Хеш tender_id із seed дає ту саму перестановку на кожному прогоні; Polars вимагає невід'ємний seed
+    """Виконує детермінований псевдовипадковий відбір ідентифікаторів у межах кожної страти."""
     draw_rank = pl.col("tender_id").hash(seed=seed & _U64_MASK).rank("ordinal").over(STRATUM_KEYS)
     selected = (
         frame.with_columns(draw_rank.alias("draw_rank"))
         .join(sizes.select([*STRATUM_KEYS, "allocated"]), on=STRATUM_KEYS, how="inner")
         .filter(pl.col("draw_rank") <= pl.col("allocated"))
-        # Сортування за ідентифікатором, а не за стратою: перерваний збір лишається розкиданим по всіх стратах
         .select("tender_id")
         .sort("tender_id")
     )
@@ -385,20 +379,20 @@ def _select(frame: pl.DataFrame, sizes: pl.DataFrame, seed: int) -> tuple[str, .
 
 
 def write_plan(plan_path: Path, tender_ids: Sequence[str]) -> None:
-    """Пише план рядками {"tender_id": "..."}; підміна атомарна, щоб перерваний запис не лишив обрізаний файл."""
+    """Атомарно зберігає список відібраних ідентифікаторів у JSONL-файл плану."""
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     temp_path = plan_path.with_name(plan_path.name + ".tmp")
     try:
         with temp_path.open("w", encoding="utf-8", newline="\n") as handle:
             for tender_id in tender_ids:
-                handle.write(json.dumps({"tender_id": tender_id}, ensure_ascii=False) + "\n")
+                handle.write(f"{json.dumps({'tender_id': tender_id}, ensure_ascii=False)}\n")
         temp_path.replace(plan_path)
     finally:
         temp_path.unlink(missing_ok=True)
 
 
 def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
-    """Формує рядки Markdown-таблиці з заголовком, роздільником і рядками даних."""
+    """Формує список рядків розмітки Markdown-таблиці з заголовком та даними."""
     return [
         f"| {' | '.join(headers)} |",
         f"| {' | '.join(['---'] * len(headers))} |",
@@ -414,13 +408,15 @@ def _write_design_report(
     settings: PipelineSettings,
     plan: SamplingPlan,
 ) -> None:
-    """Пише звіт про дизайн вибірки: параметри, облік виключень, цінові шкали й розподіл за стратами."""
+    """Генерує та записує аналітичний звіт щодо параметрів дизайну вибірки у файл Markdown."""
     margin = settings.verification_margin_of_error
     prior = required_sample_size(margin, Z_95, PRIOR_NONCOMPETITIVE_SHARE)
     worst_case = required_sample_size(margin, Z_95, WORST_CASE_SHARE)
     selected = len(plan.tender_ids)
     sources = ", ".join(f"`{path.as_posix()}`" for path in frame_paths)
-    of_source: Callable[[int], str] = lambda part: f"{_share(part, plan.source_rows):.2f} %"  # noqa: E731 - короткий локальний форматер для звіту
+
+    def of_source(part: int) -> str:
+        return f"{_share(part, plan.source_rows):.2f} %"
 
     header = [
         "# Дизайн верифікаційної вибірки",
@@ -529,10 +525,5 @@ def _write_design_report(
 
 
 def _share(part: int, whole: int) -> float:
-    """Частка у відсотках; нульовий знаменник дає нуль, а не помилку."""
-    return 100.0 * part / whole if whole else 0.0
-
-
-def _brief(exc: Exception) -> str:
-    """Перший рядок повідомлення Polars: далі йдуть підказки бібліотеки, які назовні не потрібні."""
-    return str(exc).strip().splitlines()[0]
+    """Обчислює відсоткову частку безпечно до нульового знаменника."""
+    return 100.0 * safe_share(part, whole)

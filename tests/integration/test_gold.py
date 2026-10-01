@@ -35,7 +35,7 @@ _NATURAL = "1234567890"
 # silver._with_pii хешує НАТУРАЛЬНИЙ код HMAC-SHA256 (64 hex) - фіктивне, але реалістичне за формою
 # значення для колонки silver.supplier_id, щоб dim_supplier_name (ключ - сирий bronze/api-код) НЕ
 # збігався з ним у JOIN, як і в реальному конвеєрі. Без цього тест перевіряв би стан, недосяжний
-# на практиці (рев'ю CORE-8, другий раунд).
+# на практиці (рев'ю логіки маскування ПІБ, другий раунд).
 _NATURAL_HASHED = "a" * 64
 
 _SILVER_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
@@ -146,7 +146,11 @@ def _build_fixture_rows() -> tuple[
         if i % 2 == 0:
             # Бал вітрини - вихід сигмоїди, тому синтетика лишається в межах ймовірності
             scores.append(
-                {"tender_id": _tender_id(i), "score_final": float(i) / 100, "indicators": '{"IND-1": {"value": 1.0}}'}
+                {
+                    "tender_id": _tender_id(i),
+                    "score_final": float(i) / 100,
+                    "indicators": '{"bunching": {"value": 1.0}}',
+                }
             )
         api.append(
             {
@@ -271,7 +275,7 @@ def test_build_gold_and_load_when_supplier_id_is_ten_digit_then_name_masked_in_d
     # Assert: рядки з РНОКПП (кожен третій, i % 3 == 0) класифіковано як масковані - прапорець
     # у mart_tender.parquet піднято (перевіряємо тут, бо Postgres його не завантажує). Сам
     # supplier_name у БД - NULL, не плейсхолдер: silver хешує РНОКПП (_NATURAL_HASHED), тож
-    # dim_supplier_name (ключ - сирий код) не приєднується, назви для заміни немає (рев'ю CORE-8).
+    # dim_supplier_name (ключ - сирий код) не приєднується, назви для заміни немає (рев'ю логіки маскування ПІБ).
     masked_ids = [_tender_id(i) for i in range(_ROW_COUNT) if i % 3 == 0]
     assert masked_ids
     masked_rows = mart.filter(pl.col("tender_id").is_in(masked_ids))
@@ -290,7 +294,7 @@ def test_build_gold_and_load_when_supplier_checksum_fails_then_name_kept_in_db(
     names = _fetch_supplier_names()
 
     # Assert: вісім цифр за формою LEGAL_ENTITY - навіть якщо контрольна сума ЄДРПОУ не сходиться,
-    # це не впливає на форму (узгоджено з silver._with_pii, CORE-4/CORE-5), тож ім'я не маскується.
+    # це не впливає на форму (узгоджено з silver._with_pii, перевірка узгодженості форми ПІБ), тож ім'я не маскується.
     # Обидва рядки ділять один supplier_id (LEGAL_BAD) - dim_supplier_name дедублікує до одного
     # канонічного імені, найновішого за date_modified (найбільший i серед цих індексів).
     bad_checksum_indices = [i for i in range(_ROW_COUNT) if i % 5 == 0 and i % 3 != 0]

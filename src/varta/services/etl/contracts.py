@@ -1,29 +1,26 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
 import polars as pl
 
+from varta.core.error_text import brief_exception as _brief
 from varta.core.exceptions import SchemaError
+from varta.domain.enums import DisclosureRegime
 from varta.domain.identifiers import MASKED_SUPPLIER_NAME
 
-# Фіксована ширина CPV-префіксу
 _CPV2_RE: Final = r"^\d{2}$"
 _CPV4_RE: Final = r"^\d{4}$"
 _CPV5_RE: Final = r"^\d{5}$"
-# Формат id тендера Prozorro - 32-символьний рядковий ідентифікатор (як у BRONZE, tests/fixtures)
 _TENDER_ID_RE: Final = r"^[0-9a-f]{32}$"
 
-_SEGMENT_LETTERS: Final = frozenset({"A", "B", "C", "X"})
-_DISCLOSURE_REGIMES: Final = frozenset({"mandatory", "voluntary", "deferred"})
+_SEGMENT_LETTERS: Final[frozenset[str]] = frozenset({"A", "B", "C", "X"})
+_DISCLOSURE_REGIMES: Final[frozenset[str]] = frozenset(regime.value for regime in DisclosureRegime)
 
-# Межа score_final - область значень сигмоїди замороженого скорера, а не ширина NUMERIC(6,3):
-# docs/DATA_DICTIONARY.md. Ширший діапазон типу колонки пропускав би сирий log-odds під виглядом
-# бала - підміна не впала б, а лише мовчки зсунула ранги всієї вітрини.
 _SCORE_MIN: Final = 0.0
 _SCORE_MAX: Final = 1.0
 
-# award_value_* - завжди невід'ємні агрегати; price_change_amount навмисно відсутній - це знакова дельта ціни
-_NON_NEGATIVE_MONEY_COLUMNS: Final = (
+_NON_NEGATIVE_MONEY_COLUMNS: Final[tuple[str, ...]] = (
     "tender_value",
     "award_value",
     "award_value_total",
@@ -42,7 +39,7 @@ _POLARS_COMPUTE_ERRORS: Final = (
 
 @dataclass(slots=True, frozen=True)
 class ColumnRule:
-    """Одне правило контракту для колонки: тип, обов'язковість, формат або діапазон значень."""
+    """Визначає контрактні обмеження для окремої колонки датафрейму."""
 
     column: str
     nullable: bool = True
@@ -53,7 +50,6 @@ class ColumnRule:
     date_year_range: tuple[int, int] | None = None
     allowed: frozenset[str] | None = None
     not_null_when: str | None = None
-    # (булева колонка-предикат, значення, якому колонка зобов'язана дорівнювати, коли предикат істинний)
     equals_when: tuple[str, str] | None = None
     unique: bool = False
     max_violation_fraction: float = 0.0
@@ -84,7 +80,7 @@ class ColumnRule:
 
 @dataclass(slots=True, frozen=True)
 class LayerContract:
-    """Набір правил контракту для одного шару конвеєра (bronze, silver, ...)."""
+    """Містить набір контрактних правил валідації для шару конвеєра даних."""
 
     name: str
     rules: tuple[ColumnRule, ...]
@@ -92,7 +88,7 @@ class LayerContract:
 
 @dataclass(slots=True, frozen=True)
 class RuleViolation:
-    """Порушення одного правила: скільки рядків і чи перевищено допустиму частку."""
+    """Зберігає кількісні та відносні показники зафіксованого порушення правила."""
 
     column: str
     kind: str
@@ -103,12 +99,13 @@ class RuleViolation:
 
     @property
     def is_fatal(self) -> bool:
+        """Перевіряє, чи перевищує частка порушень гранично допустимий рівень."""
         return self.fraction > self.allowed_fraction
 
 
 @dataclass(slots=True, frozen=True)
 class ContractReport:
-    """Підсумок перевірки шару за контрактом - для reports/metrics/contracts_<layer>.json."""
+    """Зберігає агреговані результати валідації датафрейму на відповідність контракту шару."""
 
     layer: str
     total_rows: int
@@ -117,9 +114,11 @@ class ContractReport:
 
     @property
     def fatal(self) -> tuple[RuleViolation, ...]:
+        """Повертає перелік порушень, частка яких перевищила допустимий поріг."""
         return tuple(violation for violation in self.violations if violation.is_fatal)
 
     def as_metrics(self) -> dict[str, Any]:
+        """Формує словник метрик валідації для експорту у звіти."""
         return {
             "layer": self.layer,
             "total_rows": self.total_rows,
@@ -172,8 +171,6 @@ SILVER_CONTRACT: Final = LayerContract(
         ColumnRule("threshold_applied_kop", dtype=pl.Int64, not_null_when="threshold_applicable"),
         ColumnRule("is_above_salient_threshold", dtype=pl.Boolean, not_null_when="threshold_applicable"),
         ColumnRule("regime_date", nullable=False, dtype=pl.Date),
-        # Дата підпису зрідка несе рік поза періодом (дефектні дати Prozorro); мізерну частку толеруємо,
-        # стрибок вище 0.1% - сигнал зламу джерела або join, як у main_procurement_category BRONZE_CONTRACT
         ColumnRule("contract_date_signed", dtype=pl.Date, date_year_range=(2022, 2025), max_violation_fraction=0.001),
         ColumnRule("supplier_region", dtype=pl.String),
     ),
@@ -194,13 +191,6 @@ _MART_TENDER_CONTRACT: Final = LayerContract(
         ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
         ColumnRule("cpv5", dtype=pl.String, regex=_CPV5_RE),
         ColumnRule("enriched", nullable=False, dtype=pl.Boolean),
-        # Ворота маскування ПІБ (CORE-8). Контракт ловить лише ВНУТРІШНЮ неузгодженість
-        # (прапорець True без плейсхолдера в назві - напр. якщо gold.py забуде застосувати заміну);
-        # він НЕ може перевірити сам предикат - сирий supplier_id, з якого прапорець рахується,
-        # у вітрину не потрапляє (CLAUDE.md §4), тож контракт його не бачить. Правильність самого
-        # предиката - should_mask_supplier_name - перевіряється доменними тестами
-        # (tests/unit/domain/test_identifiers.py) та інтеграційними тестами повного gold.py
-        # (tests/integration/test_gold.py), не цим контрактом.
         ColumnRule("supplier_name_masked", nullable=False, dtype=pl.Boolean),
         ColumnRule("supplier_name", dtype=pl.String, equals_when=("supplier_name_masked", MASKED_SUPPLIER_NAME)),
         ColumnRule("score_final", dtype=pl.Float64, min_value=_SCORE_MIN, max_value=_SCORE_MAX),
@@ -228,7 +218,6 @@ _DIM_REGION_CONTRACT: Final = LayerContract(
     rules=(ColumnRule("region", nullable=False, dtype=pl.String), ColumnRule("region", nullable=False, unique=True)),
 )
 
-# Три gold-фікстури об'єднуються під одним ключем "gold" на боці CLI (по файлу на кожен LayerContract)
 GOLD_CONTRACT: Final[dict[str, LayerContract]] = {
     "mart_tender": _MART_TENDER_CONTRACT,
     "dim_cpv": _DIM_CPV_CONTRACT,
@@ -236,11 +225,8 @@ GOLD_CONTRACT: Final[dict[str, LayerContract]] = {
 }
 
 
-def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractReport:
-    """Перевіряє frame за контрактом шару; порушення понад допустиму частку зупиняє крок SchemaError."""
-    total_rows = frame.height
-    schema = frame.schema
-
+def _verify_schema(contract: LayerContract, schema: pl.Schema) -> None:
+    """Перевіряє наявність обов'язкових колонок та їхні типи у схемі датафрейму."""
     for rule in contract.rules:
         if rule.column not in schema:
             raise SchemaError(f"Контракт {contract.name}: колонка '{rule.column}' відсутня у шарі")
@@ -249,23 +235,37 @@ def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractRepo
                 f"Контракт {contract.name}: колонка '{rule.column}' має тип {schema[rule.column]}, очікано {rule.dtype}"
             )
 
-    checks = [(rule, kind, expr) for rule in contract.rules for kind, expr in _rule_exprs(rule)]
+
+def _collect_violations(
+    checks: Sequence[tuple[ColumnRule, str, pl.Expr]], frame: pl.DataFrame, total_rows: int
+) -> list[RuleViolation]:
+    """Виконує предикати перевірок у датафреймі та повертає виявлені порушення."""
+    if not checks:
+        return []
 
     try:
-        sums = (
-            frame.lazy().select([expr.sum().alias(str(i)) for i, (_, _, expr) in enumerate(checks)]).collect()
-            if checks
-            else None
-        )
+        sums = frame.lazy().select([expr.sum().alias(str(i)) for i, (_, _, expr) in enumerate(checks)]).collect()
     except _POLARS_COMPUTE_ERRORS as exc:
-        raise SchemaError(f"Контракт {contract.name}: не вдалося обчислити правило ({_brief(exc)})") from exc
+        raise SchemaError(f"Не вдалося обчислити правило контракту ({_brief(exc)})") from exc
 
     violations: list[RuleViolation] = []
-    if sums is not None:
-        for i, (rule, kind, _) in enumerate(checks):
-            count = int(sums[0, str(i)])
-            if count:
-                violations.append(_violation(rule, kind, count, total_rows))
+    for i, (rule, kind, _) in enumerate(checks):
+        count = int(sums[0, str(i)])
+        if count:
+            violations.append(_violation(rule, kind, count, total_rows))
+    return violations
+
+
+def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractReport:
+    """Валідує датафрейм на відповідність правилам контракту шару та повертає звіт."""
+    total_rows = frame.height
+    _verify_schema(contract, frame.schema)
+
+    checks = [(rule, kind, expr) for rule in contract.rules for kind, expr in _rule_exprs(rule)]
+    try:
+        violations = _collect_violations(checks, frame, total_rows)
+    except SchemaError as exc:
+        raise SchemaError(f"Контракт {contract.name}: {exc}") from exc
 
     report = ContractReport(
         layer=contract.name,
@@ -285,7 +285,7 @@ def validate_layer(contract: LayerContract, frame: pl.DataFrame) -> ContractRepo
 
 
 def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
-    """Повертає пари (тип_порушення, вираз "рядок порушує правило") для одного правила."""
+    """Генерує перелік пар із назви перевірки та булевого виразу порушення правила."""
     col = pl.col(rule.column)
     exprs: list[tuple[str, pl.Expr]] = []
 
@@ -299,13 +299,10 @@ def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
         exprs.append(("not_allowed", col.is_not_null() & ~col.is_in(rule.allowed)))
 
     if rule.not_null_when is not None:
-        # Порушення: службовий предикат каже "поріг застосовний", а значення відсутнє
         exprs.append(("conditional_null", pl.col(rule.not_null_when) & col.is_null()))
 
     if rule.equals_when is not None:
         predicate, expected = rule.equals_when
-        # Порожнє значення лишається дозволеним: воно нічого не розкриває, а вимога заповненості -
-        # окреме правило nullable
         exprs.append(("conditional_value", pl.col(predicate) & col.is_not_null() & (col != expected)))
 
     if rule.unique:
@@ -324,7 +321,7 @@ def _rule_exprs(rule: ColumnRule) -> list[tuple[str, pl.Expr]]:
 
 
 def _range_violation_expr(col: pl.Expr, rule: ColumnRule) -> pl.Expr | None:
-    """Вираз "значення поза [min, max]" для наявних меж; None, якщо для колонки меж не задано."""
+    """Будує предикат виходу значення за межі допустимого діапазону."""
     if rule.min_value is None and rule.max_value is None:
         return None
     out_of_range = pl.lit(False)
@@ -336,6 +333,7 @@ def _range_violation_expr(col: pl.Expr, rule: ColumnRule) -> pl.Expr | None:
 
 
 def _violation(rule: ColumnRule, kind: str, count: int, total_rows: int) -> RuleViolation:
+    """Створює об'єкт порушення з обчисленням відносної частки відхилень."""
     fraction = count / total_rows if total_rows else 0.0
     return RuleViolation(
         column=rule.column,
@@ -345,8 +343,3 @@ def _violation(rule: ColumnRule, kind: str, count: int, total_rows: int) -> Rule
         fraction=fraction,
         allowed_fraction=rule.max_violation_fraction,
     )
-
-
-def _brief(exc: Exception) -> str:
-    """Повертає перший рядок повідомлення Polars - решта, зазвичай, лише службові підказки бібліотеки."""
-    return str(exc).strip().splitlines()[0]

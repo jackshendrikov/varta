@@ -8,6 +8,7 @@ import polars as pl
 import pytest
 from pydantic import SecretStr
 
+from tests.constants import VALID_COMPANY_CODE_1, VALID_COMPANY_CODE_2
 from varta.core.exceptions import IngestError, SchemaError
 from varta.services.etl.silver import SilverReport, build_silver
 
@@ -72,7 +73,7 @@ def _bronze_row(**overrides: object) -> dict[str, object]:
         "tender_value": 9_900_000,
         "award_value": 9_800_000,
         "currency": "UAH",
-        "supplier_id": "12345678",
+        "supplier_id": VALID_COMPANY_CODE_1,
         "year": 2023,
         "buyer_id": "00012345",
         "procuring_entity_id": "00012345",
@@ -93,7 +94,7 @@ def _api_row(**overrides: object) -> dict[str, object]:
         "n_lots": 0,
         "contract_amount_net_kop": None,
         "value_amount_kop": 9_900_000,
-        "supplier_ids": ["12345678"],
+        "supplier_ids": [VALID_COMPANY_CODE_1],
         "cause_code": None,
         "cause_scheme": None,
         "cause_title": None,
@@ -509,7 +510,10 @@ def test_build_silver_when_vat_included_and_no_contract_net_then_value_net_sourc
 
 def test_build_silver_when_supplier_is_person_code_then_hashed_and_flagged(tmp_path: Path) -> None:
     # Arrange
-    bronze = [_bronze_row(id="p", supplier_id="1234567890"), _bronze_row(id="c", supplier_id="12345678")]
+    bronze = [
+        _bronze_row(id="p", supplier_id=VALID_COMPANY_CODE_2),
+        _bronze_row(id="c", supplier_id=VALID_COMPANY_CODE_1),
+    ]
     census = [{"id": "p", "procurement_method_type": "reporting"}, {"id": "c", "procurement_method_type": "reporting"}]
 
     # Act
@@ -517,9 +521,9 @@ def test_build_silver_when_supplier_is_person_code_then_hashed_and_flagged(tmp_p
 
     # Assert
     rows = {row["id"]: row for row in silver.iter_rows(named=True)}
-    assert rows["p"]["supplier_id"] == _expected_hash("1234567890")
+    assert rows["p"]["supplier_id"] == _expected_hash(VALID_COMPANY_CODE_2)
     assert rows["p"]["supplier_is_natural_person"] is True
-    assert rows["c"]["supplier_id"] == "12345678"
+    assert rows["c"]["supplier_id"] == VALID_COMPANY_CODE_1
     assert rows["c"]["supplier_is_natural_person"] is False
 
 

@@ -1,51 +1,13 @@
 import json
-from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import pytest
-import structlog
 from typer.testing import CliRunner
 
 from varta.cli.main import app
-from varta.core.config import get_settings
-from varta.core.pipeline import _git_state
-
-_ENV_EXAMPLE = Path(__file__).resolve().parents[3] / ".env.example"
 
 _FIGURE_STEMS = ("рисунок_3_1_uzhodzhenist", "рисунок_3_2_rozpodil_procedur", "рисунок_3_3_kryva_povnoty")
 _EXTERNAL_VALIDITY_STEM = "рисунок_3_х_kryva_nakopychenoi_chastky"
-
-
-def _parse_env(path: Path) -> dict[str, str]:
-    values: dict[str, str] = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
-        key, _, value = stripped.partition("=")
-        values[key.strip()] = value.strip()
-    return values
-
-
-@pytest.fixture
-def cli_home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[Path]:
-    env = _parse_env(_ENV_EXAMPLE)
-    env["DATA_DIR"] = str(tmp_path / "data")
-    env["KAGGLE_DIR"] = str(tmp_path / "data" / "kaggle")
-    env["RAW_API_DIR"] = str(tmp_path / "data" / "raw" / "api")
-    env["BRONZE_DIR"] = str(tmp_path / "data" / "bronze")
-    env["REPORTS_DIR"] = str(tmp_path / "reports")
-    for key, value in env.items():
-        monkeypatch.setenv(key, value)
-    monkeypatch.setattr("varta.cli.main.configure_logging", lambda: None)
-    structlog.configure(logger_factory=structlog.ReturnLoggerFactory(), cache_logger_on_first_use=False)
-    get_settings.cache_clear()
-    _git_state.cache_clear()
-    yield tmp_path
-    structlog.reset_defaults()
-    get_settings.cache_clear()
-    _git_state.cache_clear()
 
 
 def _verification_payload(
@@ -214,7 +176,7 @@ def test_figures_when_external_validity_metrics_present_then_capture_curve_is_wr
 
 
 def test_figures_when_external_validity_metrics_absent_then_warns_and_writes_remaining(cli_home: Path) -> None:
-    """Крива SCR-5 з'являється пізніше за рисунки верифікації: її відсутність не блокує решту."""
+    """Крива зовнішньої валідності з'являється пізніше за рисунки верифікації: її відсутність не блокує решту."""
     _write_metrics(cli_home, _verification_payload(), _population_payload())
 
     result = CliRunner().invoke(app, ["viz", "figures"])

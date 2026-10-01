@@ -6,6 +6,7 @@ from typing import Any
 import polars as pl
 import pytest
 
+from tests.constants import VALID_COMPANY_CODE_1, VALID_COMPANY_CODE_2
 from tests.unit.analysis.tables import coverage_row, coverage_table, profile_row, profile_table
 from varta.core.exceptions import SchemaError
 from varta.domain.identifiers import IdentifierClassifier
@@ -542,7 +543,7 @@ def test_identifier_forms_when_codes_have_known_shapes_then_distribution(
     placeholders: list[PlaceholderRule],
 ) -> None:
     rows = [
-        profile_row(tender_id="a", buyer_id="12345678", supplier_id="1234567890"),
+        profile_row(tender_id="a", buyer_id=VALID_COMPANY_CODE_1, supplier_id=VALID_COMPANY_CODE_2),
         profile_row(tender_id="b", buyer_id=None, supplier_id="32855961"),
     ]
 
@@ -585,13 +586,13 @@ def test_placeholder_findings_when_candidate_checksum_valid_then_kept(
     classifier: IdentifierClassifier,
     placeholders: list[PlaceholderRule],
 ) -> None:
-    # 12345678 - літерал-кандидат, але контрольна сума сходиться, тож заглушкою не визнається
-    frame = _placeholder_frame("12345678", frequency=40)
+    # VALID_COMPANY_CODE_1 - літерал-кандидат, але контрольна сума сходиться, тож заглушкою не визнається
+    frame = _placeholder_frame(VALID_COMPANY_CODE_1, frequency=40)
 
     finding = next(
         f
         for f in profile_references(frame, resolver, cpv_map, classifier, placeholders).placeholders
-        if f.code == "12345678"
+        if f.code == VALID_COMPANY_CODE_1
     )
 
     assert finding.checksum_fails is False

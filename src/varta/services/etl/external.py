@@ -1,12 +1,17 @@
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
+from functools import cache
 from pathlib import Path
 from typing import Any, Final
 
 import polars as pl
 
+from varta.core.error_text import brief_exception as _brief
 from varta.core.exceptions import SchemaError
+from varta.domain.enums import DisclosureRegime, PlaceholderAction
 from varta.domain.identifiers import ValidationRule
 from varta.domain.segments import Segment, SegmentMap
 from varta.domain.thresholds import ThresholdRow
@@ -19,19 +24,19 @@ _POLARS_READ_ERRORS: Final = (
     pl.exceptions.SchemaError,
 )
 
-_THRESHOLD_CATEGORIES: Final = frozenset({"all", "goods", "services", "works", "current_repair"})
-_BUYER_KINDS: Final = frozenset({"general", "utility"})
-_OBLIGATIONS: Final = frozenset({"report", "simplified", "open_tender", "law_applies"})
-_DISCLOSURES: Final = frozenset({"mandatory", "voluntary", "deferred"})
+_THRESHOLD_CATEGORIES: Final[frozenset[str]] = frozenset({"all", "goods", "services", "works", "current_repair"})
+_BUYER_KINDS: Final[frozenset[str]] = frozenset({"general", "utility"})
+_OBLIGATIONS: Final[frozenset[str]] = frozenset({"report", "simplified", "open_tender", "law_applies"})
+_DISCLOSURES: Final[frozenset[str]] = frozenset(regime.value for regime in DisclosureRegime)
 
-_CPV_CATEGORIES: Final = frozenset({"goods", "services", "works"})
+_CPV_CATEGORIES: Final[frozenset[str]] = frozenset({"goods", "services", "works"})
 
-_PLACEHOLDER_ACTIONS: Final = frozenset({"exclude", "candidate"})
-_PLACEHOLDER_KINDS: Final = frozenset({"pattern", "literal"})
-_VALIDATION_KINDS: Final = frozenset({"pattern", "rule"})
-_VALIDATION_APPLIES_TO: Final = frozenset({"legal_entity", "natural_person", "non_resident"})
+_PLACEHOLDER_ACTIONS: Final[frozenset[str]] = frozenset(action.value for action in PlaceholderAction)
+_PLACEHOLDER_KINDS: Final[frozenset[str]] = frozenset({"pattern", "literal"})
+_VALIDATION_KINDS: Final[frozenset[str]] = frozenset({"pattern", "rule"})
+_VALIDATION_APPLIES_TO: Final[frozenset[str]] = frozenset({"legal_entity", "natural_person", "non_resident"})
 
-_SEGMENTS: Final = frozenset({"A", "B", "C", "X"})
+_SEGMENTS: Final[frozenset[str]] = frozenset({"A", "B", "C", "X"})
 
 _ECATALOG_OBLIGATION: Final = "ecatalog"
 
@@ -118,7 +123,7 @@ _REFERENCE_SCHEMAS: Final[dict[str, dict[str, pl.DataType | type[pl.DataType]]]]
 
 @dataclass(slots=True, frozen=True)
 class PlaceholderRule:
-    """Рядок edrpou_placeholders.csv: відома технічна заглушка коду організації."""
+    """Зберігає параметри правила-заглушки ідентифікатора ЄДРПОУ."""
 
     value: str
     kind: str
@@ -126,9 +131,15 @@ class PlaceholderRule:
     description: str
 
 
+@cache
+def compile_placeholder_pattern(pattern: str) -> re.Pattern[str]:
+    """Повертає скомпільований та кешований регулярний вираз для патерну-заглушки."""
+    return re.compile(pattern)
+
+
 @dataclass(slots=True, frozen=True)
 class ReferenceReport:
-    """Підсумок завантаження одного довідника."""
+    """Містить підсумок кількості оброблених рядків окремого довідника."""
 
     name: str
     rows: int
@@ -136,16 +147,17 @@ class ReferenceReport:
 
 @dataclass(slots=True, frozen=True)
 class ExternalReport:
-    """Підсумок завантаження всіх довідників data/external/."""
+    """Зберігає результати завантаження та конвертації всіх зовнішніх довідників."""
 
     references: tuple[ReferenceReport, ...]
 
     def as_metrics(self) -> dict[str, Any]:
+        """Формує словник метрик кількості рядків за кожним довідником."""
         return {"references": {ref.name: {"rows": ref.rows} for ref in self.references}}
 
 
 def load_external_references(external_dir: Path, out_dir: Path) -> ExternalReport:
-    """Читає вісім довідників data/external/, валідує їх і перекладає в Parquet."""
+    """Завантажує, валідує та зберігає зовнішні CSV-довідники у формат Parquet."""
     frames = {name: _read_csv(external_dir / f"{name}.csv", schema) for name, schema in _REFERENCE_SCHEMAS.items()}
 
     _validate_thresholds(frames["thresholds"])
@@ -166,7 +178,7 @@ def load_external_references(external_dir: Path, out_dir: Path) -> ExternalRepor
 
 
 def load_threshold_rows(path: Path) -> list[ThresholdRow]:
-    """Читає thresholds.csv у рядки для ThresholdResolver; порожній valid_to означає відкритий період."""
+    """Зчитує та валідує файл thresholds.csv, повертаючи список об'єктів ThresholdRow."""
     frame = _read_csv(path, _THRESHOLDS_SCHEMA)
     _validate_thresholds(frame)
     return [
@@ -185,7 +197,7 @@ def load_threshold_rows(path: Path) -> list[ThresholdRow]:
 
 
 def load_edrpou_validation_rows(path: Path) -> list[ValidationRule]:
-    """Читає edrpou_validation.csv у правила класифікації форми ідентифікатора."""
+    """Зчитує правила класифікації кодів з edrpou_validation.csv у список ValidationRule."""
     frame = _read_csv(path, _EDRPOU_VALIDATION_SCHEMA)
     return [
         ValidationRule(
@@ -199,7 +211,7 @@ def load_edrpou_validation_rows(path: Path) -> list[ValidationRule]:
 
 
 def load_edrpou_placeholders(path: Path) -> list[PlaceholderRule]:
-    """Читає edrpou_placeholders.csv у рядки відомих технічних заглушок кодів організацій."""
+    """Зчитує технічні заглушки кодів з edrpou_placeholders.csv у список PlaceholderRule."""
     frame = _read_csv(path, _EDRPOU_PLACEHOLDERS_SCHEMA)
     return [
         PlaceholderRule(value=row["value"], kind=row["kind"], action=row["action"], description=row["description"])
@@ -208,19 +220,20 @@ def load_edrpou_placeholders(path: Path) -> list[PlaceholderRule]:
 
 
 def load_cpv_category_map(path: Path) -> dict[str, str]:
-    """Читає cpv_category_map.csv у відображення дивізіону CPV (2 символи) на категорію предмета."""
+    """Зчитує cpv_category_map.csv у словник відповідності двозначних дивізіонів CPV категоріям."""
     frame = _read_csv(path, _CPV_CATEGORY_SCHEMA)
     return {str(row["cpv_division"]).zfill(2): row["category"] for row in frame.to_dicts()}
 
 
 def load_segment_map(path: Path) -> SegmentMap:
-    """Читає procurement_segments.csv у закриту відповідність типу процедури сегменту A/B/C/X."""
+    """Зчитує та валідує procurement_segments.csv, повертаючи мапінг SegmentMap."""
     frame = _read_csv(path, _PROCUREMENT_SEGMENTS_SCHEMA)
     _validate_procurement_segments(frame)
     return SegmentMap(mapping={row["procurement_method_type"]: Segment(row["segment"]) for row in frame.to_dicts()})
 
 
 def _read_csv(path: Path, schema: dict[str, pl.DataType | type[pl.DataType]]) -> pl.DataFrame:
+    """Зчитує CSV-файл із суворою схемою типів після перевірки заголовка."""
     if not path.exists():
         raise SchemaError(f"Довідник не знайдено: {path}")
     _check_header(path, tuple(schema))
@@ -231,7 +244,7 @@ def _read_csv(path: Path, schema: dict[str, pl.DataType | type[pl.DataType]]) ->
 
 
 def _check_header(path: Path, expected_columns: tuple[str, ...]) -> None:
-    """Перевіряє заголовок CSV до читання: схема Polars застосовується позиційно."""
+    """Звіряє порядок і назви колонок заголовка CSV-файлу з очікуваним кортежем."""
     with path.open("r", encoding="utf-8", newline="") as handle:
         header = handle.readline().rstrip("\r\n")
 
@@ -244,35 +257,41 @@ def _check_header(path: Path, expected_columns: tuple[str, ...]) -> None:
 
 
 def _check_allowed(frame: pl.DataFrame, column: str, allowed: frozenset[str], label: str) -> None:
+    """Перевіряє належність значень зазначеної колонки дозволеній множині."""
     bad = frame.filter(pl.col(column).is_null() | ~pl.col(column).is_in(allowed))
     if bad.height:
-        values = sorted({value if value is not None else "<null>" for value in bad.get_column(column).to_list()})
+        values = sorted({val if val is not None else "<null>" for val in bad.get_column(column).to_list()})
         raise SchemaError(f"{label}: '{column}' поза дозволеним переліком {sorted(allowed)} - зустрілось {values}")
 
 
 def _check_not_blank(frame: pl.DataFrame, column: str, label: str) -> None:
+    """Перевіряє відсутність Null та порожніх рядків у колонці датафрейму."""
     blank = frame.filter(pl.col(column).is_null() | (pl.col(column) == ""))
     if blank.height:
         raise SchemaError(f"{label}: '{column}' порожній у {blank.height} рядках")
 
 
 def _check_date_not_null(frame: pl.DataFrame, column: str, label: str) -> None:
+    """Перевіряє повну заповненість дат у зазначеній колонці датафрейму."""
     if frame.filter(pl.col(column).is_null()).height:
         raise SchemaError(f"{label}: '{column}' не заповнено в усіх рядках")
 
 
 def _check_non_negative(frame: pl.DataFrame, column: str, label: str) -> None:
+    """Перевіряє, що всі числові значення колонки визначені та невід'ємні."""
     if frame.filter(pl.col(column).is_null() | (pl.col(column) < 0)).height:
         raise SchemaError(f"{label}: '{column}' має бути заповненим і невід'ємним")
 
 
 def _check_period_order(frame: pl.DataFrame, label: str) -> None:
+    """Перевіряє, що дата початку періоду не перевищує дату завершення."""
     bad = frame.filter(pl.col("valid_to").is_not_null() & (pl.col("valid_from") > pl.col("valid_to")))
     if bad.height:
         raise SchemaError(f"{label}: 'valid_from' пізніше за 'valid_to' у {bad.height} рядках")
 
 
 def _validate_thresholds(frame: pl.DataFrame) -> None:
+    """Здійснює комплексну бізнес-валідацію правил і часових інтервалів довідника порогів."""
     _check_allowed(frame, "category", _THRESHOLD_CATEGORIES, "thresholds")
     _check_allowed(frame, "buyer_kind", _BUYER_KINDS, "thresholds")
     _check_allowed(frame, "obligation", _OBLIGATIONS, "thresholds")
@@ -288,19 +307,18 @@ def _validate_thresholds(frame: pl.DataFrame) -> None:
 
 
 def _check_no_overlaps(rows: list[dict[str, Any]], group_keys: tuple[str, ...], label: str) -> None:
-    """Перевіряє, що періоди в межах однієї групи не перетинаються."""
-    groups: dict[tuple[Any, ...], set[tuple[Any, Any]]] = {}
+    """Перевіряє відсутність перетинів між часовими вікнами в розрізі груп ключів."""
+    groups: dict[tuple[Any, ...], set[tuple[date, date | None]]] = {}
     for row in rows:
         key = tuple(row[k] for k in group_keys)
         groups.setdefault(key, set()).add((row["valid_from"], row["valid_to"]))
 
     for key, windows in groups.items():
         ordered = sorted(windows, key=lambda w: w[0])
-        # Лише останній хронологічно може мати відкритий valid_to
+        total_windows = len(ordered)
         for index, (start, end) in enumerate(ordered):
-            if end is None and index != len(ordered) - 1:
+            if end is None and index != total_windows - 1:
                 raise SchemaError(f"{label}: {key} - рядок з відкритим valid_to (з {start}) не останній у групі")
-        # Перевірка на перетин сусідніх періодів
         for prev, curr in zip(ordered, ordered[1:], strict=False):
             prev_end = prev[1]
             if prev_end is not None and curr[0] <= prev_end:
@@ -310,7 +328,7 @@ def _check_no_overlaps(rows: list[dict[str, Any]], group_keys: tuple[str, ...], 
 
 
 def _check_all_category_gapless(rows: list[dict[str, Any]]) -> None:
-    """Перевіряє, що category=all/buyer_kind=general утворює суцільну хронологію."""
+    """Перевіряє безперервність та актуальність ланцюжка періодів для базової категорії general/all."""
     windows = {
         (row["valid_from"], row["valid_to"])
         for row in rows
@@ -335,7 +353,7 @@ def _check_all_category_gapless(rows: list[dict[str, Any]]) -> None:
 
 
 def _validate_ecatalog_rules(frame: pl.DataFrame) -> None:
-    """Перевіряє власну семантику ecatalog_rules."""
+    """Перевіряє коректність обов'язків та порогових значень у правилах електронних каталогів."""
     bad_obligation = frame.filter(pl.col("obligation") != _ECATALOG_OBLIGATION)
     if bad_obligation.height:
         raise SchemaError(f"ecatalog_rules: 'obligation' має дорівнювати '{_ECATALOG_OBLIGATION}' у кожному рядку")
@@ -343,21 +361,12 @@ def _validate_ecatalog_rules(frame: pl.DataFrame) -> None:
 
 
 def _validate_cpi_deflator(frame: pl.DataFrame) -> None:
+    """Валідує хронологічну послідовність та математичну узгодженість індексів дефлятора CPI."""
     if frame.height != _CPI_EXPECTED_ROWS:
         raise SchemaError(f"cpi_deflator: очікувано {_CPI_EXPECTED_ROWS} рядків, фактично {frame.height}")
 
     rows = frame.sort(["year", "month"]).to_dicts()
-    year, month = _CPI_START_YEAR, _CPI_START_MONTH
-    for row in rows:
-        if (row["year"], row["month"]) != (year, month):
-            raise SchemaError(
-                f"cpi_deflator: очікувано {year}-{month:02d}, фактично {row['year']}-{row['month']:02d} "
-                "- пропущений або дубльований місяць"
-            )
-        month += 1
-        if month == 13:
-            month = 1
-            year += 1
+    _verify_cpi_sequence(rows)
 
     index = Decimal("100")
     for i, row in enumerate(rows):
@@ -371,7 +380,24 @@ def _validate_cpi_deflator(frame: pl.DataFrame) -> None:
             )
 
 
+def _verify_cpi_sequence(rows: Sequence[dict[str, Any]]) -> None:
+    """Перевіряє відсутність пропусків або дублів місяців у хронології дефлятора."""
+    year, month = _CPI_START_YEAR, _CPI_START_MONTH
+    for row in rows:
+        row_year, row_month = row["year"], row["month"]
+        if (row_year, row_month) != (year, month):
+            raise SchemaError(
+                f"cpi_deflator: очікувано {year}-{month:02d}, фактично {row_year}-{row_month:02d} "
+                "- пропущений або дубльований місяць"
+            )
+        month += 1
+        if month == 13:
+            month = 1
+            year += 1
+
+
 def _validate_cpv_category_map(frame: pl.DataFrame) -> None:
+    """Перевіряє унікальність і двозначний числовий формат кодів дивізіонів CPV."""
     _check_allowed(frame, "category", _CPV_CATEGORIES, "cpv_category_map")
 
     if frame.height != frame.select("cpv_division").unique().height:
@@ -383,6 +409,7 @@ def _validate_cpv_category_map(frame: pl.DataFrame) -> None:
 
 
 def _validate_enrichment_basket(frame: pl.DataFrame) -> None:
+    """Перевіряє унікальність кодів CPV у кошику збагачення та відповідність префіксу 0913."""
     if frame.height != frame.select("cpv_code").unique().height:
         raise SchemaError("enrichment_basket: 'cpv_code' не унікальний")
 
@@ -392,7 +419,7 @@ def _validate_enrichment_basket(frame: pl.DataFrame) -> None:
 
 
 def _validate_procurement_segments(frame: pl.DataFrame) -> None:
-    """Перелік типів процедур закритий: повтор або незнана літера сегмента ламає поділ на A/B/C/X."""
+    """Перевіряє валідність сегментів та унікальність методів закупівель у класифікаторі."""
     _check_allowed(frame, "segment", _SEGMENTS, "procurement_segments")
     _check_not_blank(frame, "procurement_method_type", "procurement_segments")
 
@@ -407,6 +434,7 @@ def _validate_procurement_segments(frame: pl.DataFrame) -> None:
 
 
 def _validate_edrpou_cross_check(placeholders: pl.DataFrame, validation: pl.DataFrame) -> None:
+    """Перевіряє допустимі типи правил та виключає колізії між заглушками й валідними шаблонами ЄДРПОУ."""
     _check_allowed(placeholders, "action", _PLACEHOLDER_ACTIONS, "edrpou_placeholders")
     _check_allowed(placeholders, "kind", _PLACEHOLDER_KINDS, "edrpou_placeholders")
     _check_allowed(validation, "kind", _VALIDATION_KINDS, "edrpou_validation")
@@ -414,7 +442,7 @@ def _validate_edrpou_cross_check(placeholders: pl.DataFrame, validation: pl.Data
 
     validation_patterns = set(validation.filter(pl.col("kind") == "pattern").get_column("pattern_or_rule").to_list())
     excluded_patterns = set(
-        placeholders.filter((pl.col("action") == "exclude") & (pl.col("kind") == "pattern"))
+        placeholders.filter((pl.col("action") == PlaceholderAction.EXCLUDE.value) & (pl.col("kind") == "pattern"))
         .get_column("value")
         .to_list()
     )
@@ -424,8 +452,3 @@ def _validate_edrpou_cross_check(placeholders: pl.DataFrame, validation: pl.Data
         raise SchemaError(
             f"edrpou_placeholders: рядок action=exclude збігається з правилом валідності - {sorted(collision)}"
         )
-
-
-def _brief(exc: Exception) -> str:
-    """Повертає перший рядок повідомлення Polars - решта, зазвичай, лише службові підказки бібліотеки."""
-    return str(exc).strip().splitlines()[0]

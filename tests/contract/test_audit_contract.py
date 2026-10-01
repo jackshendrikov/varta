@@ -417,7 +417,7 @@ def test_audit_coverage_when_census_lacks_required_column_then_raises_schema_err
         audit_coverage(index_path, census_path)
 
 
-# ── Сегменти адресного дозбору (SCR-1h) ─────────────────────────────────────
+# ── Сегменти адресного дозбору (фінальний bounded-експеримент скорингу) ─────────────────────────────────────
 
 
 def _write_segmented_index_and_cohort(tmp_path: Path) -> tuple[Path, Path]:
@@ -444,7 +444,8 @@ def test_monitorings_for_cohort_when_segments_abc_requested_then_x_excluded(tmp_
 
 
 def test_monitorings_for_cohort_when_segments_omitted_then_default_stays_segment_a_only(tmp_path: Path) -> None:
-    # Регресія на незмінність SCR-1g/ADR-026 шляху: дефолт не повинен розширитись мовчки.
+    # Регресія на незмінність шляху заморожених OOF-прогнозів і правила фіксації моменту й
+    # результату процедури аудиту: дефолт не повинен розширитись мовчки.
     index_path, cohort_path = _write_segmented_index_and_cohort(tmp_path)
 
     rows = _monitorings_for_cohort(index_path, cohort_path)

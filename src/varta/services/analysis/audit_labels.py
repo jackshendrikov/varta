@@ -11,10 +11,10 @@ import polars as pl
 
 from varta.core.exceptions import SchemaError
 
-LABEL_POLICY_VERSION: Final = "dasu_conclusion_v1"
-LABEL_SCHEMA_VERSION: Final = "v1"
+LABEL_POLICY_VERSION: Final[str] = "dasu_conclusion_v1"
+LABEL_SCHEMA_VERSION: Final[str] = "v1"
 
-_DETAIL_COLUMNS: Final = (
+_DETAIL_COLUMNS: Final[tuple[str, ...]] = (
     "monitoring_id",
     "tender_id",
     "status",
@@ -23,8 +23,13 @@ _DETAIL_COLUMNS: Final = (
     "conclusion_published_at",
     "exclusion_reason",
 )
+_DETAIL_COLUMNS_SET: Final[frozenset[str]] = frozenset(_DETAIL_COLUMNS)
+_COHORT_REQUIRED_COLUMNS: Final[frozenset[str]] = frozenset({"id", "regime_date"})
 
-_LABEL_SCHEMA = pl.Schema(
+_STATUS_TERMINAL_POSITIVE: Final[frozenset[str]] = frozenset({"addressed", "completed"})
+_STATUS_TERMINAL_NEGATIVE: Final[frozenset[str]] = frozenset({"declined", "closed"})
+
+_LABEL_SCHEMA: Final[pl.Schema] = pl.Schema(
     {
         "tender_id": pl.String(),
         "primary_label": pl.Int8(),
@@ -53,7 +58,7 @@ class LabelBuildResult:
 
 
 def load_violation_type_mapping(path: Path) -> dict[str, bool]:
-    """Читає версійний мапінг secondary target; невідомі коди не стають negative."""
+    """Завантажує версійний словник класифікації типів порушень із CSV-файлу."""
     if not path.exists():
         raise SchemaError(f"audit labels: mapping не знайдено ({path})")
     result: dict[str, bool] = {}
@@ -70,6 +75,7 @@ def load_violation_type_mapping(path: Path) -> dict[str, bool]:
 
 
 def _compatibility_label(statuses: set[str]) -> int | None:
+    """Визначає сумісну мітку результату на основі множини статусів моніторингу."""
     if "addressed" in statuses:
         return 1
     if "active" in statuses:
@@ -80,75 +86,79 @@ def _compatibility_label(statuses: set[str]) -> int | None:
 
 
 def _terminal_status_label(statuses: set[str]) -> int | None:
-    """Наперед задана sensitivity: addressed→completed і declined→closed без зміни primary target."""
-    if statuses & {"addressed", "completed"}:
+    """Визначає термінальну евристичну мітку результату для аналізу чутливості."""
+    if statuses & _STATUS_TERMINAL_POSITIVE:
         return 1
     if "active" in statuses:
         return None
-    if statuses & {"declined", "closed"}:
+    if statuses & _STATUS_TERMINAL_NEGATIVE:
         return 0
     return None
 
 
 def _aware_utc(value: object) -> datetime | None:
+    """Нормалізує часову мітку до UTC за наявності інформації про часовий пояс."""
     if not isinstance(value, datetime) or value.tzinfo is None:
         return None
     return value.astimezone(UTC)
 
 
-def _resolve_tender(rows: list[dict[str, Any]], mapping: dict[str, bool]) -> dict[str, Any]:
-    positives = [
-        row
-        for row in rows
-        if row["violation_occurred"] is True
-        and _aware_utc(row["conclusion_published_at"]) is not None
-        and bool(row["violation_types"])
-    ]
-    negatives = [
-        row
-        for row in rows
-        if row["violation_occurred"] is False and _aware_utc(row["conclusion_published_at"]) is not None
-    ]
-    resolved_ids = {id(row) for row in (*positives, *negatives)}
-    unknowns = [row for row in rows if id(row) not in resolved_ids]
-    statuses = {str(row["status"]) for row in rows}
-    types = sorted({str(code) for row in positives for code in (row["violation_types"] or [])})
-    unknown_types = sorted(code for code in types if code not in mapping)
-    conflict = bool(positives and negatives)
-
-    primary: int | None
-    available_at: datetime | None
+def _resolve_primary_and_reason(
+    positives: list[dict[str, Any]], negatives: list[dict[str, Any]], unknowns: list[dict[str, Any]], conflict: bool
+) -> tuple[int | None, datetime | None, str]:
+    """Визначає первинну цільову мітку, дату її публічності та текстову причину присвоєння."""
     if positives:
-        primary = 1
         available_at = min(
             timestamp for row in positives if (timestamp := _aware_utc(row["conclusion_published_at"])) is not None
         )
         reason = "confirmed_violation_with_conflict" if conflict else "confirmed_violation"
-    elif unknowns:
-        primary = None
-        available_at = None
+        return 1, available_at, reason
+
+    if unknowns:
         reasons = sorted({str(row["exclusion_reason"] or "unknown_outcome") for row in unknowns})
-        reason = "unresolved:" + ",".join(reasons)
-    elif negatives:
-        primary = 0
+        return None, None, f"unresolved:{','.join(reasons)}"
+
+    if negatives:
         available_at = max(
             timestamp for row in negatives if (timestamp := _aware_utc(row["conclusion_published_at"])) is not None
         )
-        reason = "explicit_no_violation"
-    else:
-        primary = None
-        available_at = None
-        reason = "no_resolved_conclusion"
+        return 0, available_at, "explicit_no_violation"
+
+    return None, None, "no_resolved_conclusion"
+
+
+def _resolve_tender(rows: list[dict[str, Any]], mapping: dict[str, bool]) -> dict[str, Any]:
+    """Згортає моніторинги однієї процедури у вектор цільових міток та статистик."""
+    positives: list[dict[str, Any]] = []
+    negatives: list[dict[str, Any]] = []
+    unknowns: list[dict[str, Any]] = []
+    statuses: set[str] = set()
+
+    for row in rows:
+        statuses.add(str(row["status"]))
+        is_published = _aware_utc(row["conclusion_published_at"]) is not None
+        if row["violation_occurred"] is True and is_published and bool(row["violation_types"]):
+            positives.append(row)
+        elif row["violation_occurred"] is False and is_published:
+            negatives.append(row)
+        else:
+            unknowns.append(row)
+
+    types = sorted({str(code) for row in positives for code in (row["violation_types"] or [])})
+    unknown_types = sorted(code for code in types if code not in mapping)
+    conflict = bool(positives and negatives)
+
+    primary, available_at, reason = _resolve_primary_and_reason(positives, negatives, unknowns, conflict)
 
     if primary == 0:
         secondary: int | None = 0
     elif primary == 1 and any(mapping.get(code) is True for code in types):
         secondary = 1
     else:
-        # Нерелевантні й невідомі positive-типи виключаються, а не стають controls.
         secondary = None
 
     unanimous: int | None = None if conflict else primary
+
     return {
         "tender_id": str(rows[0]["tender_id"]),
         "primary_label": primary,
@@ -170,6 +180,7 @@ def _resolve_tender(rows: list[dict[str, Any]], mapping: dict[str, bool]) -> dic
 
 
 def _policy_counts(labels: pl.DataFrame, column: str) -> dict[str, int]:
+    """Обчислює розподіл класів для зазначеної колонки міток."""
     return {
         "positive": labels.filter(pl.col(column) == 1).height,
         "negative": labels.filter(pl.col(column) == 0).height,
@@ -178,60 +189,42 @@ def _policy_counts(labels: pl.DataFrame, column: str) -> dict[str, int]:
 
 
 def _year_counts(labels: pl.DataFrame, cohort_path: Path | None) -> dict[str, dict[str, int]]:
-    """Рахує primary target за роком закупівлі; відсутність cohort явно відображається у звіті."""
+    """Обчислює розподіл значень первинної мітки в розрізі років когорти закупівель."""
     if cohort_path is None:
         return {"not_assessed": _policy_counts(labels, "primary_label")}
+
     cohort = pl.scan_parquet(cohort_path)
-    required = {"id", "regime_date"}
-    missing = sorted(required - set(cohort.collect_schema().names()))
+    missing = sorted(_COHORT_REQUIRED_COLUMNS - set(cohort.collect_schema().names()))
     if missing:
         raise SchemaError(f"audit labels: cohort без колонок {', '.join(missing)}")
+
     joined = labels.join(
         cohort.select(pl.col("id").alias("tender_id"), "regime_date").collect(), on="tender_id", how="left"
     ).with_columns(pl.col("regime_date").dt.year().cast(pl.String).fill_null("unmatched").alias("year"))
-    result: dict[str, dict[str, int]] = {}
-    for year, subset in joined.group_by("year"):
-        result[str(year[0])] = _policy_counts(subset, "primary_label")
+
+    result: dict[str, dict[str, int]] = {
+        str(year[0]): _policy_counts(subset, "primary_label") for year, subset in joined.group_by("year")
+    }
     return dict(sorted(result.items()))
 
 
-def build_audit_labels(
-    details_path: Path,
-    mapping_path: Path,
+def _build_audit_report(
+    details: pl.DataFrame,
+    labels: pl.DataFrame,
+    mapping: dict[str, bool],
     output_path: Path,
-    audit_metrics_path: Path,
-    sensitivity_metrics_path: Path,
-    *,
-    cohort_path: Path | None = None,
-    collection_metrics: Mapping[str, int] | None = None,
-) -> LabelBuildResult:
-    """Згортає висновки моніторингу у версійні tender labels і перевірні sensitivity policies."""
-    scan = pl.scan_parquet(details_path)
-    missing = [name for name in _DETAIL_COLUMNS if name not in scan.collect_schema().names()]
-    if missing:
-        raise SchemaError(f"audit labels: у details бракує колонок {', '.join(missing)}")
-    details = scan.select(_DETAIL_COLUMNS).collect().sort("monitoring_id")
-    mapping = load_violation_type_mapping(mapping_path)
-
-    grouped: dict[str, list[dict[str, Any]]] = {}
-    for row in details.iter_rows(named=True):
-        tender_id = str(row["tender_id"] or "")
-        if not tender_id:
-            continue
-        grouped.setdefault(tender_id, []).append(row)
-    label_rows = [_resolve_tender(rows, mapping) for _, rows in sorted(grouped.items())]
-    labels = pl.DataFrame(label_rows, schema=_LABEL_SCHEMA)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = output_path.with_suffix(".tmp.parquet")
-    labels.write_parquet(tmp, compression="zstd")
-    tmp.replace(output_path)
-
+    mapping_path: Path,
+    cohort_path: Path | None,
+    collection_metrics: Mapping[str, int] | None,
+) -> dict[str, Any]:
+    """Генерує словник агрегованих показників та метаданих формування аудиторських міток."""
     status_counts = Counter(str(value) for value in details.get_column("status").to_list())
     exclusion_counts = Counter(str(value or "resolved") for value in details.get_column("exclusion_reason").to_list())
     type_counts = Counter(
         str(code) for codes in details.get_column("violation_types").to_list() for code in (codes or [])
     )
-    audit: dict[str, Any] = {
+
+    return {
         "schema_version": LABEL_SCHEMA_VERSION,
         "policy_version": LABEL_POLICY_VERSION,
         "n_monitorings": details.height,
@@ -253,7 +246,11 @@ def build_audit_labels(
         "interpretation": "ретроспективна; prospective use потребує label_available_at <= fit cutoff",
         "collection": dict(collection_metrics) if collection_metrics is not None else None,
     }
-    sensitivity: dict[str, Any] = {
+
+
+def _build_sensitivity_report(labels: pl.DataFrame) -> dict[str, Any]:
+    """Генерує словник порівняльного аналізу узгодженості альтернативних політик міток."""
+    return {
         "policy_version": LABEL_POLICY_VERSION,
         "policies": {
             column: _policy_counts(labels, column)
@@ -283,27 +280,69 @@ def build_audit_labels(
         ).height,
         "note": "Policies задано наперед і показано разом; downstream AUC не визначає вибір policy.",
     }
+
+
+def build_audit_labels(
+    details_path: Path,
+    mapping_path: Path,
+    output_path: Path,
+    audit_metrics_path: Path,
+    sensitivity_metrics_path: Path,
+    *,
+    cohort_path: Path | None = None,
+    collection_metrics: Mapping[str, int] | None = None,
+) -> LabelBuildResult:
+    """Агрегує деталі моніторингів у цільові мітки процедур і зберігає звіти валідації."""
+    scan = pl.scan_parquet(details_path)
+    missing = _DETAIL_COLUMNS_SET - set(scan.collect_schema().names())
+    if missing:
+        raise SchemaError(f"audit labels: у details бракує колонок {', '.join(sorted(missing))}")
+
+    details = scan.select(_DETAIL_COLUMNS).collect().sort("monitoring_id")
+    mapping = load_violation_type_mapping(mapping_path)
+
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for row in details.iter_rows(named=True):
+        tender_id = str(row["tender_id"] or "")
+        if tender_id:
+            grouped.setdefault(tender_id, []).append(row)
+
+    label_rows = [_resolve_tender(rows, mapping) for _, rows in sorted(grouped.items())]
+    labels = pl.DataFrame(label_rows, schema=_LABEL_SCHEMA)
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output_path.with_suffix(".tmp.parquet")
+    labels.write_parquet(tmp, compression="zstd")
+    tmp.replace(output_path)
+
+    audit = _build_audit_report(details, labels, mapping, output_path, mapping_path, cohort_path, collection_metrics)
+    sensitivity = _build_sensitivity_report(labels)
+
     for path, payload in ((audit_metrics_path, audit), (sensitivity_metrics_path, sensitivity)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     return LabelBuildResult(audit=audit, sensitivity=sensitivity)
 
 
 def binary_labels_from_audit(
     frame: pl.DataFrame, *, label_column: str = "primary_label", available_by: datetime | None = None
 ) -> dict[str, int]:
-    """Читає визначені labels і за потреби обмежує їх prospective fit cutoff."""
+    """Витягує бінарні мітки процедур з опціональною фільтрацією за граничним моментом доступності."""
     required = {"tender_id", label_column}
     if available_by is not None:
         required.add("label_available_at")
         if available_by.tzinfo is None:
             raise SchemaError("audit labels: available_by має містити часовий пояс")
+
     missing = sorted(required - set(frame.columns))
     if missing:
         raise SchemaError(f"audit labels: бракує колонок {', '.join(missing)}")
+
     selected = frame.filter(pl.col(label_column).is_not_null())
     if available_by is not None:
         selected = selected.filter(pl.col("label_available_at") <= available_by.astimezone(UTC))
+
     return {
         str(row["tender_id"]): int(row[label_column])
         for row in selected.select("tender_id", label_column).iter_rows(named=True)

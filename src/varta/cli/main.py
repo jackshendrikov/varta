@@ -18,6 +18,7 @@ app.add_typer(api.app, name="api")
 
 @app.callback()
 def main(ctx: typer.Context) -> None:
+    """Ініціалізує глобальну конфігурацію, налаштовує логування та передає контекст застосунку."""
     try:
         settings = get_settings()
     except ConfigError as exc:

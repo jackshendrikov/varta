@@ -5,10 +5,12 @@ from datetime import date
 from enum import StrEnum
 from typing import Any, Final
 
+from varta.domain.enums import DisclosureRegime
+from varta.domain.indicators._common import share as _share
 from varta.domain.thresholds import TIER0_AMBIGUOUS_WINDOW
 
 _UAH: Final = "UAH"
-_DEFERRED: Final = "deferred"
+_DEFERRED: Final = DisclosureRegime.DEFERRED.value
 _LONG_SERIES: Final = 3
 
 _NOTES: Final[dict[str, str]] = {
@@ -48,7 +50,7 @@ _NOTES: Final[dict[str, str]] = {
 
 
 class Exclusion(StrEnum):
-    """Причини виключення рядка з індикатора; кожна рахується окремо й звітується часткою."""
+    """Визначає причини виключення процедури з розрахунку індикатора дроблення."""
 
     NON_UAH = "non_uah"
     AMBIGUOUS_WINDOW = "ambiguous_window"
@@ -62,7 +64,7 @@ class Exclusion(StrEnum):
 
 @dataclass(slots=True, frozen=True)
 class SplittingRecord:
-    """Рядок серії (buyer_id, supplier_id, cpv5) разом із числами ковзного вікна, порахованими в SQL."""
+    """Параметри вікна процедури для перевірки дроблення закупівлі."""
 
     buyer_id: str
     supplier_id: str | None
@@ -82,20 +84,20 @@ class SplittingRecord:
 
 @dataclass(slots=True, frozen=True)
 class ExclusionCount:
-    """Одне виключення: скільки рядків під нього підпадає і яка це частка входу."""
+    """Зберігає кількість та частку рядків, виключених за конкретною причиною."""
 
     reason: Exclusion
     n_rows: int
     share: float
 
     def as_dict(self) -> dict[str, Any]:
-        """Виключення у форматі метрик."""
+        """Серіалізує запис про виключення у словник метрик."""
         return {"reason": str(self.reason), "n_rows": self.n_rows, "share": self.share}
 
 
 @dataclass(slots=True, frozen=True)
 class SplittingReport:
-    """Результат індикатора: розподіл довжин серій за групами й облік обов'язкових виключень."""
+    """Звіт за індикатором дроблення закупівель та статистику виключень."""
 
     input_rows: int
     retained_rows: int
@@ -108,11 +110,11 @@ class SplittingReport:
 
     @property
     def excluded_rows(self) -> int:
-        """Скільки рядків не потрапило в індикатор через обов'язкові виключення."""
+        """Повертає загальну кількість виключених із розрахунку рядків."""
         return self.input_rows - self.retained_rows
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI."""
+        """Експортує метрики індикатора дроблення у формат словника."""
         return {
             "input_rows": self.input_rows,
             "retained_rows": self.retained_rows,
@@ -126,9 +128,6 @@ class SplittingReport:
             "series_length_histogram": [
                 {"series_length": length, "n_groups": groups} for length, groups in self.series_length_histogram
             ],
-            # crosses_threshold_rows рахує рядки-вікна (кожен договір серії дає власне вікно), тому
-            # довша серія природно дає більше одиниць, ніж серій насправді перетнули поріг;
-            # groups_crossing_threshold - скільки різних груп (серій) зробили це хоча б раз.
             "crosses_threshold_rows": self.crosses_threshold_rows,
             "groups_crossing_threshold": self.groups_crossing_threshold,
             "notes": _NOTES,
@@ -136,12 +135,12 @@ class SplittingReport:
 
 
 def crosses_threshold(series_max_value_kop: int, threshold_kop: int) -> bool:
-    """Поріг серії вищий за найбільший окремий договір вікна: поодинці під порогом, разом - над ним."""
+    """Перевіряє, чи перевищує загальний поріг серії максимальну суму окремого договору."""
     return threshold_kop > series_max_value_kop
 
 
 def exclusions(record: SplittingRecord) -> frozenset[Exclusion]:
-    """Усі причини виключення рядка; рахуються незалежно, бо частка кожної звітується окремо."""
+    """Визначає повну множину причин виключення процедури з розрахунку."""
     reasons: set[Exclusion] = set()
     start = record.series_start_date
     if record.currency != _UAH:
@@ -151,10 +150,7 @@ def exclusions(record: SplittingRecord) -> frozenset[Exclusion]:
         reasons.add(Exclusion.AMBIGUOUS_WINDOW)
     if record.floor_disclosure == _DEFERRED:
         reasons.add(Exclusion.DEFERRED_DISCLOSURE)
-    # Сервісний шар нормалізує заглушки edrpou_placeholders.csv (action=exclude) у None
-    # ще до побудови запису: домен лише бачить наслідок - порожній код постачальника.
-    # Без цього група (buyer, "0000000000", cpv5) об'єднала б непов'язаних контрагентів
-    # у фіктивну серію дроблення.
+    # Заглушки ЄДРПОУ вже нормалізовані в None сервісним шаром, щоб уникнути штучного злиття груп.
     if not record.supplier_id:
         reasons.add(Exclusion.SUPPLIER_UNKNOWN)
     if record.category is None:
@@ -169,8 +165,7 @@ def exclusions(record: SplittingRecord) -> frozenset[Exclusion]:
         or start is None
     ):
         reasons.add(Exclusion.NO_VALUE)
-    # Залишковий випадок: дата поза покриттям довідника. Фіксується лише за відсутності інших
-    # причин, бо там, де поріг не порахований через валюту, категорію чи брак чисел, причина вже названа.
+    # Фіксується залишкова відсутність порога лише тоді, коли немає первинних причин дефекту.
     if not reasons and record.threshold_kop is None:
         reasons.add(Exclusion.NO_THRESHOLD)
     if (
@@ -183,7 +178,7 @@ def exclusions(record: SplittingRecord) -> frozenset[Exclusion]:
 
 
 def summarise(records: Iterable[SplittingRecord]) -> SplittingReport:
-    """Один прохід по рядках: облік виключень, а на вцілілих - максимальна довжина серії за групами."""
+    """Агрегує серії договорів та формує гістограму довжин за один прохід."""
     counts: dict[Exclusion, int] = dict.fromkeys(Exclusion, 0)
     longest: dict[tuple[str, str | None, str], int] = {}
     crossing_groups: set[tuple[str, str | None, str]] = set()
@@ -191,18 +186,22 @@ def summarise(records: Iterable[SplittingRecord]) -> SplittingReport:
 
     for record in records:
         input_rows += 1
-        reasons = exclusions(record)
-        for reason in reasons:
+        record_exclusions = exclusions(record)
+        for reason in record_exclusions:
             counts[reason] += 1
-        length, top, threshold = record.series_length, record.series_max_value_kop, record.threshold_kop
-        # Порожні поля вже дали NO_VALUE або NO_THRESHOLD; перевірка лишається для звуження типу
-        if reasons or length is None or top is None or threshold is None:
+
+        length = record.series_length
+        top = record.series_max_value_kop
+        threshold = record.threshold_kop
+        if record_exclusions or length is None or top is None or threshold is None:
             continue
 
         retained_rows += 1
-        # Група описується найдовшим своїм вікном: сусідні рядки серії дають вкладені вікна
         group = (record.buyer_id, record.supplier_id, record.cpv5)
-        longest[group] = max(longest.get(group, length), length)
+        current_max = longest.get(group)
+        if current_max is None or length > current_max:
+            longest[group] = length
+
         if crosses_threshold(top, threshold):
             crossing_rows += 1
             crossing_groups.add(group)
@@ -221,8 +220,3 @@ def summarise(records: Iterable[SplittingRecord]) -> SplittingReport:
         crosses_threshold_rows=crossing_rows,
         groups_crossing_threshold=len(crossing_groups),
     )
-
-
-def _share(part: int, total: int) -> float:
-    """Частка від загальної кількості; порожній вхід дає 0.0, а не ділення на нуль."""
-    return part / total if total else 0.0

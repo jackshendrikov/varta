@@ -1,5 +1,3 @@
-import hashlib
-import hmac
 import re
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
@@ -9,83 +7,79 @@ from typing import Any, Final
 import polars as pl
 from pydantic import SecretStr
 
-from varta.core.exceptions import SchemaError
+from varta.core.crypto import hash_code as _hash_code
+from varta.domain.enums import PlaceholderAction
 from varta.domain.identifiers import IdentifierClassifier, IdentifierForm
 from varta.domain.indicators.concentration import ConcentrationRecord, ConcentrationReport, summarise
 from varta.domain.thresholds import ThresholdResolver
-from varta.services.etl.external import PlaceholderRule
+from varta.services.analysis._schema import check_parquet_schema
+from varta.services.etl.external import PlaceholderRule, compile_placeholder_pattern
 
-_SILVER_SOURCE: Final = "silver/tenders.parquet"
-_SILVER_COLUMNS: Final = ("buyer_id", "supplier_id", "cpv5", "currency", "award_value_kop", "regime_date")
-_EXCLUDE_ACTION: Final = "exclude"
+_SILVER_SOURCE: Final[str] = "silver/tenders.parquet"
+_SILVER_COLUMNS: Final[tuple[str, ...]] = (
+    "buyer_id",
+    "supplier_id",
+    "cpv5",
+    "currency",
+    "award_value_kop",
+    "regime_date",
+)
+_EXCLUDE_ACTION: Final[str] = PlaceholderAction.EXCLUDE.value
 
-# Підтверджено подвійним критерієм (провалена контрольна сума + частота > 99,9-го перцентиля)
-# edrpou_placeholders.csv тримає це значення як action=candidate і не редагується
-# Форма LEGAL_ENTITY (8 цифр) не хешується silver._with_pii, тому код лишається сирим і
-# збігається з рядком напряму - на відміну від _NATURAL_PERSON_ZERO_PLACEHOLDER нижче.
+# LEGAL_ENTITY не маскується в silver, тому код зіставляється напряму.
 _CONFIRMED_CANDIDATE_PLACEHOLDERS: Final[frozenset[str]] = frozenset({"88888888"})
-
-# edrpou_placeholders.csv: ^0{10}$, action=exclude. Це форма natural_person (10 цифр) за
-# IdentifierClassifier, тому silver._with_pii хешує це значення HMAC-SHA256 ще до того, як воно
-# потрапляє в цей сервіс (silver.py:_with_pii маскує все, що не LEGAL_ENTITY) - порівнювати
-# supplier_id з сирим рядком "0000000000" тут безглуздо, бо в silver такого рядка вже нема.
-_NATURAL_PERSON_ZERO_PLACEHOLDER: Final = "0" * 10
+# Natural person код у silver попередньо хешується HMAC-SHA256 через PII-маскування.
+_NATURAL_PERSON_ZERO_PLACEHOLDER: Final[str] = "0" * 10
 
 
 @dataclass(slots=True, frozen=True)
 class ConcentrationArtifact:
-    """Звіт індикатора концентрації постачальника в портфелі замовника."""
+    """Зберігає агрегований звіт розрахунку індикатора концентрації постачальників."""
 
     report: ConcentrationReport
 
     def as_metrics(self) -> dict[str, Any]:
-        """Метрики кроку без службових полів: їх дописує CLI."""
+        """Повертає словник метрик етапу без службових атрибутів."""
         return self.report.as_metrics()
 
 
-def compute_concentration(
-    silver_path: Path,
-    resolver: ThresholdResolver,
-    classifier: IdentifierClassifier,
-    pii_hash_pepper: SecretStr,
-    placeholders: Sequence[PlaceholderRule],
-) -> ConcentrationArtifact:
-    """Читає silver/tenders.parquet через Polars і рахує HHI/частку постачальника доменом."""
-    _check_schema(silver_path)
-    frame = pl.scan_parquet(silver_path).select(_SILVER_COLUMNS).collect()
-    hashed_placeholders = frozenset({_hash_code(_NATURAL_PERSON_ZERO_PLACEHOLDER, pii_hash_pepper.get_secret_value())})
-    return ConcentrationArtifact(
-        report=summarise(_records(frame, resolver, classifier, placeholders, hashed_placeholders))
-    )
-
-
 def _check_schema(path: Path) -> None:
-    """Перевіряє наявність потрібних колонок silver перед читанням."""
-    if not path.exists():
-        raise SchemaError(f"{_SILVER_SOURCE}: файл не знайдено - {path}")
-    try:
-        present = set(pl.scan_parquet(path).collect_schema().names())
-    except pl.exceptions.PolarsError as exc:
-        raise SchemaError(f"{path.name}: не вдалося прочитати ({str(exc).strip().splitlines()[0]})") from exc
-    missing = [name for name in _SILVER_COLUMNS if name not in present]
-    if missing:
-        raise SchemaError(f"{_SILVER_SOURCE}: бракує колонок {', '.join(missing)}")
+    """Перевіряє наявність обов'язкових колонок у схемі файлу шару silver."""
+    check_parquet_schema(path, _SILVER_COLUMNS, _SILVER_SOURCE)
+
+
+def _extract_exclude_matchers(
+    placeholders: Sequence[PlaceholderRule],
+) -> tuple[frozenset[str], tuple[re.Pattern[str], ...]]:
+    """Розділяє правила виключення заглушок на множину точних значень і скомпільовані патерни."""
+    literals: set[str] = set()
+    patterns: list[re.Pattern[str]] = []
+    for rule in placeholders:
+        if rule.action != _EXCLUDE_ACTION:
+            continue
+        if rule.kind == "literal":
+            literals.add(rule.value)
+        elif rule.kind == "pattern":
+            patterns.append(compile_placeholder_pattern(rule.value))
+    return frozenset(literals), tuple(patterns)
 
 
 def _records(
     frame: pl.DataFrame,
     resolver: ThresholdResolver,
     classifier: IdentifierClassifier,
-    placeholders: Sequence[PlaceholderRule],
-    hashed_placeholders: frozenset[str],
+    exclude_literals: frozenset[str],
+    exclude_patterns: tuple[re.Pattern[str], ...],
+    blocked_suppliers: frozenset[str],
 ) -> Iterator[ConcentrationRecord]:
-    """Перетворює рядки silver на доменні записи, нормалізуючи заглушки та неюрособові коди в None."""
+    """Генерує доменні записи розрахунку концентрації з очищенням ідентифікаторів суб'єктів."""
     for row in frame.iter_rows(named=True):
         supplier_id: str | None = row["supplier_id"]
         if (
-            _is_placeholder(supplier_id, placeholders)
-            or supplier_id in _CONFIRMED_CANDIDATE_PLACEHOLDERS
-            or supplier_id in hashed_placeholders
+            not supplier_id
+            or supplier_id in blocked_suppliers
+            or supplier_id in exclude_literals
+            or any(pattern.search(supplier_id) for pattern in exclude_patterns)
         ):
             supplier_id = None
 
@@ -106,19 +100,27 @@ def _records(
         )
 
 
-def _is_placeholder(code: str | None, placeholders: Sequence[PlaceholderRule]) -> bool:
-    """Код збігається з безумовним правилом edrpou_placeholders.csv (action=exclude) для форми LEGAL_ENTITY."""
-    if not code:
-        return True
-    return any(
-        rule.action == _EXCLUDE_ACTION
-        and (
-            (rule.kind == "literal" and code == rule.value) or (rule.kind == "pattern" and re.search(rule.value, code))
-        )
-        for rule in placeholders
+def compute_concentration(
+    silver_path: Path,
+    resolver: ThresholdResolver,
+    classifier: IdentifierClassifier,
+    pii_hash_pepper: SecretStr,
+    placeholders: Sequence[PlaceholderRule],
+) -> ConcentrationArtifact:
+    """Обчислює показники ринкової концентрації постачальників на основі транзакцій silver-шару."""
+    _check_schema(silver_path)
+    frame = pl.scan_parquet(silver_path).select(_SILVER_COLUMNS).collect()
+
+    hashed_zero = _hash_code(_NATURAL_PERSON_ZERO_PLACEHOLDER, pii_hash_pepper.get_secret_value())
+    blocked_suppliers = _CONFIRMED_CANDIDATE_PLACEHOLDERS | {hashed_zero}
+    exclude_literals, exclude_patterns = _extract_exclude_matchers(placeholders)
+
+    records = _records(
+        frame=frame,
+        resolver=resolver,
+        classifier=classifier,
+        exclude_literals=exclude_literals,
+        exclude_patterns=exclude_patterns,
+        blocked_suppliers=blocked_suppliers,
     )
-
-
-def _hash_code(code: str, pepper: str) -> str:
-    """HMAC-SHA256 коду з тим самим пеппером, яким silver._with_pii хешує неюрособові коди (ідентична формула)."""
-    return hmac.new(pepper.encode(), code.encode(), hashlib.sha256).hexdigest()
+    return ConcentrationArtifact(report=summarise(records))

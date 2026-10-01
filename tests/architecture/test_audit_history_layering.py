@@ -27,7 +27,7 @@ def test_audit_history_modules_when_parsed_then_no_infrastructure_imports():
     # Arrange
     modules = [
         _SRC / "services" / "analysis" / "audit_history_features.py",
-        _SRC / "services" / "analysis" / "auc_ceiling.py",
+        *sorted((_SRC / "services" / "analysis" / "auc_ceiling").glob("*.py")),
     ]
 
     # Act

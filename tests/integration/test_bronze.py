@@ -5,6 +5,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from tests.constants import VALID_COMPANY_CODE_1
 from varta.core.exceptions import IngestError, SchemaError
 from varta.core.money import to_kopiyky
 from varta.services.etl.bronze import BronzeReport, build_bronze
@@ -42,8 +43,8 @@ _DEFAULTS: dict[str, str] = {
     "is_q4": "0",
     "is_december": "0",
     "is_weekend": "0",
-    "buyer_id": "12345678",
-    "procuring_entity_id": "12345678",
+    "buyer_id": VALID_COMPANY_CODE_1,
+    "procuring_entity_id": VALID_COMPANY_CODE_1,
     "locality": "Kyiv",
     "postal_code": "01001",
     "supplier_id": "87654321",
@@ -221,13 +222,13 @@ def test_build_bronze_when_supplier_id_ten_digits_then_unchanged(tmp_path: Path)
 
 def test_build_bronze_when_supplier_id_eight_digits_then_unchanged(tmp_path: Path) -> None:
     # Arrange
-    rows = [_row(supplier_id="12345678")]
+    rows = [_row(supplier_id=VALID_COMPANY_CODE_1)]
 
     # Act
     frame = _run(tmp_path, rows)
 
     # Assert
-    assert frame["supplier_id"].to_list() == ["12345678"]
+    assert frame["supplier_id"].to_list() == [VALID_COMPANY_CODE_1]
 
 
 def test_build_bronze_when_supplier_id_seven_digits_then_padded_to_eight(tmp_path: Path) -> None:

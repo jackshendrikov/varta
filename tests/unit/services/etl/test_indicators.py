@@ -656,7 +656,7 @@ def test_temporal_features_when_known_portfolio_then_dataframe_contract_and_dece
     # Act
     frame, out_of_span_rows, signed_rows = _temporal_features(silver, floors, blackout_months)
 
-    # Assert: контракт колонок (dtype) і те саме число, що дає build_ind_tender на цій картині (IND-5b)
+    # Assert: контракт колонок (dtype) і те саме число, що дає build_ind_tender на цій картині (конвеєр ознак)
     assert set(frame.columns) == {
         "tender_id",
         "december_weight",
@@ -723,7 +723,7 @@ def test_scaler_fit_when_enrichment_features_present_then_days_to_award_and_supp
     # Act
     report, _, _, _ = _build(tmp_path, rows)
 
-    # Assert: SCR-1 читав ці ознаки медіаною тестової популяції, бо скейлер IND-5 їх не покривав
+    # Assert: прогін скорингу читав ці ознаки медіаною тестової популяції, бо скейлер конвеєра ознак їх не покривав
     assert report.scaler["days_to_award"]["center"] == pytest.approx(9.0)
     assert report.scaler["days_to_award"]["n_observed"] == 3
     assert report.scaler["supplier_age_days"]["n_observed"] == 3
@@ -1433,7 +1433,7 @@ def test_threshold_features_when_currency_not_uah_then_null(tmp_path: Path) -> N
 
 
 def test_threshold_features_when_value_is_multi_lot_sum_then_null_and_counted(tmp_path: Path) -> None:
-    # Arrange: value_source='lot' і n_lots>1 - сума кількох лотів, IND-1 виключає такий рядок
+    # Arrange: value_source='lot' і n_lots>1 - сума кількох лотів, конвеєр ознак виключає такий рядок
     rows = [
         _row(id="ml", tender_value_kop=2_500_000, value_source="lot", n_lots=3),
         _row(id="ok", tender_value_kop=2_500_000, value_source="tender", n_lots=1),

@@ -162,7 +162,7 @@ def test_export_blind_review_when_top_group_then_rank_matches_score_order(tmp_pa
 
 def test_export_blind_review_when_scores_tie_then_top_list_breaks_tie_by_tender_id(tmp_path: Path) -> None:
     # Arrange: три процедури з однаковим балом 0,9 при top_n=2 - від порядку в зв'язці залежить сам
-    # склад топу, а отже й вибірка на ручну перевірку. Єдиний tie-break протоколу SCR-1e:
+    # склад топу, а отже й вибірка на ручну перевірку. Єдиний tie-break замороженого протоколу оцінки моделей:
     # бал спадає, за рівних балів tender_id зростає, тож беруться "1" і "2", а не "3".
     rows = [_row("3", 0.9), _row("1", 0.9), _row("2", 0.9), *(_row(str(i), 0.1) for i in range(4, 10))]
     path = _write_mart(tmp_path, *rows)

@@ -11,6 +11,6 @@ _NAMING_CONVENTION: dict[str, str] = {
 
 
 class Base(DeclarativeBase):
-    """Спільний декларативний клас ORM зі спільною для всіх таблиць naming_convention."""
+    """Базовий клас ORM зі спільними правилами іменування обмежень."""
 
     metadata = MetaData(naming_convention=_NAMING_CONVENTION)

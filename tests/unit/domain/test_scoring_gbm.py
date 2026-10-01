@@ -17,8 +17,8 @@ _N_CODES = 10
 _ROWS_PER_CODE = 100
 _CODE_ROWS = _N_CODES * _ROWS_PER_CODE
 
-# ADR-010: навчальне вікно починається 19.10.2022 - та сама дата, що захардкоджена в gbm.py
-# як _ADR_010_TRAIN_FLOOR (не параметр конструктора, рев'ю SCR-1: межу, яку можна передати
+# поріг застосовності моделі: навчальне вікно починається 19.10.2022 - та сама дата, що захардкоджена в gbm.py
+# як _TRAIN_WINDOW_FLOOR (не параметр конструктора, рев'ю прогону скорингу: межу, яку можна передати
 # ззовні, можна й забути передати).
 _MIN_TRAIN_DATE = date(2022, 10, 19)
 _ROWS = 120
@@ -261,11 +261,11 @@ def test_gbm_when_fit_matrix_has_extra_column_then_scoring_error():
         scorer.fit(wide, y, dates=_dates())
 
 
-# ── параметризація гіперпараметрів і вбудованих пріорів (SCR-1c) ─────────────
+# ── параметризація гіперпараметрів і вбудованих пріорів (переоцінка ваг скорингу) ─────────────
 
 
 def test_gbm_when_new_kwargs_omitted_then_scores_match_previous_default_constants():
-    # Arrange: дефолти конструктора мають дорівнювати константам модуля до SCR-1c - інакше
+    # Arrange: дефолти конструктора мають дорівнювати константам модуля до переоцінки ваг скорингу - інакше
     # прогони до і після параметризації непорівнянні між собою.
     x, y = _separable()
     implicit = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
@@ -352,7 +352,7 @@ def test_gbm_when_train_rows_permuted_then_scores_bitwise_identical():
     # Arrange: та сама навчальна вибірка у трьох перестановках, конфігурація як у продакшн-фіті
     # (scale_pos_weight + monotone_constraints). n_jobs=1 і deterministic=True роблять модель
     # порядково незалежною, тому сортування входу в сервісному шарі потрібне не заради GBM,
-    # а заради IsolationForestScorer (test_scoring_isolation.py) - рев'ю SCR-1c, третій раунд.
+    # а заради IsolationForestScorer (test_scoring_isolation.py) - рев'ю переоцінки ваг скорингу, третій раунд.
     x, y = _imbalanced()
     config = {"scale_pos_weight": 9.0, "monotone_constraints": (1, 1, 1)}
     baseline = GBMScorer(_NAMES, random_state=42, **config).fit(x, y, dates=_dates()).score(x)
@@ -410,7 +410,7 @@ def test_gbm_when_score_matrix_has_missing_column_then_scoring_error():
         scorer.score(narrow)
 
 
-# ── early stopping на inner-фолді (SCR-1e) ──────────────────────────────────
+# ── early stopping на inner-фолді (заморожений протокол оцінки моделей) ──────────────────────────────────
 
 
 def test_gbm_early_stopping_when_validation_auc_saturates_then_best_iteration_is_second_tree():
@@ -560,7 +560,7 @@ def test_gbm_early_stopping_when_validation_labels_inverted_then_train_signal_st
 
 
 def test_gbm_when_validation_row_predates_min_train_date_then_scoring_error():
-    # Arrange: валідація від межі ADR-010 не звільнена - законодавчий артефакт зіпсував би
+    # Arrange: валідація від межі застосовності моделі не звільнена - законодавчий артефакт зіпсував би
     # рішення про зупинку, а через нього й кількість дерев у фінальній моделі.
     x, y = _separable()
     val_x, val_y = _holdout()
@@ -671,7 +671,7 @@ def test_gbm_early_stopping_when_earliest_validation_date_equals_min_train_date_
 
 def test_gbm_when_early_stopping_kwargs_omitted_then_fit_identical_to_explicit_none():
     # Arrange: без параметрів зупинки n_estimators лишається фіксованою кількістю дерев -
-    # інакше прогони до і після SCR-1e непорівнянні між собою.
+    # інакше прогони до і після замороженого протоколу оцінки моделей непорівнянні між собою.
     x, y = _separable()
     implicit = GBMScorer(_NAMES, random_state=42).fit(x, y, dates=_dates())
     explicit = GBMScorer(_NAMES, random_state=42).fit(

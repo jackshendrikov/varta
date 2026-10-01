@@ -2,25 +2,25 @@ from decimal import Decimal
 
 from pydantic import AliasChoices, AliasPath, AwareDatetime, BaseModel, ConfigDict, Field
 
-# Сума в тому вигляді, як опублікована API: буває і число, і рядок; переведення в копійки - відповідальність парсера.
-RawAmount = Decimal | str
+# Сума в форматі джерела (число або рядок); переведення в копійки виконує парсер
+type RawAmount = Decimal | str
 
 
 class _ApiModel(BaseModel):
-    """Базова модель для розбору відповіді API: невідомі ключі ігноруються, а не призводять до помилки валідації."""
+    """Базова модель для розбору неструктурованих відповідей API."""
 
     model_config = ConfigDict(extra="ignore", populate_by_name=True)
 
 
 class Unit(_ApiModel):
-    """Одиниця виміру позиції. Для розрахунків використовується code (UN/CEFACT), name лишається довідковим полем."""
+    """Одиниця виміру позиції."""
 
     code: str | None = None
     name: str | None = None
 
 
 class Item(_ApiModel):
-    """Позиція процедури закупівлі."""
+    """Номенклатурна позиція предмета закупівлі."""
 
     item_id: str | None = Field(default=None, validation_alias=AliasChoices("id", "item_id"))
     description: str | None = None
@@ -36,30 +36,29 @@ class Item(_ApiModel):
 
 
 class SupplierRef(_ApiModel):
-    """Постачальник у рішенні про намір укласти договір."""
+    """Ідентифікатор та реєстраційні атрибути постачальника в рішенні (award)."""
 
     id: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "id"), "id"))
     scheme: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "scheme"), "scheme"))
     scale: str | None = None
     region: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("address", "region"), "region"))
-    # Назва/ПІБ постачальника з конкретного award - не плутати з procuringEntity.contactPoint.name (CORE-8)
-    name: str | None = Field(default=None)
+    name: str | None = None  # Юридичне найменування або ПІБ постачальника
 
 
 class TendererRef(_ApiModel):
-    """Учасник, що подав пропозицію. Ідентифікатор потрібен для підрахунку унікальних учасників."""
+    """Ідентифікатор учасника, що подав пропозицію."""
 
     id: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "id"), "id"))
 
 
 class Bid(_ApiModel):
-    """Пропозиція учасника. У консорціумі tenderers має кілька записів; замаскована пропозиція - без identifier.id."""
+    """Тендерна пропозиція учасника."""
 
     tenderers: list[TendererRef] = Field(default_factory=list)
 
 
 class Award(_ApiModel):
-    """Рішення про намір укласти договір."""
+    """Рішення кваліфікації / намір укласти договір."""
 
     status: str | None = None
     value_amount: RawAmount | None = Field(
@@ -69,7 +68,7 @@ class Award(_ApiModel):
 
 
 class Contract(_ApiModel):
-    """Договір за процедурою. В агрегати TenderRow враховуються лише договори зі статусом active."""
+    """Договір про закупівлю."""
 
     status: str | None = None
     value_amount: RawAmount | None = Field(
@@ -82,7 +81,7 @@ class Contract(_ApiModel):
 
 
 class CauseDetails(_ApiModel):
-    """Підстава неконкурентної процедури закупівлі. Набір полів у API нестабільний, гарантовано присутній лише code."""
+    """Підстава застосування неконкурентної процедури закупівлі."""
 
     code: str
     scheme: str | None = None
@@ -90,7 +89,7 @@ class CauseDetails(_ApiModel):
 
 
 class TenderValue(_ApiModel):
-    """Вартість процедури в тому вигляді, як опублікована; парсер не перераховує її в суму без ПДВ."""
+    """Заявлена очікувана вартість процедури без перерахунку податків."""
 
     amount: RawAmount | None = None
     currency: str | None = None
@@ -100,7 +99,7 @@ class TenderValue(_ApiModel):
 
 
 class ProcuringEntity(_ApiModel):
-    """Замовник процедури. Код ЄДРПОУ зберігається рядком, щоб не втратити провідний нуль."""
+    """Замовник процедури закупівлі."""
 
     identifier_id: str | None = Field(
         default=None, validation_alias=AliasChoices(AliasPath("identifier", "id"), "identifier_id")
@@ -108,12 +107,11 @@ class ProcuringEntity(_ApiModel):
     scheme: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("identifier", "scheme"), "scheme"))
     region: str | None = Field(default=None, validation_alias=AliasChoices(AliasPath("address", "region"), "region"))
     kind: str | None = None
-    # Легальна назва замовника, прямий ключ верхнього рівня - НЕ contactPoint.name (те - ПІБ фізособи-контакту)
-    name: str | None = Field(default=None)
+    name: str | None = None  # Офіційне найменування юридичної особи
 
 
 class Lot(_ApiModel):
-    """Лот багатолотової процедури. Якщо процедура має лоти, її вартість визначається на рівні лота."""
+    """Окремий лот багатолотової процедури."""
 
     id: str | None = None
     status: str | None = None
@@ -123,7 +121,7 @@ class Lot(_ApiModel):
 
 
 class TenderRaw(_ApiModel):
-    """Сира відповідь GET /tenders/{id} - лише тіло data, без обгортки верхнього рівня."""
+    """Вміст сутності тендера з відповіді GET /tenders/{id}."""
 
     id: str
     ocid: str | None = None
@@ -138,8 +136,6 @@ class TenderRaw(_ApiModel):
     main_procurement_category: str | None = Field(
         default=None, validation_alias=AliasChoices("mainProcurementCategory", "main_procurement_category")
     )
-    # На фікстурах date фактично дорівнює dateModified (курсор стрічки подій), а не даті створення.
-    # Яка з трьох дат вважається канонічною - вирішує VER-1, не цей парсер.
     date: AwareDatetime | None = None
     date_created: AwareDatetime | None = Field(
         default=None, validation_alias=AliasChoices("dateCreated", "date_created")
@@ -155,8 +151,6 @@ class TenderRaw(_ApiModel):
     bids: list[Bid] = Field(default_factory=list)
     awards: list[Award] = Field(default_factory=list)
     contracts: list[Contract] = Field(default_factory=list)
-    # Поля cause і causeDescription застаріли й не читаються. Якщо causeDetails відсутній,
-    # підстава неконкурентної процедури вважається невідомою, а не помилкою.
     cause_details: CauseDetails | None = Field(
         default=None, validation_alias=AliasChoices("causeDetails", "cause_details")
     )
