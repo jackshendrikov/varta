@@ -1,0 +1,48 @@
+import {
+  BookOpen,
+  Building2,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  LayoutDashboard,
+  ListFilter,
+} from 'lucide-react'
+
+export const navigation = [
+  {
+    to: '/dashboard',
+    label: 'Огляд',
+    icon: LayoutDashboard,
+    description: 'Почніть із загальної картини та оберіть, що перевірити.',
+  },
+  {
+    to: '/tenders',
+    label: 'Процедури',
+    icon: ListFilter,
+    description: 'Знаходьте закупівлі та досліджуйте підстави для перевірки.',
+  },
+  {
+    to: '/buyers',
+    label: 'Замовники',
+    icon: Building2,
+    description: 'Досліджуйте закупівлі організацій та їхніх постачальників.',
+  },
+  {
+    to: '/cases',
+    label: 'Мої перевірки',
+    icon: ClipboardCheck,
+    description: 'Зберігайте докази та власні висновки в одному місці.',
+  },
+  {
+    to: '/analytics',
+    label: 'Аналітика',
+    icon: ChartNoAxesCombined,
+    description:
+      'Порівнюйте закупівлі з урахуванням повноти та походження даних.',
+  },
+  {
+    to: '/methodology',
+    label: 'Як працює Varta',
+    icon: BookOpen,
+    description: 'Звідки дані, що означають сигнали та як ними користуватися.',
+  },
+] as const
