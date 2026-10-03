@@ -5,7 +5,9 @@ import { AppShell } from './app-shell'
 import { MethodologyPage, NotFoundPage, WorkspacePage } from './pages'
 import { navigation } from './navigation'
 
-const ComponentPreview = import.meta.env.DEV ? lazy(() => import('@/dev/component-preview')) : null
+const ComponentPreview = import.meta.env.DEV
+  ? lazy(() => import('@/dev/component-preview'))
+  : null
 
 export function App() {
   return (
