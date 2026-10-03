@@ -24,6 +24,7 @@ def test_env_example_when_keys_mapped_to_fields_then_no_key_is_orphaned(env_clea
         | _env_keys(PathSettings)
         | _env_keys(PipelineSettings)
         | {"LOG_LEVEL", "LOG_FORMAT", "API_CORS_ORIGINS"}
+        | {"API_ENVIRONMENT"}
     )
 
     assert declared - mapped == _COMPOSE_ONLY_KEYS

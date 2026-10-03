@@ -1,0 +1,26 @@
+import json
+
+from typer.testing import CliRunner
+
+from varta.cli.main import app
+
+
+def test_openapi_when_exported_without_environment_then_reproducible_schema(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("varta.cli.main.get_settings", lambda: (_ for _ in ()).throw(AssertionError("ETL settings")))
+    target = tmp_path / "openapi.json"
+    runner = CliRunner()
+
+    first = runner.invoke(app, ["api", "export-openapi", "--output", str(target)])
+    assert first.exit_code == 0, first.output
+    content = target.read_bytes()
+    second = runner.invoke(app, ["api", "export-openapi", "--output", str(target)])
+
+    assert second.exit_code == 0, second.output
+    assert target.read_bytes() == content
+    schema = json.loads(content)
+    assert schema["info"]["title"] == "Varta"
+    assert set(schema["paths"]) == {"/healthz", "/readyz"}
+    assert {"Money", "Meta", "Page", "ErrorResponse"} <= schema["components"]["schemas"].keys()
+    amount_ref = schema["components"]["schemas"]["Money"]["properties"]["amount"]["$ref"]
+    assert schema["components"]["schemas"][amount_ref.rsplit("/", 1)[1]]["type"] == "string"

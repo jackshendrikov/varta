@@ -256,11 +256,10 @@ final-run: score-final gold final-analysis
 
 # ── Застосунок ──────────────────────────────────────────────────────────────
 api:
-    uv run uvicorn varta.api.app:create_app --factory --reload --port 8000
+    uv run uvicorn varta.api.app:create_app --factory --reload --no-access-log --port 8000
 
 ui:
     cd src/ui && npm start
 
 openapi:
     uv run varta api export-openapi
-    cd src/ui && npm run gen:client

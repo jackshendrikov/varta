@@ -1,0 +1,66 @@
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from alembic.script import ScriptDirectory
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from varta import __version__
+from varta.api.database import create_pool
+from varta.api.errors import register_error_handlers
+from varta.api.middleware import RequestContextMiddleware, SafeErrorMiddleware
+from varta.api.openapi import build_openapi
+from varta.api.router import router
+from varta.api.routes.health import router as health_router
+from varta.api.settings import ApiSettings
+from varta.core.logger import configure_logging
+from varta.repository.health import PostgresReadinessRepository
+
+
+def create_app(settings: ApiSettings | None = None) -> FastAPI:
+    """Збирає HTTP-застосунок без підключень до БД або запуску аналітики."""
+    settings = settings or ApiSettings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        configure_logging(log_level=settings.log_level, log_format=settings.log_format)
+        logging.getLogger("uvicorn.access").disabled = True
+        heads = frozenset(ScriptDirectory(str(settings.migrations_dir)).get_heads())
+        pool = create_pool(settings)
+        try:
+            await pool.open()
+            app.state.pool = pool
+            app.state.readiness = PostgresReadinessRepository(pool, heads)
+            yield
+        finally:
+            app.state.readiness = None
+            app.state.pool = None
+            await pool.close()
+
+    development = settings.environment == "development"
+    app = FastAPI(
+        title="Varta",
+        version=__version__,
+        lifespan=lifespan,
+        docs_url="/docs" if development else None,
+        redoc_url=None,
+        openapi_url="/openapi.json" if development else None,
+    )
+    app.state.readiness_timeout_s = settings.readiness_timeout_s
+    app.include_router(health_router)
+    app.include_router(router)
+    register_error_handlers(app)
+    app.add_middleware(SafeErrorMiddleware)
+    if development and settings.cors_origins:
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key"],
+            expose_headers=["X-Correlation-ID", "Retry-After"],
+        )
+    app.add_middleware(RequestContextMiddleware)
+    app.openapi_schema = build_openapi(app)
+    return app
