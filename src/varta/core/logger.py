@@ -5,7 +5,7 @@ from contextvars import ContextVar
 import structlog
 from structlog.typing import EventDict, Processor, WrappedLogger
 
-from varta.core.config import LogFormat, get_settings
+from varta.core.config import LogFormat, LogLevel, get_settings
 
 correlation_id: ContextVar[str] = ContextVar("correlation_id", default="")
 
@@ -30,19 +30,22 @@ def add_correlation_id(_logger: WrappedLogger, _method_name: str, event_dict: Ev
     return event_dict
 
 
-def configure_logging() -> None:
+def configure_logging(*, log_level: LogLevel | None = None, log_format: LogFormat | None = None) -> None:
     """Налаштовує інтеграцію structlog та стандартного модуля logging."""
     if structlog.is_configured():
         return
 
-    settings = get_settings()
-    level = logging.getLevelNamesMapping()[settings.log_level]
+    if log_level is None or log_format is None:
+        settings = get_settings()
+        log_level = log_level or settings.log_level
+        log_format = log_format or settings.log_format
+    level = logging.getLevelNamesMapping()[log_level]
     shared = _shared_processors()
 
     formatter = structlog.stdlib.ProcessorFormatter(
         # Чужі записи (httpx, sqlalchemy, alembic) проходять той самий ланцюг процесорів
         foreign_pre_chain=(structlog.stdlib.ExtraAdder(), *shared),
-        processors=[structlog.stdlib.ProcessorFormatter.remove_processors_meta, _renderer(settings.log_format)],
+        processors=[structlog.stdlib.ProcessorFormatter.remove_processors_meta, _renderer(log_format)],
     )
 
     root = logging.getLogger()

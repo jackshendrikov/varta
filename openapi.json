@@ -1,0 +1,422 @@
+{
+  "components": {
+    "schemas": {
+      "Amount": {
+        "decimal_places": 2,
+        "type": "string"
+      },
+      "Count": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "Coverage": {
+        "additionalProperties": false,
+        "description": "Описує відомий обсяг даних і знаменник покриття.",
+        "properties": {
+          "eligible": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "observed": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "complete",
+              "partial",
+              "unknown"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        },
+        "required": [
+          "observed",
+          "eligible",
+          "unit",
+          "status",
+          "reason"
+        ],
+        "title": "Coverage",
+        "type": "object"
+      },
+      "DataResponse": {
+        "additionalProperties": false,
+        "description": "Поєднує дані з метаданими їх походження.",
+        "properties": {
+          "data": {
+            "title": "Data"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "DataResponse",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "description": "Позначає поле й безпечну причину помилки без вхідних значень.",
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Field"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          }
+        },
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "description": "Повертає стабільний код помилки та ідентифікатор звернення.",
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "correlation_id": {
+            "title": "Correlation Id",
+            "type": "string"
+          },
+          "details": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorDetail"
+            },
+            "title": "Details",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details",
+          "correlation_id"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "description": "Підтверджує доступність без розкриття конфігурації сервісу.",
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "Identifier": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "Instant": {
+        "format": "date-time",
+        "type": "string"
+      },
+      "Meta": {
+        "additionalProperties": false,
+        "description": "Прив'язує відповідь до набору даних, моделі й відомого покриття.",
+        "properties": {
+          "built_at": {
+            "$ref": "#/components/schemas/Instant"
+          },
+          "coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "dataset_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "demo": {
+            "title": "Demo",
+            "type": "boolean"
+          },
+          "model_artifact_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Model Artifact Sha256",
+            "type": "string"
+          },
+          "model_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "period": {
+            "$ref": "#/components/schemas/Period"
+          },
+          "reference_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "reference_n": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "source_time": {
+            "$ref": "#/components/schemas/SourceTime"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "model_id",
+          "model_artifact_sha256",
+          "reference_id",
+          "reference_n",
+          "period",
+          "built_at",
+          "source_time",
+          "coverage",
+          "demo"
+        ],
+        "title": "Meta",
+        "type": "object"
+      },
+      "Money": {
+        "additionalProperties": false,
+        "description": "Зберігає опубліковану суму з точністю вітрини без конвертації валюти.",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Amount"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "title": "Money",
+        "type": "object"
+      },
+      "Page": {
+        "additionalProperties": false,
+        "description": "Описує сторінку без підрахунку повного розміру вибірки.",
+        "properties": {
+          "dataset_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {},
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "has_more",
+          "dataset_id",
+          "meta"
+        ],
+        "title": "Page",
+        "type": "object"
+      },
+      "Period": {
+        "additionalProperties": false,
+        "description": "Визначає включні календарні межі опублікованої сукупності.",
+        "properties": {
+          "date_field": {
+            "const": "regime_date",
+            "default": "regime_date",
+            "title": "Date Field",
+            "type": "string"
+          },
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "timezone": {
+            "const": "Europe/Kyiv",
+            "default": "Europe/Kyiv",
+            "title": "Timezone",
+            "type": "string"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "Period",
+        "type": "object"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "description": "Відокремлює час отримання джерела від дати актуальності даних.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Instant"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "unknown_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Reason"
+          }
+        },
+        "required": [
+          "observed_at",
+          "as_of",
+          "source",
+          "unknown_reason"
+        ],
+        "title": "SourceTime",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Varta",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "health",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Перевірка процесу",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "readiness",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Готовність до читання даних",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  }
+}
