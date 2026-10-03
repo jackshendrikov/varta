@@ -1,0 +1,56 @@
+name: ui
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: src/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: src/ui/.node-version
+          cache: npm
+          cache-dependency-path: src/ui/package-lock.json
+      - name: Pin npm
+        run: npm install --global npm@12.0.2
+      - name: Install UI dependencies
+        run: npm ci
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Install API dependencies
+        working-directory: .
+        run: uv sync --frozen --all-groups
+      - name: Verify OpenAPI matches the API
+        working-directory: .
+        run: |
+          uv run --frozen varta api export-openapi
+          git diff --exit-code -- openapi.json
+      - name: Check client drift, lint, tests and production build
+        run: npm run check
+      - name: Install browser
+        run: npx playwright install --with-deps chromium
+      - name: Check responsive layout and production isolation
+        run: npm run test:e2e
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-browser-results
+          path: src/ui/test-results
+          retention-days: 7

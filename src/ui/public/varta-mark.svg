@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <title>Varta</title>
+  <rect width="48" height="48" rx="14" fill="#24463F"/>
+  <path d="M9 12h8l11 23h-8L9 12Z" fill="#B8F0D9"/>
+  <path d="m29 12-9 23h8l9-23h-8Z" fill="#65C5AC"/>
+  <circle cx="36" cy="11" r="4" fill="#D8EBA9"/>
+</svg>

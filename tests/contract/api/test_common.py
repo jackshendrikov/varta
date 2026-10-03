@@ -7,7 +7,7 @@ from pydantic import ValidationError
 
 from varta.models.api.common import Coverage, Meta, Money, Page, SourceTime
 
-_FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "api" / "ux1.json"
+_FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "api" / "ux.json"
 
 
 def test_meta_when_fixture_validated_then_contract_preserved():

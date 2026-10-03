@@ -99,6 +99,29 @@ gold і залежні оцінки потребують повтору; `just g
 API union. Окремий `uv run varta etl silver --plan verification` лишається доступним
 для відтворення старого одно-планового режиму й не створює accepted manifest.
 
+### Веб-інтерфейс
+
+Node 24.19.0 та npm 12.0.2; залежності фіксує `src/ui/package-lock.json`.
+
+```bash
+npm --prefix src/ui ci
+just ui
+just ui-check
+just ui-test-e2e
+```
+
+Застосунок відкривається на `http://127.0.0.1:5173`. Галерея компонентів —
+`/dev/components`, лише в режимі розробки. Оболонка та довідник доступні;
+робота із закупівлями й особистими перевірками ще не підключена.
+Production-збірка не містить демонстраційної галереї або підставних даних.
+
+`just openapi` оновлює схему та TypeScript-типи. CI перевіряє відповідність
+API, OpenAPI та згенерованих типів. Для браузерних тестів спочатку встановіть
+Chromium: `npm --prefix src/ui exec -- playwright install chromium`.
+Альтернативно встановлений Chrome обирається змінною `PLAYWRIGHT_CHANNEL=chrome`.
+Production SPA потребує маршрутизації невідомих шляхів на `index.html`;
+`/api`, `/healthz`, `/readyz` проксіюються до FastAPI окремо.
+
 ## Структура
 
 ```

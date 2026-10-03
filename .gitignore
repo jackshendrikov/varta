@@ -50,10 +50,11 @@ build/
 .env.*
 !.env.example
 
-# ── Node / Angular ──────────────────────────────────────────────────────────
+# ── Node / UI ───────────────────────────────────────────────────────────────
 node_modules/
 src/ui/dist/
-src/ui/.angular/
+src/ui/playwright-report/
+src/ui/test-results/
 
 # ── IDE та ОС ───────────────────────────────────────────────────────────────
 .idea/
