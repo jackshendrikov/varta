@@ -387,7 +387,15 @@ def test_contracts_when_layer_gold_then_validates_three_files(cli_home: Path):
 
     assert result.exit_code == 0, result.output
     metrics = json.loads((cli_home / "reports" / "metrics" / "contracts_gold.json").read_text(encoding="utf-8"))
-    assert set(metrics) == set(_GOLD_FILES) | {"gold_dir", "generated_at", "git_sha", "git_dirty", "source_sha256"}
+    assert set(metrics) == set(_GOLD_FILES) | {
+        "gold_dir",
+        "generated_at",
+        "git_sha",
+        "git_dirty",
+        "source_sha256",
+        "dimension_coverage",
+    }
+    assert metrics["dimension_coverage"]["cpv"]["uncovered_keys"] == 0
     assert metrics["source_sha256"]
     assert all(payload["passed"] for name, payload in metrics.items() if name in _GOLD_FILES)
 

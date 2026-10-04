@@ -19,6 +19,7 @@ from varta.core.exceptions import PipelineError, SchemaError
 from varta.db._copy_schema import DIM_CPV, DIM_REGION, FACT_TENDER, CopyTable
 from varta.db._models import BulkCopyReport
 from varta.services.etl.contracts import GOLD_CONTRACT, validate_layer
+from varta.services.etl.dimensions import dimension_coverage
 
 __all__ = ["BulkCopyReport", "build_conninfo", "bulk_copy_gold"]
 
@@ -42,10 +43,15 @@ def bulk_copy_gold(conninfo: str, gold_dir: Path, alembic_cfg: Config, *, batch_
     _validate_frame("mart_tender", mart_path)
     dim_cpv = _validated_frame(DIM_CPV.name, gold_dir / DIM_CPV.file_name)
     dim_region = _validated_frame(DIM_REGION.name, gold_dir / DIM_REGION.file_name)
+    dimension_coverage(mart_path, dim_cpv, dim_region)
 
     started = time.perf_counter()
     try:
         with psycopg.connect(conninfo) as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(hashtext('varta.product.publication'))")
+            publication = conn.execute("SELECT to_regclass('dataset_publication')").fetchone()
+            if publication is not None and publication[0] is not None:
+                raise SchemaError("Версійна схема потребує load-product; legacy load не підтримує публікації")
             conn.execute("TRUNCATE fact_tender, dim_cpv, dim_region")
             fact_tender_started = time.perf_counter()
             fact_tender_rows = _copy_parquet_streaming(conn, FACT_TENDER, mart_path, batch_size=batch_size)

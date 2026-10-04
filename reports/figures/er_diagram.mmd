@@ -1,4 +1,80 @@
 erDiagram
+  active_dataset {
+    BOOLEAN singleton PK
+    TEXT dataset_id FK
+  }
+  buyer_activity_monthly {
+    TEXT dataset_id PK,FK
+    TEXT buyer_id PK,FK
+    DATE month PK
+    TEXT currency PK
+    TEXT disclosure PK
+    BIGINT n_catalog
+    BIGINT n_scored
+    BIGINT n_top_1pct
+    BIGINT n_amount
+    NUMERIC_18_2 total_value
+    NUMERIC_18_2 top_value
+    BOOLEAN comparable
+  }
+  buyer_concentration_monthly {
+    TEXT dataset_id PK,FK
+    TEXT buyer_id PK,FK
+    DATE as_of PK
+    DATE window_start
+    FLOAT hhi
+    FLOAT top_supplier_share
+    BIGINT n_candidates
+    BIGINT n_observed
+    FLOAT coverage
+    BOOLEAN left_censored
+    BOOLEAN deferred_censored
+    BIGINT award_dates_observed
+    NUMERIC_18_2 award_value
+  }
+  buyer_summary {
+    TEXT dataset_id PK,FK
+    TEXT buyer_id PK
+    TEXT buyer_name
+    BIGINT n_catalog
+    BIGINT n_scored
+    BIGINT n_top_1pct
+    FLOAT top_share
+    NUMERIC_10_9 max_score
+    DATE first_date
+    DATE last_date
+    BIGINT n_enriched
+  }
+  buyer_supplier_amounts {
+    TEXT dataset_id PK,FK
+    TEXT buyer_id PK,FK
+    TEXT currency PK
+    BIGINT n_procedures
+    BIGINT n_amount
+    NUMERIC_18_2 procedure_amount
+    NUMERIC_18_2 attributed_amount
+    NUMERIC_18_2 unattributed_amount
+    BIGINT unattributed_n_procedures
+    JSONB unattributed_tender_ids
+  }
+  buyer_supplier_summary {
+    TEXT dataset_id PK,FK
+    TEXT buyer_id PK,FK
+    TEXT supplier_id PK
+    TEXT currency PK
+    BIGINT n_tenders
+    BIGINT n_attributed
+    NUMERIC_18_2 award_value
+    DATE first_date
+    DATE last_date
+  }
+  dataset_publication {
+    TEXT dataset_id PK
+    JSONB manifest
+    JSONB model_artifact
+    JSONB category_vocabulary
+    TIMESTAMP_WITH_TIME_ZONE published_at
+  }
   dim_cpv {
     TEXT cpv5 PK
     TEXT cpv4
@@ -11,6 +87,7 @@ erDiagram
     TEXT name_uk
   }
   fact_tender {
+    TEXT dataset_id PK
     VARCHAR_32 tender_id PK
     TEXT tender_code
     SMALLINT year
@@ -43,8 +120,29 @@ erDiagram
     TEXT disclosure
     BOOLEAN enriched
     NUMERIC_10_9 score_final
+    FLOAT tail_share
+    BIGINT tail_count
+    BOOLEAN top_1pct
+    TEXT score_unavailable_reason
+    BOOLEAN supplier_attribution_known
     JSONB indicators
     TSVECTOR search_tsv
+  }
+  macro_summary {
+    TEXT dataset_id PK,FK
+    TEXT dimension PK
+    TEXT key PK
+    TEXT currency PK
+    TEXT disclosure PK
+    BIGINT n_catalog
+    BIGINT n_scored
+    BIGINT n_top_1pct
+    BIGINT n_enriched
+    BIGINT n_amount
+    NUMERIC_18_2 total_value
+    DATE first_date
+    DATE last_date
+    BOOLEAN comparable
   }
   meta_pipeline_run {
     BIGINT id PK
@@ -59,3 +157,96 @@ erDiagram
     JSONB params
     TEXT error
   }
+  product_cpv {
+    TEXT dataset_id PK,FK
+    TEXT cpv5 PK
+    TEXT name_uk
+    BOOLEAN known
+  }
+  product_region {
+    TEXT dataset_id PK,FK
+    TEXT region PK
+    TEXT name_uk
+    BOOLEAN known
+  }
+  series_members {
+    TEXT dataset_id PK,FK
+    TEXT series_id PK,FK
+    VARCHAR_32 tender_id PK,FK
+  }
+  tender_features {
+    TEXT dataset_id PK,FK
+    VARCHAR_32 tender_id PK,FK
+    JSONB features
+  }
+  tender_monitorings {
+    TEXT dataset_id PK,FK
+    TEXT monitoring_id PK
+    VARCHAR_32 tender_id PK,FK
+    TEXT status
+    BOOLEAN violation_occurred
+    JSONB violation_types
+    TIMESTAMP_WITH_TIME_ZONE conclusion_published_at
+    TIMESTAMP_WITH_TIME_ZONE api_date_modified
+    TIMESTAMP_WITH_TIME_ZONE api_observed_at
+    BOOLEAN available_before_tender
+    TEXT exclusion_reason
+  }
+  tender_series {
+    TEXT dataset_id PK,FK
+    TEXT series_id PK
+    TEXT buyer_id FK
+    TEXT supplier_id
+    TEXT cpv5
+    TEXT currency
+    DATE as_of
+    DATE start_date
+    BIGINT n_members
+    NUMERIC_18_2 total_value
+    NUMERIC_18_2 max_value
+    NUMERIC_18_2 threshold_value
+    BOOLEAN crosses_threshold
+    JSONB exclusions
+    BOOLEAN attribution_known
+  }
+  tender_suppliers {
+    TEXT dataset_id PK,FK
+    VARCHAR_32 tender_id PK,FK
+    TEXT supplier_id PK
+    BOOLEAN attribution_known
+    NUMERIC_18_2 award_value
+  }
+  buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_concentration_monthly : fk_buyer_concentration_monthly_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_concentration_monthly : fk_buyer_concentration_monthly_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_supplier_amounts : fk_buyer_supplier_amounts_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_supplier_amounts : fk_buyer_supplier_amounts_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_supplier_summary : fk_buyer_supplier_summary_dataset_id_buyer_summary
+  buyer_summary ||--o{ buyer_supplier_summary : fk_buyer_supplier_summary_dataset_id_buyer_summary
+  buyer_summary ||--o{ tender_series : fk_tender_series_dataset_id_buyer_summary
+  buyer_summary ||--o{ tender_series : fk_tender_series_dataset_id_buyer_summary
+  dataset_publication ||--o{ active_dataset : fk_active_dataset_dataset_id_dataset_publication
+  dataset_publication ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_dataset_publication
+  dataset_publication ||--o{ buyer_concentration_monthly : fk_buyer_concentration_monthly_dataset_id_dataset_publication
+  dataset_publication ||--o{ buyer_summary : fk_buyer_summary_dataset_id_dataset_publication
+  dataset_publication ||--o{ buyer_supplier_amounts : fk_buyer_supplier_amounts_dataset_id_dataset_publication
+  dataset_publication ||--o{ buyer_supplier_summary : fk_buyer_supplier_summary_dataset_id_dataset_publication
+  dataset_publication ||--o{ macro_summary : fk_macro_summary_dataset_id_dataset_publication
+  dataset_publication ||--o{ product_cpv : fk_product_cpv_dataset_id_dataset_publication
+  dataset_publication ||--o{ product_region : fk_product_region_dataset_id_dataset_publication
+  dataset_publication ||--o{ series_members : fk_series_members_dataset_id_dataset_publication
+  dataset_publication ||--o{ tender_features : fk_tender_features_dataset_id_dataset_publication
+  dataset_publication ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_dataset_publication
+  dataset_publication ||--o{ tender_series : fk_tender_series_dataset_id_dataset_publication
+  dataset_publication ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_dataset_publication
+  fact_tender ||--o{ series_members : fk_series_members_dataset_id_fact_tender
+  fact_tender ||--o{ series_members : fk_series_members_dataset_id_fact_tender
+  fact_tender ||--o{ tender_features : fk_tender_features_dataset_id_fact_tender
+  fact_tender ||--o{ tender_features : fk_tender_features_dataset_id_fact_tender
+  fact_tender ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_fact_tender
+  fact_tender ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_fact_tender
+  fact_tender ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_fact_tender
+  fact_tender ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_fact_tender
+  tender_series ||--o{ series_members : fk_series_members_dataset_id_tender_series
+  tender_series ||--o{ series_members : fk_series_members_dataset_id_tender_series

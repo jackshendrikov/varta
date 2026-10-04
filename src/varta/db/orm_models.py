@@ -23,6 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
+from varta.db import product_tables  # noqa: F401 - реєструє продуктові таблиці у спільних метаданих.
 from varta.db.base import Base
 
 
@@ -33,10 +34,12 @@ class FactTender(Base):
     __table_args__ = (
         Index(
             "ix_fact_tender_score_keyset",
+            "dataset_id",
             text("score_final DESC"),
             text("tender_id DESC"),
             postgresql_where=text("score_final IS NOT NULL"),
         ),
+        Index("ix_fact_tender_catalog_keyset", "dataset_id", text("regime_date DESC"), text("tender_id DESC")),
         Index("ix_fact_tender_cpv5", "cpv5"),
         Index("ix_fact_tender_region", "region"),
         Index("ix_fact_tender_segment", "segment"),
@@ -44,6 +47,7 @@ class FactTender(Base):
         Index("ix_fact_tender_search", "search_tsv", postgresql_using="gin"),
     )
 
+    dataset_id: Mapped[str] = mapped_column(Text, primary_key=True, server_default="legacy")
     tender_id: Mapped[str] = mapped_column(String(32), primary_key=True)
     tender_code: Mapped[str] = mapped_column(Text, nullable=False)
     year: Mapped[int] = mapped_column(SmallInteger, nullable=False)
@@ -77,6 +81,11 @@ class FactTender(Base):
     enriched: Mapped[bool] = mapped_column(Boolean, nullable=False)
     # Дев'ять знаків після коми зберігають шкалу ймовірності від 0 до 1.
     score_final: Mapped[Decimal | None] = mapped_column(Numeric(10, 9))
+    tail_share: Mapped[float | None] = mapped_column(Float)
+    tail_count: Mapped[int | None] = mapped_column(BigInteger)
+    top_1pct: Mapped[bool | None] = mapped_column(Boolean)
+    score_unavailable_reason: Mapped[str | None] = mapped_column(Text)
+    supplier_attribution_known: Mapped[bool | None] = mapped_column(Boolean)
     indicators: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     search_tsv: Mapped[str | None] = mapped_column(
         TSVECTOR,

@@ -2,6 +2,7 @@ from asyncio import gather, sleep
 from uuid import UUID
 
 import pytest
+import structlog
 from fastapi import Depends
 from httpx import ASGITransport, AsyncClient
 from starlette.exceptions import HTTPException
@@ -171,7 +172,11 @@ async def test_cors_when_unexpected_error_then_browser_can_read_safe_response():
     assert "private-secret" not in response.text
 
 
-async def test_logs_when_private_query_and_exception_then_sensitive_values_absent(application):
+async def test_logs_when_private_query_and_exception_then_sensitive_values_absent(application, monkeypatch):
+    # capture_logs потребує свіжого logger: CLI може раніше закешувати інший processor chain.
+    monkeypatch.setattr("varta.api.middleware._log", structlog.wrap_logger(None, cache_logger_on_first_use=False))
+    monkeypatch.setattr("varta.api.errors._log", structlog.wrap_logger(None, cache_logger_on_first_use=False))
+
     @application.get("/failure/{record_id}")
     async def failure(record_id: str):
         raise RuntimeError(f"password={record_id}")

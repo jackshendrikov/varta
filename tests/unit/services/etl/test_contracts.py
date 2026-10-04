@@ -618,7 +618,15 @@ def test_gold_contract_when_masked_flag_null_then_schema_error() -> None:
 
 def test_gold_contract_when_dim_cpv_valid_then_no_violations() -> None:
     # Arrange
-    frame = pl.DataFrame({"cpv5": ["09134", "03111"], "cpv4": ["0913", "0311"], "cpv2": ["09", "03"]})
+    frame = pl.DataFrame(
+        {
+            "cpv5": ["09134", "03111"],
+            "cpv4": ["0913", "0311"],
+            "cpv2": ["09", "03"],
+            "name_uk": ["Газойлі", "Насіння"],
+            "category": ["goods", "goods"],
+        }
+    )
 
     # Act
     report = validate_layer(GOLD_CONTRACT["dim_cpv"], frame)

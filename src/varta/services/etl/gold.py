@@ -11,6 +11,7 @@ from varta.core.exceptions import IngestError, SchemaError
 from varta.core.sql_utils import as_literal as _as_literal
 from varta.domain.identifiers import MASKED_SUPPLIER_NAME, IdentifierClassifier, should_mask_supplier_name
 from varta.services.etl.bronze import org_id_expr
+from varta.services.etl.dimensions import build_dimensions
 from varta.services.etl.external import load_edrpou_validation_rows
 
 _STAGE_NAME: Final = "_stage_mart_tender.parquet"
@@ -29,6 +30,7 @@ class GoldReport:
     dim_buyer_name_rows: int
     dim_supplier_name_rows: int
     supplier_pair_mismatch_rows: int
+    dimension_coverage: dict[str, Any]
     duration_s: float
 
     def as_metrics(self) -> dict[str, Any]:
@@ -42,6 +44,7 @@ class GoldReport:
             "dim_buyer_name_rows": self.dim_buyer_name_rows,
             "dim_supplier_name_rows": self.dim_supplier_name_rows,
             "supplier_pair_mismatch_rows": self.supplier_pair_mismatch_rows,
+            "dimension_coverage": self.dimension_coverage,
             "duration_s": self.duration_s,
         }
 
@@ -99,6 +102,7 @@ def build_gold(
             pl.read_parquet(stage_path), bronze_path, classifier
         )
         frame.write_parquet(tmp_path, compression="zstd")
+        coverage = build_dimensions(tmp_path, external_dir, out_dir)
 
         duration_s = time.perf_counter() - started
         total_rows = frame.height
@@ -112,6 +116,7 @@ def build_gold(
             dim_buyer_name_rows=dim_buyer.height,
             dim_supplier_name_rows=dim_supplier.height,
             supplier_pair_mismatch_rows=supplier_pair_mismatch_rows,
+            dimension_coverage=coverage,
             duration_s=duration_s,
         )
         tmp_path.replace(out_path)

@@ -167,6 +167,15 @@ gold:
 load:
     uv run varta etl load
 
+product-views memory_mb="1024":
+    uv run varta etl product-views --memory-limit-mb {{memory_mb}}
+
+dimensions:
+    uv run varta etl dimensions
+
+load-product directory:
+    uv run varta etl load-product "{{directory}}"
+
 all: bronze silver indicators score gold load metrics figures tables
 
 # ── Аналіз і артефакти дисертації ───────────────────────────────────────────

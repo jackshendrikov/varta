@@ -15,7 +15,15 @@ def _db_settings(password: str) -> DbSettings:
 def test_copy_schemas_match_orm_tables_and_keep_type_order() -> None:
     for table in (FACT_TENDER, DIM_CPV, DIM_REGION):
         orm_columns = set(Base.metadata.tables[table.name].columns.keys())
-        assert set(table.columns) == orm_columns - {"search_tsv"}
+        assert set(table.columns) == orm_columns - {
+            "search_tsv",
+            "dataset_id",
+            "tail_count",
+            "tail_share",
+            "top_1pct",
+            "score_unavailable_reason",
+            "supplier_attribution_known",
+        }
         assert len(table.columns) == len(set(table.columns))
         assert set(table.type_overrides) <= set(table.columns)
         assert len(table.pg_types) == len(table.columns)
