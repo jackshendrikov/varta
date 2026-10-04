@@ -21,10 +21,11 @@ def test_render_mermaid_when_called_then_contains_diagram_header_and_all_tables(
 def test_render_mermaid_when_primary_key_column_then_marked_pk() -> None:
     # Act
     rendered = render_mermaid(Base.metadata)
-    pk_line = next(line for line in rendered.splitlines() if "tender_id" in line)
+    tender_table = rendered.split("  fact_tender {", 1)[1].split("  }", 1)[0]
+    pk_lines = [line for line in tender_table.splitlines() if "PK" in line]
 
     # Assert
-    assert "PK" in pk_line
+    assert {line.split()[1] for line in pk_lines} == {"dataset_id", "tender_id"}
 
 
 def test_render_mermaid_when_called_twice_then_output_is_identical() -> None:

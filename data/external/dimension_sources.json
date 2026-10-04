@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "revision": "462d24e85390e63e29da68a66ab693bc6fc49bf0",
+  "license": "Apache-2.0",
+  "sources": {
+    "cpv_labels": {
+      "sha256": "eef110d34e26738ef6b0f7dbf9e781c190f4cd41aae48f2e30d57a4b535b5122",
+      "url": "https://raw.githubusercontent.com/ProzorroUKR/standards/462d24e85390e63e29da68a66ab693bc6fc49bf0/classifiers/dk021_uk.json"
+    },
+    "region_labels": {
+      "sha256": "c0431bf1443cea5c07f91ea9193aa74c2413269ada5a8ca32dcdf551c3eff47c",
+      "url": "https://raw.githubusercontent.com/ProzorroUKR/standards/462d24e85390e63e29da68a66ab693bc6fc49bf0/classifiers/ua_regions.json"
+    },
+    "dimension_license": {
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "url": "https://raw.githubusercontent.com/ProzorroUKR/standards/462d24e85390e63e29da68a66ab693bc6fc49bf0/LICENSE.txt"
+    },
+    "categories": {
+      "sha256": "0334e50979025b01234dc30a7e57226e45206c49cadabffe2ba1ac31b89b6497",
+      "url": "docs/EXTERNAL_DATA.md#cpv_category_mapcsv"
+    }
+  },
+  "retrieved_at": "2026-10-04T12:17:57.216951+00:00"
+}

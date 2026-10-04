@@ -1,5 +1,4 @@
 import os
-import shutil
 import time
 from collections.abc import Iterator
 from datetime import date, datetime
@@ -23,7 +22,6 @@ pytestmark = pytest.mark.integration
 _KYIV = ZoneInfo("Europe/Kyiv")
 _ROOT = Path(__file__).resolve().parents[2]
 _SCHEMA = "test_gold"
-_DIM_FIXTURES = _ROOT / "tests" / "fixtures" / "gold"
 _SQL = _ROOT / "sql" / "mart_tender.sql"
 _EXTERNAL = _ROOT / "data" / "external"
 _BATCH_SIZE = 5
@@ -166,7 +164,7 @@ def _build_fixture_rows() -> tuple[
 
 
 def _write_inputs(tmp_path: Path) -> Path:
-    """Будує gold/mart_tender.parquet через build_gold і докладає dim_cpv/dim_region з фікстур."""
+    """Будує gold з production-довідниками на синтетичних процедурах."""
     silver, bronze, census, scores, api = _build_fixture_rows()
 
     inputs_dir = tmp_path / "inputs"
@@ -184,8 +182,6 @@ def _write_inputs(tmp_path: Path) -> Path:
 
     gold_dir = tmp_path / "gold"
     build_gold(silver_path, bronze_path, scores_path, census_path, api_path, _EXTERNAL, gold_dir, _SQL)
-    shutil.copy(_DIM_FIXTURES / "dim_cpv.parquet", gold_dir / "dim_cpv.parquet")
-    shutil.copy(_DIM_FIXTURES / "dim_region.parquet", gold_dir / "dim_region.parquet")
     return gold_dir
 
 

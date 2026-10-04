@@ -3,6 +3,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 
 from varta.db.base import Base
 from varta.db.orm_models import DimCpv, DimRegion, FactTender, MetaPipelineRun
+from varta.db.product_schema import PRODUCT_TABLES
 
 _MONEY_COLUMNS = ("tender_value", "award_value", "contract_amount_net", "threshold_applied")
 
@@ -11,17 +12,19 @@ def _pk_columns(table_name: str) -> set[str]:
     return {column.name for column in Base.metadata.tables[table_name].primary_key.columns}
 
 
-def test_metadata_when_models_imported_then_exactly_four_mart_tables() -> None:
+def test_metadata_when_models_imported_then_product_tables_registered() -> None:
     # Arrange / Act
     names = set(Base.metadata.tables)
 
     # Assert
-    assert names == {"fact_tender", "dim_cpv", "dim_region", "meta_pipeline_run"}
+    assert names == {"dim_cpv", "dim_region", "meta_pipeline_run", "dataset_publication", "active_dataset"} | {
+        t.copy.name for t in PRODUCT_TABLES
+    }
 
 
 def test_primary_keys_when_defined_then_match_specification() -> None:
     # Assert
-    assert _pk_columns("fact_tender") == {"tender_id"}
+    assert _pk_columns("fact_tender") == {"dataset_id", "tender_id"}
     assert _pk_columns("dim_cpv") == {"cpv5"}
     assert _pk_columns("dim_region") == {"region"}
     assert _pk_columns("meta_pipeline_run") == {"id"}
@@ -76,10 +79,11 @@ def test_small_integer_columns_when_inspected_then_smallint_type() -> None:
     assert isinstance(FactTender.__table__.columns["n_lots"].type, SmallInteger)
 
 
-def test_indexes_when_inspected_then_match_migration_0002_names() -> None:
+def test_indexes_when_inspected_then_include_dataset_catalog_keyset() -> None:
     # Assert
     assert {index.name for index in FactTender.__table__.indexes} == {
         "ix_fact_tender_score_keyset",
+        "ix_fact_tender_catalog_keyset",
         "ix_fact_tender_cpv5",
         "ix_fact_tender_region",
         "ix_fact_tender_segment",

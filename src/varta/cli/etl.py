@@ -15,6 +15,7 @@ from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
+from varta.db.product_load import publish_product_views
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
 from varta.domain.scoring.artifact import ScorerArtifact
 from varta.domain.scoring.gbm import ClassWeight
@@ -44,6 +45,7 @@ from varta.services.analysis.scoring import (
     render_split_manifest_json,
     render_tuning_fingerprint_json,
 )
+from varta.services.etl._product_models import ProductOptions
 from varta.services.etl.accepted_snapshot import accept_enrichment, restore_enrichment
 from varta.services.etl.bronze import BronzeReport, build_bronze
 from varta.services.etl.contracts import (
@@ -54,6 +56,7 @@ from varta.services.etl.contracts import (
     LayerContract,
     validate_layer,
 )
+from varta.services.etl.dimensions import build_dimensions, dimension_coverage
 from varta.services.etl.gold import GoldReport, build_gold
 from varta.services.etl.indicators import (
     HistoryFeaturesReport,
@@ -65,6 +68,7 @@ from varta.services.etl.indicators import (
     validate_pair_history_artifact,
     versioned_artifact_path,
 )
+from varta.services.etl.product_views import build_product_views, inventory_product_sources
 from varta.services.etl.silver import SilverReport, build_silver, expected_enriched_count
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
@@ -238,17 +242,30 @@ def _file_digest(path: Path) -> str:
 @pipeline_step("contracts")
 def _validate_gold(gold_dir: Path) -> dict[str, ContractReport]:
     """Перевіряє сукупність таблиць gold-шару проти зафіксованих правил GOLD_CONTRACT."""
-    return {
+    reports = {
         name: validate_layer(GOLD_CONTRACT[name], pl.read_parquet(gold_dir / filename))
         for name, filename in _GOLD_FILES.items()
     }
+    dimension_coverage(
+        gold_dir / "mart_tender.parquet",
+        pl.read_parquet(gold_dir / "dim_cpv.parquet"),
+        pl.read_parquet(gold_dir / "dim_region.parquet"),
+    )
+    return reports
 
 
 def _write_gold_contract_metrics(metrics_path: Path, reports: dict[str, ContractReport], *, gold_dir: Path) -> None:
     """Зберігає консолідований звіт валідації контрактів gold-шару у JSON-файл."""
     payload: dict[str, Any] = {"gold_dir": str(gold_dir)}
     payload.update({_GOLD_FILES[name]: report.as_metrics() for name, report in reports.items()})
+    coverage = dimension_coverage(
+        gold_dir / "mart_tender.parquet",
+        pl.read_parquet(gold_dir / "dim_cpv.parquet"),
+        pl.read_parquet(gold_dir / "dim_region.parquet"),
+    )
+    payload["dimension_coverage"] = coverage
     _write_metrics_json(metrics_path, payload)
+    _write_metrics_json(metrics_path.with_name("dimension_coverage.json"), coverage)
 
 
 def _run_gold_contracts(settings: "Settings") -> dict[str, ContractReport]:
@@ -1160,6 +1177,68 @@ def _alembic_config() -> Config:
     cfg = Config(str(_REPO_ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(_REPO_ROOT / "alembic"))
     return cfg
+
+
+@pipeline_step("product-views")
+def _product_views(root: Path, manifest: Path, output: Path, memory_limit_mb: int) -> Path:
+    """Збирає версійні продуктові дані з прийнятого наукового комплекту."""
+    sources = inventory_product_sources(root, manifest)
+    return build_product_views(sources, output, ProductOptions(memory_limit_mb=memory_limit_mb))
+
+
+@pipeline_step("dimensions")
+def _dimensions(catalog: Path, external: Path, output: Path) -> dict[str, Any]:
+    """Готує окремі довідники без повторної побудови прийнятого каталогу."""
+    return build_dimensions(catalog, external, output)
+
+
+@app.command("dimensions")
+def dimensions(
+    ctx: typer.Context,
+    catalog: Annotated[Path | None, typer.Option("--catalog")] = None,
+    output_dir: Annotated[Path | None, typer.Option("--output-dir")] = None,
+) -> None:
+    """Будує перевірені CPV і регіони та звіт покриття окремо від наукових входів."""
+    settings: Settings = ctx.obj
+    output = output_dir or settings.paths.data_dir / "dimensions"
+    with catch_varta_error():
+        report = _dimensions(
+            catalog or _gold_dir(settings) / "mart_tender.parquet", settings.paths.data_dir / "external", output
+        )
+    _write_metrics_json(settings.paths.reports_dir / "metrics" / "dimension_coverage.json", report)
+    typer.echo(f"Довідники та звіт покриття підготовлено: {output}")
+
+
+@app.command("product-views")
+def product_views(
+    ctx: typer.Context,
+    accepted_manifest: Annotated[Path | None, typer.Option("--accepted-manifest")] = None,
+    output_dir: Annotated[Path | None, typer.Option("--output-dir")] = None,
+    memory_limit_mb: Annotated[int, typer.Option("--memory-limit-mb", min=128)] = 1024,
+) -> None:
+    """Готує продуктові Parquet і manifest окремо від прийнятих артефактів."""
+    settings: Settings = ctx.obj
+    manifest = accepted_manifest or settings.paths.reports_dir / "metrics" / "final_run_manifest.json"
+    output = output_dir or settings.paths.data_dir / "products"
+    with catch_varta_error():
+        result = _product_views(_REPO_ROOT, manifest, output, memory_limit_mb)
+    typer.echo(f"Продуктові вітрини підготовлено: {result}")
+
+
+@pipeline_step("load-product")
+def _load_product(directory: Path, batch_size: int) -> str:
+    """Публікує готовий набір без запису реквізитів БД у журнал."""
+    manifest = publish_product_views(build_conninfo(get_settings().db), directory, batch_size=batch_size)
+    return manifest.dataset_id
+
+
+@app.command("load-product")
+def load_product(ctx: typer.Context, directory: Annotated[Path, typer.Argument(exists=True, file_okay=False)]) -> None:
+    """Атомарно публікує підготовлені вітрини у мігрованій PostgreSQL."""
+    settings: Settings = ctx.obj
+    with catch_varta_error():
+        dataset_id = _load_product(directory, settings.pipeline.copy_batch_size)
+    typer.echo(f"Опубліковано набір даних: {dataset_id}")
 
 
 @pipeline_step("load")

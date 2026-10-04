@@ -210,12 +210,18 @@ _DIM_CPV_CONTRACT: Final = LayerContract(
         ColumnRule("cpv5", nullable=False, unique=True),
         ColumnRule("cpv4", dtype=pl.String, regex=_CPV4_RE),
         ColumnRule("cpv2", dtype=pl.String, regex=_CPV2_RE),
+        ColumnRule("name_uk", dtype=pl.String),
+        ColumnRule("category", dtype=pl.String, allowed=frozenset({"goods", "works", "services"})),
     ),
 )
 
 _DIM_REGION_CONTRACT: Final = LayerContract(
     name="dim_region",
-    rules=(ColumnRule("region", nullable=False, dtype=pl.String), ColumnRule("region", nullable=False, unique=True)),
+    rules=(
+        ColumnRule("region", nullable=False, dtype=pl.String),
+        ColumnRule("region", nullable=False, unique=True),
+        ColumnRule("name_uk", dtype=pl.String),
+    ),
 )
 
 GOLD_CONTRACT: Final[dict[str, LayerContract]] = {
