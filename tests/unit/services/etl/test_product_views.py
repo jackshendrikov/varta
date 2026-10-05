@@ -3,8 +3,10 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+import duckdb
 import polars as pl
 import pytest
+import structlog
 
 from tests.product_fixtures import product_sources, replace_source
 from varta.core.exceptions import SchemaError
@@ -12,7 +14,104 @@ from varta.domain.indicators.concentration import herfindahl
 from varta.services.etl._product_models import ProductOptions
 from varta.services.etl.accepted_snapshot import file_sha256
 from varta.services.etl.indicators._concentration import _concentration_sweep
-from varta.services.etl.product_views import build_product_views, inventory_product_sources, verify_product_bundle
+from varta.services.etl.product_views import (
+    _materialize_concentration,
+    build_product_views,
+    inventory_product_sources,
+    verify_product_bundle,
+)
+
+
+def test_concentration_when_multiple_months_then_materializes_each_month_once(tmp_path: Path) -> None:
+    sql = Path("sql/product_views.sql").read_text(encoding="utf-8")
+    start = sql.index("CREATE MACRO concentration_month(")
+    end = sql.index("CREATE TABLE series_windows", start)
+    calls: list[tuple[int, ...]] = []
+
+    def portfolio(values: list[int]) -> float | None:
+        calls.append(tuple(values))
+        return herfindahl(values)
+
+    with duckdb.connect(str(tmp_path / "concentration.duckdb"), config={"memory_limit": "128MB"}) as connection:
+        connection.create_function("portfolio_hhi", portfolio, ["BIGINT[]"], "DOUBLE", null_handling="special")
+        connection.create_function("deferred_window", lambda _start, _end: False, ["DATE", "DATE"], "BOOLEAN")
+        connection.execute(
+            "CREATE TABLE concentration_points AS SELECT '11111111' AS buyer_id, as_of::DATE AS as_of, "
+            "as_of::DATE - 365 AS window_start FROM generate_series("
+            "DATE '2023-12-01', DATE '2024-02-01', INTERVAL 1 MONTH) months(as_of)"
+        )
+        connection.execute(
+            "CREATE TABLE concentration_events (buyer_id VARCHAR, as_of DATE, supplier_id VARCHAR, "
+            "award_value_kop BIGINT, contract_date_signed DATE, eligible BOOLEAN)"
+        )
+        connection.execute(
+            "INSERT INTO concentration_events VALUES "
+            "('11111111', '2023-12-01', '12345678', 12000, NULL, TRUE), "
+            "('11111111', '2023-12-01', '87654321', 8000, '2023-11-01', TRUE), "
+            "('11111111', '2024-01-01', '12345678', 5000, NULL, TRUE), "
+            "('11111111', '2024-01-01', NULL, NULL, NULL, FALSE)"
+        )
+        connection.execute(sql[start:end])
+        with structlog.testing.capture_logs() as logs:
+            _materialize_concentration(connection)
+        rows = connection.execute(
+            "SELECT as_of, hhi, top_supplier_share, n_candidates, n_observed, coverage, award_value, "
+            "award_dates_observed FROM buyer_concentration_monthly ORDER BY as_of"
+        ).fetchall()
+        calls_after_build = len(calls)
+        connection.execute("SELECT * FROM buyer_concentration_monthly").fetchall()
+
+    assert rows == [
+        (date(2023, 12, 1), pytest.approx(0.52), pytest.approx(0.6), 2, 2, 1.0, Decimal("200.00"), 1),
+        (date(2024, 1, 1), 1.0, 1.0, 2, 1, 0.5, Decimal("50.00"), 0),
+        (date(2024, 2, 1), None, None, 0, 0, None, None, 0),
+    ]
+    assert len(calls) == calls_after_build == 2
+    assert [entry["stage"] for entry in logs if entry["event"] == "product_views.stage_finish"] == [
+        "concentration:2023-12-01",
+        "concentration:2024-01-01",
+        "concentration:2024-02-01",
+    ]
+
+
+def test_build_when_sql_fails_then_reports_projection_and_complete_cause(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sources = product_sources(tmp_path)
+    sql = tmp_path / "broken.sql"
+    sql.write_text("CREATE TABLE broken AS SELECT missing_column;", encoding="utf-8")
+    monkeypatch.setattr("varta.services.etl.product_views._SQL", sql)
+    monkeypatch.setattr("varta.services.etl.product_views._builder_digest", lambda: "a" * 64)
+
+    with structlog.testing.capture_logs() as logs, pytest.raises(SchemaError) as caught:
+        build_product_views(sources, tmp_path / "products", ProductOptions())
+
+    assert isinstance(caught.value.__cause__, duckdb.BinderException)
+    assert "sql:broken" in str(caught.value)
+    assert str(caught.value.__cause__) in str(caught.value)
+    assert logs[-1]["event"] == "product_views.stage_failed"
+    assert logs[-1]["stage"] == "sql:broken"
+    assert not list((tmp_path / "products").iterdir())
+
+
+def test_build_when_export_fails_then_reports_stage_and_preserves_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sources = product_sources(tmp_path)
+    original = OSError("No space left on device\nAdditional filesystem detail")
+
+    def fail_export(_connection: object, _directory: Path) -> None:
+        raise original
+
+    monkeypatch.setattr("varta.services.etl.product_views._export", fail_export)
+
+    with pytest.raises(SchemaError) as caught:
+        build_product_views(sources, tmp_path / "products", ProductOptions())
+
+    assert caught.value.__cause__ is original
+    assert "export" in str(caught.value)
+    assert str(original) in str(caught.value)
+    assert not list((tmp_path / "products").iterdir())
 
 
 def test_inventory_when_accepted_input_missing_then_fails_closed(tmp_path: Path) -> None:
@@ -164,6 +263,49 @@ def test_privacy_when_raw_person_identifier_then_fails_closed(tmp_path: Path) ->
     # Act / Assert
     with pytest.raises(SchemaError, match="незнеособлені"):
         build_product_views(sources, tmp_path / "products", ProductOptions())
+
+
+@pytest.mark.parametrize("unsafe_id", ["1234567890", "unsupported-scheme", "a" * 64])
+def test_privacy_when_buyer_identifier_unsupported_then_suppress_identity_and_preserve_procedures(
+    tmp_path: Path, unsafe_id: str
+) -> None:
+    sources = product_sources(tmp_path)
+    mart = pl.read_parquet(sources.artifacts["mart"].path).with_columns(
+        pl.when(pl.col("tender_id").is_in([f"{1:032x}", f"{2:032x}"]))
+        .then(pl.lit(unsafe_id))
+        .otherwise(pl.col("buyer_id"))
+        .alias("buyer_id"),
+        pl.lit(unsafe_id).alias("procuring_entity_id"),
+    )
+    silver = pl.read_parquet(sources.artifacts["silver"].path).with_columns(
+        pl.when(pl.col("id").is_in([f"{1:032x}", f"{2:032x}"]))
+        .then(pl.lit(unsafe_id))
+        .otherwise(pl.col("buyer_id"))
+        .alias("buyer_id")
+    )
+    sources = replace_source(sources, "mart", mart)
+    sources = replace_source(sources, "silver", silver)
+    frozen_hashes = {name: file_sha256(item.path) for name, item in sources.artifacts.items()}
+
+    bundle = build_product_views(sources, tmp_path / "products", ProductOptions())
+
+    fact = pl.read_parquet(bundle / "fact_tender.parquet")
+    suppressed = fact.filter(pl.col("tender_id").is_in([f"{1:032x}", f"{2:032x}"]))
+    assert fact.height == 4
+    assert suppressed["buyer_id"].null_count() == 2
+    assert suppressed["buyer_name"].null_count() == 2
+    assert fact["procuring_entity_id"].null_count() == 4
+    assert suppressed["score_final"].to_list() == [Decimal("0.500000000")] * 2
+    assert (
+        suppressed["indicators"].to_list()
+        == mart.filter(pl.col("tender_id").is_in([f"{1:032x}", f"{2:032x}"]))["indicators"].to_list()
+    )
+    assert pl.read_parquet(bundle / "buyer_summary.parquet")["n_catalog"].to_list() == [2]
+    assert unsafe_id not in pl.read_parquet(bundle / "tender_series.parquet")["buyer_id"].to_list()
+    manifest = verify_product_bundle(bundle)
+    assert manifest.coverage["suppressed_buyer_identifiers"] == 2
+    assert manifest.coverage["suppressed_procuring_entity_identifiers"] == 4
+    assert frozen_hashes == {name: file_sha256(item.path) for name, item in sources.artifacts.items()}
 
 
 def test_concentration_when_multiple_suppliers_then_replays_accepted_primary_supplier_policy(tmp_path: Path) -> None:

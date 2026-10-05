@@ -347,7 +347,28 @@ def test_pipeline_step_when_step_raises_then_error_carries_type_and_message(runs
         step()
 
     error = _records(runs_path)[0]["error"]
-    assert error == {"type": "PipelineError", "message": "порожній зріз"}
+    assert error["type"] == "PipelineError"
+    assert error["message"] == "порожній зріз"
+    assert "PipelineError: порожній зріз" in error["traceback"]
+
+
+def test_pipeline_step_when_chained_error_then_journal_and_log_preserve_full_traceback(runs_path: Path) -> None:
+    @pipeline_step("product-views")
+    def step() -> None:
+        try:
+            raise OSError("No space left on device\nAdditional filesystem detail")
+        except OSError as exc:
+            raise PipelineError("Етап export не завершено") from exc
+
+    with structlog.testing.capture_logs() as logs, pytest.raises(PipelineError):
+        step()
+
+    error = _records(runs_path)[0]["error"]
+    assert "OSError: No space left on device\nAdditional filesystem detail" in error["traceback"]
+    assert "PipelineError: Етап export не завершено" in error["traceback"]
+    assert "test_pipeline.py" in error["traceback"]
+    assert logs[-1]["exception"] == error["traceback"]
+    assert logs[-1]["error_message"] == error["message"]
 
 
 def test_pipeline_step_when_step_raises_then_failure_event_is_logged(

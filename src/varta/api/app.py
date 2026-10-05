@@ -11,6 +11,7 @@ from varta.api.database import create_pool
 from varta.api.errors import register_error_handlers
 from varta.api.middleware import RequestContextMiddleware, SafeErrorMiddleware
 from varta.api.openapi import build_openapi
+from varta.api.pagination import HmacCursorCodec
 from varta.api.router import router
 from varta.api.routes.health import router as health_router
 from varta.api.settings import ApiSettings
@@ -48,6 +49,11 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if development else None,
     )
     app.state.readiness_timeout_s = settings.readiness_timeout_s
+    app.state.cursor_codec = (
+        HmacCursorCodec(settings.cursor_secret.get_secret_value().encode())
+        if settings.cursor_secret is not None
+        else None
+    )
     app.include_router(health_router)
     app.include_router(router)
     register_error_handlers(app)

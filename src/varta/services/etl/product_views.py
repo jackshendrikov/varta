@@ -2,11 +2,15 @@ import hashlib
 import json
 import platform
 import shutil
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import duckdb
+import structlog
 from pydantic import ValidationError
 
 from varta.core.exceptions import SchemaError
@@ -43,6 +47,41 @@ _EXTERNAL_INPUTS = {
     "placeholders": "edrpou_placeholders.csv",
 }
 _ASSETS = {"model.json": "model", "vocabulary.json": "vocabulary"}
+
+
+@contextmanager
+def _build_stage(name: str) -> Iterator[None]:
+    """Фіксує етап збірки та зберігає повне повідомлення первинного винятку."""
+    log = structlog.get_logger(__name__)
+    started = time.perf_counter()
+    log.info("product_views.stage_start", stage=name)
+    try:
+        yield
+    except (duckdb.Error, OSError, ValueError, SchemaError) as exc:
+        log.error("product_views.stage_failed", stage=name, duration_s=time.perf_counter() - started)
+        raise SchemaError(
+            f"Побудова продуктових вітрин не завершена на етапі {name}; готовий набір не опубліковано.\n"
+            f"{type(exc).__name__}: {exc}"
+        ) from exc
+    log.info("product_views.stage_finish", stage=name, duration_s=time.perf_counter() - started)
+
+
+def _execute_product_sql(connection: duckdb.DuckDBPyConnection) -> None:
+    """Виконує кожну SQL-проєкцію окремо з діагностикою її етапу."""
+    with _build_stage("sql_validation"):
+        statements = connection.extract_statements(_SQL.read_text(encoding="utf-8"))
+    for statement in statements:
+        name = statement.query.split()[2].split("(")[0]
+        with _build_stage(f"sql:{name}"):
+            connection.execute(statement.query)
+
+
+def _materialize_concentration(connection: duckdb.DuckDBPyConnection) -> None:
+    """Зберігає концентрацію помісячно без накопичення портфелів за весь період."""
+    months = connection.execute("SELECT DISTINCT as_of FROM concentration_points ORDER BY as_of").fetchall()
+    for (as_of,) in months:
+        with _build_stage(f"concentration:{as_of}"):
+            connection.execute("INSERT INTO buyer_concentration_monthly SELECT * FROM concentration_month(?)", [as_of])
 
 
 def inventory_product_sources(root: Path, accepted_manifest: Path) -> ProductSources:
@@ -174,15 +213,12 @@ def _prepare(connection: duckdb.DuckDBPyConnection, sources: ProductSources) -> 
     )
     _require_zero(
         connection,
-        "SELECT COUNT(*) FROM mart WHERE (buyer_id IS NOT NULL AND NOT legal_id(buyer_id)) "
-        "OR (procuring_entity_id IS NOT NULL AND NOT legal_id(procuring_entity_id)) "
-        "OR NOT safe_id(supplier_id_hash)",
-        "Каталог містить незнеособлені ідентифікатори",
+        "SELECT COUNT(*) FROM mart WHERE NOT safe_id(supplier_id_hash)",
+        "Каталог містить незнеособлені ідентифікатори постачальників",
     )
     _require_zero(
         connection,
-        "SELECT COUNT(*) FROM silver WHERE NOT safe_id(supplier_id) "
-        "OR (buyer_id IS NOT NULL AND NOT legal_id(buyer_id))",
+        "SELECT COUNT(*) FROM silver WHERE NOT safe_id(supplier_id)",
         "Silver містить незнеособлені ідентифікатори",
     )
     _require_zero(
@@ -237,18 +273,19 @@ def _export(connection: duckdb.DuckDBPyConnection, directory: Path) -> dict[str,
         columns = ", ".join(spec.columns)
         keys = ", ".join(table.key)
         path = directory / spec.file_name
-        _require_zero(
-            connection,
-            f"SELECT COUNT(*) FROM (SELECT {keys} FROM {spec.name} GROUP BY {keys} HAVING COUNT(*) > 1)",
-            f"Неунікальний ключ проєкції {spec.name}",
-        )
-        connection.execute(
-            f"COPY (SELECT {columns} FROM {spec.name} ORDER BY {keys}) "
-            f"TO '{as_literal(path)}' (FORMAT PARQUET, COMPRESSION ZSTD)"
-        )
-        files[spec.name] = ProductFile(
-            sha256=file_sha256(path), rows=_scalar(connection, f"SELECT COUNT(*) FROM {spec.name}")
-        )
+        with _build_stage(f"export:{spec.name}"):
+            _require_zero(
+                connection,
+                f"SELECT COUNT(*) FROM (SELECT {keys} FROM {spec.name} GROUP BY {keys} HAVING COUNT(*) > 1)",
+                f"Неунікальний ключ проєкції {spec.name}",
+            )
+            connection.execute(
+                f"COPY (SELECT {columns} FROM {spec.name} ORDER BY {keys}) "
+                f"TO '{as_literal(path)}' (FORMAT PARQUET, COMPRESSION ZSTD)"
+            )
+            files[spec.name] = ProductFile(
+                sha256=file_sha256(path), rows=_scalar(connection, f"SELECT COUNT(*) FROM {spec.name}")
+            )
     return files
 
 
@@ -299,7 +336,8 @@ def _dataset_id(sources: dict[str, str], builder: str) -> str:
 
 def build_product_views(sources: ProductSources, output_root: Path, options: ProductOptions) -> Path:
     """Будує незалежні продуктові проєкції без зміни прийнятих наукових артефактів."""
-    _check_sources(sources)
+    with _build_stage("source_validation"):
+        _check_sources(sources)
     hashes = {name: artifact.sha256 for name, artifact in sources.artifacts.items()}
     builder = _builder_digest()
     destination = output_root / _dataset_id(hashes, builder)
@@ -326,62 +364,72 @@ def build_product_views(sources: ProductSources, output_root: Path, options: Pro
                 },
             ) as connection:
                 connection.execute("SET TimeZone='Europe/Kyiv'")
-                register_domain_functions(connection, {k: sources.artifacts[k].path for k in _EXTERNAL_INPUTS})
-                _prepare(connection, sources)
+                with _build_stage("source_preparation"):
+                    register_domain_functions(connection, {k: sources.artifacts[k].path for k in _EXTERNAL_INPUTS})
+                    _prepare(connection, sources)
                 dimension_dir = stage / "dimensions"
-                build_dimensions(
-                    sources.artifacts["mart"].path, sources.artifacts["dimension_sources"].path.parent, dimension_dir
-                )
+                with _build_stage("dimensions"):
+                    build_dimensions(
+                        sources.artifacts["mart"].path,
+                        sources.artifacts["dimension_sources"].path.parent,
+                        dimension_dir,
+                    )
                 for name in ("cpv", "region"):
                     connection.execute(
                         f"CREATE VIEW dimension_{name} AS SELECT * FROM "
                         f"read_parquet('{as_literal(dimension_dir / f'dim_{name}.parquet')}')"
                     )
-                _verify_explanations(connection, model_id, model.feature_names, options.batch_size)
-                connection.execute(_SQL.read_text(encoding="utf-8"))
-                columns = connection.execute("DESCRIBE features").fetchall()
-                numeric = {"DOUBLE", "FLOAT", "BIGINT", "INTEGER", "SMALLINT", "TINYINT", "BOOLEAN"}
-                if any(kind not in numeric for name, kind, *_ in columns if name != "tender_id"):
-                    raise SchemaError("Ознаки містять непідтримувані або текстові персональні поля")
-                fields = ", ".join(
-                    f'"{name.replace(chr(34), chr(34) * 2)}" := f."{name.replace(chr(34), chr(34) * 2)}"'
-                    for name, *_ in columns
-                    if name != "tender_id"
-                )
-                source_columns = {name for name, *_ in connection.execute("DESCRIBE silver").fetchall()}
-                raw_fields = (
-                    "tender_value_kop",
-                    "award_value_kop",
-                    "regime_date",
-                    "category",
-                    "cpv2",
-                    "cpv4",
-                    "cpv5",
-                    "procurement_method_type",
-                    "procuring_entity_kind",
-                    "disclosure",
-                    "enriched",
-                    "procuring_entity_region",
-                    "threshold_applied_kop",
-                    "threshold_applicable",
-                    "value_source",
-                )
-                context = ", ".join(
-                    f"{name} := s.{name}" if name in source_columns else f"{name} := NULL" for name in raw_fields
-                )
-                connection.execute(
-                    "CREATE VIEW tender_features AS SELECT f.tender_id, "
-                    f"to_json(struct_pack(indicator_values := struct_pack({fields}), "
-                    f"source_fields := struct_pack({context}), "
-                    "model_values := json_extract(m.indicators, '$.contributions')))::VARCHAR AS features "
-                    "FROM features f JOIN silver s ON f.tender_id = s.id JOIN mart m USING (tender_id)"
-                )
-                files = _export(connection, bundle)
-                coverage = _coverage(connection)
+                with _build_stage("explanation_validation"):
+                    _verify_explanations(connection, model_id, model.feature_names, options.batch_size)
+                _execute_product_sql(connection)
+                _materialize_concentration(connection)
+                with _build_stage("tender_features"):
+                    columns = connection.execute("DESCRIBE features").fetchall()
+                    numeric = {"DOUBLE", "FLOAT", "BIGINT", "INTEGER", "SMALLINT", "TINYINT", "BOOLEAN"}
+                    if any(kind not in numeric for name, kind, *_ in columns if name != "tender_id"):
+                        raise SchemaError("Ознаки містять непідтримувані або текстові персональні поля")
+                    fields = ", ".join(
+                        f'"{name.replace(chr(34), chr(34) * 2)}" := f."{name.replace(chr(34), chr(34) * 2)}"'
+                        for name, *_ in columns
+                        if name != "tender_id"
+                    )
+                    source_columns = {name for name, *_ in connection.execute("DESCRIBE silver").fetchall()}
+                    raw_fields = (
+                        "tender_value_kop",
+                        "award_value_kop",
+                        "regime_date",
+                        "category",
+                        "cpv2",
+                        "cpv4",
+                        "cpv5",
+                        "procurement_method_type",
+                        "procuring_entity_kind",
+                        "disclosure",
+                        "enriched",
+                        "procuring_entity_region",
+                        "threshold_applied_kop",
+                        "threshold_applicable",
+                        "value_source",
+                    )
+                    context = ", ".join(
+                        f"{name} := s.{name}" if name in source_columns else f"{name} := NULL" for name in raw_fields
+                    )
+                    connection.execute(
+                        "CREATE VIEW tender_features AS SELECT f.tender_id, "
+                        f"to_json(struct_pack(indicator_values := struct_pack({fields}), "
+                        f"source_fields := struct_pack({context}), "
+                        "model_values := json_extract(m.indicators, '$.contributions')))::VARCHAR AS features "
+                        "FROM features f JOIN silver s ON f.tender_id = s.id JOIN mart m USING (tender_id)"
+                    )
+                with _build_stage("export"):
+                    files = _export(connection, bundle)
+                with _build_stage("coverage"):
+                    coverage = _coverage(connection)
                 period = connection.execute("SELECT MIN(regime_date), MAX(regime_date) FROM catalog").fetchone()
                 if period is None:
                     raise SchemaError("Не визначено часові межі каталогу")
-            _check_sources(sources)
+            with _build_stage("source_revalidation"):
+                _check_sources(sources)
             for filename, name in _ASSETS.items():
                 shutil.copyfile(sources.artifacts[name].path, bundle / filename)
             manifest = ProductManifest(
@@ -402,15 +450,26 @@ def build_product_views(sources: ProductSources, output_root: Path, options: Pro
             )
             (bundle / "manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
             (bundle / "coverage.json").write_text(json.dumps(coverage, indent=2) + "\n", encoding="utf-8")
-            verify_product_bundle(bundle)
-            bundle.rename(destination)
+            with _build_stage("bundle_validation"):
+                verify_product_bundle(bundle)
+            with _build_stage("publication"):
+                bundle.rename(destination)
     except (duckdb.Error, OSError, ValueError) as exc:
-        raise SchemaError("Побудова продуктових вітрин не завершена; публікацію не змінено") from exc
+        raise SchemaError(
+            "Побудова продуктових вітрин не завершена під час підготовки або завершення набору.\n"
+            f"{type(exc).__name__}: {exc}"
+        ) from exc
     return destination
 
 
 def _coverage(connection: duckdb.DuckDBPyConnection) -> dict[str, int]:
     queries = {
+        "suppressed_buyer_identifiers": (
+            "SELECT COUNT(*) FROM mart WHERE buyer_id IS NOT NULL AND NOT legal_id(buyer_id)"
+        ),
+        "suppressed_procuring_entity_identifiers": (
+            "SELECT COUNT(*) FROM mart WHERE procuring_entity_id IS NOT NULL AND NOT legal_id(procuring_entity_id)"
+        ),
         "catalog": "SELECT COUNT(*) FROM fact_tender",
         "scored": "SELECT COUNT(*) FROM fact_tender WHERE score_final IS NOT NULL",
         "unknown_buyer": "SELECT COUNT(*) FROM fact_tender WHERE buyer_id IS NULL",
