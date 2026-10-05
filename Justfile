@@ -58,6 +58,9 @@ db-dump:
 er:
     uv run varta db er-diagram
 
+read-plans:
+    uv run varta db read-plans --analyze
+
 # ── Вхідні дані ─────────────────────────────────────────────────────────────
 
 provenance:

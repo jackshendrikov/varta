@@ -71,7 +71,12 @@ def publish_product_views(conninfo: str, directory: Path, *, batch_size: int = 1
         raise SchemaError("Розмір пакета COPY повинен бути додатним")
     manifest = verify_product_bundle(directory)
     try:
-        with psycopg.connect(conninfo) as connection, duckdb.connect(config={"memory_limit": "256MB"}) as reader:
+        with (
+            psycopg.connect(conninfo) as connection,
+            duckdb.connect(
+                config={"memory_limit": "4096MB", "threads": 1, "preserve_insertion_order": False}
+            ) as reader,
+        ):
             # Серіалізація loader-процесів не блокує читання попереднього dataset.
             connection.execute("SELECT pg_advisory_xact_lock(hashtext('varta.product.publication'))")
             existing = connection.execute(

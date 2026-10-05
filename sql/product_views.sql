@@ -1,6 +1,7 @@
 CREATE TABLE events AS
 WITH normalized AS (
-    SELECT s.*, list_distinct(list_filter(COALESCE(supplier_ids, []), x -> x IS NOT NULL AND x <> '')) AS suppliers
+    SELECT s.* EXCLUDE (buyer_id), CASE WHEN legal_id(s.buyer_id) THEN s.buyer_id END AS buyer_id,
+           list_distinct(list_filter(COALESCE(supplier_ids, []), x -> x IS NOT NULL AND x <> '')) AS suppliers
     FROM silver s
 )
 SELECT *, supplier_known(supplier_id) AND (len(suppliers) = 0 OR (len(suppliers) = 1 AND suppliers[1] = supplier_id))
@@ -9,7 +10,10 @@ SELECT *, supplier_known(supplier_id) AND (len(suppliers) = 0 OR (len(suppliers)
 FROM normalized;
 
 CREATE TABLE catalog AS
-SELECT m.* EXCLUDE (score_final, supplier_name_masked, supplier_name),
+SELECT m.* EXCLUDE (score_final, supplier_name_masked, supplier_name, buyer_id, buyer_name, procuring_entity_id),
+       CASE WHEN legal_id(m.buyer_id) THEN m.buyer_id END AS buyer_id,
+       CASE WHEN legal_id(m.buyer_id) THEN m.buyer_name END AS buyer_name,
+       CASE WHEN legal_id(m.procuring_entity_id) THEN m.procuring_entity_id END AS procuring_entity_id,
        CASE WHEN legal_id(m.supplier_id_hash) THEN m.supplier_name ELSE NULL END AS supplier_name,
        CAST(m.score_final AS DECIMAL(10,9)) AS score_final,
        CASE WHEN m.score_final IS NULL THEN 'unknown' END AS score_unavailable_reason
@@ -103,21 +107,23 @@ FROM buyer_summary b CROSS JOIN generate_series(
     (SELECT date_trunc('month', MAX(regime_date)) + INTERVAL 1 MONTH FROM catalog), INTERVAL 1 MONTH
 ) m(month);
 
-CREATE TABLE concentration_events AS
+CREATE VIEW concentration_events AS
 SELECT p.buyer_id, p.as_of, s.supplier_id, s.award_value_kop, s.contract_date_signed,
        s.currency = 'UAH' AND s.award_value_kop >= 0 AND s.supplier_known AS eligible
 FROM concentration_points p JOIN events s ON s.buyer_id = p.buyer_id
  AND s.regime_date >= p.window_start AND s.regime_date < p.as_of;
 
-CREATE VIEW buyer_concentration_monthly AS
-WITH counts AS (
+CREATE MACRO concentration_month(as_of_date) AS TABLE
+WITH month_events AS MATERIALIZED (
+    SELECT * FROM concentration_events WHERE as_of = as_of_date
+), counts AS (
     SELECT buyer_id, as_of, COUNT(*) AS n_candidates,
            COUNT(*) FILTER (WHERE eligible) AS n_observed,
            COUNT(contract_date_signed) FILTER (WHERE eligible) AS award_dates_observed
-    FROM concentration_events GROUP BY buyer_id, as_of
+    FROM month_events GROUP BY buyer_id, as_of
 ), portfolios AS (
     SELECT buyer_id, as_of, supplier_id, SUM(award_value_kop)::BIGINT AS value_kop
-    FROM concentration_events WHERE eligible GROUP BY buyer_id, as_of, supplier_id
+    FROM month_events WHERE eligible GROUP BY buyer_id, as_of, supplier_id
 ), metrics AS (
     SELECT buyer_id, as_of, portfolio_hhi(LIST(value_kop ORDER BY supplier_id)) AS hhi,
            MAX(value_kop)::DOUBLE / NULLIF(SUM(value_kop), 0) AS top_supplier_share,
@@ -125,7 +131,8 @@ WITH counts AS (
     FROM portfolios GROUP BY buyer_id, as_of
 ), points AS (
     SELECT *, window_start < DATE '2022-01-01' AS left_censored,
-           deferred_window(window_start, as_of) AS deferred_censored FROM concentration_points
+           deferred_window(window_start, as_of) AS deferred_censored
+    FROM concentration_points WHERE as_of = as_of_date
 )
 SELECT p.buyer_id, p.as_of, p.window_start,
        CASE WHEN NOT (p.left_censored OR p.deferred_censored) THEN m.hhi END AS hhi,
@@ -136,6 +143,8 @@ SELECT p.buyer_id, p.as_of, p.window_start,
        p.left_censored, p.deferred_censored, COALESCE(c.award_dates_observed, 0)::BIGINT AS award_dates_observed,
        m.award_value
 FROM points p LEFT JOIN counts c USING (buyer_id, as_of) LEFT JOIN metrics m USING (buyer_id, as_of);
+
+CREATE TABLE buyer_concentration_monthly AS SELECT * FROM concentration_month(NULL::DATE);
 
 CREATE TABLE series_windows AS
 SELECT buyer_id, supplier_id, cpv5, currency, regime_date AS as_of,

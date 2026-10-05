@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from varta.core.config import LogFormat, LogLevel
@@ -25,6 +25,7 @@ class ApiSettings(BaseSettings):
     statement_timeout_ms: int = Field(default=3000, ge=1)
     readiness_timeout_s: float = Field(default=5, gt=0, le=30)
     migrations_dir: Path = Path("alembic")
+    cursor_secret: SecretStr | None = Field(default=None, min_length=32, repr=False)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

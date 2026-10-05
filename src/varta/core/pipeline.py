@@ -3,6 +3,7 @@ import inspect
 import json
 import subprocess
 import time
+import traceback
 import uuid
 from collections.abc import Callable
 from datetime import UTC, date, datetime
@@ -51,13 +52,19 @@ def pipeline_step(name: str) -> Callable[[Callable[P, R]], Callable[P, R]]:
                 # Провалений крок теж лишає рядок у журналі, тому виняток перехоплюється і прокидається далі
                 except Exception as exc:
                     duration_s = time.perf_counter() - started_ticks
-                    error = {"type": type(exc).__name__, "message": str(exc)}
+                    error = {
+                        "type": type(exc).__name__,
+                        "message": str(exc),
+                        "traceback": "".join(traceback.format_exception(exc)),
+                    }
                     record = _record(run_id, name, started_at, duration_s, "failed", params, error)
                     log.error(
                         "pipeline_step.failed",
                         step=name,
                         run_id=run_id,
                         error_type=error["type"],
+                        error_message=error["message"],
+                        exception=error["traceback"],
                         duration_s=record["duration_s"],
                     )
                     # Збій запису журналу (будь-якого типу, не лише OSError) не має підміняти доменний виняток кроку
