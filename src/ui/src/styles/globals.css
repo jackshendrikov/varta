@@ -164,6 +164,21 @@
     font-size: 14px;
     line-height: 1.9;
   }
+  .field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card);
+    color: var(--foreground);
+    font-size: 14px;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
   .guide-hero {
     display: grid;
     gap: 32px;

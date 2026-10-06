@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest'
+import {
+  applyTenderFilters,
+  compareDecimal,
+  defaultTenderFilters,
+  filtersKey,
+  parseTenderFilters,
+  toTenderQuery,
+  validateTenderFilters,
+} from './filters'
+
+describe('фільтри стрічки в адресі', () => {
+  it('відновлює той самий відбір після читання адреси', () => {
+    const params = new URLSearchParams(
+      'population=scored&buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1000.50&score_min=0.25&diversify=buyer',
+    )
+    const filters = parseTenderFilters(params)
+    expect(filters.buyerId).toBe('00012345')
+    expect(filters.diversify).toBe(true)
+    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
+      'buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1000.50&score_min=0.25&diversify=buyer',
+    )
+  })
+
+  it('відкидає некоректні значення замість надсилання їх в API', () => {
+    const filters = parseTenderFilters(
+      new URLSearchParams(
+        'population=other&cpv=0913&category=cars&date_from=2024/01/01&score_min=1.5',
+      ),
+    )
+    expect(filters.population).toBe('scored')
+    expect(filters.cpv).toBe('')
+    expect(filters.category).toBe('')
+    expect(filters.dateFrom).toBe('')
+    expect(filters.scoreMin).toBe('')
+  })
+
+  it('прибирає оцінкові фільтри з каталогу, бо API відповідає 422', () => {
+    const filters = parseTenderFilters(
+      new URLSearchParams('population=catalog&diversify=buyer&score_min=0.5'),
+    )
+    expect(filters.diversify).toBe(false)
+    expect(filters.scoreMin).toBe('')
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null })
+    expect(query.diversify).toBe('none')
+    expect(query.score_min).toBeNull()
+    expect(query.sort).toBe('date_desc')
+  })
+
+  it('змінює ключ кешу при будь-якій зміні фільтрів, тож курсор скидається', () => {
+    const base = { ...defaultTenderFilters, cpv: '09130' }
+    const changed = { ...base, region: 'unknown' }
+    expect(filtersKey(base)).not.toBe(filtersKey(changed))
+  })
+
+  it('порівнює суми як десяткові рядки без втрати точності', () => {
+    const errors = validateTenderFilters({
+      ...defaultTenderFilters,
+      amountMin: '9007199254740993',
+      amountMax: '9007199254740992',
+    })
+    expect(errors.amountMax).toBeDefined()
+    expect(compareDecimal('10.50', '10.5')).toBe(0)
+    expect(compareDecimal('100', '99.99')).toBeGreaterThan(0)
+  })
+
+  it('не додає в адресу значення за замовчуванням', () => {
+    expect(
+      applyTenderFilters(
+        new URLSearchParams(),
+        defaultTenderFilters,
+      ).toString(),
+    ).toBe('')
+  })
+
+  it('зберігає сторонні параметри адреси, зокрема відкриту картку', () => {
+    const current = new URLSearchParams('tender=abc&q=old')
+    const next = applyTenderFilters(current, {
+      ...defaultTenderFilters,
+      q: 'new',
+    })
+    expect(next.get('tender')).toBe('abc')
+    expect(next.get('q')).toBe('new')
+  })
+})
+
+describe('перевірка полів відбору', () => {
+  it('повідомляє про обернений діапазон дат і сум', () => {
+    const errors = validateTenderFilters({
+      ...defaultTenderFilters,
+      dateFrom: '2024-05-01',
+      dateTo: '2024-04-01',
+      amountMin: '500',
+      amountMax: '100',
+    })
+    expect(errors.dateTo).toBeDefined()
+    expect(errors.amountMax).toBeDefined()
+  })
+
+  it('не вважає порожні необов’язкові поля помилкою', () => {
+    expect(validateTenderFilters(defaultTenderFilters)).toEqual({})
+  })
+})
+
+describe('фільтри статусу, збагачення та індикаторів', () => {
+  it('зберігає нові фільтри в адресі й передає їх в API', () => {
+    const params = new URLSearchParams(
+      'procurement_method_type=reporting&enriched=false&monitoring_status=active&indicator=price_ratio&indicator_state=signal',
+    )
+    const filters = parseTenderFilters(params)
+    expect(filters.enriched).toBe('false')
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null })
+    expect(query.procurement_method_type).toBe('reporting')
+    expect(query.enriched).toBe(false)
+    expect(query.monitoring_status).toBe('active')
+    expect(query.indicator).toBe('price_ratio')
+    expect(query.indicator_state).toBe('signal')
+    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
+      params.toString(),
+    )
+  })
+
+  it('відкидає невідомий статус моніторингу й стан без індикатора', () => {
+    const filters = parseTenderFilters(
+      new URLSearchParams('monitoring_status=whatever&indicator_state=signal'),
+    )
+    expect(filters.monitoringStatus).toBe('')
+    expect(
+      applyTenderFilters(new URLSearchParams(), {
+        ...filters,
+        indicatorState: 'signal',
+      }).has('indicator_state'),
+    ).toBe(false)
+    expect(
+      validateTenderFilters({
+        ...defaultTenderFilters,
+        indicatorState: 'signal',
+      }).indicator,
+    ).toBeDefined()
+  })
+})

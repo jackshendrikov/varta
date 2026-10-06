@@ -31,6 +31,14 @@ export default defineConfig({
       testMatch: /shell.spec.ts/,
     },
     {
+      name: 'flows',
+      use: {
+        baseURL: 'http://127.0.0.1:5173',
+        viewport: { width: 1440, height: 1000 },
+      },
+      testMatch: /tenders-flow\.spec\.ts/,
+    },
+    {
       name: 'production',
       use: { baseURL: 'http://127.0.0.1:4173' },
       testMatch: /production.spec.ts/,

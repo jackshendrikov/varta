@@ -1,0 +1,72 @@
+import { Button } from '@/components/ui/button'
+import { formatDate, formatMoney } from '@/lib/format'
+import type { components } from '@/lib/api/schema'
+import { ReferenceBadge } from './reference-badge'
+import { DISCLOSURE_LABELS } from './labels'
+
+export type TenderSummary = components['schemas']['TenderSummary']
+
+const CATEGORY_LABELS: Record<string, string> = {
+  goods: 'Товари',
+  services: 'Послуги',
+  works: 'Роботи',
+}
+
+/** Рядок стрічки процедур; назва веде до картки, кнопка відкриває короткий перегляд. */
+export function TenderRow({
+  tender,
+  onOpen,
+}: {
+  tender: TenderSummary
+  onOpen: (id: string, trigger: HTMLButtonElement) => void
+}) {
+  const title = tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`
+  const category = tender.category
+    ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша')
+    : 'Категорія не вказана'
+
+  return (
+    <article className="grid gap-4 border-b border-border px-4 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(180px,auto)] sm:px-5">
+      <div className="min-w-0 space-y-1.5">
+        <p className="text-xs text-muted-foreground">
+          <span className="font-mono">{tender.code}</span> ·{' '}
+          {formatDate(tender.regime_date)}
+        </p>
+        <h3 className="break-words text-base font-semibold leading-snug">
+          {title}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          {tender.buyer ? (
+            <>
+              {tender.buyer.name ?? 'Назва замовника не вказана'}{' '}
+              <span className="font-mono text-xs">({tender.buyer.id})</span>
+            </>
+          ) : (
+            'Замовник невідомий'
+          )}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {category}
+          {tender.cpv ? ` · CPV ${tender.cpv}` : ''} ·{' '}
+          {DISCLOSURE_LABELS[tender.disclosure]}
+        </p>
+      </div>
+      <div className="flex flex-col gap-3 sm:items-end sm:text-right">
+        <p className="text-sm font-semibold tabular-nums">
+          {tender.tender_value
+            ? formatMoney(tender.tender_value)
+            : 'Сума не вказана'}
+        </p>
+        <ReferenceBadge tender={tender} />
+        <Button
+          variant="outline"
+          className="min-h-11 self-start sm:self-end"
+          aria-label={`Деталі: ${title}`}
+          onClick={(event) => onOpen(tender.id, event.currentTarget)}
+        >
+          Деталі
+        </Button>
+      </div>
+    </article>
+  )
+}

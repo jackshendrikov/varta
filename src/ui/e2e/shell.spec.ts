@@ -25,18 +25,18 @@ test('адаптивна оболонка та доступність', async ({
 })
 
 test('клавіатурний перехід до вмісту зберігає адресу', async ({ page }) => {
-  await page.goto('/dashboard')
+  await page.goto('/methodology')
   await page.keyboard.press('Tab')
   await expect(
     page.getByRole('link', { name: 'Перейти до вмісту' }),
   ).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('main')).toBeFocused()
-  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(page).toHaveURL(/\/methodology$/)
 })
 
 test('меню доступне та керується клавіатурою', async ({ page }, testInfo) => {
-  await page.goto('/dashboard')
+  await page.goto('/methodology')
   if (testInfo.project.name === 'mobile') {
     const trigger = page.getByRole('button', { name: 'Відкрити меню' })
     await trigger.click()
@@ -55,16 +55,19 @@ test('меню доступне та керується клавіатурою',
     await page.keyboard.press('Escape')
     await expect(trigger).toBeFocused()
     await trigger.click()
-    await dialog.getByRole('link', { name: 'Процедури', exact: true }).click()
+    await dialog
+      .getByRole('link', { name: 'Як працює Varta', exact: true })
+      .click()
     await expect(dialog).toHaveCount(0)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      'Процедури',
+      'Дані зрозумілі. Перевірки обґрунтовані.',
     )
     await expect(page.getByRole('main')).toBeFocused()
     await trigger.click()
     await dialog.getByRole('link', { name: 'Varta — головна' }).click()
     await expect(dialog).toHaveCount(0)
-    await expect(page).toHaveURL(/\/dashboard$/)
+    // Гість із головної потрапляє на вхід, а не на захищений огляд.
+    await expect(page).toHaveURL(/\/login\?returnTo=/)
     await expect(page.getByRole('main')).toBeFocused()
   } else {
     const collapse = page.getByRole('button', { name: 'Згорнути меню' })
@@ -77,7 +80,8 @@ test('меню доступне та керується клавіатурою',
     await expect(
       page.getByRole('button', { name: 'Розгорнути меню' }),
     ).toBeVisible()
-    await page.getByRole('link', { name: 'Процедури', exact: true }).click()
+    // Інший маршрут змінює адресу, тому фокус переходить на main.
+    await page.getByRole('link', { name: 'Замовники', exact: true }).click()
     await expect(page.getByRole('main')).toBeFocused()
     await page.screenshot({ path: testInfo.outputPath('collapsed.png') })
   }

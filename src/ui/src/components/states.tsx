@@ -31,7 +31,7 @@ export function ErrorState({
   correlationId,
 }: {
   onRetry?: () => void
-  correlationId?: string
+  correlationId?: string | null
 }) {
   return (
     <Card role="alert" className="space-y-4">

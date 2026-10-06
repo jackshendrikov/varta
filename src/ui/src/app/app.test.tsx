@@ -1,30 +1,102 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from './app'
+import { createQueryClient } from '@/lib/query'
+
+const profile = {
+  id: '00000000-0000-4000-8000-000000000001',
+  email: 'reader@example.test',
+  onboarding_completed: true,
+  preferences_revision: 1,
+}
+
+function jsonResponse(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+// Заглушка API: сесія активна лише коли тест передає profile; інші запити повертають порожній список.
+function stubApi(session: typeof profile | null) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(
+        input instanceof Request ? input.url : String(input),
+        'http://localhost',
+      )
+      if (url.pathname === '/api/v1/me') {
+        return session
+          ? jsonResponse(session)
+          : jsonResponse(
+              {
+                code: 'session_required',
+                message: 'Потрібен вхід',
+                details: [],
+                correlation_id: 'test',
+              },
+              401,
+            )
+      }
+      if (url.pathname === '/api/v1/tenders') {
+        return jsonResponse({
+          items: [],
+          next_cursor: null,
+          has_more: false,
+          dataset_id: 'd1',
+          meta: null,
+        })
+      }
+      return jsonResponse({
+        data: { dimensions: [], supported_filters: {}, supported_sorts: {} },
+        meta: null,
+      })
+    }),
+  )
+}
 
 beforeEach(() => {
   localStorage.clear()
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+  stubApi(profile)
 })
 
-function renderApp(path = '/dashboard') {
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+function renderApp(path = '/methodology') {
   return render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
+    <QueryClientProvider client={createQueryClient()}>
+      <MemoryRouter initialEntries={[path]}>
+        <App />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
 describe('оболонка Varta', () => {
-  it('показує стан готовності без вигаданих даних', () => {
-    renderApp()
+  it('показує довідник без сесії та без вигаданих даних', () => {
+    renderApp('/methodology')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Огляд' }),
+      screen.getByRole('heading', {
+        level: 1,
+        name: 'Дані зрозумілі. Перевірки обґрунтовані.',
+      }),
     ).toBeVisible()
-    expect(screen.getByText('Розділ готується до роботи')).toBeVisible()
     expect(screen.queryByText('Демонстраційні дані.')).not.toBeInTheDocument()
+  })
+
+  it('перенаправляє гостя з розділу з даними на вхід', async () => {
+    stubApi(null)
+    renderApp('/dashboard')
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Увійти до Varta' }),
+    ).toBeVisible()
   })
 
   it('зберігає згортання меню та назви посилань', async () => {
@@ -60,9 +132,9 @@ describe('оболонка Varta', () => {
     renderApp()
     await user.click(screen.getByRole('link', { name: 'Процедури' }))
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Процедури' }),
+      await screen.findByRole('heading', { level: 1, name: 'Процедури' }),
     ).toBeVisible()
-    expect(screen.getByRole('main')).toHaveFocus()
+    await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
     await user.click(screen.getByRole('link', { name: 'Перейти до вмісту' }))
     expect(screen.getByRole('main')).toHaveFocus()
     expect(

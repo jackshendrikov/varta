@@ -18,13 +18,13 @@ test('production не містить демо-сторінки або демон
   }
 })
 
-test('production підтримує прямі адреси та чесний порожній стан', async ({
+test('production підтримує прямі адреси та вимагає вхід для даних', async ({
   page,
 }) => {
   await page.goto('/tenders')
   await expect(page).toHaveTitle('Varta')
+  await expect(page).toHaveURL(/\/login\?returnTo=%2Ftenders$/)
   await expect(
-    page.getByRole('heading', { name: 'Процедури', exact: true }),
+    page.getByRole('heading', { name: 'Увійти до Varta', exact: true }),
   ).toBeVisible()
-  await expect(page.getByText('Розділ готується до роботи')).toBeVisible()
 })

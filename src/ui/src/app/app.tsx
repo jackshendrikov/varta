@@ -1,6 +1,11 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { LoadingState } from '@/components/states'
+import { LoginPage } from '@/features/auth/login-page'
+import { RequireSession } from '@/features/auth/require-session'
+import { DashboardPage } from '@/features/dashboard/dashboard-page'
+import { OnboardingPage } from '@/features/onboarding/onboarding-page'
+import { TendersPage } from '@/features/tenders/tenders-page'
 import { AppShell } from './app-shell'
 import { MethodologyPage, NotFoundPage, WorkspacePage } from './pages'
 import { navigation } from './navigation'
@@ -9,18 +14,27 @@ const ComponentPreview = import.meta.env.DEV
   ? lazy(() => import('@/dev/component-preview'))
   : null
 
+// Розділи, які ще готуються; свої сторінки мають окремі маршрути вище.
+const placeholderRoutes = navigation.filter(
+  ({ to }) => !['/dashboard', '/tenders', '/methodology'].includes(to),
+)
+
 export function App() {
   return (
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
-        {navigation
-          .filter(({ to }) => to !== '/methodology')
-          .map(({ to }) => (
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/methodology" element={<MethodologyPage />} />
+        <Route element={<RequireSession />}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/tenders" element={<TendersPage />} />
+          <Route path="/tenders/*" element={<WorkspacePage />} />
+          {placeholderRoutes.map(({ to }) => (
             <Route key={to} path={`${to}/*`} element={<WorkspacePage />} />
           ))}
-        <Route path="/methodology" element={<MethodologyPage />} />
-        <Route path="/login" element={<WorkspacePage />} />
+        </Route>
         {ComponentPreview && (
           <Route
             path="/dev/components"
