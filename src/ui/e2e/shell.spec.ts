@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { mockGuestSession } from './guest-session'
 
 test('адаптивна оболонка та доступність', async ({ page }, testInfo) => {
   const errors: string[] = []
@@ -36,6 +37,7 @@ test('клавіатурний перехід до вмісту зберігає
 })
 
 test('меню доступне та керується клавіатурою', async ({ page }, testInfo) => {
+  await mockGuestSession(page)
   await page.goto('/methodology')
   if (testInfo.project.name === 'mobile') {
     const trigger = page.getByRole('button', { name: 'Відкрити меню' })
