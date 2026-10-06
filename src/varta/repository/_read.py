@@ -7,6 +7,7 @@ from psycopg.rows import dict_row
 from psycopg_pool import PoolClosed, PoolTimeout, TooManyRequests
 
 from varta.core.exceptions import ApiError
+from varta.core.read_contract import IDENTIFIER_MAX_LENGTH
 from varta.repository.health import DatabasePool
 from varta.repository.models import CursorKey, DatasetSnapshot, ReadPage, ReadQuery, Record
 from varta.repository.protocols import CursorCodec
@@ -55,7 +56,7 @@ def cursor_key(
     if query.cursor is None:
         return None
     key = codec.decode(query.cursor, snapshot.dataset_id, sort, query.filters())
-    if len(key) != size or any(value is not None and len(value) > 256 for value in key):
+    if len(key) != size or any(value is not None and len(value) > IDENTIFIER_MAX_LENGTH for value in key):
         raise cursor_error()
     return key
 

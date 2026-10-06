@@ -1,6 +1,17 @@
+from builtins import list as list_type
 from typing import Protocol
 
-from varta.repository.models import BuyerQuery, CursorKey, NestedQuery, ReadPage, Record, StatsQuery, TenderQuery
+from varta.repository.models import (
+    BuyerQuery,
+    BuyerTabQuery,
+    CursorKey,
+    NestedQuery,
+    ReadPage,
+    Record,
+    SeriesMemberQuery,
+    StatsQuery,
+    TenderQuery,
+)
 
 
 class CursorCodec(Protocol):
@@ -25,6 +36,22 @@ class BuyerRepository(Protocol):
     async def list(self, query: BuyerQuery) -> ReadPage: ...
 
     async def get(self, buyer_id: str) -> Record | None: ...
+
+    async def profile(self, query: BuyerTabQuery) -> tuple[Record, list_type[Record]]: ...
+
+    async def amounts(self, buyer_ids: list_type[str]) -> list_type[Record]: ...
+
+    async def timeline(self, query: BuyerTabQuery, *, concentration: bool = False) -> list_type[Record]: ...
+
+    async def supplier_amounts(self, query: BuyerTabQuery) -> Record | None: ...
+
+    async def suppliers(self, query: BuyerTabQuery) -> ReadPage: ...
+
+    async def series(self, query: BuyerTabQuery) -> ReadPage: ...
+
+    async def get_series(self, series_id: str) -> Record | None: ...
+
+    async def members(self, query: SeriesMemberQuery) -> ReadPage: ...
 
 
 class StatsRepository(Protocol):

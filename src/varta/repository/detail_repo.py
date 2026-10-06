@@ -63,7 +63,8 @@ class PostgresDetailRepository:
         rows = await fetch_records(
             self._connection,
             sql.SQL(
-                "SELECT m.* FROM tender_monitorings m WHERE {} "
+                "SELECT m.*, (SELECT t.regime_date FROM fact_tender t WHERE t.dataset_id=m.dataset_id "
+                "AND t.tender_id=m.tender_id) AS focal_date FROM tender_monitorings m WHERE {} "
                 "ORDER BY m.api_observed_at DESC NULLS LAST, m.monitoring_id DESC, m.tender_id DESC LIMIT %s"
             ).format(sql.SQL(" AND ").join(clauses)),
             [*params, query.limit + 1],

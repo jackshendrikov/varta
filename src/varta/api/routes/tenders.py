@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, time
+from datetime import UTC, date, datetime, time
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -88,38 +88,7 @@ async def get_monitorings(
     query = NestedQuery(tender_id=id, scope=params.scope, limit=params.limit, cursor=params.cursor)
     page = await details.monitorings(query, focal.get("buyer_id"))
     day = tender_summary(focal, meta).regime_date
-    midnight = datetime.combine(day, time(), ZoneInfo("Europe/Kyiv")).astimezone(UTC)
-    items = []
-    known_statuses = {"active", "addressed", "declined", "completed", "closed", "stopped", "cancelled", "draft"}
-    for row in page.items:
-        conclusion_at = row["conclusion_published_at"]
-        before = conclusion_at < midnight if isinstance(conclusion_at, datetime) else None
-        items.append(
-            Monitoring.model_validate(
-                {
-                    "id": row["monitoring_id"],
-                    "tender_id": row["tender_id"],
-                    "scope": params.scope,
-                    "raw_status": row["status"],
-                    "status": row["status"] if row["status"] in known_statuses else "unknown",
-                    "conclusion": {
-                        "violation_occurred": row["violation_occurred"],
-                        "violation_types": row["violation_types"] or [],
-                    }
-                    if conclusion_at is not None or row["violation_occurred"] is not None or row["violation_types"]
-                    else None,
-                    "conclusion_published_at": conclusion_at,
-                    "observed_at": row["api_observed_at"],
-                    "modified_at": row["api_date_modified"],
-                    "focal_date": day,
-                    "temporal_relation": "unknown"
-                    if before is None
-                    else ("before_focal" if before else "on_or_after_focal"),
-                    "available_to_model": before if params.scope == "buyer_history" else row["available_before_tender"],
-                    "coverage": coverage(int(row["api_observed_at"] is not None), 1, unit="source_observations"),
-                }
-            )
-        )
+    items = monitoring_summaries(page.items, params.scope, day)
     return Page(
         items=items, next_cursor=page.next_cursor, has_more=page.has_more, dataset_id=page.dataset_id, meta=meta
     )
@@ -147,3 +116,40 @@ async def get_related(
         dataset_id=page.dataset_id,
         meta=meta,
     )
+
+
+def monitoring_summaries(rows: list[Record], scope: str, day: date) -> list[Monitoring]:
+    """Зберігає статус і час висновку окремо від доступності історії моделі."""
+    midnight = datetime.combine(day, time(), ZoneInfo("Europe/Kyiv")).astimezone(UTC)
+    items = []
+    known_statuses = {"active", "addressed", "declined", "completed", "closed", "stopped", "cancelled", "draft"}
+    for row in rows:
+        conclusion_at = row["conclusion_published_at"]
+        before = conclusion_at < midnight if isinstance(conclusion_at, datetime) else None
+        items.append(
+            Monitoring.model_validate(
+                {
+                    "id": row["monitoring_id"],
+                    "tender_id": row["tender_id"],
+                    "scope": scope,
+                    "raw_status": row["status"],
+                    "status": row["status"] if row["status"] in known_statuses else "unknown",
+                    "conclusion": {
+                        "violation_occurred": row["violation_occurred"],
+                        "violation_types": row["violation_types"] or [],
+                    }
+                    if conclusion_at is not None or row["violation_occurred"] is not None or row["violation_types"]
+                    else None,
+                    "conclusion_published_at": conclusion_at,
+                    "observed_at": row["api_observed_at"],
+                    "modified_at": row["api_date_modified"],
+                    "focal_date": day,
+                    "temporal_relation": "unknown"
+                    if before is None
+                    else ("before_focal" if before else "on_or_after_focal"),
+                    "available_to_model": before if scope == "buyer_history" else row["available_before_tender"],
+                    "coverage": coverage(int(row["api_observed_at"] is not None), 1, unit="source_observations"),
+                }
+            )
+        )
+    return items

@@ -72,7 +72,7 @@ def test_buyers_when_filtered_then_query_has_bound_filters():
     query = BuyerQuery(q="'; SELECT 1; --", min_top_count=2)
     statement, params = buyer_statement(query, _SNAPSHOT, _CODEC)
     assert query.q not in statement.as_string()
-    assert params == ["synthetic", query.q, query.q, 2, 51]
+    assert params == ["synthetic", "synthetic", query.q, "synthetic", query.q, 2, 51]
 
 
 def test_stats_when_filtered_then_all_partition_filters_applied():
