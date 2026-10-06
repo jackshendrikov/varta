@@ -29,6 +29,19 @@ def test_openapi_when_exported_without_environment_then_reproducible_schema(tmp_
         "/api/v1/auth/logout",
         "/api/v1/me",
         "/api/v1/me/preferences",
+        "/api/v1/tenders",
+        "/api/v1/tenders/{id}",
+        "/api/v1/tenders/{id}/explanation",
+        "/api/v1/tenders/{id}/monitorings",
+        "/api/v1/tenders/{id}/related",
+        "/api/v1/stats/overview",
+        "/api/v1/stats/monthly",
+        "/api/v1/stats/disclosure",
+        "/api/v1/stats/cpv",
+        "/api/v1/search",
+        "/api/v1/meta/dataset",
+        "/api/v1/meta/model",
+        "/api/v1/filters",
     }
     assert {"Money", "Meta", "Page", "ErrorResponse"} <= schema["components"]["schemas"].keys()
     amount_ref = schema["components"]["schemas"]["Money"]["properties"]["amount"]["$ref"]

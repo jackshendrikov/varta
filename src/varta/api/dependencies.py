@@ -10,9 +10,10 @@ from varta.core.exceptions import ApiError
 from varta.repository._read import ReadConnection, read_dataset
 from varta.repository.auth_repo import PostgresAuthRepository
 from varta.repository.buyer_repo import PostgresBuyerRepository
+from varta.repository.detail_repo import PostgresDetailRepository
 from varta.repository.health import DatabasePool, ReadinessRepository
 from varta.repository.models import DatasetSnapshot
-from varta.repository.protocols import BuyerRepository, CursorCodec, StatsRepository, TenderRepository
+from varta.repository.protocols import BuyerRepository, CursorCodec, DetailRepository, StatsRepository, TenderRepository
 from varta.repository.stats_repo import PostgresStatsRepository
 from varta.repository.tender_repo import PostgresTenderRepository
 from varta.services.auth.models import AuthUser
@@ -97,10 +98,19 @@ def get_cursor_codec(request: Request) -> CursorCodec:
 
 
 async def get_read_context(
-    _session: Annotated[AuthUser, Depends(require_session)], pool: Annotated[DatabasePool, Depends(get_pool)]
+    request: Request,
+    _session: Annotated[AuthUser, Depends(require_session)],
+    pool: Annotated[DatabasePool, Depends(get_pool)],
 ) -> AsyncIterator[tuple[ReadConnection, DatasetSnapshot]]:
     """Спільно використовує одну транзакцію читання після перевірки сесії."""
+    requested = request.query_params.get("dataset_id")
+    if requested is not None and not 1 <= len(requested) <= 256:
+        raise ApiError(422, "invalid_query", "Перевірте ідентифікатор набору даних")
+    if len(request.query_params) != len(request.query_params.multi_items()):
+        raise ApiError(422, "invalid_query", "Параметри запиту не можуть повторюватися")
     async with read_dataset(pool) as context:
+        if requested is not None and requested != context[1].dataset_id:
+            raise ApiError(409, "dataset_changed", "Набір даних оновлено; почніть вибірку заново")
         yield context
 
 
@@ -121,3 +131,8 @@ def get_buyer_repository(context: ReadContext, codec: SignedCursors) -> BuyerRep
 def get_stats_repository(context: ReadContext, codec: SignedCursors) -> StatsRepository:
     """Підставляє адаптер макростатистики у межах транзакції запиту."""
     return PostgresStatsRepository(*context, codec)
+
+
+def get_detail_repository(context: ReadContext, codec: SignedCursors) -> DetailRepository:
+    """Передає підготовлені вкладені дані без нового підключення чи транзакції."""
+    return PostgresDetailRepository(*context, codec)

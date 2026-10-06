@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -151,4 +152,23 @@ Index(
     Base.metadata.tables["tender_monitorings"].c.dataset_id,
     Base.metadata.tables["tender_monitorings"].c.tender_id,
     Base.metadata.tables["tender_monitorings"].c.monitoring_id,
+)
+
+Index(
+    "ix_series_members_tender",
+    Base.metadata.tables["series_members"].c.dataset_id,
+    Base.metadata.tables["series_members"].c.tender_id,
+    Base.metadata.tables["series_members"].c.series_id,
+)
+Index(
+    "ix_tender_suppliers_supplier",
+    Base.metadata.tables["tender_suppliers"].c.dataset_id,
+    Base.metadata.tables["tender_suppliers"].c.supplier_id,
+    Base.metadata.tables["tender_suppliers"].c.tender_id,
+    postgresql_where=text("attribution_known"),
+)
+Index(
+    "ix_buyer_summary_search",
+    func.to_tsvector(text("'simple'"), func.coalesce(Base.metadata.tables["buyer_summary"].c.buyer_name, text("''"))),
+    postgresql_using="gin",
 )

@@ -40,6 +40,8 @@ class FactTender(Base):
             postgresql_where=text("score_final IS NOT NULL"),
         ),
         Index("ix_fact_tender_catalog_keyset", "dataset_id", text("regime_date DESC"), text("tender_id DESC")),
+        Index("ix_fact_tender_code", "dataset_id", "tender_code", "tender_id"),
+        Index("ix_fact_tender_buyer_date", "dataset_id", "buyer_id", text("regime_date DESC"), text("tender_id DESC")),
         Index(
             "ix_fact_tender_buyer_score",
             "dataset_id",

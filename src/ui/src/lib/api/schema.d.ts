@@ -84,6 +84,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Filters
+         * @description Віддає опубліковані довідники та явну область підтримуваних HTTP-фільтрів.
+         */
+        get: operations["get_filters_api_v1_filters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -119,6 +139,222 @@ export interface paths {
          * @description Змінює налаштування лише власника перевіреної сесії.
          */
         patch: operations["preferences_api_v1_me_preferences_patch"];
+        trace?: never;
+    };
+    "/api/v1/meta/dataset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset */
+        get: operations["get_dataset_api_v1_meta_dataset_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/meta/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model */
+        get: operations["get_model_api_v1_meta_model_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Повертає до п'яти процедур і замовників із пріоритетом точного ідентифікатора.
+         */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/cpv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Cpv
+         * @description Опубліковані CPV2-дивізіони. Знаменник — усі процедури відібраної валюти/disclosure, незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.
+         */
+        get: operations["cpv_api_v1_stats_cpv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/disclosure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Disclosure */
+        get: operations["disclosure_api_v1_stats_disclosure_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/monthly": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Monthly
+         * @description Місячні зрізи за regime_date, валютою та disclosure. Порівнянний режим виключає voluntary/deferred. Довільний period, segment, population чи CPV не підтримуються. Кожна сторінка обмежена limit; пропущені місяці не є нулями.
+         */
+        get: operations["monthly_api_v1_stats_monthly_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stats/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_stats_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Tenders
+         * @description Відбирає оцінені процедури або каталог зі стабільним підписаним курсором.
+         */
+        get: operations["list_tenders_api_v1_tenders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Tender */
+        get: operations["get_tender_api_v1_tenders__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{id}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Explanation */
+        get: operations["get_explanation_api_v1_tenders__id__explanation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{id}/monitorings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Monitorings */
+        get: operations["get_monitorings_api_v1_tenders__id__monitorings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{id}/related": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Related */
+        get: operations["get_related_api_v1_tenders__id__related_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/healthz": {
@@ -161,6 +397,15 @@ export interface components {
     schemas: {
         Amount: string;
         /**
+         * BuyerRef
+         * @description Ідентифікує замовника зі збереженням початкових нулів.
+         */
+        BuyerRef: {
+            id: components["schemas"]["Identifier"];
+            /** Name */
+            name: string | null;
+        };
+        /**
          * ChallengeResponse
          * @description Повертає однаковий контракт незалежно від дозволеності адреси.
          */
@@ -173,6 +418,32 @@ export interface components {
             expires_at: components["schemas"]["Instant"];
             /** Retry After Seconds */
             retry_after_seconds: number;
+        };
+        /**
+         * Contribution
+         * @description Відділяє сире спостереження від імпутованого значення та внеску моделі.
+         * @example {
+         *       "contribution": 0,
+         *       "feature": "amount",
+         *       "label": "Синтетичний фактор",
+         *       "model_value": 2,
+         *       "observed": false,
+         *       "raw_unavailable_reason": "Сире значення не збережено"
+         *     }
+         */
+        Contribution: {
+            contribution: components["schemas"]["Finite"];
+            /** Feature */
+            feature: string;
+            /** Label */
+            label: string;
+            model_value: components["schemas"]["Finite"] | null;
+            /** Observed */
+            observed: boolean;
+            /** Raw Unavailable Reason */
+            raw_unavailable_reason: string | null;
+            /** Raw Value */
+            raw_value: components["schemas"]["Finite"] | string | null;
         };
         Count: number;
         /**
@@ -212,6 +483,70 @@ export interface components {
             /** Data */
             data: unknown;
             meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[DatasetMeta] */
+        DataResponse_DatasetMeta_: {
+            data: components["schemas"]["DatasetMeta"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[ExplanationData] */
+        DataResponse_ExplanationData_: {
+            data: components["schemas"]["ExplanationData"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[FiltersData] */
+        DataResponse_FiltersData_: {
+            data: components["schemas"]["FiltersData"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[ModelMeta] */
+        DataResponse_ModelMeta_: {
+            data: components["schemas"]["ModelMeta"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[SearchData] */
+        DataResponse_SearchData_: {
+            data: components["schemas"]["SearchData"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[StatsData] */
+        DataResponse_StatsData_: {
+            data: components["schemas"]["StatsData"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[StatsOverview] */
+        DataResponse_StatsOverview_: {
+            data: components["schemas"]["StatsOverview"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[TenderDetail] */
+        DataResponse_TenderDetail_: {
+            data: components["schemas"]["TenderDetail"];
+            meta: components["schemas"]["Meta"];
+        };
+        /**
+         * DatasetMeta
+         * @description Уточнює джерела й область застосування опублікованого набору.
+         */
+        DatasetMeta: {
+            built_at: components["schemas"]["Instant"];
+            /** Completed Only */
+            completed_only: boolean;
+            coverage: components["schemas"]["Coverage"];
+            dataset_id: components["schemas"]["Identifier"];
+            /** Demo */
+            demo: boolean;
+            /** Model Artifact Sha256 */
+            model_artifact_sha256: string;
+            model_id: components["schemas"]["Identifier"];
+            period: components["schemas"]["Period"];
+            reference_id: components["schemas"]["Identifier"];
+            reference_n: components["schemas"]["Count"];
+            /** Scope Description */
+            scope_description: string;
+            source_time: components["schemas"]["SourceTime"];
+            /** Sources */
+            sources: string[];
         };
         /**
          * EmailStart
@@ -265,6 +600,97 @@ export interface components {
             message: string;
         };
         /**
+         * Exclusion
+         * @description Називає виключену сукупність та одиницю її підрахунку.
+         */
+        Exclusion: {
+            count: components["schemas"]["Count"];
+            /** Reason */
+            reason: string;
+            /**
+             * Unit
+             * @default procedures
+             */
+            unit: string;
+        };
+        /**
+         * Explanation
+         * @description Зберігає повну адитивну розкладку прийнятої моделі без повторного скорингу.
+         */
+        Explanation: {
+            base_value: components["schemas"]["Finite"];
+            /** Contributions */
+            contributions: components["schemas"]["Contribution"][];
+            /**
+             * Explanation Space
+             * @constant
+             */
+            explanation_space: "log_odds";
+            /** Model Artifact Sha256 */
+            model_artifact_sha256: string;
+            /** Model Id */
+            model_id: string;
+            /**
+             * Output Link
+             * @constant
+             */
+            output_link: "sigmoid";
+            raw_score: components["schemas"]["Finite"];
+            score: components["schemas"]["Score"];
+        };
+        /**
+         * ExplanationData
+         * @description Повертає пояснення або явну причину його недоступності.
+         * @example {
+         *       "unavailable_reason": "outside_published_cohort"
+         *     }
+         */
+        ExplanationData: {
+            explanation: components["schemas"]["Explanation"] | null;
+            /** Unavailable Reason */
+            unavailable_reason: string | null;
+        };
+        /**
+         * FilterDimension
+         * @description Групує допустимі значення одного виміру відбору.
+         */
+        FilterDimension: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Values */
+            values: components["schemas"]["FilterValue"][];
+        };
+        /**
+         * FilterValue
+         * @description Пов'язує значення довідника з відомою назвою та її покриттям.
+         */
+        FilterValue: {
+            coverage: components["schemas"]["Coverage"];
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
+        /**
+         * FiltersData
+         * @description Оголошує довідники, підтримувані фільтри й сортування.
+         */
+        FiltersData: {
+            /** Dimensions */
+            dimensions: components["schemas"]["FilterDimension"][];
+            /** Supported Filters */
+            supported_filters: {
+                [key: string]: string[];
+            };
+            /** Supported Sorts */
+            supported_sorts: {
+                [key: string]: string[];
+            };
+        };
+        Finite: number;
+        /**
          * HealthResponse
          * @description Підтверджує доступність без розкриття конфігурації сервісу.
          */
@@ -298,6 +724,36 @@ export interface components {
             source_time: components["schemas"]["SourceTime"];
         };
         /**
+         * ModelMeta
+         * @description Описує прийняту модель без розкриття її внутрішніх параметрів.
+         */
+        ModelMeta: {
+            /** Artifact Sha256 */
+            artifact_sha256: string;
+            /**
+             * Explanation Space
+             * @default log_odds
+             * @constant
+             */
+            explanation_space: "log_odds";
+            /** Feature Names */
+            feature_names: string[];
+            /** Limitations */
+            limitations: string[];
+            /** Model Id */
+            model_id: string;
+            /**
+             * Output Link
+             * @default sigmoid
+             * @constant
+             */
+            output_link: "sigmoid";
+            /** Training Period */
+            training_period: {
+                [key: string]: string;
+            };
+        };
+        /**
          * Money
          * @description Зберігає опубліковану суму з точністю вітрини без конвертації валюти.
          */
@@ -305,6 +761,75 @@ export interface components {
             amount: components["schemas"]["Amount"];
             /** Currency */
             currency: string;
+        };
+        /**
+         * Monitoring
+         * @description Розділяє статус моніторингу, висновок і часову доступність для моделі.
+         */
+        Monitoring: {
+            /** Available To Model */
+            available_to_model: boolean | null;
+            conclusion: components["schemas"]["MonitoringConclusion"] | null;
+            conclusion_published_at: components["schemas"]["Instant"] | null;
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Focal Date
+             * Format: date
+             */
+            focal_date: string;
+            /** Id */
+            id: string;
+            modified_at: components["schemas"]["Instant"] | null;
+            observed_at: components["schemas"]["Instant"] | null;
+            /** Raw Status */
+            raw_status: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "tender" | "buyer_history";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "addressed" | "declined" | "completed" | "closed" | "stopped" | "cancelled" | "draft" | "unknown";
+            /**
+             * Temporal Relation
+             * @enum {string}
+             */
+            temporal_relation: "before_focal" | "on_or_after_focal" | "unknown";
+            /** Tender Id */
+            tender_id: string;
+        };
+        /**
+         * MonitoringConclusion
+         * @description Зберігає фактичні поля висновку незалежно від статусу моніторингу.
+         */
+        MonitoringConclusion: {
+            /** Violation Occurred */
+            violation_occurred: boolean | null;
+            /** Violation Types */
+            violation_types: string[];
+        };
+        /**
+         * MonthlyPoint
+         * @description Відділяє спостережений місяць від цензурованого проміжку.
+         */
+        MonthlyPoint: {
+            amount: components["schemas"]["Money"] | null;
+            count: components["schemas"]["Count"] | null;
+            coverage: components["schemas"]["Coverage"];
+            /** Disclosure */
+            disclosure: string;
+            /** Month */
+            month: string;
+            /** Reason */
+            reason: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "observed" | "unobserved" | "censored";
         };
         /**
          * Page
@@ -316,6 +841,39 @@ export interface components {
             has_more: boolean;
             /** Items */
             items: unknown[];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[Monitoring] */
+        Page_Monitoring_: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["Monitoring"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[RelatedTender] */
+        Page_RelatedTender_: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["RelatedTender"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[TenderSummary] */
+        Page_TenderSummary_: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["TenderSummary"][];
             meta: components["schemas"]["Meta"];
             /** Next Cursor */
             next_cursor: string | null;
@@ -358,6 +916,68 @@ export interface components {
             /** Onboarding Completed */
             onboarding_completed: boolean;
         };
+        Probability: number | string;
+        QueryAmount: number | string;
+        Ratio: number;
+        /**
+         * RelatedTender
+         * @description Називає доказаний тип зв'язку з іншою процедурою.
+         */
+        RelatedTender: {
+            /**
+             * Relation
+             * @enum {string}
+             */
+            relation: "series_member" | "prior_pair";
+            /** Series Id */
+            series_id: string | null;
+            tender: components["schemas"]["TenderSummary"];
+        };
+        Score: string;
+        /** @enum {string} */
+        ScoreReason: "outside_published_cohort" | "insufficient_inputs" | "not_in_snapshot" | "unknown";
+        /**
+         * SearchData
+         * @description Обмежує результати пошуку двома групами сутностей.
+         */
+        SearchData: {
+            /** Buyers */
+            buyers: components["schemas"]["BuyerRef"][];
+            /** Tenders */
+            tenders: components["schemas"]["TenderSummary"][];
+        };
+        /**
+         * Signal
+         * @description Описує окремий підготовлений сигнал з його станом і походженням.
+         */
+        Signal: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Reason */
+            reason: string | null;
+            /** Rule Version */
+            rule_version: string;
+            /** Source Artifact */
+            source_artifact: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "observed" | "missing" | "censored" | "not_applicable";
+            support: components["schemas"]["Count"] | null;
+            /** Unit */
+            unit: string;
+            value: components["schemas"]["Finite"] | null;
+            /** Window Days */
+            window_days: number | null;
+        };
         /**
          * SourceTime
          * @description Відокремлює час отримання джерела від дати актуальності даних.
@@ -368,6 +988,182 @@ export interface components {
             source: components["schemas"]["Identifier"];
             /** Unknown Reason */
             unknown_reason: string | null;
+        };
+        /**
+         * StatsData
+         * @description Пагінує макрозрізи зі знаменником повного відбору, незалежним від сторінки.
+         */
+        StatsData: {
+            /** Exclusions */
+            exclusions: components["schemas"]["Exclusion"][];
+            /** Groups */
+            groups: components["schemas"]["StatsGroup"][];
+            /** Has More */
+            has_more: boolean;
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Points */
+            points: components["schemas"]["MonthlyPoint"][];
+        };
+        /**
+         * StatsGroup
+         * @description Зберігає чисельник та повний знаменник опублікованого зрізу.
+         */
+        StatsGroup: {
+            amount: components["schemas"]["Money"] | null;
+            count: components["schemas"]["Count"];
+            coverage: components["schemas"]["Coverage"];
+            denominator: components["schemas"]["Count"];
+            /** Disclosure */
+            disclosure: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            numerator: components["schemas"]["Count"];
+        };
+        /**
+         * StatsOverview
+         * @description Повертає кількість процедур і суми лише однієї обраної валюти.
+         */
+        StatsOverview: {
+            /** Amounts */
+            amounts: components["schemas"]["Money"][];
+            /** Exclusions */
+            exclusions: components["schemas"]["Exclusion"][];
+            money_coverage: components["schemas"]["Coverage"];
+            n_catalog: components["schemas"]["Count"];
+            n_scored: components["schemas"]["Count"];
+            n_top_1pct: components["schemas"]["Count"];
+        };
+        /**
+         * TenderDetail
+         * @description Відділяє опубліковані реквізити й додаткові сигнали від пояснення бала.
+         */
+        TenderDetail: {
+            award_value: components["schemas"]["Money"] | null;
+            buyer: components["schemas"]["BuyerRef"] | null;
+            /** Category */
+            category: string | null;
+            /** Code */
+            code: string;
+            coverage: components["schemas"]["Coverage"];
+            /** Cpv */
+            cpv: string | null;
+            /**
+             * Disclosure
+             * @enum {string}
+             */
+            disclosure: "mandatory" | "voluntary" | "deferred" | "unknown";
+            /** Enriched */
+            enriched: boolean;
+            id: components["schemas"]["Identifier"];
+            /** Procurement Method Type */
+            procurement_method_type: string;
+            /** Prozorro Url */
+            prozorro_url: string | null;
+            published_at: components["schemas"]["Instant"] | null;
+            reference_n: components["schemas"]["Count"];
+            /**
+             * Regime Date
+             * Format: date
+             */
+            regime_date: string;
+            /** Region */
+            region: string | null;
+            score: components["schemas"]["Score"] | null;
+            score_unavailable_reason: components["schemas"]["ScoreReason"] | null;
+            /** Segment */
+            segment: string;
+            /** Signals */
+            signals: components["schemas"]["Signal"][];
+            source_time: components["schemas"]["SourceTime"];
+            tail_count: components["schemas"]["Count"] | null;
+            tail_share: components["schemas"]["Ratio"] | null;
+            tender_value: components["schemas"]["Money"] | null;
+            threshold: components["schemas"]["Threshold"];
+            /** Title */
+            title: string | null;
+            /** Top 1Pct */
+            top_1pct: boolean | null;
+        };
+        /**
+         * TenderSummary
+         * @description Показує процедуру з пріоритетом відносно незмінної референтної сукупності.
+         * @example {
+         *       "buyer": {
+         *         "id": "11111111",
+         *         "name": "Синтетичний замовник"
+         *       },
+         *       "category": "goods",
+         *       "code": "SYNTHETIC-1",
+         *       "cpv": "09130",
+         *       "disclosure": "mandatory",
+         *       "enriched": true,
+         *       "id": "00000000000000000000000000000001",
+         *       "procurement_method_type": "reporting",
+         *       "reference_n": 3,
+         *       "regime_date": "2023-11-01",
+         *       "score": "0.500000000",
+         *       "segment": "A",
+         *       "tail_count": 3,
+         *       "tail_share": 1,
+         *       "tender_value": {
+         *         "amount": "60000.00",
+         *         "currency": "UAH"
+         *       },
+         *       "top_1pct": false
+         *     }
+         */
+        TenderSummary: {
+            buyer: components["schemas"]["BuyerRef"] | null;
+            /** Category */
+            category: string | null;
+            /** Code */
+            code: string;
+            /** Cpv */
+            cpv: string | null;
+            /**
+             * Disclosure
+             * @enum {string}
+             */
+            disclosure: "mandatory" | "voluntary" | "deferred" | "unknown";
+            /** Enriched */
+            enriched: boolean;
+            id: components["schemas"]["Identifier"];
+            /** Procurement Method Type */
+            procurement_method_type: string;
+            reference_n: components["schemas"]["Count"];
+            /**
+             * Regime Date
+             * Format: date
+             */
+            regime_date: string;
+            /** Region */
+            region: string | null;
+            score: components["schemas"]["Score"] | null;
+            score_unavailable_reason: components["schemas"]["ScoreReason"] | null;
+            /** Segment */
+            segment: string;
+            tail_count: components["schemas"]["Count"] | null;
+            tail_share: components["schemas"]["Ratio"] | null;
+            tender_value: components["schemas"]["Money"] | null;
+            /** Title */
+            title: string | null;
+            /** Top 1Pct */
+            top_1pct: boolean | null;
+        };
+        TextFilter: string;
+        /**
+         * Threshold
+         * @description Показує застосований офлайновим правилом поріг або причину його відсутності.
+         */
+        Threshold: {
+            /** Rule Version */
+            rule_version: string;
+            /** Unavailable Reason */
+            unavailable_reason: string | null;
+            value: components["schemas"]["Money"] | null;
         };
         /**
          * UserIdentity
@@ -717,6 +1513,92 @@ export interface operations {
             };
         };
     };
+    get_filters_api_v1_filters_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_FiltersData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -851,6 +1733,1103 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_dataset_api_v1_meta_dataset_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_DatasetMeta_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_model_api_v1_meta_model_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ModelMeta_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query: {
+                dataset_id?: string | null;
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_SearchData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    cpv_api_v1_stats_cpv_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                currency?: string;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                /** @description Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо */
+                comparison?: ("all" | "comparable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_StatsData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    disclosure_api_v1_stats_disclosure_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                currency?: string;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                /** @description Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо */
+                comparison?: ("all" | "comparable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_StatsData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    monthly_api_v1_stats_monthly_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                currency?: string;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                /** @description Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо */
+                comparison?: ("all" | "comparable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_StatsData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    overview_api_v1_stats_overview_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                currency?: string;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                /** @description Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо */
+                comparison?: ("all" | "comparable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_StatsOverview_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_tenders_api_v1_tenders_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                /** @description Оцінена когорта або весь каталог завершених процедур */
+                population?: "scored" | "catalog";
+                sort?: ("score_desc" | "date_desc") | null;
+                diversify?: "none" | "buyer";
+                buyer_id?: components["schemas"]["TextFilter"] | null;
+                q?: string | null;
+                /** @description Включна початкова дата regime_date за Europe/Kyiv */
+                date_from?: string | null;
+                /** @description Включна кінцева дата regime_date за Europe/Kyiv */
+                date_to?: string | null;
+                region?: components["schemas"]["TextFilter"] | null;
+                cpv?: string | null;
+                category?: ("goods" | "services" | "works") | null;
+                segment?: ("A" | "B") | null;
+                procurement_method_type?: components["schemas"]["TextFilter"] | null;
+                /** @description Валюта вартості процедури; конвертація не виконується */
+                currency?: string;
+                amount_min?: components["schemas"]["QueryAmount"] | null;
+                amount_max?: components["schemas"]["QueryAmount"] | null;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                enriched?: boolean | null;
+                score_min?: components["schemas"]["Probability"] | null;
+                top_1pct?: boolean | null;
+                monitoring_status?: components["schemas"]["TextFilter"] | null;
+                indicator?: components["schemas"]["TextFilter"] | null;
+                indicator_state?: ("observed" | "missing" | "signal" | "no_signal") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TenderSummary_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_tender_api_v1_tenders__id__get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_TenderDetail_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_explanation_api_v1_tenders__id__explanation_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_ExplanationData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_monitorings_api_v1_tenders__id__monitorings_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                scope?: "tender" | "buyer_history";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Monitoring_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_related_api_v1_tenders__id__related_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                relation?: "series_member" | "prior_pair";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_RelatedTender_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

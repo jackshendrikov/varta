@@ -1,0 +1,149 @@
+from datetime import UTC, datetime, time
+from typing import Annotated
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, Path, Query
+from pydantic import ValidationError
+
+from varta.api.dependencies import ReadContext, get_detail_repository, get_tender_repository
+from varta.api.presenters import coverage, explanation_data, mapping, metadata, tender_detail, tender_summary
+from varta.core.exceptions import ApiError
+from varta.models.api.common import DataResponse, Page
+from varta.models.api.data import ExplanationData, Monitoring, RelatedTender, TenderDetail, TenderSummary
+from varta.models.api.queries import DatasetQuery, MonitoringParams, RelatedParams, TenderParams
+from varta.repository.models import NestedQuery, Record
+from varta.repository.protocols import DetailRepository, TenderRepository
+
+router = APIRouter(tags=["Procedures"])
+type Tenders = Annotated[TenderRepository, Depends(get_tender_repository)]
+type Details = Annotated[DetailRepository, Depends(get_detail_repository)]
+type TenderId = Annotated[str, Path(min_length=1, max_length=256)]
+
+
+async def require_tender(repository: TenderRepository, identifier: str) -> Record:
+    row = await repository.get(identifier)
+    if row is None:
+        raise ApiError(404, "resource_not_found", "Процедуру не знайдено в опублікованому наборі")
+    return row
+
+
+@router.get("/tenders", response_model=Page[TenderSummary])
+async def list_tenders(
+    params: Annotated[TenderParams, Query()], repository: Tenders, context: ReadContext
+) -> Page[TenderSummary]:
+    """Відбирає оцінені процедури або каталог зі стабільним підписаним курсором."""
+    try:
+        query = params.query()
+    except ValidationError as exc:
+        raise ApiError(422, "invalid_query", "Фільтри чи сортування несумісні; перевірте параметри відбору") from exc
+    meta = metadata(context[1])
+    if any(
+        day is not None and not meta.period.from_date <= day <= meta.period.to
+        for day in (query.from_date, query.to_date)
+    ):
+        raise ApiError(422, "invalid_query", "Період виходить за межі опублікованих даних")
+    page = await repository.list(query)
+    return Page(
+        items=[tender_summary(row, meta) for row in page.items],
+        next_cursor=page.next_cursor,
+        has_more=page.has_more,
+        dataset_id=page.dataset_id,
+        meta=meta,
+    )
+
+
+@router.get("/tenders/{id}", response_model=DataResponse[TenderDetail])
+async def get_tender(
+    id: TenderId, _params: Annotated[DatasetQuery, Query()], repository: Tenders, details: Details, context: ReadContext
+) -> DataResponse[TenderDetail]:
+    row = await require_tender(repository, id)
+    features = await details.features(id)
+    meta = metadata(context[1])
+    return DataResponse(data=tender_detail(row, mapping(features.get("features", {})), meta, context[1]), meta=meta)
+
+
+@router.get("/tenders/{id}/explanation", response_model=DataResponse[ExplanationData])
+async def get_explanation(
+    id: TenderId, _params: Annotated[DatasetQuery, Query()], repository: Tenders, details: Details, context: ReadContext
+) -> DataResponse[ExplanationData]:
+    row = await require_tender(repository, id)
+    features = await details.features(id)
+    meta = metadata(context[1])
+    names = context[1].manifest["feature_names"]
+    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+        raise ApiError(503, "dataset_unavailable", "Метадані моделі недоступні")
+    return DataResponse(data=explanation_data(row, mapping(features.get("features", {})), meta, names), meta=meta)
+
+
+@router.get("/tenders/{id}/monitorings", response_model=Page[Monitoring])
+async def get_monitorings(
+    id: TenderId,
+    params: Annotated[MonitoringParams, Query()],
+    repository: Tenders,
+    details: Details,
+    context: ReadContext,
+) -> Page[Monitoring]:
+    focal = await require_tender(repository, id)
+    meta = metadata(context[1])
+    query = NestedQuery(tender_id=id, scope=params.scope, limit=params.limit, cursor=params.cursor)
+    page = await details.monitorings(query, focal.get("buyer_id"))
+    day = tender_summary(focal, meta).regime_date
+    midnight = datetime.combine(day, time(), ZoneInfo("Europe/Kyiv")).astimezone(UTC)
+    items = []
+    known_statuses = {"active", "addressed", "declined", "completed", "closed", "stopped", "cancelled", "draft"}
+    for row in page.items:
+        conclusion_at = row["conclusion_published_at"]
+        before = conclusion_at < midnight if isinstance(conclusion_at, datetime) else None
+        items.append(
+            Monitoring.model_validate(
+                {
+                    "id": row["monitoring_id"],
+                    "tender_id": row["tender_id"],
+                    "scope": params.scope,
+                    "raw_status": row["status"],
+                    "status": row["status"] if row["status"] in known_statuses else "unknown",
+                    "conclusion": {
+                        "violation_occurred": row["violation_occurred"],
+                        "violation_types": row["violation_types"] or [],
+                    }
+                    if conclusion_at is not None or row["violation_occurred"] is not None or row["violation_types"]
+                    else None,
+                    "conclusion_published_at": conclusion_at,
+                    "observed_at": row["api_observed_at"],
+                    "modified_at": row["api_date_modified"],
+                    "focal_date": day,
+                    "temporal_relation": "unknown"
+                    if before is None
+                    else ("before_focal" if before else "on_or_after_focal"),
+                    "available_to_model": before if params.scope == "buyer_history" else row["available_before_tender"],
+                    "coverage": coverage(int(row["api_observed_at"] is not None), 1, unit="source_observations"),
+                }
+            )
+        )
+    return Page(
+        items=items, next_cursor=page.next_cursor, has_more=page.has_more, dataset_id=page.dataset_id, meta=meta
+    )
+
+
+@router.get("/tenders/{id}/related", response_model=Page[RelatedTender])
+async def get_related(
+    id: TenderId, params: Annotated[RelatedParams, Query()], repository: Tenders, details: Details, context: ReadContext
+) -> Page[RelatedTender]:
+    focal = await require_tender(repository, id)
+    meta = metadata(context[1])
+    query = NestedQuery(tender_id=id, relation=params.relation, limit=params.limit, cursor=params.cursor)
+    page = await details.related(query, focal)
+    return Page(
+        items=[
+            RelatedTender(
+                tender=tender_summary(row, meta),
+                relation=params.relation,
+                series_id=str(row["series_id"]) if row["series_id"] else None,
+            )
+            for row in page.items
+        ],
+        next_cursor=page.next_cursor,
+        has_more=page.has_more,
+        dataset_id=page.dataset_id,
+        meta=meta,
+    )
