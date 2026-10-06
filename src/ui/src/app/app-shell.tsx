@@ -9,6 +9,8 @@ import {
 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { LogoutButton } from '@/features/auth/logout-button'
+import { GlobalSearch } from '@/features/search/global-search'
 import { cn } from '@/lib/utils'
 import { navigation } from './navigation'
 
@@ -231,13 +233,17 @@ export function AppShell() {
               {page?.label ?? 'Varta'}
             </span>
           </span>
-          <Link
-            to="/methodology"
-            className="ml-auto hidden min-h-11 items-center text-xs font-semibold text-primary sm:flex"
-          >
-            Про дані{' '}
-            <ArrowUpRight aria-hidden="true" className="ml-1 size-3.5" />
-          </Link>
+          <div className="ml-auto flex items-center gap-2 sm:gap-4">
+            <GlobalSearch />
+            <Link
+              to="/methodology"
+              className="hidden min-h-11 items-center text-xs font-semibold text-primary lg:flex"
+            >
+              Про дані{' '}
+              <ArrowUpRight aria-hidden="true" className="ml-1 size-3.5" />
+            </Link>
+            <LogoutButton />
+          </div>
         </header>
         <main id="main" ref={main} tabIndex={-1} className="main-content">
           <Outlet />
