@@ -17,9 +17,18 @@ def test_metadata_when_models_imported_then_product_tables_registered() -> None:
     names = set(Base.metadata.tables)
 
     # Assert
-    assert names == {"dim_cpv", "dim_region", "meta_pipeline_run", "dataset_publication", "active_dataset"} | {
-        t.copy.name for t in PRODUCT_TABLES
-    }
+    assert names == {
+        "dim_cpv",
+        "dim_region",
+        "meta_pipeline_run",
+        "dataset_publication",
+        "active_dataset",
+        "app_user",
+        "user_preference",
+        "auth_challenge",
+        "auth_session",
+        "auth_rate_limit",
+    } | {t.copy.name for t in PRODUCT_TABLES}
 
 
 def test_primary_keys_when_defined_then_match_specification() -> None:
@@ -84,6 +93,7 @@ def test_indexes_when_inspected_then_include_dataset_catalog_keyset() -> None:
     assert {index.name for index in FactTender.__table__.indexes} == {
         "ix_fact_tender_score_keyset",
         "ix_fact_tender_catalog_keyset",
+        "ix_fact_tender_buyer_score",
         "ix_fact_tender_cpv5",
         "ix_fact_tender_region",
         "ix_fact_tender_segment",

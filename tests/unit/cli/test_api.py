@@ -20,7 +20,16 @@ def test_openapi_when_exported_without_environment_then_reproducible_schema(tmp_
     assert target.read_bytes() == content
     schema = json.loads(content)
     assert schema["info"]["title"] == "Varta"
-    assert set(schema["paths"]) == {"/healthz", "/readyz"}
+    assert set(schema["paths"]) == {
+        "/healthz",
+        "/readyz",
+        "/api/v1/auth/csrf",
+        "/api/v1/auth/email/start",
+        "/api/v1/auth/email/verify",
+        "/api/v1/auth/logout",
+        "/api/v1/me",
+        "/api/v1/me/preferences",
+    }
     assert {"Money", "Meta", "Page", "ErrorResponse"} <= schema["components"]["schemas"].keys()
     amount_ref = schema["components"]["schemas"]["Money"]["properties"]["amount"]["$ref"]
     assert schema["components"]["schemas"][amount_ref.rsplit("/", 1)[1]]["type"] == "string"

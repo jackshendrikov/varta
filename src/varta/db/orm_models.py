@@ -23,7 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
-from varta.db import product_tables  # noqa: F401 - реєструє продуктові таблиці у спільних метаданих.
+from varta.db import auth_tables, product_tables  # noqa: F401 - реєструє таблиці у спільних метаданих.
 from varta.db.base import Base
 
 

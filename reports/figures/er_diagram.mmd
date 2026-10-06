@@ -3,6 +3,34 @@ erDiagram
     BOOLEAN singleton PK
     TEXT dataset_id FK
   }
+  app_user {
+    UUID id PK
+    TEXT email
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  auth_challenge {
+    UUID id PK
+    VARCHAR_64 email_key
+    TEXT email
+    VARCHAR_64 code_hash
+    VARCHAR_64 browser_hash
+    TIMESTAMP_WITH_TIME_ZONE expires_at
+    INTEGER attempts
+    BOOLEAN delivered
+    TIMESTAMP_WITH_TIME_ZONE consumed_at
+  }
+  auth_rate_limit {
+    VARCHAR_64 key PK
+    TIMESTAMP_WITH_TIME_ZONE window_started
+    TIMESTAMP_WITH_TIME_ZONE last_attempt
+    INTEGER attempts
+  }
+  auth_session {
+    VARCHAR_64 token_hash PK
+    UUID user_id FK
+    TIMESTAMP_WITH_TIME_ZONE expires_at
+    TIMESTAMP_WITH_TIME_ZONE revoked_at
+  }
   buyer_activity_monthly {
     TEXT dataset_id PK,FK
     TEXT buyer_id PK,FK
@@ -216,6 +244,13 @@ erDiagram
     BOOLEAN attribution_known
     NUMERIC_18_2 award_value
   }
+  user_preference {
+    UUID user_id PK,FK
+    BOOLEAN onboarding_completed
+    INTEGER revision
+  }
+  app_user ||--o{ auth_session : fk_auth_session_user_id_app_user
+  app_user ||--o{ user_preference : fk_user_preference_user_id_app_user
   buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
   buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
   buyer_summary ||--o{ buyer_concentration_monthly : fk_buyer_concentration_monthly_dataset_id_buyer_summary

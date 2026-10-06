@@ -13,15 +13,26 @@ from varta.api.middleware import RequestContextMiddleware, SafeErrorMiddleware
 from varta.api.openapi import build_openapi
 from varta.api.pagination import HmacCursorCodec
 from varta.api.router import router
+from varta.api.routes.auth import router as auth_router
 from varta.api.routes.health import router as health_router
 from varta.api.settings import ApiSettings
+from varta.core.config import AuthSettings
+from varta.core.exceptions import ConfigError
 from varta.core.logger import configure_logging
 from varta.repository.health import PostgresReadinessRepository
+from varta.services.auth.mail import SmtpOtpMailer
 
 
-def create_app(settings: ApiSettings | None = None) -> FastAPI:
+def create_app(settings: ApiSettings | None = None, *, auth_settings: AuthSettings | None = None) -> FastAPI:
     """Збирає HTTP-застосунок без підключень до БД або запуску аналітики."""
     settings = settings or ApiSettings()
+    auth_settings = auth_settings or AuthSettings()
+    if (
+        settings.environment == "production"
+        and auth_settings.secret is not None
+        and (not auth_settings.origin.startswith("https://") or auth_settings.smtp_security == "plain")
+    ):
+        raise ConfigError("Production-вхід потребує HTTPS origin та захищеного SMTP")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -49,12 +60,16 @@ def create_app(settings: ApiSettings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if development else None,
     )
     app.state.readiness_timeout_s = settings.readiness_timeout_s
+    app.state.auth_settings = auth_settings
+    app.state.api_environment = settings.environment
+    app.state.otp_mailer = SmtpOtpMailer(auth_settings)
     app.state.cursor_codec = (
         HmacCursorCodec(settings.cursor_secret.get_secret_value().encode())
         if settings.cursor_secret is not None
         else None
     )
     app.include_router(health_router)
+    app.include_router(auth_router)
     app.include_router(router)
     register_error_handlers(app)
     app.add_middleware(SafeErrorMiddleware)

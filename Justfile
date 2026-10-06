@@ -1,6 +1,8 @@
 set dotenv-load := true
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 
+npm_command := if os() == "windows" { "npm.cmd" } else { "npm" }
+
 default:
     @just --list --unsorted
 
@@ -281,4 +283,4 @@ ui-test-e2e:
 
 openapi:
     uv run varta api export-openapi
-    cd src/ui && npm run gen:client
+    {{npm_command}} --prefix src/ui run gen:client

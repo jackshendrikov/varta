@@ -5,10 +5,19 @@ import pytest
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
-from varta.core.config import DbSettings, PathSettings, PipelineSettings, ProzorroSettings, Settings, get_settings
+from varta.api.settings import ApiSettings
+from varta.core.config import (
+    AuthSettings,
+    DbSettings,
+    PathSettings,
+    PipelineSettings,
+    ProzorroSettings,
+    Settings,
+    get_settings,
+)
 from varta.core.exceptions import ConfigError
 
-_COMPOSE_ONLY_KEYS = {"ADMINER_PORT"}
+_COMPOSE_ONLY_KEYS = {"ADMINER_PORT", "MAILPIT_SMTP_PORT", "MAILPIT_HTTP_PORT"}
 
 
 def _env_keys(model: type[BaseSettings]) -> set[str]:
@@ -25,6 +34,7 @@ def test_env_example_when_keys_mapped_to_fields_then_no_key_is_orphaned(env_clea
         | _env_keys(PipelineSettings)
         | {"LOG_LEVEL", "LOG_FORMAT", "API_CORS_ORIGINS"}
         | {"API_ENVIRONMENT"}
+        | ((_env_keys(ApiSettings) | _env_keys(AuthSettings)) & declared)
     )
 
     assert declared - mapped == _COMPOSE_ONLY_KEYS
