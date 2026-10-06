@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge'
 import type { components } from '@/lib/api/schema'
 import { formatCount } from '@/lib/format'
 import { formatPercent, formatScore } from './format'
+import { UNAVAILABLE_REASONS } from './labels'
 
 type Tender = Pick<
   components['schemas']['TenderSummary'],
@@ -12,16 +13,6 @@ type Tender = Pick<
   | 'top_1pct'
   | 'reference_n'
 >
-
-const UNAVAILABLE_REASONS: Record<
-  components['schemas']['ScoreReason'],
-  string
-> = {
-  outside_published_cohort: 'Поза опублікованим набором оцінок',
-  insufficient_inputs: 'Недостатньо вхідних даних для оцінки',
-  not_in_snapshot: 'Немає в поточних даних',
-  unknown: 'Причина відсутності оцінки невідома',
-}
 
 /** Бал пріоритету з позицією у фіксованій референтній сукупності; це не ймовірність порушення. */
 export function ReferenceBadge({ tender }: { tender: Tender }) {

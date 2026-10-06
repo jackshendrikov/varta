@@ -1,0 +1,394 @@
+import type { ReactNode } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { ExplanationChart } from '@/components/explanation/explanation-chart'
+import {
+  MonitoringGroups,
+  RelatedList,
+  SignalsList,
+} from '@/components/evidence/evidence-sections'
+import { CoverageNotice, DatasetStamp } from '@/components/meta'
+import { ErrorState, LoadingState } from '@/components/states'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { ReferenceBadge } from '@/features/tenders/reference-badge'
+import {
+  CATEGORY_LABELS,
+  DISCLOSURE_LABELS,
+  EXPLANATION_UNAVAILABLE_LABELS,
+  UNAVAILABLE_REASONS,
+} from '@/features/tenders/labels'
+import { buyerFeedHref } from '@/features/tenders/links'
+import { ApiFailure } from '@/lib/api/errors'
+import type { components } from '@/lib/api/schema'
+import { formatDate, formatMoney } from '@/lib/format'
+import {
+  useTenderDetail,
+  useTenderExplanation,
+  useTenderMonitorings,
+  useTenderRelated,
+  type Section,
+} from './use-tender-detail'
+
+type TenderDetail = components['schemas']['TenderDetail']
+
+/** Картка процедури: реквізити, поріг, пояснення бала та докази; кожне джерело має власний стан. */
+export function TenderPage() {
+  const { id = '' } = useParams()
+  const detail = useTenderDetail(id)
+
+  if (detail.isPending) return <LoadingState />
+  if (detail.isError)
+    return (
+      <DetailError error={detail.error} onRetry={() => void detail.refetch()} />
+    )
+
+  const { data: tender, meta } = detail.data
+  return (
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <BackLink />
+        <div>
+          <p className="eyebrow">Картка процедури</p>
+          <h1 className="break-words">
+            {tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}
+          </h1>
+          <p className="page-description font-mono text-sm">{tender.code}</p>
+        </div>
+        <DatasetStamp meta={meta} />
+      </div>
+
+      <CoverageNotice coverage={tender.coverage} />
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Реквізити</h2>
+        <Facts tender={tender} />
+      </Card>
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Поріг</h2>
+        <p className="text-sm">
+          {tender.threshold.value
+            ? formatMoney(tender.threshold.value)
+            : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні
+          28.02–28.06.2022 за законом немає.
+        </p>
+      </Card>
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Пріоритет перевірки</h2>
+        <ReferenceBadge tender={tender} />
+        <p className="text-xs leading-6 text-muted-foreground">
+          Бал не є ймовірністю порушення. Він лише визначає порядок перегляду.
+        </p>
+      </Card>
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Пояснення бала</h2>
+        <Explanation
+          tender={tender}
+          datasetId={meta.dataset_id}
+          tenderId={id}
+        />
+      </Card>
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Додаткові сигнали</h2>
+        <p className="text-xs leading-6 text-muted-foreground">
+          Ці сигнали не входять до причин бала. Вони показують контекст
+          процедури.
+        </p>
+        <SignalsList signals={tender.signals} />
+      </Card>
+
+      <Monitorings tenderId={id} datasetId={meta.dataset_id} />
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">Пов’язані процедури</h2>
+        <Related tenderId={id} datasetId={meta.dataset_id} />
+      </Card>
+
+      <Card className="space-y-2">
+        <h2 className="font-semibold">Висновок експерта</h2>
+        <p className="text-sm text-muted-foreground">
+          Збереження власних висновків з’явиться в наступній версії. Поки що
+          його немає.
+        </p>
+      </Card>
+    </div>
+  )
+}
+
+/** Назад через історію лише тоді, коли в ній є попередня сторінки; інакше — до стрічки. */
+function BackLink() {
+  const navigate = useNavigate()
+  // useLocation перевіряє історію при кожній навігації; прямий вхід не має попередньої сторінки.
+  useLocation()
+  const idx = (window.history.state as { idx?: unknown } | null)?.idx
+  if (typeof idx !== 'number' || idx <= 0) {
+    return (
+      <Button asChild variant="ghost" className="-ml-3 min-h-11">
+        <Link to="/tenders">
+          <ArrowLeft aria-hidden="true" /> До стрічки процедур
+        </Link>
+      </Button>
+    )
+  }
+  return (
+    <Button
+      variant="ghost"
+      className="-ml-3 min-h-11"
+      onClick={() => navigate(-1)}
+    >
+      <ArrowLeft aria-hidden="true" /> Назад
+    </Button>
+  )
+}
+
+function Facts({ tender }: { tender: TenderDetail }) {
+  // Посилання лише на https: адреса з API не має стати javascript: або іншою схемою.
+  const prozorro = tender.prozorro_url?.startsWith('https://')
+    ? tender.prozorro_url
+    : null
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
+      <dt className="text-muted-foreground">Дата за регламентом</dt>
+      <dd>{formatDate(tender.regime_date)}</dd>
+      <dt className="text-muted-foreground">Очікувана вартість</dt>
+      <dd className="tabular-nums">
+        {tender.tender_value ? formatMoney(tender.tender_value) : 'Не вказано'}
+      </dd>
+      <dt className="text-muted-foreground">Сума договору</dt>
+      <dd className="tabular-nums">
+        {tender.award_value ? formatMoney(tender.award_value) : 'Немає даних'}
+        <span className="block text-xs text-muted-foreground">
+          Для порогів не використовується.
+        </span>
+      </dd>
+      <dt className="text-muted-foreground">Розкриття</dt>
+      <dd>{DISCLOSURE_LABELS[tender.disclosure]}</dd>
+      <dt className="text-muted-foreground">Категорія</dt>
+      <dd>
+        {tender.category
+          ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша')
+          : 'Не вказано'}
+      </dd>
+      <dt className="text-muted-foreground">CPV</dt>
+      <dd className="font-mono">{tender.cpv ?? 'Не вказано'}</dd>
+      <dt className="text-muted-foreground">Спосіб закупівлі</dt>
+      <dd className="break-words font-mono">
+        {tender.procurement_method_type}
+      </dd>
+      <dt className="text-muted-foreground">Замовник</dt>
+      <dd>
+        {tender.buyer ? (
+          <Link
+            to={buyerFeedHref(tender.buyer.id)}
+            className="font-semibold text-primary"
+          >
+            {tender.buyer.name ?? 'Назва не вказана'}
+          </Link>
+        ) : (
+          'Замовник невідомий'
+        )}
+      </dd>
+      <dt className="text-muted-foreground">Дані збагачено</dt>
+      <dd>{tender.enriched ? 'Так' : 'Ні'}</dd>
+      {prozorro && (
+        <>
+          <dt className="text-muted-foreground">Prozorro</dt>
+          <dd>
+            <a
+              href={prozorro}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-primary"
+            >
+              Відкрити на Prozorro{' '}
+              <ExternalLink aria-hidden="true" className="size-3.5" />
+            </a>
+          </dd>
+        </>
+      )}
+    </dl>
+  )
+}
+
+function Explanation({
+  tender,
+  tenderId,
+  datasetId,
+}: {
+  tender: TenderDetail
+  tenderId: string
+  datasetId: string
+}) {
+  const scored = tender.score !== null
+  const explanation = useTenderExplanation(tenderId, datasetId, scored)
+
+  if (!scored) {
+    const reason = tender.score_unavailable_reason
+    return (
+      <p className="text-sm text-muted-foreground">
+        Процедуру не оцінено:{' '}
+        {reason ? UNAVAILABLE_REASONS[reason] : UNAVAILABLE_REASONS.unknown}.
+      </p>
+    )
+  }
+  if (explanation.isPending) return <LoadingState />
+  if (explanation.isError) {
+    return (
+      <SectionError
+        error={explanation.error}
+        onRetry={() => void explanation.refetch()}
+      />
+    )
+  }
+  const body = explanation.data.data
+  if (body.explanation === null) {
+    const reason = body.unavailable_reason
+    return (
+      <p className="text-sm text-muted-foreground">
+        Пояснення недоступне:{' '}
+        {(reason && EXPLANATION_UNAVAILABLE_LABELS[reason]) ??
+          'причину не вказано'}
+        .
+      </p>
+    )
+  }
+  return <ExplanationChart explanation={body.explanation} />
+}
+
+/** Помилка секції: 409 і детермінована відмова повтором не лікуються, тож кнопки повтору немає. */
+function SectionError({
+  error,
+  onRetry,
+}: {
+  error: Error | null
+  onRetry: () => void
+}) {
+  if (error instanceof ApiFailure && error.status === 409) {
+    return (
+      <p role="alert" className="text-sm text-attention">
+        Дані оновилися. Відкрийте стрічку та оберіть процедуру знову.
+      </p>
+    )
+  }
+  if (error instanceof ApiFailure && error.code === 'explanation_unavailable') {
+    return (
+      <p role="alert" className="text-sm text-attention">
+        Пояснення не можна показати: збережена розкладка не узгоджується з
+        опублікованою моделлю. Повтор не допоможе.
+      </p>
+    )
+  }
+  return (
+    <ErrorState
+      onRetry={onRetry}
+      correlationId={error instanceof ApiFailure ? error.correlationId : null}
+    />
+  )
+}
+
+function Monitorings({
+  tenderId,
+  datasetId,
+}: {
+  tenderId: string
+  datasetId: string
+}) {
+  const monitorings = useTenderMonitorings(tenderId, datasetId)
+  return (
+    <Card className="space-y-4">
+      <h2 className="font-semibold">Моніторинги</h2>
+      <p className="text-xs leading-6 text-muted-foreground">
+        Поточний статус — на останній відомий знімок даних, а не перевірка
+        зараз.
+      </p>
+      <SectionBody section={monitorings}>
+        {(items) =>
+          items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Моніторингів немає в поточних даних.
+            </p>
+          ) : (
+            <MonitoringGroups items={items} />
+          )
+        }
+      </SectionBody>
+    </Card>
+  )
+}
+
+function Related({
+  tenderId,
+  datasetId,
+}: {
+  tenderId: string
+  datasetId: string
+}) {
+  const related = useTenderRelated(tenderId, datasetId)
+  return (
+    <SectionBody section={related}>
+      {(items) => <RelatedList items={items} />}
+    </SectionBody>
+  )
+}
+
+/** Завантаження, помилка або вміст секції з кількох запитів. */
+function SectionBody<T>({
+  section,
+  children,
+}: {
+  section: Section<T>
+  children: (items: T[]) => ReactNode
+}) {
+  if (section.isPending) return <LoadingState />
+  if (section.isError)
+    return <SectionError error={section.error} onRetry={section.refetch} />
+  return (
+    <>
+      {children(section.items)}
+      {section.hasMore && (
+        <p className="text-xs text-muted-foreground">
+          Показано перші 50 записів; повний перелік у картці поки недоступний.
+        </p>
+      )}
+    </>
+  )
+}
+
+function DetailError({
+  error,
+  onRetry,
+}: {
+  error: Error
+  onRetry: () => void
+}) {
+  if (
+    error instanceof ApiFailure &&
+    (error.status === 404 || error.status === 409)
+  ) {
+    return (
+      <Card role="alert" className="space-y-4">
+        <p className="text-sm text-attention">
+          {error.status === 404
+            ? 'Процедуру не знайдено в поточних даних.'
+            : 'Дані оновилися. Відкрийте стрічку та оберіть процедуру знову.'}
+        </p>
+        <Button asChild variant="outline">
+          <Link to="/tenders">До стрічки процедур</Link>
+        </Button>
+      </Card>
+    )
+  }
+  return (
+    <ErrorState
+      onRetry={onRetry}
+      correlationId={error instanceof ApiFailure ? error.correlationId : null}
+    />
+  )
+}

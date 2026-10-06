@@ -1,5 +1,16 @@
 import type { components } from '@/lib/api/schema'
 
+/** Пояснення, чому процедура не оцінена; спільне для стрічки, шухлядки і картки. */
+export const UNAVAILABLE_REASONS: Record<
+  components['schemas']['ScoreReason'],
+  string
+> = {
+  outside_published_cohort: 'Поза опублікованим набором оцінок',
+  insufficient_inputs: 'Недостатньо вхідних даних для оцінки',
+  not_in_snapshot: 'Немає в поточних даних',
+  unknown: 'Причина відсутності оцінки невідома',
+}
+
 /** Підписи режиму розкриття; «відкладено» пояснює, чому дані не порівнюються в часі. */
 export const DISCLOSURE_LABELS: Record<
   components['schemas']['TenderSummary']['disclosure'],
@@ -9,4 +20,17 @@ export const DISCLOSURE_LABELS: Record<
   voluntary: 'Розкриття добровільне',
   deferred: 'Відкладено законом',
   unknown: 'Режим розкриття невідомий',
+}
+
+/** Підписи категорій закупівлі; сирий код у інтерфейсі не показуємо. */
+export const CATEGORY_LABELS: Record<string, string> = {
+  goods: 'Товари',
+  services: 'Послуги',
+  works: 'Роботи',
+}
+
+/** Причини, чому пояснення не показано, коли сервер повертає явну відповідь без помилки. */
+export const EXPLANATION_UNAVAILABLE_LABELS: Record<string, string> = {
+  explanation_not_published: 'пояснення для цієї процедури ще не опубліковано',
+  outside_published_cohort: 'процедура поза опублікованою сукупністю',
 }
