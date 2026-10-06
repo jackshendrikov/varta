@@ -10,7 +10,7 @@ import type { components } from '@/lib/api/schema'
 import { formatCount, formatMoney } from '@/lib/format'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
 import { formatScore } from '@/features/tenders/format'
-import { buyerFeedHref, tenderDrawerHref } from '@/features/tenders/links'
+import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
 
 type BuyerSummary = components['schemas']['BuyerSummary']
 type TenderSummary = components['schemas']['TenderSummary']
@@ -293,7 +293,7 @@ function BuyerList({
       {items.map((buyer) => (
         <li key={buyer.id}>
           <Link
-            to={buyerFeedHref(buyer.id)}
+            to={buyerPageHref(buyer.id)}
             className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary"
           >
             <p className="font-semibold">{buyer.name ?? 'Назва не вказана'}</p>
