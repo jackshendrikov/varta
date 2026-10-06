@@ -25,9 +25,7 @@ export function monthlyChartRows(points: MonthlyPoint[]): MonthlyChartRow[] {
 }
 
 /** Цензуровані й відсутні точки дають null: лінія розривається, а не з’єднується через пропуск. */
-export function concentrationChartRows(
-  points: ConcentrationPoint[],
-): ConcentrationChartRow[] {
+export function concentrationChartRows(points: ConcentrationPoint[]): ConcentrationChartRow[] {
   return points.map((point) => {
     const observed = point.state === 'observed'
     return {

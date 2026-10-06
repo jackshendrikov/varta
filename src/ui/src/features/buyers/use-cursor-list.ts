@@ -1,8 +1,4 @@
-import {
-  useInfiniteQuery,
-  useQueryClient,
-  type QueryKey,
-} from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { ApiFailure } from '@/lib/api/errors'
 
 type CursorPage = {
@@ -27,19 +23,19 @@ export function useCursorList<P extends CursorPage>(
     initialPageParam: { cursor: null, datasetId } as PageParam,
     queryFn: ({ pageParam }) => fetchPage(pageParam),
     getNextPageParam: (page): PageParam | undefined =>
-      page.next_cursor
-        ? { cursor: page.next_cursor, datasetId: page.dataset_id }
-        : undefined,
+      page.next_cursor ? { cursor: page.next_cursor, datasetId: page.dataset_id } : undefined,
   })
   return {
     ...query,
-    items: (query.data?.pages.flatMap((page) => page.items) ??
-      []) as P['items'][number][],
+    items: (query.data?.pages.flatMap((page) => page.items) ?? []) as P['items'][number][],
     firstPage: query.data?.pages[0],
-    datasetChanged:
-      query.error instanceof ApiFailure &&
-      query.error.code === 'dataset_changed',
-    restart: () =>
-      void queryClient.resetQueries({ queryKey: [...queryKey, datasetId] }),
+    datasetChanged: query.error instanceof ApiFailure && query.error.code === 'dataset_changed',
+    restart: async () => {
+      // Новий dataset спершу читається з профілю; повтор старого закріпленого ID знову давав би 409.
+      if (datasetId !== null) {
+        await queryClient.invalidateQueries({ queryKey: ['buyers', 'detail'] })
+      }
+      await queryClient.resetQueries({ queryKey: [...queryKey, datasetId], exact: true })
+    },
   }
 }

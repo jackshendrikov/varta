@@ -61,10 +61,7 @@ function buyer(overrides: Record<string, unknown> = {}) {
   }
 }
 
-function page(
-  items: unknown[],
-  extra: Record<string, unknown> = {},
-): Record<string, unknown> {
+function page(items: unknown[], extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     items,
     next_cursor: null,
@@ -84,17 +81,12 @@ function jsonResponse(body: unknown, status = 200) {
 
 // Адреса з виклику fetch: openapi-fetch передає Request, а не рядок.
 function callUrl(input: RequestInfo | URL) {
-  return new URL(
-    input instanceof Request ? input.url : String(input),
-    'http://x',
-  )
+  return new URL(input instanceof Request ? input.url : String(input), 'http://x')
 }
 
 // Заглушка списку замовників: відповідь залежить від параметрів запиту, виклики фіксуються.
 function stubBuyers(responder: (url: URL) => Response) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) =>
-    responder(callUrl(input)),
-  )
+  const fetchMock = vi.fn(async (input: RequestInfo | URL) => responder(callUrl(input)))
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -114,9 +106,7 @@ function renderPage(path = '/buyers') {
 
 // Значення q з усіх запитів до списку, у порядку відправлення.
 function queriesSent(fetchMock: ReturnType<typeof vi.fn>): (string | null)[] {
-  return fetchMock.mock.calls.map(([input]) =>
-    callUrl(input as RequestInfo | URL).searchParams.get('q'),
-  )
+  return fetchMock.mock.calls.map(([input]) => callUrl(input as RequestInfo | URL).searchParams.get('q'))
 }
 
 describe('список замовників', () => {
@@ -164,9 +154,7 @@ describe('список замовників', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Весь каталог' }))
 
-    expect(
-      screen.getByRole('button', { name: 'Весь каталог' }),
-    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Весь каталог' })).toHaveAttribute('aria-pressed', 'true')
     await screen.findByRole('table', { name: /замовники/i })
     const urls = fetchMock.mock.calls.map(([input]) => callUrl(input))
     const last = urls.at(-1)
@@ -179,27 +167,21 @@ describe('список замовників', () => {
     stubBuyers(() => jsonResponse(page([])))
     renderPage('/buyers?q=невідомо')
 
-    expect(
-      await screen.findByText('Немає замовників за цим запитом'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Немає замовників за цим запитом')).toBeInTheDocument()
   })
 
   it('догружає наступну сторінку з курсором і закріпленим dataset_id', async () => {
     const fetchMock = stubBuyers((url) =>
       url.searchParams.get('cursor') === 'cursor-2'
         ? jsonResponse(page([buyer({ id: '00000003', name: 'Другий' })]))
-        : jsonResponse(
-            page([buyer()], { next_cursor: 'cursor-2', has_more: true }),
-          ),
+        : jsonResponse(page([buyer()], { next_cursor: 'cursor-2', has_more: true })),
     )
     renderPage()
     await screen.findByRole('row', { name: /Синтетичний замовник А/ })
 
     await userEvent.click(screen.getByRole('button', { name: 'Показати ще' }))
 
-    expect(
-      await screen.findByRole('row', { name: /Другий/ }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('row', { name: /Другий/ })).toBeInTheDocument()
     const next = callUrl(fetchMock.mock.calls.at(-1)?.[0] as RequestInfo | URL)
     expect(next.searchParams.get('cursor')).toBe('cursor-2')
     expect(next.searchParams.get('dataset_id')).toBe(meta.dataset_id)
@@ -231,20 +213,12 @@ describe('список замовників', () => {
     )
     renderPage()
 
-    expect(
-      await screen.findByText('Змініть запит і спробуйте знову.'),
-    ).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Спробувати знову' }),
-    ).toBeNull()
+    expect(await screen.findByText('Змініть запит і спробуйте знову.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Спробувати знову' })).toBeNull()
   })
 
   it('ненульова частка менша за 0,01% не показується як нуль', async () => {
-    stubBuyers(() =>
-      jsonResponse(
-        page([buyer({ n_scored: 30000, n_top_1pct: 1, top_share: 0.0000333 })]),
-      ),
-    )
+    stubBuyers(() => jsonResponse(page([buyer({ n_scored: 30000, n_top_1pct: 1, top_share: 0.0000333 })])))
     renderPage()
 
     expect(await screen.findByText('менше 0,01%')).toBeInTheDocument()
@@ -254,10 +228,7 @@ describe('список замовників', () => {
     stubBuyers(() => jsonResponse(page([buyer()])))
     renderPage()
 
-    expect(await screen.findByRole('searchbox')).toHaveAttribute(
-      'maxLength',
-      '200',
-    )
+    expect(await screen.findByRole('searchbox')).toHaveAttribute('maxLength', '200')
   })
 
   it('колонка високого пріоритету пояснює, що це не рейтинг ризику', async () => {
@@ -265,8 +236,6 @@ describe('список замовників', () => {
     renderPage()
 
     expect(await screen.findByText(/а не рейтинг ризику/i)).toBeInTheDocument()
-    expect(
-      screen.getByRole('columnheader', { name: /сума високого пріоритету/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: /сума високого пріоритету/i })).toBeInTheDocument()
   })
 })

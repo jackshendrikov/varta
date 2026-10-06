@@ -3,17 +3,11 @@ import { formatPercent } from '@/features/tenders/format'
 import { formatCount, formatMoney } from '@/lib/format'
 import { ATTRIBUTION_LABELS } from './labels'
 import { ListError } from './list-error'
-import { LoadMore } from './load-more'
+import { LoadMore } from '@/components/cursor-load-more'
 import { useBuyerSuppliers } from './use-buyers'
 
 /** Постачальники замовника; без назви сервер показує хеш, тож він і є ідентифікатором. */
-export function BuyerSuppliers({
-  buyerId,
-  datasetId,
-}: {
-  buyerId: string
-  datasetId: string
-}) {
+export function BuyerSuppliers({ buyerId, datasetId }: { buyerId: string; datasetId: string }) {
   const list = useBuyerSuppliers(buyerId, datasetId)
 
   if (list.isPending) return <LoadingState />
@@ -30,24 +24,20 @@ export function BuyerSuppliers({
   }
 
   const summary = list.firstPage?.summary
+  const procedureCount = summary ? formatCount(summary.n_procedures) : null
   return (
     <section aria-labelledby="suppliers-title" className="space-y-4">
       <h2 id="suppliers-title" className="text-lg font-semibold">
         Постачальники
       </h2>
       {summary && (
-        <section
-          aria-label="Невизначена атрибуція"
-          className="rounded-xl border p-4 text-sm"
-        >
+        <section aria-label="Невизначена атрибуція" className="rounded-xl border p-4 text-sm">
           <p>
-            Процедур без визначеного постачальника:{' '}
-            {formatCount(summary.unattributed_n_procedures)}. Сума:{' '}
+            Процедур без визначеного постачальника: {formatCount(summary.unattributed_n_procedures)}. Сума:{' '}
             {formatMoney(summary.unattributed_amount)}.
           </p>
           <p className="mt-2 text-muted-foreground">
-            Частка рахується від суми {formatMoney(summary.procedure_amount)} за{' '}
-            {formatCount(summary.n_procedures)} процедур.
+            Частка рахується від суми {formatMoney(summary.procedure_amount)} за {procedureCount} процедур.
           </p>
         </section>
       )}
@@ -64,16 +54,8 @@ export function BuyerSuppliers({
       {list.items.length === 0 ? (
         <EmptyState description="Постачальників за процедурами замовника не знайдено." />
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Постачальники замовника"
-          className="overflow-x-auto"
-        >
-          <table
-            aria-label="Постачальники замовника"
-            className="w-full text-sm"
-          >
+        <div role="region" tabIndex={0} aria-label="Постачальники замовника" className="overflow-x-auto">
+          <table aria-label="Постачальники замовника" className="w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
                 <th scope="col" className="py-2 pr-4">
@@ -98,23 +80,16 @@ export function BuyerSuppliers({
                 <tr key={item.id_hash} className="border-t">
                   <td className="py-2 pr-4">
                     {item.name ?? 'Назва не вказана'}
-                    <span className="block font-mono text-xs text-muted-foreground">
-                      {item.id_hash.slice(0, 8)}
-                    </span>
+                    <span className="block font-mono text-xs text-muted-foreground">{item.id_hash.slice(0, 8)}</span>
                   </td>
                   <td className="py-2 pr-4">{formatCount(item.n_tenders)}</td>
                   <td className="py-2 pr-4">{formatMoney(item.amount)}</td>
-                  <td className="py-2 pr-4">
-                    {item.share === null
-                      ? 'Немає даних'
-                      : formatPercent(item.share)}
-                  </td>
+                  <td className="py-2 pr-4">{item.share === null ? 'Немає даних' : formatPercent(item.share)}</td>
                   <td className="py-2 pr-4">
                     {ATTRIBUTION_LABELS[item.attribution]}
                     {item.coverage.status !== 'complete' && (
                       <span className="block text-xs text-muted-foreground">
-                        Покриття: {formatCount(item.coverage.observed)} з{' '}
-                        {formatCount(item.coverage.eligible)}
+                        Покриття: {formatCount(item.coverage.observed)} з {formatCount(item.coverage.eligible)}
                       </span>
                     )}
                   </td>

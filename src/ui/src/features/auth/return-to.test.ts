@@ -3,9 +3,7 @@ import { safeReturnTo } from './return-to'
 
 describe('повернення після входу', () => {
   it('приймає внутрішній шлях з параметрами', () => {
-    expect(safeReturnTo('/tenders?buyer_id=1&population=scored')).toBe(
-      '/tenders?buyer_id=1&population=scored',
-    )
+    expect(safeReturnTo('/tenders?buyer_id=1&population=scored')).toBe('/tenders?buyer_id=1&population=scored')
   })
 
   it('відкидає зовнішні адреси та протокол-відносні шляхи', () => {

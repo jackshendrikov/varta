@@ -1,14 +1,4 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChartFrame } from '@/components/charts/chart-frame'
 import type { ConcentrationChartRow, MonthlyChartRow } from './chart-data'
 
@@ -23,7 +13,7 @@ export function MonthlyChart({ rows }: { rows: MonthlyChartRow[] }) {
           <XAxis dataKey="label" />
           <YAxis allowDecimals={false} />
           <Tooltip />
-          <Bar dataKey="count" name="Процедур" fill="var(--primary)" />
+          <Bar dataKey="count" name="Процедур" fill="var(--primary)" isAnimationActive={false} />
         </BarChart>
       }
     />
@@ -31,11 +21,7 @@ export function MonthlyChart({ rows }: { rows: MonthlyChartRow[] }) {
 }
 
 /** Лінії HHI і частки топ-постачальника; цензуровані точки розривають лінію. */
-export function ConcentrationChart({
-  rows,
-}: {
-  rows: ConcentrationChartRow[]
-}) {
+export function ConcentrationChart({ rows }: { rows: ConcentrationChartRow[] }) {
   return (
     <ChartFrame
       label="HHI і частка топ-постачальника по місяцях"
@@ -52,6 +38,7 @@ export function ConcentrationChart({
             name="HHI"
             stroke="var(--primary)"
             connectNulls={false}
+            isAnimationActive={false}
           />
           <Line
             type="monotone"
@@ -59,6 +46,7 @@ export function ConcentrationChart({
             name="Частка топ-постачальника"
             stroke="var(--muted-foreground)"
             connectNulls={false}
+            isAnimationActive={false}
           />
         </LineChart>
       }

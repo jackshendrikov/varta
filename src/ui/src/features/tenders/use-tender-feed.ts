@@ -20,8 +20,6 @@ export function useTenderFeed(filters: TenderFilters) {
         }),
       ),
     getNextPageParam: (page): PageParam | undefined =>
-      page.next_cursor
-        ? { cursor: page.next_cursor, datasetId: page.dataset_id }
-        : undefined,
+      page.next_cursor ? { cursor: page.next_cursor, datasetId: page.dataset_id } : undefined,
   })
 }

@@ -11,19 +11,11 @@ export function RequireSession() {
 
   if (me.isPending) return <LoadingState />
   if (me.isError) {
-    const correlationId =
-      me.error instanceof ApiFailure ? me.error.correlationId : null
-    return (
-      <ErrorState
-        onRetry={() => void me.refetch()}
-        correlationId={correlationId}
-      />
-    )
+    const correlationId = me.error instanceof ApiFailure ? me.error.correlationId : null
+    return <ErrorState onRetry={() => void me.refetch()} correlationId={correlationId} />
   }
   if (me.data === null) {
-    const returnTo = encodeURIComponent(
-      `${location.pathname}${location.search}`,
-    )
+    const returnTo = encodeURIComponent(`${location.pathname}${location.search}`)
     return <Navigate to={`/login?returnTo=${returnTo}`} replace />
   }
   if (!me.data.onboarding_completed && location.pathname !== '/onboarding') {

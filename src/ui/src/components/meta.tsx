@@ -23,13 +23,10 @@ export function CoverageNotice({ coverage }: { coverage: Coverage }) {
       role="status"
       className="flex gap-3 rounded-xl border border-attention/30 bg-attention-soft p-4 text-sm leading-6"
     >
-      <AlertTriangle
-        aria-hidden="true"
-        className="mt-1 size-4 shrink-0 text-attention"
-      />
+      <AlertTriangle aria-hidden="true" className="mt-1 size-4 shrink-0 text-attention" />
       <p>
-        Частина даних недоступна: {coverage.reason ?? 'причина не вказана'}.
-        Наявні факти показано. Відсутні значення не означають нуль.
+        Частина даних недоступна: {coverage.reason ?? 'причина не вказана'}. Наявні факти показано. Відсутні значення не
+        означають нуль.
       </p>
     </div>
   )

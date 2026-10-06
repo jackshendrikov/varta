@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { unwrap } from '@/lib/api/errors'
 import type { components, paths } from '@/lib/api/schema'
@@ -6,25 +6,24 @@ import type { components, paths } from '@/lib/api/schema'
 const SECTION_LIMIT = 50
 
 type MonitoringScope = NonNullable<
-  NonNullable<
-    paths['/api/v1/tenders/{id}/monitorings']['get']['parameters']['query']
-  >['scope']
+  NonNullable<paths['/api/v1/tenders/{id}/monitorings']['get']['parameters']['query']>['scope']
 >
 type RelatedRelation = NonNullable<
-  NonNullable<
-    paths['/api/v1/tenders/{id}/related']['get']['parameters']['query']
-  >['relation']
+  NonNullable<paths['/api/v1/tenders/{id}/related']['get']['parameters']['query']>['relation']
 >
 
 type PagedSection<T> = {
   items: T[]
   has_more: boolean
+  next_cursor: string | null
 }
 
 /** Стан секції, зведений з кількох запитів; одна сторінка віддає лише один scope чи relation. */
 export type Section<T> = {
   items: T[]
   hasMore: boolean
+  isFetchingNextPage: boolean
+  fetchNextPage: () => void
   isPending: boolean
   isError: boolean
   error: Error | null
@@ -45,11 +44,7 @@ export function useTenderDetail(tenderId: string) {
 }
 
 /** Пояснення бала; запит має сенс лише для оціненої процедури. */
-export function useTenderExplanation(
-  tenderId: string,
-  datasetId: string,
-  enabled: boolean,
-) {
+export function useTenderExplanation(tenderId: string, datasetId: string, enabled: boolean) {
   return useQuery({
     queryKey: ['tenders', 'explanation', tenderId, datasetId],
     enabled,
@@ -73,51 +68,40 @@ export function useTenderMonitorings(
 }
 
 /** Пов'язані процедури за обома типами зв'язку; сервер без параметра віддає лише series_member. */
-export function useTenderRelated(
-  tenderId: string,
-  datasetId: string,
-): Section<components['schemas']['RelatedTender']> {
+export function useTenderRelated(tenderId: string, datasetId: string): Section<components['schemas']['RelatedTender']> {
   const series = useRelatedRelation(tenderId, datasetId, 'series_member')
   const pairs = useRelatedRelation(tenderId, datasetId, 'prior_pair')
   return combine([series, pairs])
 }
 
-function useMonitoringScope(
-  tenderId: string,
-  datasetId: string,
-  scope: MonitoringScope,
-) {
-  return useQuery({
+function useMonitoringScope(tenderId: string, datasetId: string, scope: MonitoringScope) {
+  return useInfiniteQuery({
     queryKey: ['tenders', 'monitorings', tenderId, datasetId, scope],
-    queryFn: async (): Promise<
-      PagedSection<components['schemas']['Monitoring']>
-    > =>
+    initialPageParam: null as string | null,
+    getNextPageParam: (page: PagedSection<components['schemas']['Monitoring']>) => page.next_cursor ?? undefined,
+    queryFn: async ({ pageParam }): Promise<PagedSection<components['schemas']['Monitoring']>> =>
       unwrap(
         await api.GET('/api/v1/tenders/{id}/monitorings', {
           params: {
             path: { id: tenderId },
-            query: { dataset_id: datasetId, limit: SECTION_LIMIT, scope },
+            query: { dataset_id: datasetId, limit: SECTION_LIMIT, scope, cursor: pageParam },
           },
         }),
       ),
   })
 }
 
-function useRelatedRelation(
-  tenderId: string,
-  datasetId: string,
-  relation: RelatedRelation,
-) {
-  return useQuery({
+function useRelatedRelation(tenderId: string, datasetId: string, relation: RelatedRelation) {
+  return useInfiniteQuery({
     queryKey: ['tenders', 'related', tenderId, datasetId, relation],
-    queryFn: async (): Promise<
-      PagedSection<components['schemas']['RelatedTender']>
-    > =>
+    initialPageParam: null as string | null,
+    getNextPageParam: (page: PagedSection<components['schemas']['RelatedTender']>) => page.next_cursor ?? undefined,
+    queryFn: async ({ pageParam }): Promise<PagedSection<components['schemas']['RelatedTender']>> =>
       unwrap(
         await api.GET('/api/v1/tenders/{id}/related', {
           params: {
             path: { id: tenderId },
-            query: { dataset_id: datasetId, limit: SECTION_LIMIT, relation },
+            query: { dataset_id: datasetId, limit: SECTION_LIMIT, relation, cursor: pageParam },
           },
         }),
       ),
@@ -125,7 +109,10 @@ function useRelatedRelation(
 }
 
 type SourceQuery<T> = {
-  data?: PagedSection<T>
+  data?: { pages: PagedSection<T>[] }
+  hasNextPage: boolean
+  isFetchingNextPage: boolean
+  fetchNextPage: () => unknown
   isPending: boolean
   isError: boolean
   error: Error | null
@@ -134,8 +121,14 @@ type SourceQuery<T> = {
 
 function combine<T>(queries: SourceQuery<T>[]): Section<T> {
   return {
-    items: queries.flatMap((query) => query.data?.items ?? []),
-    hasMore: queries.some((query) => query.data?.has_more ?? false),
+    items: queries.flatMap((query) => query.data?.pages.flatMap((page) => page.items) ?? []),
+    hasMore: queries.some((query) => query.hasNextPage && !query.isError && !query.isPending),
+    isFetchingNextPage: queries.some((query) => query.isFetchingNextPage),
+    fetchNextPage: () => {
+      for (const query of queries) {
+        if (query.hasNextPage && !query.isFetchingNextPage && !query.isError) void query.fetchNextPage()
+      }
+    },
     isPending: queries.some((query) => query.isPending),
     isError: queries.some((query) => query.isError),
     error: queries.find((query) => query.isError)?.error ?? null,

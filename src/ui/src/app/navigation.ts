@@ -1,11 +1,4 @@
-import {
-  BookOpen,
-  Building2,
-  ChartNoAxesCombined,
-  ClipboardCheck,
-  LayoutDashboard,
-  ListFilter,
-} from 'lucide-react'
+import { BookOpen, Building2, ChartNoAxesCombined, ClipboardCheck, LayoutDashboard, ListFilter } from 'lucide-react'
 
 export const navigation = [
   {
@@ -36,8 +29,7 @@ export const navigation = [
     to: '/analytics',
     label: 'Аналітика',
     icon: ChartNoAxesCombined,
-    description:
-      'Порівнюйте закупівлі з урахуванням повноти та походження даних.',
+    description: 'Порівнюйте закупівлі з урахуванням повноти та походження даних.',
   },
   {
     to: '/methodology',

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -167,12 +168,10 @@ function stubApi(
   tender: unknown,
   status = 200,
   explanationBody: unknown = explanation,
+  monitoringPage: (url: URL) => Response | null = () => null,
 ) {
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-    const url = new URL(
-      input instanceof Request ? input.url : String(input),
-      'http://localhost',
-    )
+    const url = new URL(input instanceof Request ? input.url : String(input), 'http://localhost')
     if (url.pathname === `/api/v1/tenders/${TENDER_ID}`) {
       return status === 200
         ? jsonResponse({ data: tender, meta })
@@ -191,6 +190,8 @@ function stubApi(
     }
     // Сервер віддає лише один scope за запит, тож фільтруємо так само.
     if (url.pathname === `/api/v1/tenders/${TENDER_ID}/monitorings`) {
+      const page = monitoringPage(url)
+      if (page) return page
       const scope = url.searchParams.get('scope')
       return jsonResponse({
         ...monitorings,
@@ -200,10 +201,7 @@ function stubApi(
     if (url.pathname === `/api/v1/tenders/${TENDER_ID}/related`) {
       return jsonResponse(related)
     }
-    return jsonResponse(
-      { code: 'unexpected', message: '', details: [], correlation_id: 'test' },
-      500,
-    )
+    return jsonResponse({ code: 'unexpected', message: '', details: [], correlation_id: 'test' }, 500)
   })
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
@@ -241,9 +239,7 @@ describe('картка процедури', () => {
     expect(within(amountRow).getByText('+0,700')).toBeInTheDocument()
     expect(within(regionRow).getByText('−0,200')).toBeInTheDocument()
     expect(within(regionRow).getByText('імпутовано')).toBeInTheDocument()
-    expect(
-      within(regionRow).getByText('Сире значення не збережено'),
-    ).toBeInTheDocument()
+    expect(within(regionRow).getByText('Сире значення не збережено')).toBeInTheDocument()
   })
 
   it('попереджає, якщо внески не відтворюють бал', async () => {
@@ -253,28 +249,20 @@ describe('картка процедури', () => {
     })
     renderPage()
 
-    expect(
-      await screen.findByRole('alert', { name: /пояснення/i }),
-    ).toHaveTextContent('не відтворює бал')
+    expect(await screen.findByRole('alert', { name: /пояснення/i })).toHaveTextContent('не відтворює бал')
     // Внески при розбіжності не показуються як причини.
     expect(screen.queryByRole('table', { name: /внески/i })).toBeNull()
   })
 
   it('не запитує пояснення для нескорованої процедури і називає причину', async () => {
-    const fetchMock = stubApi(
-      detail({ score: null, score_unavailable_reason: 'insufficient_inputs' }),
-    )
+    const fetchMock = stubApi(detail({ score: null, score_unavailable_reason: 'insufficient_inputs' }))
     renderPage()
 
-    expect(
-      await screen.findByText('Недостатньо вхідних даних для оцінки'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Недостатньо вхідних даних для оцінки')).toBeInTheDocument()
     // Секції після картки мають дозавантажитися, перш ніж рахувати запити пояснення.
     await screen.findByText('Пов’язаних процедур не знайдено.')
     const explanationCalls = fetchMock.mock.calls.filter(([input]) =>
-      String(input instanceof Request ? input.url : input).includes(
-        '/explanation',
-      ),
+      String(input instanceof Request ? input.url : input).includes('/explanation'),
     )
     expect(explanationCalls).toHaveLength(0)
   })
@@ -283,9 +271,7 @@ describe('картка процедури', () => {
     stubApi(null, 404)
     renderPage()
 
-    expect(
-      await screen.findByText('Процедуру не знайдено в поточних даних.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Процедуру не знайдено в поточних даних.')).toBeInTheDocument()
   })
 
   it('розділяє моніторинги до і після дати процедури', async () => {
@@ -300,5 +286,77 @@ describe('картка процедури', () => {
     expect(within(before).getByText('Завершено')).toBeInTheDocument()
     expect(within(after).getByText('Активний')).toBeInTheDocument()
     expect(within(after).getByText(/не доступний моделі/i)).toBeInTheDocument()
+  })
+
+  it(
+    'дозавантажує лише незавершений scope із закріпленим dataset і переносить фокус ' + 'після останньої сторінки',
+    async () => {
+      const user = userEvent.setup()
+      const fetchMock = stubApi(detail(), 200, explanation, (url) => {
+        if (url.searchParams.get('scope') !== 'tender') return null
+        const last = url.searchParams.has('cursor')
+        return jsonResponse({
+          ...monitorings,
+          items: [
+            { ...monitorings.items[1], id: last ? 'last' : 'first', raw_status: last ? 'last-page' : 'first-page' },
+          ],
+          has_more: !last,
+          next_cursor: last ? null : 'next-tender',
+        })
+      })
+      renderPage()
+      await user.click(await screen.findByRole('button', { name: 'Показати ще' }))
+      expect(await screen.findByText('у джерелі: last-page')).toBeInTheDocument()
+      expect(screen.getByText('у джерелі: first-page')).toBeInTheDocument()
+      expect(screen.getAllByRole('status').find((node) => node.textContent === 'Усі записи показано.')).toHaveFocus()
+      const calls = fetchMock.mock.calls.map(
+        ([input]) => new URL(input instanceof Request ? input.url : String(input), 'http://localhost'),
+      )
+      const next = calls.find((url) => url.searchParams.get('cursor') === 'next-tender')
+      expect(next?.searchParams.get('dataset_id')).toBe('dataset-1')
+      expect(calls.filter((url) => url.searchParams.get('scope') === 'buyer_history')).toHaveLength(1)
+    },
+  )
+
+  it('зберігає успішний scope, якщо історія замовника недоступна', async () => {
+    stubApi(detail(), 200, explanation, (url) =>
+      url.searchParams.get('scope') === 'buyer_history'
+        ? jsonResponse({ code: 'dataset_changed', message: '', details: [], correlation_id: 'test' }, 409)
+        : null,
+    )
+    renderPage()
+    expect(await screen.findByText('Дані оновилися. Відкрийте стрічку та оберіть процедуру знову.')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: /після дати процедури/i })).toHaveTextContent('Активний')
+  })
+
+  it('дозавантажує доступний scope при помилці історії замовника', async () => {
+    const user = userEvent.setup()
+    const fetchMock = stubApi(detail(), 200, explanation, (url) => {
+      if (url.searchParams.get('scope') === 'buyer_history') {
+        return jsonResponse({ code: 'unavailable', message: '', details: [], correlation_id: 'test' }, 503)
+      }
+      const last = url.searchParams.has('cursor')
+      return jsonResponse({
+        ...monitorings,
+        items: [
+          { ...monitorings.items[1], id: last ? 'last' : 'first', raw_status: last ? 'last-page' : 'first-page' },
+        ],
+        has_more: !last,
+        next_cursor: last ? null : 'next-tender',
+      })
+    })
+    renderPage()
+    await screen.findByText('у джерелі: first-page')
+    await user.click(await screen.findByRole('button', { name: 'Показати ще' }))
+    expect(await screen.findByText('у джерелі: last-page')).toBeInTheDocument()
+    expect(screen.getByText('у джерелі: first-page')).toBeInTheDocument()
+    expect(await screen.findByText('Усі доступні записи показано. Частина даних недоступна.')).toHaveFocus()
+    const calls = fetchMock.mock.calls.map(
+      ([input]) => new URL(input instanceof Request ? input.url : String(input), 'http://localhost'),
+    )
+    expect(calls.filter((url) => url.searchParams.get('scope') === 'buyer_history')).toHaveLength(1)
+    expect(calls.find((url) => url.searchParams.get('cursor') === 'next-tender')?.searchParams.get('dataset_id')).toBe(
+      'dataset-1',
+    )
   })
 })

@@ -1,10 +1,7 @@
 import type { components } from '@/lib/api/schema'
 
 type Contribution = components['schemas']['Contribution']
-type Explanation = Pick<
-  components['schemas']['Explanation'],
-  'base_value' | 'raw_score' | 'contributions'
->
+type Explanation = Pick<components['schemas']['Explanation'], 'base_value' | 'raw_score' | 'contributions'>
 
 // Допуск адитивності відносний: JSON зберігає float64 точно, тож розбіжність — ознака помилки розкладки.
 const ADDITIVITY_TOLERANCE = 1e-9
@@ -20,17 +17,13 @@ const logOdds = new Intl.NumberFormat('uk-UA', {
 export function sortByImpact(items: readonly Contribution[]): Contribution[] {
   return [...items].sort(
     (left, right) =>
-      Math.abs(right.contribution) - Math.abs(left.contribution) ||
-      left.feature.localeCompare(right.feature),
+      Math.abs(right.contribution) - Math.abs(left.contribution) || left.feature.localeCompare(right.feature),
   )
 }
 
 /** Перевіряє base + сума внесків = raw_score; якщо ні, розкладку не можна показувати як пояснення. */
 export function isAdditive(explanation: Explanation): boolean {
-  const sum = explanation.contributions.reduce(
-    (total, item) => total + item.contribution,
-    explanation.base_value,
-  )
+  const sum = explanation.contributions.reduce((total, item) => total + item.contribution, explanation.base_value)
   const scale = Math.max(1, Math.abs(explanation.raw_score))
   return Math.abs(sum - explanation.raw_score) <= ADDITIVITY_TOLERANCE * scale
 }

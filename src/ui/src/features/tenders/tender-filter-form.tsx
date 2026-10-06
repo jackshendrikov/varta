@@ -1,34 +1,22 @@
-import {
-  cloneElement,
-  isValidElement,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from 'react'
+import { cloneElement, isValidElement, useState, type FormEvent, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api/client'
 import { unwrap } from '@/lib/api/errors'
-import {
-  MONITORING_STATUSES,
-  defaultTenderFilters,
-  validateTenderFilters,
-  type TenderFilters,
-} from './filters'
+import { MONITORING_STATUSES, defaultTenderFilters, validateTenderFilters, type TenderFilters } from './filters'
 
 /** Чернетка фільтрів; застосовується лише кнопкою, а при зміні адреси перемальовується. */
-const MONITORING_LABELS: Record<(typeof MONITORING_STATUSES)[number], string> =
-  {
-    active: 'Активний',
-    addressed: 'Надано відповідь (статус джерела)',
-    declined: 'Відхилено (статус джерела)',
-    completed: 'Завершено',
-    closed: 'Закрито',
-    stopped: 'Зупинено',
-    cancelled: 'Скасовано',
-    draft: 'Чернетка',
-    unknown: 'Статус невідомий',
-  }
+const MONITORING_LABELS: Record<(typeof MONITORING_STATUSES)[number], string> = {
+  active: 'Активний',
+  addressed: 'Надано відповідь (статус джерела)',
+  declined: 'Відхилено (статус джерела)',
+  completed: 'Завершено',
+  closed: 'Закрито',
+  stopped: 'Зупинено',
+  cancelled: 'Скасовано',
+  draft: 'Чернетка',
+  unknown: 'Статус невідомий',
+}
 
 export function TenderFilterForm({
   filters,
@@ -38,20 +26,14 @@ export function TenderFilterForm({
   onApply: (next: TenderFilters) => void
 }) {
   const [draft, setDraft] = useState(filters)
-  const [errors, setErrors] = useState<
-    ReturnType<typeof validateTenderFilters>
-  >({})
+  const [errors, setErrors] = useState<ReturnType<typeof validateTenderFilters>>({})
   const regions = useQuery({
     queryKey: ['filters', 'dictionary'],
     queryFn: async () => unwrap(await api.GET('/api/v1/filters')),
     staleTime: Infinity,
   })
-  const regionDimension = regions.data?.data.dimensions.find(
-    ({ id }) => id === 'region',
-  )
-  const indicatorDimension = regions.data?.data.dimensions.find(
-    ({ id }) => id === 'indicator',
-  )
+  const regionDimension = regions.data?.data.dimensions.find(({ id }) => id === 'region')
+  const indicatorDimension = regions.data?.data.dimensions.find(({ id }) => id === 'indicator')
   const isScored = draft.population === 'scored'
 
   function patch(values: Partial<TenderFilters>) {
@@ -66,11 +48,7 @@ export function TenderFilterForm({
   }
 
   return (
-    <form
-      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
-      onSubmit={submit}
-      noValidate
-    >
+    <form className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" onSubmit={submit} noValidate>
       <Field id="filter-date-from" label="Дата від">
         <input
           id="filter-date-from"
@@ -90,12 +68,7 @@ export function TenderFilterForm({
           onChange={(event) => patch({ dateTo: event.target.value })}
         />
       </Field>
-      <Field
-        id="filter-cpv"
-        label="Код CPV"
-        hint="П’ять цифр, наприклад 09130"
-        error={errors.cpv}
-      >
+      <Field id="filter-cpv" label="Код CPV" hint="П’ять цифр, наприклад 09130" error={errors.cpv}>
         <input
           id="filter-cpv"
           inputMode="numeric"
@@ -144,17 +117,11 @@ export function TenderFilterForm({
         >
           <option value="">Будь-яке</option>
           <option value="mandatory">Обов’язкове</option>
-          <option value="voluntary">
-            Добровільне (самовідібрана сукупність)
-          </option>
+          <option value="voluntary">Добровільне (самовідібрана сукупність)</option>
           <option value="deferred">Відкладено законом</option>
         </select>
       </Field>
-      <Field
-        id="filter-amount-min"
-        label="Сума від, грн"
-        error={errors.amountMin}
-      >
+      <Field id="filter-amount-min" label="Сума від, грн" error={errors.amountMin}>
         <input
           id="filter-amount-min"
           inputMode="decimal"
@@ -164,11 +131,7 @@ export function TenderFilterForm({
           onChange={(event) => patch({ amountMin: event.target.value.trim() })}
         />
       </Field>
-      <Field
-        id="filter-amount-max"
-        label="Сума до, грн"
-        error={errors.amountMax}
-      >
+      <Field id="filter-amount-max" label="Сума до, грн" error={errors.amountMax}>
         <input
           id="filter-amount-max"
           inputMode="decimal"
@@ -189,9 +152,7 @@ export function TenderFilterForm({
           className="field font-mono"
           maxLength={256}
           value={draft.procurementMethodType}
-          onChange={(event) =>
-            patch({ procurementMethodType: event.target.value.trim() })
-          }
+          onChange={(event) => patch({ procurementMethodType: event.target.value.trim() })}
         />
       </Field>
       <Field id="filter-enriched" label="Збагачення даними">
@@ -252,12 +213,7 @@ export function TenderFilterForm({
         </select>
       </Field>
       {isScored && (
-        <Field
-          id="filter-score-min"
-          label="Мінімальний бал"
-          hint="Від 0 до 1"
-          error={errors.scoreMin}
-        >
+        <Field id="filter-score-min" label="Мінімальний бал" hint="Від 0 до 1" error={errors.scoreMin}>
           <input
             id="filter-score-min"
             inputMode="decimal"
@@ -298,9 +254,7 @@ function Field({
   error?: string
   children: ReactNode
 }) {
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`]
-    .filter(Boolean)
-    .join(' ')
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-semibold">

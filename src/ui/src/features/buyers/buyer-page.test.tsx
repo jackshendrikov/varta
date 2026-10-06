@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '@/lib/query'
 import { formatDate } from '@/lib/format'
@@ -230,13 +230,10 @@ function pageOf(items: unknown[], extra: Record<string, unknown> = {}) {
 
 // Адреса з виклику fetch: openapi-fetch передає Request, а не рядок.
 function callUrl(input: RequestInfo | URL) {
-  return new URL(
-    input instanceof Request ? input.url : String(input),
-    'http://x',
-  )
+  return new URL(input instanceof Request ? input.url : String(input), 'http://x')
 }
 
-type Handler = (url: URL) => Response
+type Handler = (url: URL) => Response | Promise<Response>
 
 const base = `/api/v1/buyers/${BUYER_ID}`
 
@@ -245,8 +242,7 @@ function defaultHandlers(): Record<string, Handler> {
   return {
     [base]: () => jsonResponse({ data: profile(), meta }),
     [`${base}/activity`]: () => jsonResponse({ data: activity, meta }),
-    [`${base}/concentration`]: () =>
-      jsonResponse({ data: concentration, meta }),
+    [`${base}/concentration`]: () => jsonResponse({ data: concentration, meta }),
     [`${base}/suppliers`]: () =>
       jsonResponse({
         ...pageOf([supplier('hash-1', { name: null })]),
@@ -254,8 +250,7 @@ function defaultHandlers(): Record<string, Handler> {
       }),
     [`${base}/monitorings`]: () => jsonResponse(pageOf([monitoring])),
     [`${base}/series`]: () => jsonResponse(pageOf([series])),
-    [`/api/v1/series/${series.id}/members`]: () =>
-      jsonResponse(pageOf([member])),
+    [`/api/v1/series/${series.id}/members`]: () => jsonResponse(pageOf([member])),
   }
 }
 
@@ -283,12 +278,18 @@ function renderPage(path = `/buyers/${BUYER_ID}`) {
   return render(
     <QueryClientProvider client={createQueryClient()}>
       <MemoryRouter initialEntries={[path]}>
+        <HistoryBack />
         <Routes>
           <Route path="/buyers/:id" element={<BuyerPage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   )
+}
+
+function HistoryBack() {
+  const navigate = useNavigate()
+  return <button onClick={() => navigate(-1)}>Історія назад</button>
 }
 
 // Чекає виклику з потрібним шляхом (і параметром, якщо задано): запити йдуть асинхронно.
@@ -310,6 +311,38 @@ async function waitForCall(
 }
 
 describe('профіль замовника', () => {
+  it('показує текстові причини пропуску й цензурування з реального контракту', async () => {
+    const missingReason = 'Спостереження за цей місяць у вибраному режимі відсутні'
+    const censoredReason = 'Портфель перетинає неповний період спостереження або відкладене розкриття'
+    stubApi({
+      [`${base}/activity`]: () =>
+        jsonResponse({
+          data: { ...activity, points: [{ ...activity.points[1], reason: missingReason }] },
+          meta,
+        }),
+      [`${base}/concentration`]: () =>
+        jsonResponse({
+          data: {
+            ...concentration,
+            points: [{ ...concentration.points[0], state: 'censored', reason: censoredReason }],
+          },
+          meta,
+        }),
+    })
+    renderPage()
+    expect(await screen.findByText(missingReason)).toBeInTheDocument()
+    expect(await screen.findByText(censoredReason)).toBeInTheDocument()
+  })
+  it('не повторює несумісний місячний зріз і пояснює, як змінити період', async () => {
+    stubApi({
+      [`${base}/activity`]: () =>
+        jsonResponse({ code: 'invalid_query', message: '', details: [], correlation_id: 'test' }, 422),
+    })
+    renderPage()
+    expect(await screen.findByText(/для місячних графіків оберіть повні місяці/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Спробувати знову' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Скинути' })).toBeInTheDocument()
+  })
   beforeEach(() => {
     vi.unstubAllGlobals()
   })
@@ -322,9 +355,7 @@ describe('профіль замовника', () => {
     stubApi()
     renderPage()
 
-    expect(
-      await screen.findByRole('heading', { name: 'Синтетичний замовник А' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Синтетичний замовник А' })).toBeInTheDocument()
     expect(screen.getByText(/Частина даних недоступна/)).toBeInTheDocument()
   })
 
@@ -336,10 +367,7 @@ describe('профіль замовника', () => {
     const activityCall = await waitForCall(fetchMock, `${base}/activity`)
     expect(activityCall.searchParams.get('currency')).toBe('UAH')
     expect(activityCall.searchParams.get('comparison')).toBe('comparable')
-    const concentrationCall = await waitForCall(
-      fetchMock,
-      `${base}/concentration`,
-    )
+    const concentrationCall = await waitForCall(fetchMock, `${base}/concentration`)
     expect(concentrationCall.searchParams.get('currency')).toBe('UAH')
   })
 
@@ -366,9 +394,7 @@ describe('профіль замовника', () => {
         name: /кількість процедур по місяцях/i,
       }),
     ).toBeInTheDocument()
-    expect(
-      screen.getByRole('table', { name: /активність/i }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: /активність/i })).toBeInTheDocument()
   })
 
   it('малює графік концентрації без з’єднання цензурованих точок', async () => {
@@ -400,9 +426,7 @@ describe('профіль замовника', () => {
     stubApi()
     renderPage(`/buyers/${BUYER_ID}?cpv=09130`)
 
-    expect(
-      await screen.findByText(/CPV сюди не застосовується/i),
-    ).toBeInTheDocument()
+    expect(await screen.findByText(/CPV сюди не застосовується/i)).toBeInTheDocument()
   })
 
   it('передає 90 днів у серії й не передає період до вкладки', async () => {
@@ -412,12 +436,7 @@ describe('профіль замовника', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '90 днів' }))
 
-    const seriesCall = await waitForCall(
-      fetchMock,
-      `${base}/series`,
-      'view_days',
-      '90',
-    )
+    const seriesCall = await waitForCall(fetchMock, `${base}/series`, 'view_days', '90')
     expect(seriesCall.searchParams.get('view_days')).toBe('90')
     expect(seriesCall.searchParams.has('date_from')).toBe(false)
     expect(seriesCall.searchParams.has('date_to')).toBe(false)
@@ -427,14 +446,13 @@ describe('профіль замовника', () => {
     stubApi()
     renderPage(`/buyers/${BUYER_ID}?tab=series`)
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: /члени серії/i }),
-    )
+    await userEvent.click(await screen.findByRole('button', { name: /члени серії/i }))
 
     const members = await screen.findByRole('table', { name: /члени серії/i })
-    expect(
-      within(members).getByRole('link', { name: 'Синтетична закупівля члена' }),
-    ).toHaveAttribute('href', '/tenders/member-1')
+    expect(within(members).getByRole('link', { name: 'Синтетична закупівля члена' })).toHaveAttribute(
+      'href',
+      '/tenders/member-1',
+    )
   })
 
   it('показує частку постачальника і окремо невизначену атрибуцію', async () => {
@@ -456,19 +474,14 @@ describe('профіль замовника', () => {
         jsonResponse(
           url.searchParams.get('cursor') === 'cursor-2'
             ? {
-                ...pageOf([
-                  supplier('hash-2', { name: 'Другий постачальник' }),
-                ]),
+                ...pageOf([supplier('hash-2', { name: 'Другий постачальник' })]),
                 summary: supplierSummary,
               }
             : {
-                ...pageOf(
-                  [supplier('hash-1', { name: 'Перший постачальник' })],
-                  {
-                    next_cursor: 'cursor-2',
-                    has_more: true,
-                  },
-                ),
+                ...pageOf([supplier('hash-1', { name: 'Перший постачальник' })], {
+                  next_cursor: 'cursor-2',
+                  has_more: true,
+                }),
                 summary: supplierSummary,
               },
         ),
@@ -478,15 +491,8 @@ describe('профіль замовника', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Показати ще' }))
 
-    expect(
-      await screen.findByRole('cell', { name: /Другий постачальник/ }),
-    ).toBeInTheDocument()
-    const next = await waitForCall(
-      fetchMock,
-      `${base}/suppliers`,
-      'cursor',
-      'cursor-2',
-    )
+    expect(await screen.findByRole('cell', { name: /Другий постачальник/ })).toBeInTheDocument()
+    const next = await waitForCall(fetchMock, `${base}/suppliers`, 'cursor', 'cursor-2')
     expect(next.searchParams.get('dataset_id')).toBe(meta.dataset_id)
   })
 
@@ -495,9 +501,7 @@ describe('профіль замовника', () => {
       [`${base}/monitorings`]: (url) =>
         jsonResponse(
           url.searchParams.get('cursor') === 'cursor-m2'
-            ? pageOf([
-                { ...monitoring, id: 'm-2', raw_status: 'Другий статус' },
-              ])
+            ? pageOf([{ ...monitoring, id: 'm-2', raw_status: 'Другий статус' }])
             : pageOf([monitoring], {
                 next_cursor: 'cursor-m2',
                 has_more: true,
@@ -515,8 +519,12 @@ describe('профіль замовника', () => {
   it('при зміні набору даних список починається знову без старих курсорів', async () => {
     let stale = true
     const fetchMock = stubApi({
+      [base]: () => jsonResponse({ data: profile(), meta: { ...meta, dataset_id: stale ? 'dataset-1' : 'dataset-2' } }),
       [`${base}/monitorings`]: (url) => {
-        if (url.searchParams.get('cursor') === 'cursor-m2' && stale) {
+        if (
+          url.searchParams.get('cursor') === 'cursor-m2' ||
+          (!stale && url.searchParams.get('dataset_id') !== 'dataset-2')
+        ) {
           return jsonResponse(
             {
               code: 'dataset_changed',
@@ -528,7 +536,11 @@ describe('профіль замовника', () => {
           )
         }
         return jsonResponse(
-          pageOf([monitoring], { next_cursor: 'cursor-m2', has_more: true }),
+          pageOf([monitoring], {
+            dataset_id: stale ? 'dataset-1' : 'dataset-2',
+            next_cursor: 'cursor-m2',
+            has_more: true,
+          }),
         )
       },
     })
@@ -536,9 +548,7 @@ describe('профіль замовника', () => {
     await screen.findByText(/Завершено у джерелі/)
 
     await userEvent.click(screen.getByRole('button', { name: 'Показати ще' }))
-    expect(
-      await screen.findByText('Дані оновилися. Почніть список знову.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Дані оновилися. Почніть список знову.')).toBeInTheDocument()
 
     stale = false
     await userEvent.click(screen.getByRole('button', { name: 'Почати знову' }))
@@ -548,8 +558,39 @@ describe('профіль замовника', () => {
         .filter((url) => url.pathname === `${base}/monitorings`)
         .filter((url) => !url.searchParams.has('cursor'))
       expect(restarted.length).toBeGreaterThan(1)
+      expect(restarted.at(-1)?.searchParams.get('dataset_id')).toBe('dataset-2')
     })
     expect(await screen.findByText(/Завершено у джерелі/)).toBeInTheDocument()
+  })
+
+  it('повернення через історію відновлює застосований CPV у формі', async () => {
+    stubApi()
+    renderPage()
+    await screen.findByRole('heading', { name: 'Синтетичний замовник А' })
+    await userEvent.type(screen.getByLabelText('Код CPV'), '09130')
+    await userEvent.click(screen.getByRole('button', { name: 'Застосувати' }))
+    await screen.findByRole('heading', { name: 'Синтетичний замовник А' })
+    await userEvent.click(screen.getByRole('button', { name: 'Історія назад' }))
+    await vi.waitFor(() => expect(screen.getByLabelText('Код CPV')).toHaveValue(''))
+  })
+
+  it('не показує старі агрегати під новим зрізом під час завантаження', async () => {
+    let finish: ((response: Response) => void) | undefined
+    stubApi({
+      [base]: (url) =>
+        url.searchParams.has('cpv')
+          ? new Promise<Response>((resolve) => {
+              finish = resolve
+            })
+          : jsonResponse({ data: profile(), meta }),
+    })
+    renderPage()
+    await screen.findByRole('list', { name: 'Агрегати профілю' })
+    await userEvent.type(screen.getByLabelText('Код CPV'), '09130')
+    await userEvent.click(screen.getByRole('button', { name: 'Застосувати' }))
+    expect(screen.queryByRole('list', { name: 'Агрегати профілю' })).toBeNull()
+    finish?.(jsonResponse({ data: profile({ scope: 'filtered_catalog', cpv: '09130' }), meta }))
+    await screen.findByRole('list', { name: 'Агрегати профілю' })
   })
 
   it('не називає завершений моніторинг відкритою справою', async () => {
@@ -560,12 +601,8 @@ describe('профіль замовника', () => {
       name: /моніторинги замовника/i,
     })
     expect(within(table).getByText('До дати процедури')).toBeInTheDocument()
-    expect(
-      within(table).getByText('Завершено', { exact: true }),
-    ).toBeInTheDocument()
-    expect(
-      within(table).getByText(/у джерелі: Завершено у джерелі/),
-    ).toBeInTheDocument()
+    expect(within(table).getByText('Завершено', { exact: true })).toBeInTheDocument()
+    expect(within(table).getByText(/у джерелі: Завершено у джерелі/)).toBeInTheDocument()
     expect(screen.queryByText(/відкрита справа/i)).toBeNull()
   })
 
@@ -584,9 +621,7 @@ describe('профіль замовника', () => {
     })
     renderPage()
 
-    expect(
-      await screen.findByText('Замовника не знайдено в поточних даних.'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Замовника не знайдено в поточних даних.')).toBeInTheDocument()
   })
   it('показує агрегати профілю і застосований зріз', async () => {
     stubApi({
@@ -610,9 +645,7 @@ describe('профіль замовника', () => {
     expect(within(summary).getByText('Скорованих')).toBeInTheDocument()
     expect(within(summary).getByText('10%')).toBeInTheDocument()
     expect(within(summary).getByText('CPV 09130')).toBeInTheDocument()
-    expect(
-      within(summary).getByText(formatDate('2024-01-01')),
-    ).toBeInTheDocument()
+    expect(within(summary).getByText(formatDate('2024-01-01'))).toBeInTheDocument()
   })
 
   it('при 422 лишає форму фільтрів і кнопку скидання', async () => {
@@ -677,9 +710,7 @@ describe('профіль замовника', () => {
     const exclusions = await screen.findByRole('list', {
       name: 'Виключено з порівняння',
     })
-    expect(
-      within(exclusions).getByText(/Відкладене розкриття/),
-    ).toBeInTheDocument()
+    expect(within(exclusions).getByText(/Відкладене розкриття/)).toBeInTheDocument()
     expect(within(exclusions).getByText(/120/)).toBeInTheDocument()
     expect(screen.getByText(/лише обов’язкове розкриття/i)).toBeInTheDocument()
   })
@@ -699,12 +730,8 @@ describe('профіль замовника', () => {
     })
     renderPage()
 
-    expect(
-      await screen.findByRole('table', { name: /активність/i }),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: 'Концентрація постачальників' }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('table', { name: /активність/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Концентрація постачальників' })).toBeInTheDocument()
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
   })
 
@@ -713,15 +740,9 @@ describe('профіль замовника', () => {
     renderPage()
 
     const table = await screen.findByRole('table', { name: /концентрація/i })
-    expect(
-      within(table).getByRole('columnheader', { name: /спостережень/i }),
-    ).toBeInTheDocument()
-    expect(
-      within(table).getByRole('columnheader', { name: /покриття/i }),
-    ).toBeInTheDocument()
-    expect(
-      within(table).getByText(/Цензуровано: ліва межа даних/),
-    ).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: /спостережень/i })).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: /покриття/i })).toBeInTheDocument()
+    expect(within(table).getByText(/Цензуровано: ліва межа даних/)).toBeInTheDocument()
     expect(screen.getByText(/сумою договору/i)).toBeInTheDocument()
   })
 
@@ -740,13 +761,9 @@ describe('профіль замовника', () => {
     })
     renderPage(`/buyers/${BUYER_ID}?tab=series`)
 
-    expect(
-      await screen.findByText('Атрибуцію не визначено'),
-    ).toBeInTheDocument()
+    expect(await screen.findByText('Атрибуцію не визначено')).toBeInTheDocument()
     expect(screen.getByText(/фокусні дати до/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(/сума серії не означає порушення/i),
-    ).toBeInTheDocument()
+    expect(screen.getByText(/сума серії не означає порушення/i)).toBeInTheDocument()
   })
 
   it('моніторинг веде до своєї процедури і показує дату фокусу', async () => {

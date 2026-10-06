@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { isCpv, isRealDate } from './filter-values'
+import { isCpv, isRealDate } from '@/lib/filter-values'
 import type { ProfileFilters as Filters } from './use-buyers'
 
 /** Межі опублікованого періоду; поля дат не дають вибрати дату поза ними. */
@@ -90,15 +90,10 @@ export function ProfileFilters({
   )
 }
 
-function validate(
-  dateFrom: string,
-  dateTo: string,
-  cpv: string,
-): string | null {
+function validate(dateFrom: string, dateTo: string, cpv: string): string | null {
   if (dateFrom && !isRealDate(dateFrom)) return 'Дата «Від» не існує.'
   if (dateTo && !isRealDate(dateTo)) return 'Дата «До» не існує.'
   if (cpv && !isCpv(cpv)) return 'Код CPV — рівно 5 цифр.'
-  if (dateFrom && dateTo && dateFrom > dateTo)
-    return 'Початок періоду пізніший за кінець.'
+  if (dateFrom && dateTo && dateFrom > dateTo) return 'Початок періоду пізніший за кінець.'
   return null
 }

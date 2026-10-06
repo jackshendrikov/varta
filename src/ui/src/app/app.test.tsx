@@ -25,10 +25,7 @@ function stubApi(session: typeof profile | null) {
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL) => {
-      const url = new URL(
-        input instanceof Request ? input.url : String(input),
-        'http://localhost',
-      )
+      const url = new URL(input instanceof Request ? input.url : String(input), 'http://localhost')
       if (url.pathname === '/api/v1/me') {
         return session
           ? jsonResponse(session)
@@ -94,9 +91,7 @@ describe('оболонка Varta', () => {
   it('перенаправляє гостя з розділу з даними на вхід', async () => {
     stubApi(null)
     renderApp('/dashboard')
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Увійти до Varta' }),
-    ).toBeVisible()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Увійти до Varta' })).toBeVisible()
   })
 
   it('зберігає згортання меню та назви посилань', async () => {
@@ -104,13 +99,8 @@ describe('оболонка Varta', () => {
     renderApp()
     await user.click(screen.getByRole('button', { name: 'Згорнути меню' }))
     expect(localStorage.getItem('varta.sidebar.collapsed')).toBe('true')
-    expect(
-      screen.getByRole('button', { name: 'Розгорнути меню' }),
-    ).toHaveAttribute('aria-expanded', 'false')
-    expect(screen.getByRole('link', { name: 'Процедури' })).toHaveAttribute(
-      'href',
-      '/tenders',
-    )
+    expect(screen.getByRole('button', { name: 'Розгорнути меню' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('link', { name: 'Процедури' })).toHaveAttribute('href', '/tenders')
   })
 
   it('працює, коли сховище налаштувань заборонене', () => {
@@ -122,30 +112,22 @@ describe('оболонка Varta', () => {
     })
     renderApp()
     fireEvent.click(screen.getByRole('button', { name: 'Згорнути меню' }))
-    expect(
-      screen.getByRole('button', { name: 'Розгорнути меню' }),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Розгорнути меню' })).toBeInTheDocument()
   })
 
   it('переносить фокус після переходу без втрати маршруту', async () => {
     const user = userEvent.setup()
     renderApp()
     await user.click(screen.getByRole('link', { name: 'Процедури' }))
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Процедури' }),
-    ).toBeVisible()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Процедури' })).toBeVisible()
     await waitFor(() => expect(screen.getByRole('main')).toHaveFocus())
     await user.click(screen.getByRole('link', { name: 'Перейти до вмісту' }))
     expect(screen.getByRole('main')).toHaveFocus()
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Процедури' }),
-    ).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1, name: 'Процедури' })).toBeVisible()
   })
 
   it('пояснює невідомий маршрут', () => {
     renderApp('/does-not-exist')
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' }),
-    ).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1, name: 'Сторінку не знайдено' })).toBeVisible()
   })
 })

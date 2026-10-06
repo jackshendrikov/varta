@@ -68,9 +68,7 @@ export function LoginPage() {
 
   const startError = describeError(start.error, 'start')
   const verifyError = describeError(verify.error, 'verify')
-  const secondsLeft = challenge
-    ? Math.max(0, Math.ceil((challenge.retryAt - now) / 1000))
-    : 0
+  const secondsLeft = challenge ? Math.max(0, Math.ceil((challenge.retryAt - now) / 1000)) : 0
 
   return (
     <div className="mx-auto max-w-md space-y-7">
@@ -78,8 +76,7 @@ export function LoginPage() {
         <p className="eyebrow">Вхід</p>
         <h1>Увійти до Varta</h1>
         <p className="page-description">
-          Введіть робочу адресу електронної пошти. Ми надішлемо одноразовий
-          шестизначний код. Пароль не потрібен.
+          Введіть робочу адресу електронної пошти. Ми надішлемо одноразовий шестизначний код. Пароль не потрібен.
         </p>
       </div>
 
@@ -105,23 +102,15 @@ export function LoginPage() {
               />
             </div>
             {startError && (
-              <p
-                id="login-email-error"
-                role="alert"
-                className="text-sm text-attention"
-              >
+              <p id="login-email-error" role="alert" className="text-sm text-attention">
                 {startError}
               </p>
             )}
-            <Button
-              type="submit"
-              disabled={start.isPending || email.trim() === ''}
-            >
+            <Button type="submit" disabled={start.isPending || email.trim() === ''}>
               {start.isPending ? 'Надсилаємо…' : 'Надіслати код'}
             </Button>
             <p className="text-xs leading-6 text-muted-foreground">
-              Якщо адреса має доступ до Varta, код надійде на пошту. Відповідь
-              однакова незалежно від того, чи є акаунт.
+              Якщо адреса має доступ до Varta, код надійде на пошту. Відповідь однакова незалежно від того, чи є акаунт.
             </p>
           </form>
         </Card>
@@ -141,12 +130,8 @@ export function LoginPage() {
                 maxLength={6}
                 required
                 value={code}
-                onChange={(event) =>
-                  setCode(event.target.value.replace(/\D/g, ''))
-                }
-                aria-describedby={
-                  verifyError ? 'login-code-error' : 'login-code-hint'
-                }
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                aria-describedby={verifyError ? 'login-code-error' : 'login-code-hint'}
                 aria-invalid={verifyError ? true : undefined}
                 className="field font-mono tracking-[0.3em]"
               />
@@ -155,18 +140,11 @@ export function LoginPage() {
               </p>
             </div>
             {verifyError && (
-              <p
-                id="login-code-error"
-                role="alert"
-                className="text-sm text-attention"
-              >
+              <p id="login-code-error" role="alert" className="text-sm text-attention">
                 {verifyError}
               </p>
             )}
-            <Button
-              type="submit"
-              disabled={verify.isPending || code.length !== 6}
-            >
+            <Button type="submit" disabled={verify.isPending || code.length !== 6}>
               {verify.isPending ? 'Перевіряємо…' : 'Увійти'}
             </Button>
             <div className="flex flex-wrap items-center gap-3">
@@ -179,10 +157,7 @@ export function LoginPage() {
                 Надіслати код ще раз
               </Button>
               {secondsLeft > 0 && (
-                <span
-                  className="text-sm text-muted-foreground"
-                  aria-hidden="true"
-                >
+                <span className="text-sm text-muted-foreground" aria-hidden="true">
                   через {secondsLeft} с
                 </span>
               )}
@@ -199,22 +174,16 @@ export function LoginPage() {
   )
 }
 
-function describeError(
-  error: unknown,
-  step: 'start' | 'verify',
-): string | null {
+function describeError(error: unknown, step: 'start' | 'verify'): string | null {
   if (!error) return null
   if (!(error instanceof ApiFailure)) {
     return 'Немає зв’язку із сервісом. Перевірте з’єднання та спробуйте ще раз.'
   }
   if (error.status === 429) {
     const wait = error.retryAfterSeconds
-    return wait
-      ? `Забагато спроб. Спробуйте через ${wait} с.`
-      : 'Забагато спроб. Спробуйте трохи пізніше.'
+    return wait ? `Забагато спроб. Спробуйте через ${wait} с.` : 'Забагато спроб. Спробуйте трохи пізніше.'
   }
-  if (error.status === 503)
-    return 'Вхід тимчасово недоступний. Спробуйте пізніше.'
+  if (error.status === 503) return 'Вхід тимчасово недоступний. Спробуйте пізніше.'
   if (step === 'verify' && (error.status === 401 || error.status === 422)) {
     return 'Код неправильний або прострочений. Запросіть новий код.'
   }

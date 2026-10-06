@@ -197,6 +197,32 @@ erDiagram
     TEXT name_uk
     BOOLEAN known
   }
+  review_case {
+    UUID id PK
+    UUID owner_id FK
+    TEXT tender_id
+    TEXT dataset_id
+    TEXT status
+    TEXT note
+    JSONB evidence_snapshot
+    INTEGER revision
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
+  review_revision {
+    UUID id PK
+    UUID case_id FK
+    UUID author_id FK
+    UUID supersedes_id FK
+    JSONB content
+    TIMESTAMP_WITH_TIME_ZONE created_at
+  }
+  saved_search {
+    UUID id PK
+    UUID owner_id FK
+    JSONB content
+    INTEGER revision
+    TIMESTAMP_WITH_TIME_ZONE updated_at
+  }
   series_members {
     TEXT dataset_id PK,FK
     TEXT series_id PK,FK
@@ -249,8 +275,19 @@ erDiagram
     BOOLEAN onboarding_completed
     INTEGER revision
   }
+  workspace_idempotency {
+    UUID owner_id PK,FK
+    TEXT operation PK
+    TEXT key PK
+    TEXT payload_hash
+    JSONB response
+  }
   app_user ||--o{ auth_session : fk_auth_session_user_id_app_user
+  app_user ||--o{ review_case : fk_review_case_owner_id_app_user
+  app_user ||--o{ review_revision : fk_review_revision_author_id_app_user
+  app_user ||--o{ saved_search : fk_saved_search_owner_id_app_user
   app_user ||--o{ user_preference : fk_user_preference_user_id_app_user
+  app_user ||--o{ workspace_idempotency : fk_workspace_idempotency_owner_id_app_user
   buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
   buyer_summary ||--o{ buyer_activity_monthly : fk_buyer_activity_monthly_dataset_id_buyer_summary
   buyer_summary ||--o{ buyer_concentration_monthly : fk_buyer_concentration_monthly_dataset_id_buyer_summary
@@ -283,5 +320,7 @@ erDiagram
   fact_tender ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_fact_tender
   fact_tender ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_fact_tender
   fact_tender ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_fact_tender
+  review_case ||--o{ review_revision : fk_review_revision_case_id_review_case
+  review_revision ||--o{ review_revision : fk_review_revision_supersedes_id_review_revision
   tender_series ||--o{ series_members : fk_series_members_dataset_id_tender_series
   tender_series ||--o{ series_members : fk_series_members_dataset_id_tender_series

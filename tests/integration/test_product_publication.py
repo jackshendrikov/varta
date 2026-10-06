@@ -85,11 +85,19 @@ def test_publish_when_late_copy_fails_then_old_dataset_and_private_rows_survive(
 ) -> None:
     # Arrange
     old = publish_product_views(publication_database, product_bundle, batch_size=2)
+    owner, case, review = uuid4(), uuid4(), uuid4()
     with psycopg.connect(publication_database) as connection:
-        connection.execute("CREATE TABLE review_case (id integer PRIMARY KEY, dataset_id text, evidence jsonb)")
-        connection.execute("CREATE TABLE review_revision (id integer PRIMARY KEY, note text)")
-        connection.execute("INSERT INTO review_case VALUES (1, %s, '{\"kept\":true}')", (old.dataset_id,))
-        connection.execute("INSERT INTO review_revision VALUES (1, 'private synthetic note')")
+        connection.execute("INSERT INTO app_user (id,email) VALUES (%s,'synthetic@example.test')", (owner,))
+        connection.execute(
+            "INSERT INTO review_case (id,owner_id,tender_id,dataset_id,evidence_snapshot) "
+            "VALUES (%s,%s,'synthetic-tender',%s,'{\"kept\":true}')",
+            (case, owner, old.dataset_id),
+        )
+        connection.execute(
+            "INSERT INTO review_revision (id,case_id,author_id,content) "
+            'VALUES (%s,%s,%s,\'{"reason":"synthetic reason"}\')',
+            (review, case, owner),
+        )
     sources = product_sources(tmp_path / "next")
     vocabulary = sources.artifacts["vocabulary"].path
     vocabulary.write_text('{"new":true}')
@@ -110,16 +118,16 @@ def test_publish_when_late_copy_fails_then_old_dataset_and_private_rows_survive(
     with psycopg.connect(publication_database) as connection:
         assert connection.execute("SELECT dataset_id FROM api_active_dataset").fetchone() == (old.dataset_id,)
         assert connection.execute("SELECT count(*) FROM dataset_publication").fetchone() == (1,)
-        assert connection.execute("SELECT evidence FROM review_case").fetchone() == ({"kept": True},)
-        assert connection.execute("SELECT note FROM review_revision").fetchone() == ("private synthetic note",)
+        assert connection.execute("SELECT evidence_snapshot FROM review_case").fetchone() == ({"kept": True},)
+        assert connection.execute("SELECT content FROM review_revision").fetchone() == ({"reason": "synthetic reason"},)
 
     monkeypatch.setattr(product_load, "_copy_stage", original)
     new = publish_product_views(publication_database, next_bundle)
     with psycopg.connect(publication_database) as connection:
         assert connection.execute("SELECT dataset_id FROM api_active_dataset").fetchone() == (new.dataset_id,)
         assert connection.execute("SELECT count(*) FROM fact_tender").fetchone() == (8,)
-        assert connection.execute("SELECT evidence FROM review_case").fetchone() == ({"kept": True},)
-        assert connection.execute("SELECT note FROM review_revision").fetchone() == ("private synthetic note",)
+        assert connection.execute("SELECT evidence_snapshot FROM review_case").fetchone() == ({"kept": True},)
+        assert connection.execute("SELECT content FROM review_revision").fetchone() == ({"reason": "synthetic reason"},)
 
 
 def test_publish_when_manifest_count_wrong_then_no_dataset_visible(

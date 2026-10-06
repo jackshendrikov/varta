@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { components } from '@/lib/api/schema'
-import {
-  formatLogOdds,
-  isAdditive,
-  linkReproducesScore,
-  sortByImpact,
-} from './contributions'
+import { formatLogOdds, isAdditive, linkReproducesScore, sortByImpact } from './contributions'
 
 type Contribution = components['schemas']['Contribution']
 
@@ -23,11 +18,7 @@ function contribution(feature: string, value: number): Contribution {
 
 describe('розклад внесків', () => {
   it('сортує внески за модулем, від’ємні й додатні разом', () => {
-    const sorted = sortByImpact([
-      contribution('a', -0.2),
-      contribution('b', 0.5),
-      contribution('c', 0.1),
-    ])
+    const sorted = sortByImpact([contribution('a', -0.2), contribution('b', 0.5), contribution('c', 0.1)])
 
     expect(sorted.map(({ feature }) => feature)).toEqual(['b', 'a', 'c'])
   })

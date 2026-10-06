@@ -179,56 +179,89 @@ async function mockApi(page: Page) {
     }
     if (path === `${base}/monitorings`) return json(route, pageOf([monitoring]))
     if (path === `${base}/series`) return json(route, pageOf([]))
-    return json(
-      route,
-      { code: 'not_found', message: '', details: [], correlation_id: 'e2e' },
-      404,
-    )
+    return json(route, { code: 'not_found', message: '', details: [], correlation_id: 'e2e' }, 404)
   })
 }
 
-test('замовник відкривається зі списку і показує моніторинги з часовою групою', async ({
-  page,
-}) => {
+test('замовник відкривається зі списку і показує моніторинги з часовою групою', async ({ page }) => {
   await mockApi(page)
   await page.goto('/buyers')
 
   await page.getByRole('link', { name: 'Синтетичний замовник А' }).click()
 
   await expect(page).toHaveURL(new RegExp(`/buyers/${BUYER}$`))
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Синтетичний замовник А' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Синтетичний замовник А' })).toBeVisible()
   await page.getByRole('link', { name: 'Моніторинги', exact: true }).click()
   await expect(page).toHaveURL(/tab=monitorings/)
-  await expect(
-    page.getByRole('region', { name: /моніторинги замовника/i }),
-  ).toContainText('Завершено у джерелі')
-  await expect(
-    page.getByRole('link', { name: 'Відкрити процедуру' }),
-  ).toHaveAttribute('href', '/tenders/t-1')
+  await expect(page.getByRole('region', { name: /моніторинги замовника/i })).toContainText('Завершено у джерелі')
+  await expect(page.getByRole('link', { name: 'Відкрити процедуру' })).toHaveAttribute('href', '/tenders/t-1')
 })
 
-test('профіль на 360 px без прокручування сторінки і з перевіркою доступності', async ({
-  page,
-}) => {
+test('профіль на 360 px без прокручування сторінки і з перевіркою доступності', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await mockApi(page)
   await page.goto(`/buyers/${BUYER}`)
 
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Синтетичний замовник А' }),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('img', { name: /кількість процедур по місяцях/i }),
-  ).toBeVisible()
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true)
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze()
+  await expect(page.getByRole('heading', { level: 1, name: 'Синтетичний замовник А' })).toBeVisible()
+  await expect(page.getByRole('img', { name: /кількість процедур по місяцях/i })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()
   expect(result.violations).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('buyer-profile-mobile.png'), fullPage: true })
+})
+
+test('після останньої сторінки моніторингів фокус лишається на повідомленні списку', async ({ page }) => {
+  await mockApi(page)
+  await page.route(`**/api/v1/buyers/${BUYER}/monitorings*`, (route) => {
+    const last = new URL(route.request().url()).searchParams.has('cursor')
+    return json(route, {
+      ...pageOf([{ ...monitoring, id: last ? 'last' : 'first' }]),
+      next_cursor: last ? null : 'next-page',
+      has_more: !last,
+    })
+  })
+  await page.goto(`/buyers/${BUYER}?tab=monitorings`)
+  const more = page.getByRole('button', { name: 'Показати ще' })
+  await more.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: 'Усі записи показано.' })).toBeFocused()
+  await expect(page.getByRole('link', { name: 'Відкрити процедуру' })).toHaveCount(2)
+})
+
+test('лінії концентрації розриваються в цензурованому місяці і відтворюють таблицю', async ({ page }) => {
+  await mockApi(page)
+  await page.route(`**/api/v1/buyers/${BUYER}/concentration*`, (route) =>
+    json(route, {
+      data: {
+        currency: 'UAH',
+        date_from: '2024-01-01',
+        date_to: '2024-05-01',
+        points: [1, 2, 3, 4, 5].map((month) => ({
+          as_of: `2024-0${month}-01`,
+          state: month === 3 ? 'censored' : 'observed',
+          hhi: month === 3 ? null : 0.4,
+          top_supplier_share: month === 3 ? null : 0.6,
+          window_days: 365,
+          window_start: '2023-01-01',
+          support: 12,
+          reason: month === 3 ? 'deferred_disclosure' : null,
+          coverage,
+          award_dates_observed: 12,
+          left_censored: false,
+          deferred_censored: month === 3,
+          date_field: 'regime_date',
+        })),
+      },
+      meta,
+    }),
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(`/buyers/${BUYER}`)
+  const chart = page.getByRole('img', { name: /HHI і частка/i })
+  await expect(chart.locator('.recharts-line-curve')).toHaveCount(2)
+  const paths = await chart
+    .locator('.recharts-line-curve')
+    .evaluateAll((curves) => curves.map((curve) => curve.getAttribute('d')))
+  expect(paths.map((path) => path?.match(/M/g)?.length)).toEqual([2, 2])
+  await expect(page.getByRole('table', { name: /концентрація/i }).getByText('Немає даних')).toHaveCount(2)
 })

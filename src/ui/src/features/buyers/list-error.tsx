@@ -21,9 +21,7 @@ export function ListError({
   if (datasetChanged) {
     return (
       <Card role="alert" className="space-y-4">
-        <p className="text-sm leading-7">
-          Дані оновилися. Почніть список знову.
-        </p>
+        <p className="text-sm leading-7">Дані оновилися. Почніть список знову.</p>
         <Button variant="outline" onClick={onRestart}>
           Почати знову
         </Button>
@@ -37,10 +35,5 @@ export function ListError({
       </Card>
     )
   }
-  return (
-    <ErrorState
-      onRetry={onRetry}
-      correlationId={error instanceof ApiFailure ? error.correlationId : null}
-    />
-  )
+  return <ErrorState onRetry={onRetry} correlationId={error instanceof ApiFailure ? error.correlationId : null} />
 }

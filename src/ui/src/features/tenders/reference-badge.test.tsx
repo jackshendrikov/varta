@@ -27,24 +27,18 @@ describe('позначка пріоритету', () => {
       />,
     )
     expect(screen.getByText('Не оцінено')).toBeVisible()
-    expect(
-      screen.getByText('Недостатньо вхідних даних для оцінки'),
-    ).toBeVisible()
+    expect(screen.getByText('Недостатньо вхідних даних для оцінки')).toBeVisible()
     expect(screen.queryByText(/Бал пріоритету/)).not.toBeInTheDocument()
   })
 
   it('позначає верхній 1% окремо від інших рівнів', () => {
     render(<ReferenceBadge tender={{ ...base, top_1pct: true }} />)
     expect(screen.getByText('Верхній 1%')).toBeVisible()
-    expect(
-      screen.getByText('3 з 300 оцінених мають такий самий або вищий бал'),
-    ).toBeVisible()
+    expect(screen.getByText('3 з 300 оцінених мають такий самий або вищий бал')).toBeVisible()
   })
 
   it('показує частку, а не ймовірність порушення', () => {
-    render(
-      <ReferenceBadge tender={{ ...base, tail_share: 0.25, tail_count: 75 }} />,
-    )
+    render(<ReferenceBadge tender={{ ...base, tail_share: 0.25, tail_count: 75 }} />)
     expect(screen.getByText('Верхні 25%')).toBeVisible()
     expect(screen.queryByText(/ймовірн/i)).not.toBeInTheDocument()
   })

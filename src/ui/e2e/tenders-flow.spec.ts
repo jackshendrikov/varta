@@ -76,10 +76,7 @@ function json(route: Route, body: unknown, status = 200) {
   })
 }
 
-async function mockApi(
-  page: Page,
-  options: { conflictOnCursor?: string } = {},
-) {
+async function mockApi(page: Page, options: { conflictOnCursor?: string } = {}) {
   let signedIn = false
   await page.route('**/api/v1/**', async (route) => {
     const url = new URL(route.request().url())
@@ -227,9 +224,7 @@ async function mockApi(
       }
       const pageIndex = cursor ? Number(cursor.replace('page-', '')) : 0
       const start = pageIndex * PAGE_SIZE
-      const items = Array.from({ length: PAGE_SIZE }, (_, offset) =>
-        tender(start + offset),
-      )
+      const items = Array.from({ length: PAGE_SIZE }, (_, offset) => tender(start + offset))
       const next = pageIndex + 1 < TOTAL_PAGES ? `page-${pageIndex + 1}` : null
       return json(route, {
         items,
@@ -261,39 +256,25 @@ async function signIn(page: Page, startPath: string) {
   await page.getByRole('button', { name: 'Увійти' }).click()
 }
 
-test('вхід повертає на запитаний відбір, а не на початкову сторінку', async ({
-  page,
-}) => {
+test('вхід повертає на запитаний відбір, а не на початкову сторінку', async ({ page }) => {
   await mockApi(page)
   await signIn(page, '/tenders?cpv=09130')
   await expect(page).toHaveURL(/\/tenders\?cpv=09130$/)
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Процедури' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Процедури' })).toBeVisible()
   await expect(page.getByLabel('Код CPV')).toHaveValue('09130')
 })
 
-test('KPI мають знаменник і адреса огляду відновлюється назад', async ({
-  page,
-}) => {
+test('KPI мають знаменник і адреса огляду відновлюється назад', async ({ page }) => {
   await mockApi(page)
   await signIn(page, '/dashboard')
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Огляд закупівель' }),
-  ).toBeVisible()
-  await expect(
-    page.getByText('З 151 000 оцінених. Однаковий бал дає однакову позначку.'),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Огляд закупівель' })).toBeVisible()
+  await expect(page.getByText('З 151 000 оцінених. Однаковий бал дає однакову позначку.')).toBeVisible()
   await page.goto('/tenders')
   await page.goBack()
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Огляд закупівель' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Огляд закупівель' })).toBeVisible()
 })
 
-test('віртуалізована стрічка на 1000 рядків тримає DOM обмеженим', async ({
-  page,
-}, testInfo) => {
+test('віртуалізована стрічка на 1000 рядків тримає DOM обмеженим', async ({ page }, testInfo) => {
   await mockApi(page)
   await signIn(page, '/tenders')
   const region = page.getByRole('region', {
@@ -317,14 +298,10 @@ test('віртуалізована стрічка на 1000 рядків три�
   await page.screenshot({ path: testInfo.outputPath('tenders-1000-rows.png') })
 })
 
-test('конфлікт знімка показує перечитування без втрати фільтрів', async ({
-  page,
-}) => {
+test('конфлікт знімка показує перечитування без втрати фільтрів', async ({ page }) => {
   await mockApi(page, { conflictOnCursor: 'page-2' })
   await signIn(page, '/tenders?cpv=09130')
-  await expect(
-    page.getByRole('region', { name: 'Список процедур, прокручується' }),
-  ).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Список процедур, прокручується' })).toBeVisible()
   await page.getByRole('button', { name: 'Показати ще' }).click()
   await page.getByRole('button', { name: 'Показати ще' }).click()
   const alert = page.getByRole('alert').filter({ hasText: 'Дані оновилися' })
@@ -335,23 +312,13 @@ test('конфлікт знімка показує перечитування б
   await expect(page.getByLabel('Код CPV')).toHaveValue('09130')
 })
 
-test('сторінка стрічки без горизонтального прокручування на 360 px і без порушень доступності', async ({
-  page,
-}) => {
+test('сторінка стрічки без горизонтального прокручування на 360 px і без порушень доступності', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await mockApi(page)
   await signIn(page, '/tenders')
   await page.goto('/tenders')
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Процедури' }),
-  ).toBeVisible()
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true)
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-    .analyze()
+  await expect(page.getByRole('heading', { level: 1, name: 'Процедури' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(result.violations).toEqual([])
 })

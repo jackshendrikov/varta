@@ -79,7 +79,7 @@ def create_app(settings: ApiSettings | None = None, *, auth_settings: AuthSettin
             allow_origins=settings.cors_origins,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PATCH", "DELETE"],
-            allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key"],
+            allow_headers=["Content-Type", "X-CSRF-Token", "Idempotency-Key", "If-Match"],
             expose_headers=["X-Correlation-ID", "Retry-After"],
         )
     app.add_middleware(RequestContextMiddleware)

@@ -26,11 +26,7 @@ const RELATIONS: Record<RelatedTender['relation'], string> = {
 /** Додаткові сигнали поруч із поясненням: вони не є причинами бала. */
 export function SignalsList({ signals }: { signals: Signal[] }) {
   if (signals.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Додаткових сигналів немає в поточних даних.
-      </p>
-    )
+    return <p className="text-sm text-muted-foreground">Додаткових сигналів немає в поточних даних.</p>
   }
   return (
     <ul className="divide-y divide-border">
@@ -46,8 +42,7 @@ export function SignalsList({ signals }: { signals: Signal[] }) {
                 })}
               </span>
             )}
-            {signal.reason ??
-              (signal.state === 'observed' ? null : 'Причину не вказано')}
+            {signal.reason ?? (signal.state === 'observed' ? null : 'Причину не вказано')}
           </p>
         </li>
       ))}
@@ -57,15 +52,9 @@ export function SignalsList({ signals }: { signals: Signal[] }) {
 
 /** Моніторинги розділені за датою процедури: лише до неї доступні моделі. */
 export function MonitoringGroups({ items }: { items: Monitoring[] }) {
-  const before = items.filter(
-    ({ temporal_relation }) => temporal_relation === 'before_focal',
-  )
-  const after = items.filter(
-    ({ temporal_relation }) => temporal_relation === 'on_or_after_focal',
-  )
-  const unknown = items.filter(
-    ({ temporal_relation }) => temporal_relation === 'unknown',
-  )
+  const before = items.filter(({ temporal_relation }) => temporal_relation === 'before_focal')
+  const after = items.filter(({ temporal_relation }) => temporal_relation === 'on_or_after_focal')
+  const unknown = items.filter(({ temporal_relation }) => temporal_relation === 'unknown')
   return (
     <div className="space-y-6">
       <MonitoringRegion
@@ -83,26 +72,16 @@ export function MonitoringGroups({ items }: { items: Monitoring[] }) {
   )
 }
 
-function MonitoringRegion({
-  title,
-  description,
-  items,
-}: {
-  title: string
-  description: string
-  items: Monitoring[]
-}) {
+function MonitoringRegion({ title, description, items }: { title: string; description: string; items: Monitoring[] }) {
   if (items.length === 0) return null
   return (
     <section aria-label={title} className="space-y-3">
       <h3 className="text-sm font-semibold">{title}</h3>
-      {description && (
-        <p className="text-xs text-muted-foreground">{description}</p>
-      )}
+      {description && <p className="text-xs text-muted-foreground">{description}</p>}
       <ul className="space-y-3">
         {items.map((monitoring) => (
           <li
-            key={monitoring.id}
+            key={`${monitoring.scope}-${monitoring.tender_id}-${monitoring.id}`}
             className="space-y-1 rounded-xl border border-border p-4 text-sm"
           >
             <p className="font-semibold">
@@ -114,9 +93,7 @@ function MonitoringRegion({
               )}
             </p>
             <p className="text-xs text-muted-foreground">
-              {monitoring.scope === 'tender'
-                ? 'Моніторинг процедури'
-                : 'Моніторинг історії замовника'}
+              {monitoring.scope === 'tender' ? 'Моніторинг процедури' : 'Моніторинг історії замовника'}
               {' · '}
               {monitoring.available_to_model === true
                 ? 'Доступний моделі'
@@ -139,8 +116,7 @@ function MonitoringRegion({
             )}
             {monitoring.conclusion_published_at && (
               <p className="text-xs text-muted-foreground">
-                Висновок опубліковано:{' '}
-                {formatDate(monitoring.conclusion_published_at)}
+                Висновок опубліковано: {formatDate(monitoring.conclusion_published_at)}
               </p>
             )}
           </li>
@@ -153,26 +129,18 @@ function MonitoringRegion({
 /** Пов'язані процедури з доказаним типом зв'язку; кожна веде до власної картки. */
 export function RelatedList({ items }: { items: RelatedTender[] }) {
   if (items.length === 0) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        Пов’язаних процедур не знайдено.
-      </p>
-    )
+    return <p className="text-sm text-muted-foreground">Пов’язаних процедур не знайдено.</p>
   }
   return (
     <ul className="divide-y divide-border">
       {items.map(({ relation, series_id, tender }) => (
         <li key={`${relation}-${tender.id}`} className="py-3">
-          <Link
-            to={tenderPageHref(tender.id)}
-            className="text-sm font-semibold text-primary"
-          >
+          <Link to={tenderPageHref(tender.id)} className="text-sm font-semibold text-primary">
             {tender.title ?? `Закупівля ${tender.code}`}
           </Link>
           <p className="text-xs text-muted-foreground">
             {RELATIONS[relation]}
-            {series_id && ` · серія ${series_id}`} ·{' '}
-            {formatDate(tender.regime_date)}
+            {series_id && ` · серія ${series_id}`} · {formatDate(tender.regime_date)}
           </p>
         </li>
       ))}

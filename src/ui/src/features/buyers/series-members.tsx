@@ -3,17 +3,11 @@ import { EmptyState, LoadingState } from '@/components/states'
 import { tenderPageHref } from '@/features/tenders/links'
 import { formatDate, formatMoney } from '@/lib/format'
 import { ListError } from './list-error'
-import { LoadMore } from './load-more'
+import { LoadMore } from '@/components/cursor-load-more'
 import { useSeriesMembers } from './use-buyers'
 
 /** Склад серії: кожна процедура веде до своєї картки, а не до стрічки. */
-export function SeriesMembers({
-  seriesId,
-  datasetId,
-}: {
-  seriesId: string
-  datasetId: string
-}) {
+export function SeriesMembers({ seriesId, datasetId }: { seriesId: string; datasetId: string }) {
   const list = useSeriesMembers(seriesId, datasetId)
 
   if (list.isPending) return <LoadingState />
@@ -60,17 +54,12 @@ export function SeriesMembers({
             {list.items.map((tender) => (
               <tr key={tender.id} className="border-t">
                 <td className="py-2 pr-4">
-                  <Link
-                    to={tenderPageHref(tender.id)}
-                    className="text-primary underline-offset-4 hover:underline"
-                  >
+                  <Link to={tenderPageHref(tender.id)} className="text-primary underline-offset-4 hover:underline">
                     {tender.title ?? tender.code}
                   </Link>
                 </td>
                 <td className="py-2 pr-4">{formatDate(tender.regime_date)}</td>
-                <td className="py-2 pr-4">
-                  {formatMoney(tender.tender_value)}
-                </td>
+                <td className="py-2 pr-4">{formatMoney(tender.tender_value)}</td>
               </tr>
             ))}
           </tbody>
