@@ -116,6 +116,14 @@ class StatsQuery(ReadQuery):
     comparable: bool | None = None
 
 
+class NestedQuery(ReadQuery):
+    """Прив'язує курсор вкладеного переліку до процедури та типу зв'язку."""
+
+    tender_id: str
+    scope: Literal["tender", "buyer_history"] = "tender"
+    relation: Literal["series_member", "prior_pair"] = "series_member"
+
+
 @dataclass(frozen=True, slots=True)
 class DatasetSnapshot:
     """Фіксує походження всіх читань у межах однієї транзакції."""

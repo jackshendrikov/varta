@@ -94,6 +94,8 @@ def test_indexes_when_inspected_then_include_dataset_catalog_keyset() -> None:
         "ix_fact_tender_score_keyset",
         "ix_fact_tender_catalog_keyset",
         "ix_fact_tender_buyer_score",
+        "ix_fact_tender_code",
+        "ix_fact_tender_buyer_date",
         "ix_fact_tender_cpv5",
         "ix_fact_tender_region",
         "ix_fact_tender_segment",
