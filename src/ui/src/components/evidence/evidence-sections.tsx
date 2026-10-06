@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
+import { MONITORING_STATUSES } from '@/features/tenders/labels'
 import { tenderPageHref } from '@/features/tenders/links'
 import type { components } from '@/lib/api/schema'
 import { formatDate } from '@/lib/format'
@@ -16,17 +17,6 @@ const SIGNAL_STATES: Record<Signal['state'], string> = {
 }
 
 // Сирий статус не змінюємо: підписи лише пояснюють його значення для читача.
-const MONITORING_STATUSES: Record<Monitoring['status'], string> = {
-  active: 'Активний',
-  addressed: 'Враховано',
-  declined: 'Відхилено',
-  completed: 'Завершено',
-  closed: 'Закрито',
-  stopped: 'Зупинено',
-  cancelled: 'Скасовано',
-  draft: 'Чернетка',
-  unknown: 'Статус невідомий',
-}
 
 const RELATIONS: Record<RelatedTender['relation'], string> = {
   series_member: 'Член серії',

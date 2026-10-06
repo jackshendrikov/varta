@@ -36,7 +36,7 @@ export default defineConfig({
         baseURL: 'http://127.0.0.1:5173',
         viewport: { width: 1440, height: 1000 },
       },
-      testMatch: /(tenders-flow|tender-detail)\.spec\.ts/,
+      testMatch: /(tenders-flow|tender-detail|buyer-profile)\.spec\.ts/,
     },
     {
       name: 'production',

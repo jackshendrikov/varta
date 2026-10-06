@@ -34,3 +34,19 @@ export const EXPLANATION_UNAVAILABLE_LABELS: Record<string, string> = {
   explanation_not_published: 'пояснення для цієї процедури ще не опубліковано',
   outside_published_cohort: 'процедура поза опублікованою сукупністю',
 }
+
+/** Підписи статусів моніторингу; сирий статус джерела показується окремо. */
+export const MONITORING_STATUSES: Record<
+  components['schemas']['Monitoring']['status'],
+  string
+> = {
+  active: 'Активний',
+  addressed: 'Враховано',
+  declined: 'Відхилено',
+  completed: 'Завершено',
+  closed: 'Закрито',
+  stopped: 'Зупинено',
+  cancelled: 'Скасовано',
+  draft: 'Чернетка',
+  unknown: 'Статус невідомий',
+}
