@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { readdir, readFile } from 'node:fs/promises'
+import { mockGuestSession } from './guest-session'
 
 test('production не містить демо-сторінки або демонстраційних записів', async ({
   page,
@@ -21,6 +22,7 @@ test('production не містить демо-сторінки або демон
 test('production підтримує прямі адреси та вимагає вхід для даних', async ({
   page,
 }) => {
+  await mockGuestSession(page)
   await page.goto('/tenders')
   await expect(page).toHaveTitle('Varta')
   await expect(page).toHaveURL(/\/login\?returnTo=%2Ftenders$/)

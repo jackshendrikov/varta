@@ -6,6 +6,7 @@ import { RequireSession } from '@/features/auth/require-session'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
 import { OnboardingPage } from '@/features/onboarding/onboarding-page'
 import { TendersPage } from '@/features/tenders/tenders-page'
+import { TenderPage } from '@/features/tender-detail/tender-page'
 import { AppShell } from './app-shell'
 import { MethodologyPage, NotFoundPage, WorkspacePage } from './pages'
 import { navigation } from './navigation'
@@ -30,7 +31,7 @@ export function App() {
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/tenders" element={<TendersPage />} />
-          <Route path="/tenders/*" element={<WorkspacePage />} />
+          <Route path="/tenders/:id" element={<TenderPage />} />
           {placeholderRoutes.map(({ to }) => (
             <Route key={to} path={`${to}/*`} element={<WorkspacePage />} />
           ))}

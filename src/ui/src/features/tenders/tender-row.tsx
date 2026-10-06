@@ -1,16 +1,12 @@
+import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatMoney } from '@/lib/format'
 import type { components } from '@/lib/api/schema'
 import { ReferenceBadge } from './reference-badge'
-import { DISCLOSURE_LABELS } from './labels'
+import { CATEGORY_LABELS, DISCLOSURE_LABELS } from './labels'
+import { tenderPageHref } from './links'
 
 export type TenderSummary = components['schemas']['TenderSummary']
-
-const CATEGORY_LABELS: Record<string, string> = {
-  goods: 'Товари',
-  services: 'Послуги',
-  works: 'Роботи',
-}
 
 /** Рядок стрічки процедур; назва веде до картки, кнопка відкриває короткий перегляд. */
 export function TenderRow({
@@ -33,7 +29,9 @@ export function TenderRow({
           {formatDate(tender.regime_date)}
         </p>
         <h3 className="break-words text-base font-semibold leading-snug">
-          {title}
+          <Link to={tenderPageHref(tender.id)} className="hover:underline">
+            {title}
+          </Link>
         </h3>
         <p className="text-sm text-muted-foreground">
           {tender.buyer ? (

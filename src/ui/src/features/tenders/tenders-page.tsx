@@ -50,7 +50,6 @@ export function TendersPage() {
     () => pages?.flatMap((page) => page.items) ?? [],
     [pages],
   )
-  const datasetId = pages?.[0]?.dataset_id ?? null
   const meta = pages?.[0]?.meta ?? null
   const failure = feed.error instanceof ApiFailure ? feed.error : null
 
@@ -311,7 +310,6 @@ export function TendersPage() {
         <TenderDrawer
           key={drawerId}
           tenderId={drawerId}
-          datasetId={datasetId}
           onClose={closeTender}
           onCloseAutoFocus={restoreOpenerFocus}
         />

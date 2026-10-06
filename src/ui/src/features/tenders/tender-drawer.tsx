@@ -1,42 +1,28 @@
-import { useQuery } from '@tanstack/react-query'
 import * as Dialog from '@radix-ui/react-dialog'
 import { Link } from 'react-router'
 import { X } from 'lucide-react'
 import { ErrorState, LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
-import { api } from '@/lib/api/client'
-import { ApiFailure, unwrap } from '@/lib/api/errors'
+import { ApiFailure } from '@/lib/api/errors'
 import type { components } from '@/lib/api/schema'
 import { formatDate, formatMoney } from '@/lib/format'
 import { DISCLOSURE_LABELS } from './labels'
 import { ReferenceBadge } from './reference-badge'
-import { buyerFeedHref } from './links'
+import { buyerFeedHref, tenderPageHref } from './links'
+import { useTenderDetail } from '@/features/tender-detail/use-tender-detail'
 
 type TenderDetail = components['schemas']['TenderDetail']
 
 export function TenderDrawer({
   tenderId,
-  datasetId,
   onClose,
   onCloseAutoFocus,
 }: {
   tenderId: string
-  datasetId: string | null
   onClose: () => void
   onCloseAutoFocus: (event: Event) => void
 }) {
-  const detail = useQuery({
-    queryKey: ['tenders', 'detail', tenderId, datasetId],
-    queryFn: async () =>
-      unwrap(
-        await api.GET('/api/v1/tenders/{id}', {
-          params: {
-            path: { id: tenderId },
-            query: datasetId ? { dataset_id: datasetId } : {},
-          },
-        }),
-      ),
-  })
+  const detail = useTenderDetail(tenderId)
 
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
@@ -146,6 +132,10 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
             : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
         </p>
       </section>
+
+      <Button asChild variant="outline" className="min-h-11 self-start">
+        <Link to={tenderPageHref(tender.id)}>Відкрити повну картку</Link>
+      </Button>
     </div>
   )
 }
