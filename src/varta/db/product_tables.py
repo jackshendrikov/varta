@@ -141,6 +141,12 @@ Index(
     text("buyer_id DESC"),
 )
 Index(
+    "ix_buyer_summary_catalog",
+    Base.metadata.tables["buyer_summary"].c.dataset_id,
+    text("n_catalog DESC"),
+    text("buyer_id DESC"),
+)
+Index(
     "ix_tender_series_buyer",
     Base.metadata.tables["tender_series"].c.dataset_id,
     Base.metadata.tables["tender_series"].c.buyer_id,

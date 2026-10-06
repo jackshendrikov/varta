@@ -3,28 +3,39 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from varta.repository.models import Probability, QueryAmount, StatsQuery, TenderQuery, TextFilter
+from varta.core.read_contract import (
+    CURSOR_MAX_LENGTH,
+    DEFAULT_PAGE_SIZE,
+    DEFAULT_SERIES_VIEW_DAYS,
+    GLOBAL_SEARCH_MAX_LENGTH,
+    GLOBAL_SEARCH_MIN_LENGTH,
+    IDENTIFIER_MAX_LENGTH,
+    MAX_PAGE_SIZE,
+    QUERY_TEXT_MAX_LENGTH,
+    SeriesViewDays,
+)
+from varta.repository.models import BuyerQuery, Probability, QueryAmount, StatsQuery, TenderQuery, TextFilter
 
 
 class DatasetQuery(BaseModel):
     """Відхиляє невідомі параметри та дозволяє закріпити версію публікації."""
 
     model_config = ConfigDict(extra="forbid")
-    dataset_id: Annotated[str, Field(min_length=1, max_length=256)] | None = None
+    dataset_id: Annotated[str, Field(min_length=1, max_length=IDENTIFIER_MAX_LENGTH)] | None = None
 
 
 class TenderParams(DatasetQuery):
     """Описує HTTP-фільтри процедур у погоджених зовнішніх назвах."""
 
-    limit: int = Field(default=50, ge=1, le=100)
-    cursor: str | None = Field(default=None, min_length=1, max_length=4096)
+    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
+    cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
     population: Literal["scored", "catalog"] = Field(
         default="scored", description="Оцінена когорта або весь каталог завершених процедур"
     )
     sort: Literal["score_desc", "date_desc"] | None = None
     diversify: Literal["none", "buyer"] = "none"
     buyer_id: TextFilter | None = None
-    q: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
     date_from: date | None = Field(default=None, description="Включна початкова дата regime_date за Europe/Kyiv")
     date_to: date | None = Field(default=None, description="Включна кінцева дата regime_date за Europe/Kyiv")
     region: TextFilter | None = None
@@ -61,8 +72,8 @@ class TenderParams(DatasetQuery):
 class NestedParams(DatasetQuery):
     """Обмежує розмір вкладеної сторінки й довжину непрозорого курсора."""
 
-    limit: int = Field(default=50, ge=1, le=100)
-    cursor: str | None = Field(default=None, min_length=1, max_length=4096)
+    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
+    cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
 
 
 class MonitoringParams(NestedParams):
@@ -80,7 +91,7 @@ class RelatedParams(NestedParams):
 class SearchParams(DatasetQuery):
     """Обмежує довжину пошукового запиту перед зверненням до вітрини."""
 
-    q: Annotated[str, Field(min_length=2, max_length=120)]
+    q: Annotated[str, Field(min_length=GLOBAL_SEARCH_MIN_LENGTH, max_length=GLOBAL_SEARCH_MAX_LENGTH)]
 
 
 class StatsFilters(DatasetQuery):
@@ -108,3 +119,59 @@ class StatsParams(StatsFilters, NestedParams):
 
     def query(self, dimension: Literal["overview", "monthly", "cpv", "disclosure"]) -> StatsQuery:
         return super().query(dimension).model_copy(update={"limit": self.limit, "cursor": self.cursor})
+
+
+class BuyerParams(NestedParams):
+    """Ранжує замовників за опублікованим періодом без довільних перехресних зрізів."""
+
+    population: Literal["scored", "catalog"] = "scored"
+    sort: Literal["priority", "catalog"] | None = None
+    q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
+    min_top_count: int | None = Field(default=None, ge=0)
+
+    def query(self) -> BuyerQuery:
+        return BuyerQuery(
+            limit=self.limit,
+            cursor=self.cursor,
+            population=self.population,
+            sort=self.sort or ("priority" if self.population == "scored" else "catalog"),
+            q=self.q,
+            min_top_count=self.min_top_count,
+        )
+
+
+class BuyerChartParams(DatasetQuery):
+    """Обмежує перегляд готових місячних партицій; CPV-зріз не підготовлено."""
+
+    date_from: date | None = None
+    date_to: date | None = None
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "UAH"
+
+
+class BuyerProfileParams(DatasetQuery):
+    """Відбирає профіль за календарним періодом, CPV5 та явною валютою."""
+
+    date_from: date | None = None
+    date_to: date | None = None
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = None
+    cpv: Annotated[str, Field(pattern=r"^[0-9]{5}$")] | None = None
+
+
+class BuyerActivityParams(BuyerChartParams):
+    """Розділяє всі режими розкриття та порівнювану mandatory-сукупність."""
+
+    comparison: Literal["all", "comparable"] = "comparable"
+
+
+class SupplierParams(NestedParams):
+    """Відбирає підготовлений портфель однієї валюти за весь опублікований період."""
+
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "UAH"
+
+
+class BuyerSeriesParams(SupplierParams):
+    """Змінює лише видиме вікно focal dates, зберігаючи правила членства серії."""
+
+    view_days: SeriesViewDays = DEFAULT_SERIES_VIEW_DAYS
+    as_of: date | None = None
+    cpv: Annotated[str, Field(pattern=r"^[0-9]{5}$")] | None = None

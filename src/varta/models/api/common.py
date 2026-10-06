@@ -13,8 +13,16 @@ from pydantic import (
     model_validator,
 )
 
-type Count = Annotated[int, Field(strict=True, ge=0, le=9_007_199_254_740_991)]
-type Identifier = Annotated[str, Field(min_length=1, max_length=256)]
+from varta.core.read_contract import (
+    CURSOR_MAX_LENGTH,
+    IDENTIFIER_MAX_LENGTH,
+    JSON_SAFE_INTEGER_MAX,
+    MONEY_PRECISION,
+    MONEY_SCALE,
+)
+
+type Count = Annotated[int, Field(strict=True, ge=0, le=JSON_SAFE_INTEGER_MAX)]
+type Identifier = Annotated[str, Field(min_length=1, max_length=IDENTIFIER_MAX_LENGTH)]
 type Instant = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
 
 
@@ -28,8 +36,8 @@ def _decimal_input(value: object) -> object:
 type Amount = Annotated[
     Decimal,
     BeforeValidator(_decimal_input),
-    Field(ge=0, max_digits=18, decimal_places=2, allow_inf_nan=False),
-    PlainSerializer(lambda value: format(value, ".2f"), return_type=str, when_used="json"),
+    Field(ge=0, max_digits=MONEY_PRECISION, decimal_places=MONEY_SCALE, allow_inf_nan=False),
+    PlainSerializer(lambda value: format(value, f".{MONEY_SCALE}f"), return_type=str, when_used="json"),
 ]
 
 
@@ -116,7 +124,7 @@ class Page[T](ApiModel):
     """Описує сторінку без підрахунку повного розміру вибірки."""
 
     items: list[T]
-    next_cursor: Annotated[str, Field(min_length=1, max_length=4096)] | None
+    next_cursor: Annotated[str, Field(min_length=1, max_length=CURSOR_MAX_LENGTH)] | None
     has_more: bool
     dataset_id: Identifier
     meta: Meta

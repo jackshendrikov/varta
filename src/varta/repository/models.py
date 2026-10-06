@@ -5,6 +5,15 @@ from typing import Annotated, Final, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from varta.core.read_contract import (
+    CURSOR_MAX_LENGTH,
+    DEFAULT_PAGE_SIZE,
+    IDENTIFIER_MAX_LENGTH,
+    MAX_PAGE_SIZE,
+    MONEY_PRECISION,
+    MONEY_SCALE,
+    QUERY_TEXT_MAX_LENGTH,
+)
 from varta.domain.features import FEATURES, FeatureDtype, FeatureSetVersion, FeatureSource
 
 PUBLISHED_INDICATORS: Final = frozenset(
@@ -16,9 +25,11 @@ PUBLISHED_INDICATORS: Final = frozenset(
 
 type Record = dict[str, object]
 type CursorKey = tuple[str | None, ...]
-type TextFilter = Annotated[str, Field(min_length=1, max_length=256)]
+type TextFilter = Annotated[str, Field(min_length=1, max_length=IDENTIFIER_MAX_LENGTH)]
 type Probability = Annotated[Decimal, Field(ge=0, le=1, allow_inf_nan=False)]
-type QueryAmount = Annotated[Decimal, Field(ge=0, max_digits=18, decimal_places=2, allow_inf_nan=False)]
+type QueryAmount = Annotated[
+    Decimal, Field(ge=0, max_digits=MONEY_PRECISION, decimal_places=MONEY_SCALE, allow_inf_nan=False)
+]
 
 
 class ReadQuery(BaseModel):
@@ -26,8 +37,8 @@ class ReadQuery(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    limit: int = Field(default=50, ge=1, le=100, strict=True)
-    cursor: str | None = Field(default=None, min_length=1, max_length=4096)
+    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE, strict=True)
+    cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
 
     def filters(self) -> Record:
         """Канонізує контекст вибірки незалежно від розміру сторінки."""
@@ -41,7 +52,7 @@ class TenderQuery(ReadQuery):
     sort: Literal["score", "date"] | None = None
     diversify: Literal["none", "buyer"] = "none"
     buyer_id: TextFilter | None = None
-    q: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
     from_date: date | None = None
     to_date: date | None = None
     region: TextFilter | None = None
@@ -101,9 +112,34 @@ class TenderQuery(ReadQuery):
 class BuyerQuery(ReadQuery):
     """Відбирає замовників за підготовленими агрегатами процедур."""
 
-    sort: Literal["priority"] = "priority"
-    q: Annotated[str, Field(min_length=1, max_length=200)] | None = None
+    sort: Literal["priority", "catalog"] = "priority"
+    population: Literal["scored", "catalog"] = "scored"
+    q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
     min_top_count: int | None = Field(default=None, ge=0, strict=True)
+
+    @model_validator(mode="after")
+    def _check_sort(self) -> Self:
+        if self.sort != ("priority" if self.population == "scored" else "catalog"):
+            raise ValueError("Сортування несумісне з обраною сукупністю")
+        if self.population == "catalog" and self.min_top_count is not None:
+            raise ValueError("Відбір за пріоритетом потребує оціненої сукупності")
+        return self
+
+
+class BuyerTabQuery(ReadQuery):
+    """Прив'язує вкладені переліки до замовника, валюти та фіксованого вікна серії."""
+
+    buyer_id: TextFilter
+    currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] | None = "UAH"
+    date_from: date | None = None
+    date_to: date | None = None
+    cpv: Annotated[str, Field(pattern=r"^[0-9]{5}$")] | None = None
+
+
+class SeriesMemberQuery(ReadQuery):
+    """Закріплює пагінацію точного складу опублікованої серії."""
+
+    series_id: TextFilter
 
 
 class StatsQuery(ReadQuery):

@@ -84,6 +84,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/buyers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Buyers
+         * @description Агрегати за весь опублікований каталог і всі валюти; довільні period/region/CPV/currency-зрізи не підготовлено (422).
+         */
+        get: operations["list_buyers_api_v1_buyers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Buyer
+         * @description Профіль за обраним періодом/CPV5/валютою. Без фільтрів — весь каталог; суми розділено за валютами.
+         */
+        get: operations["get_buyer_api_v1_buyers__id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Activity
+         * @description Місячні партиції без CPV-зрізу; default — останні 48 місяців. Фактичні межі — у data.
+         */
+        get: operations["get_activity_api_v1_buyers__id__activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}/concentration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Concentration
+         * @description Готовий UAH-портфель [as_of−365 днів, as_of), без CPV-зрізу та валютної конвертації; максимум 48 точок, включно з початком місяця після кінця каталогу. Default — останні 48 точок.
+         */
+        get: operations["get_concentration_api_v1_buyers__id__concentration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}/monitorings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Monitorings */
+        get: operations["get_monitorings_api_v1_buyers__id__monitorings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}/series": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Series */
+        get: operations["get_series_api_v1_buyers__id__series_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buyers/{id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Suppliers
+         * @description Підготовлений портфель однієї валюти за весь опублікований період; period/CPV-зрізи повертають 422. Підсумок незалежний від сторінки.
+         */
+        get: operations["get_suppliers_api_v1_buyers__id__suppliers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/filters": {
         parameters: {
             query?: never;
@@ -187,6 +321,26 @@ export interface paths {
          * @description Повертає до п'яти процедур і замовників із пріоритетом точного ідентифікатора.
          */
         get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/series/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Members
+         * @description Пагінує точний склад серії без повторної класифікації процедур.
+         */
+        get: operations["get_members_api_v1_series__id__members_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -397,6 +551,64 @@ export interface components {
     schemas: {
         Amount: string;
         /**
+         * BuyerActivity
+         * @description Зберігає disclosure-партиції та невідомі місяці окремими станами.
+         */
+        BuyerActivity: {
+            /** Currency */
+            currency: string;
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Exclusions */
+            exclusions: components["schemas"]["Exclusion"][];
+            /** Points */
+            points: components["schemas"]["MonthlyPoint"][];
+        };
+        /**
+         * BuyerConcentration
+         * @description Називає proxy-атрибуцію та одиницю портфеля без перерахунку індикатора.
+         */
+        BuyerConcentration: {
+            /**
+             * Amount Field
+             * @default award_value
+             * @constant
+             */
+            amount_field: "award_value";
+            /**
+             * Attribution Policy
+             * @default primary_supplier_proxy
+             * @constant
+             */
+            attribution_policy: "primary_supplier_proxy";
+            /**
+             * Currency
+             * @default UAH
+             * @constant
+             */
+            currency: "UAH";
+            /**
+             * Date From
+             * Format: date
+             */
+            date_from: string;
+            /**
+             * Date To
+             * Format: date
+             */
+            date_to: string;
+            /** Points */
+            points: components["schemas"]["ConcentrationPoint"][];
+        };
+        /**
          * BuyerRef
          * @description Ідентифікує замовника зі збереженням початкових нулів.
          */
@@ -404,6 +616,83 @@ export interface components {
             id: components["schemas"]["Identifier"];
             /** Name */
             name: string | null;
+        };
+        /**
+         * BuyerSummary
+         * @description Показує агрегати відбору за весь каталог, окремо від валідованої моделі процедури.
+         * @example {
+         *       "coverage": {
+         *         "eligible": 2,
+         *         "observed": 0,
+         *         "reason": "Бал не опубліковано",
+         *         "status": "partial",
+         *         "unit": "procedures"
+         *       },
+         *       "first_date": "2023-11-01",
+         *       "id": "11111111",
+         *       "last_date": "2023-11-10",
+         *       "max_score": null,
+         *       "n_catalog": 2,
+         *       "n_scored": 0,
+         *       "n_top_1pct": 0,
+         *       "name": "Синтетичний замовник",
+         *       "region": null,
+         *       "top_amounts": [],
+         *       "top_share": null,
+         *       "total_amounts": [
+         *         {
+         *           "amount": "100.00",
+         *           "currency": "UAH"
+         *         }
+         *       ]
+         *     }
+         */
+        BuyerSummary: {
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Cpv
+             * @default null
+             */
+            cpv: string | null;
+            /**
+             * Currency
+             * @default null
+             */
+            currency: string | null;
+            /**
+             * Date From
+             * @default null
+             */
+            date_from: string | null;
+            /**
+             * Date To
+             * @default null
+             */
+            date_to: string | null;
+            /** First Date */
+            first_date: string | null;
+            id: components["schemas"]["Identifier"];
+            /** Last Date */
+            last_date: string | null;
+            max_score: components["schemas"]["Score"] | null;
+            n_catalog: components["schemas"]["Count"];
+            n_scored: components["schemas"]["Count"];
+            n_top_1pct: components["schemas"]["Count"];
+            /** Name */
+            name: string | null;
+            /** Region */
+            region: string | null;
+            /**
+             * Scope
+             * @default published_catalog_all_currencies
+             * @enum {string}
+             */
+            scope: "published_catalog_all_currencies" | "filtered_catalog";
+            /** Top Amounts */
+            top_amounts: components["schemas"]["Money"][];
+            top_share: components["schemas"]["Ratio"] | null;
+            /** Total Amounts */
+            total_amounts: components["schemas"]["Money"][];
         };
         /**
          * ChallengeResponse
@@ -419,6 +708,48 @@ export interface components {
             /** Retry After Seconds */
             retry_after_seconds: number;
         };
+        /**
+         * ConcentrationPoint
+         * @description Віддає готовий trailing-портфель зі спостереженнями та цензуруванням.
+         */
+        ConcentrationPoint: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            award_dates_observed: components["schemas"]["Count"];
+            coverage: components["schemas"]["Coverage"];
+            /**
+             * Date Field
+             * @default regime_date
+             * @constant
+             */
+            date_field: "regime_date";
+            /** Deferred Censored */
+            deferred_censored: boolean;
+            hhi: components["schemas"]["Ratio"] | null;
+            /** Left Censored */
+            left_censored: boolean;
+            /** Reason */
+            reason: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "observed" | "censored" | "missing";
+            support: components["schemas"]["Count"];
+            top_supplier_share: components["schemas"]["Ratio"] | null;
+            /** @default 365 */
+            window_days: components["schemas"]["ConcentrationWindowDays"];
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+        };
+        /** @constant */
+        ConcentrationWindowDays: 365;
         /**
          * Contribution
          * @description Відділяє сире спостереження від імпутованого значення та внеску моделі.
@@ -482,6 +813,21 @@ export interface components {
         DataResponse: {
             /** Data */
             data: unknown;
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[BuyerActivity] */
+        DataResponse_BuyerActivity_: {
+            data: components["schemas"]["BuyerActivity"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[BuyerConcentration] */
+        DataResponse_BuyerConcentration_: {
+            data: components["schemas"]["BuyerConcentration"];
+            meta: components["schemas"]["Meta"];
+        };
+        /** DataResponse[BuyerSummary] */
+        DataResponse_BuyerSummary_: {
+            data: components["schemas"]["BuyerSummary"];
             meta: components["schemas"]["Meta"];
         };
         /** DataResponse[DatasetMeta] */
@@ -845,6 +1191,17 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[BuyerSummary] */
+        Page_BuyerSummary_: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["BuyerSummary"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[Monitoring] */
         Page_Monitoring_: {
             dataset_id: components["schemas"]["Identifier"];
@@ -863,6 +1220,17 @@ export interface components {
             has_more: boolean;
             /** Items */
             items: components["schemas"]["RelatedTender"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[Series] */
+        Page_Series_: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["Series"][];
             meta: components["schemas"]["Meta"];
             /** Next Cursor */
             next_cursor: string | null;
@@ -946,6 +1314,50 @@ export interface components {
             /** Tenders */
             tenders: components["schemas"]["TenderSummary"][];
         };
+        /**
+         * Series
+         * @description Передає опубліковане focal-вікно, яке може перетинатись з іншими серіями.
+         */
+        Series: {
+            amount: components["schemas"]["Money"] | null;
+            /**
+             * Bounds
+             * @default inclusive
+             * @constant
+             */
+            bounds: "inclusive";
+            buyer_id: components["schemas"]["Identifier"];
+            coverage: components["schemas"]["Coverage"];
+            /** Cpv */
+            cpv: string;
+            /** Crosses Threshold */
+            crosses_threshold: boolean | null;
+            /** Currency */
+            currency: string;
+            /** Exclusions */
+            exclusions: string[];
+            /**
+             * Focal Date
+             * Format: date
+             */
+            focal_date: string;
+            id: components["schemas"]["Identifier"];
+            n_members: components["schemas"]["Count"];
+            /** Rule Version */
+            rule_version: string;
+            supplier_id_hash: components["schemas"]["Identifier"];
+            /** @default 30 */
+            window_days: components["schemas"]["SeriesWindowDays"];
+            /**
+             * Window Start
+             * Format: date
+             */
+            window_start: string;
+        };
+        /** @enum {integer} */
+        SeriesViewDays: 30 | 90 | 365;
+        /** @constant */
+        SeriesWindowDays: 30;
         /**
          * Signal
          * @description Описує окремий підготовлений сигнал з його станом і походженням.
@@ -1035,6 +1447,55 @@ export interface components {
             n_catalog: components["schemas"]["Count"];
             n_scored: components["schemas"]["Count"];
             n_top_1pct: components["schemas"]["Count"];
+        };
+        /**
+         * SupplierAmounts
+         * @description Описує весь валютний портфель незалежно від сторінки постачальників.
+         */
+        SupplierAmounts: {
+            attributed_amount: components["schemas"]["Money"] | null;
+            buyer_id: components["schemas"]["Identifier"];
+            coverage: components["schemas"]["Coverage"];
+            money_coverage: components["schemas"]["Coverage"];
+            n_procedures: components["schemas"]["Count"];
+            procedure_amount: components["schemas"]["Money"] | null;
+            unattributed_amount: components["schemas"]["Money"] | null;
+            unattributed_n_procedures: components["schemas"]["Count"];
+            /** Unattributed Tender Ids */
+            unattributed_tender_ids: components["schemas"]["Identifier"][];
+        };
+        /**
+         * SupplierPage
+         * @description Поєднує сторінку участі з незмінним підсумком портфеля.
+         */
+        SupplierPage: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["SupplierSummary"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+            summary: components["schemas"]["SupplierAmounts"];
+        };
+        /**
+         * SupplierSummary
+         * @description Відділяє участь постачальника від доведеного розподілу суми.
+         */
+        SupplierSummary: {
+            amount: components["schemas"]["Money"] | null;
+            /**
+             * Attribution
+             * @enum {string}
+             */
+            attribution: "known" | "unattributed";
+            coverage: components["schemas"]["Coverage"];
+            id_hash: components["schemas"]["Identifier"];
+            n_tenders: components["schemas"]["Count"];
+            /** Name */
+            name: string | null;
+            share: components["schemas"]["Ratio"] | null;
         };
         /**
          * TenderDetail
@@ -1513,6 +1974,648 @@ export interface operations {
             };
         };
     };
+    list_buyers_api_v1_buyers_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                population?: "scored" | "catalog";
+                sort?: ("priority" | "catalog") | null;
+                q?: string | null;
+                min_top_count?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_BuyerSummary_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_buyer_api_v1_buyers__id__get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                currency?: string | null;
+                cpv?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_BuyerSummary_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_activity_api_v1_buyers__id__activity_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                currency?: string;
+                comparison?: "all" | "comparable";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_BuyerActivity_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_concentration_api_v1_buyers__id__concentration_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                currency?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_BuyerConcentration_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_monitorings_api_v1_buyers__id__monitorings_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Monitoring_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_series_api_v1_buyers__id__series_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                currency?: string;
+                view_days?: components["schemas"]["SeriesViewDays"];
+                as_of?: string | null;
+                cpv?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Series_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_suppliers_api_v1_buyers__id__suppliers_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                currency?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     get_filters_api_v1_filters_get: {
         parameters: {
             query?: {
@@ -1942,6 +3045,96 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataResponse_SearchData_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_members_api_v1_series__id__members_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_TenderSummary_"];
                 };
             };
             /** @description Unauthorized */
