@@ -43,7 +43,7 @@ export const navigation = [
     to: '/analytics',
     label: 'Аналітика',
     icon: ChartNoAxesCombined,
-    description: 'Порівнюйте закупівлі з урахуванням повноти та походження даних.',
+    description: 'Кількість і суми процедур з урахуванням повноти та режиму розкриття даних.',
   },
   {
     to: '/methodology',

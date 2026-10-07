@@ -1,4 +1,7 @@
-import { defineConfig } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
+
+// Локальний Chrome (PLAYWRIGHT_CHANNEL) стосується лише Chromium-проєктів; Firefox і WebKit канал не мають.
+const channel = process.env.PLAYWRIGHT_CHANNEL || undefined
 
 export default defineConfig({
   testDir: './e2e',
@@ -9,12 +12,12 @@ export default defineConfig({
   use: {
     headless: true,
     trace: 'retain-on-failure',
-    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
   },
   projects: [
     {
       name: 'desktop',
       use: {
+        channel,
         baseURL: 'http://127.0.0.1:5173',
         viewport: { width: 1440, height: 1000 },
       },
@@ -23,6 +26,7 @@ export default defineConfig({
     {
       name: 'mobile',
       use: {
+        channel,
         baseURL: 'http://127.0.0.1:5173',
         viewport: { width: 360, height: 800 },
         isMobile: true,
@@ -33,14 +37,29 @@ export default defineConfig({
     {
       name: 'flows',
       use: {
+        channel,
         baseURL: 'http://127.0.0.1:5173',
         viewport: { width: 1440, height: 1000 },
       },
-      testMatch: /(tenders-flow|tender-detail|buyer-profile|review-workspace)\.spec\.ts/,
+      testMatch: /(tenders-flow|tender-detail|buyer-profile|review-workspace|analytics|acceptance-journey)\.spec\.ts/,
+    },
+    // Основний сценарій приймання виконується в усіх трьох рушіях.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], baseURL: 'http://127.0.0.1:5173', viewport: { width: 1440, height: 1000 } },
+      testMatch: /acceptance-journey\.spec\.ts/,
+    },
+    {
+      name: 'webkit',
+      use: { ...devices['Desktop Safari'], baseURL: 'http://127.0.0.1:5173', viewport: { width: 1440, height: 1000 } },
+      testMatch: /acceptance-journey\.spec\.ts/,
     },
     {
       name: 'production',
-      use: { baseURL: 'http://127.0.0.1:4173' },
+      use: {
+        channel,
+        baseURL: 'http://127.0.0.1:4173',
+      },
       testMatch: /production.spec.ts/,
     },
   ],

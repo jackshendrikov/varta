@@ -39,6 +39,10 @@ function stubApi(session: typeof profile | null) {
               401,
             )
       }
+      // Методика читає модель і знімок лише після входу; ці тести перевіряють оболонку, а не їх вміст.
+      if (url.pathname.startsWith('/api/v1/meta/')) {
+        return jsonResponse({ code: 'dataset_unavailable', message: '', details: [], correlation_id: 'test' }, 503)
+      }
       if (url.pathname === '/api/v1/tenders') {
         return jsonResponse({
           items: [],

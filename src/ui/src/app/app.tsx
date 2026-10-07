@@ -13,15 +13,11 @@ import { CasePage } from '@/features/cases/case-page'
 import { CasesPage } from '@/features/cases/cases-page'
 import { SavedSearchesPage } from '@/features/saved-searches/saved-searches-page'
 import { AppShell } from './app-shell'
-import { MethodologyPage, NotFoundPage, WorkspacePage } from './pages'
-import { navigation } from './navigation'
+import { AnalyticsPage } from '@/features/analytics/analytics-page'
+import { MethodologyPage } from '@/features/methodology/methodology-page'
+import { NotFoundPage } from './pages'
 
 const ComponentPreview = import.meta.env.DEV ? lazy(() => import('@/dev/component-preview')) : null
-
-// Розділи, які ще готуються; свої сторінки мають окремі маршрути вище.
-const placeholderRoutes = navigation.filter(
-  ({ to }) => !['/dashboard', '/tenders', '/buyers', '/cases', '/saved-searches', '/methodology'].includes(to),
-)
 
 export function App() {
   return (
@@ -40,9 +36,7 @@ export function App() {
           <Route path="/cases" element={<CasesPage />} />
           <Route path="/cases/:id" element={<CasePage />} />
           <Route path="/saved-searches" element={<SavedSearchesPage />} />
-          {placeholderRoutes.map(({ to }) => (
-            <Route key={to} path={`${to}/*`} element={<WorkspacePage />} />
-          ))}
+          <Route path="/analytics" element={<AnalyticsPage />} />
         </Route>
         {ComponentPreview && (
           <Route
