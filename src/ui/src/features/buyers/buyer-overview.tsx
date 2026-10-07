@@ -1,4 +1,6 @@
 import { ErrorState, LoadingState } from '@/components/states'
+import { useQueryClient } from '@tanstack/react-query'
+import { Button } from '@/components/ui/button'
 import type { components } from '@/lib/api/schema'
 import { ApiFailure } from '@/lib/api/errors'
 import { formatPercent } from '@/features/tenders/format'
@@ -11,11 +13,7 @@ import {
   EXCLUSION_LABELS,
   MONTHLY_STATE_LABELS,
 } from './labels'
-import {
-  useBuyerActivity,
-  useBuyerConcentration,
-  type ProfileFilters,
-} from './use-buyers'
+import { useBuyerActivity, useBuyerConcentration, type ProfileFilters } from './use-buyers'
 
 type BuyerActivity = components['schemas']['BuyerActivity']
 type ConcentrationPoint = components['schemas']['ConcentrationPoint']
@@ -48,16 +46,8 @@ export function BuyerOverview({
 }) {
   return (
     <div className="space-y-8">
-      <ActivitySection
-        buyerId={buyerId}
-        datasetId={datasetId}
-        filters={filters}
-      />
-      <ConcentrationSection
-        buyerId={buyerId}
-        datasetId={datasetId}
-        filters={filters}
-      />
+      <ActivitySection buyerId={buyerId} datasetId={datasetId} filters={filters} />
+      <ConcentrationSection buyerId={buyerId} datasetId={datasetId} filters={filters} />
     </div>
   )
 }
@@ -79,16 +69,7 @@ function ActivitySection({
         Активність по місяцях
       </h2>
       {activity.isPending && <LoadingState />}
-      {activity.isError && (
-        <ErrorState
-          onRetry={() => void activity.refetch()}
-          correlationId={
-            activity.error instanceof ApiFailure
-              ? activity.error.correlationId
-              : null
-          }
-        />
-      )}
+      {activity.isError && <ChartError error={activity.error} onRetry={() => void activity.refetch()} />}
       {activity.isSuccess && <ActivityBody data={activity.data.data} />}
     </section>
   )
@@ -99,37 +80,25 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Вікно: {formatDate(data.date_from)} – {formatDate(data.date_to)}.
-        Порівнянні місяці: лише обов’язкове розкриття; добровільне й відкладене
-        розкриття виключені і перелічені нижче.
+        Вікно: {formatDate(data.date_from)} – {formatDate(data.date_to)}. Порівнянні місяці: лише обов’язкове розкриття;
+        добровільне й відкладене розкриття виключені і перелічені нижче.
       </p>
       {data.exclusions.length > 0 && (
         <ul aria-label="Виключено з порівняння" className="space-y-1 text-sm">
           {data.exclusions.map((item) => (
             <li key={item.reason}>
-              {EXCLUSION_LABELS[item.reason] ?? 'Інші виключення'}:{' '}
-              <strong>{formatCount(item.count)}</strong>
+              {EXCLUSION_LABELS[item.reason] ?? 'Інші виключення'}: <strong>{formatCount(item.count)}</strong>
             </li>
           ))}
         </ul>
       )}
       {points.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          За обраний період немає місяців для показу.
-        </p>
+        <p className="text-sm text-muted-foreground">За обраний період немає місяців для показу.</p>
       ) : (
         <>
           <MonthlyChart rows={monthlyChartRows(points)} />
-          <div
-            role="region"
-            tabIndex={0}
-            aria-label="Активність по місяцях, UAH"
-            className="overflow-x-auto"
-          >
-            <table
-              aria-label="Активність по місяцях, UAH"
-              className="w-full text-sm"
-            >
+          <div role="region" tabIndex={0} aria-label="Активність по місяцях, UAH" className="overflow-x-auto">
+            <table aria-label="Активність по місяцях, UAH" className="w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
@@ -149,31 +118,18 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
               <tbody>
                 {points.map((point) => {
                   const observed = point.state === 'observed'
-                  const reason = point.reason
-                    ? MONTH_REASON_LABELS[point.reason]
-                    : undefined
+                  const reason = point.reason ? (MONTH_REASON_LABELS[point.reason] ?? point.reason) : undefined
                   return (
                     <tr key={point.month} className="border-t">
-                      <th
-                        scope="row"
-                        className="py-2 pr-4 text-left font-normal"
-                      >
+                      <th scope="row" className="py-2 pr-4 text-left font-normal">
                         {monthFormat.format(new Date(point.month))}
                       </th>
                       <td className="py-2 pr-4">
                         {MONTHLY_STATE_LABELS[point.state]}
-                        {reason && (
-                          <span className="block text-xs text-muted-foreground">
-                            {reason}
-                          </span>
-                        )}
+                        {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
                       </td>
-                      <td className="py-2 pr-4">
-                        {observed ? formatCount(point.count) : 'Немає даних'}
-                      </td>
-                      <td className="py-2 pr-4">
-                        {observed ? formatMoney(point.amount) : 'Немає даних'}
-                      </td>
+                      <td className="py-2 pr-4">{observed ? formatCount(point.count) : 'Немає даних'}</td>
+                      <td className="py-2 pr-4">{observed ? formatMoney(point.amount) : 'Немає даних'}</td>
                     </tr>
                   )
                 })}
@@ -203,42 +159,49 @@ function ConcentrationSection({
         Концентрація постачальників
       </h2>
       <p className="text-sm text-muted-foreground">
-        Портфель рахується за сумою договору (award_value). Постачальник
-        атрибутується як основний: це наближення. HHI — за вікно 365 днів до
-        дати на початку місяця; не усереднюється між процедурами.
+        Портфель рахується за сумою договору (award_value). Постачальник атрибутується як основний: це наближення. HHI —
+        за вікно 365 днів до дати на початку місяця; не усереднюється між процедурами.
       </p>
       {concentration.isPending && <LoadingState />}
-      {concentration.isError && (
-        <ErrorState
-          onRetry={() => void concentration.refetch()}
-          correlationId={
-            concentration.error instanceof ApiFailure
-              ? concentration.error.correlationId
-              : null
-          }
-        />
-      )}
-      {concentration.isSuccess && (
-        <ConcentrationBody points={concentration.data.data.points} />
-      )}
+      {concentration.isError && <ChartError error={concentration.error} onRetry={() => void concentration.refetch()} />}
+      {concentration.isSuccess && <ConcentrationBody points={concentration.data.data.points} />}
     </section>
   )
+}
+
+/** Період графіка обмежений місячними проєкціями; новий dataset перечитується з профілю. */
+function ChartError({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const queryClient = useQueryClient()
+  if (error instanceof ApiFailure && error.status === 422) {
+    return (
+      <p role="alert" className="text-sm text-attention">
+        Для місячних графіків оберіть повні місяці або скиньте період. Концентрація доступна за датами на початку
+        місяця; надто довгий період потрібно скоротити.
+      </p>
+    )
+  }
+  if (error instanceof ApiFailure && error.code === 'dataset_changed') {
+    return (
+      <div role="alert" className="space-y-3">
+        <p className="text-sm text-attention">Дані оновилися. Перечитайте профіль замовника.</p>
+        <Button
+          variant="outline"
+          onClick={() => void queryClient.invalidateQueries({ queryKey: ['buyers', 'detail'] })}
+        >
+          Оновити профіль
+        </Button>
+      </div>
+    )
+  }
+  return <ErrorState onRetry={onRetry} correlationId={error instanceof ApiFailure ? error.correlationId : null} />
 }
 
 function ConcentrationBody({ points }: { points: ConcentrationPoint[] }) {
   return (
     <>
       <ConcentrationChart rows={concentrationChartRows(points)} />
-      <div
-        role="region"
-        tabIndex={0}
-        aria-label="Концентрація постачальників, UAH"
-        className="overflow-x-auto"
-      >
-        <table
-          aria-label="Концентрація постачальників, UAH"
-          className="w-full text-sm"
-        >
+      <div role="region" tabIndex={0} aria-label="Концентрація постачальників, UAH" className="overflow-x-auto">
+        <table aria-label="Концентрація постачальників, UAH" className="w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th scope="col" className="py-2 pr-4">
@@ -264,9 +227,7 @@ function ConcentrationBody({ points }: { points: ConcentrationPoint[] }) {
           <tbody>
             {points.map((point) => {
               const observed = point.state === 'observed'
-              const reason = point.reason
-                ? CONCENTRATION_REASON_LABELS[point.reason]
-                : undefined
+              const reason = point.reason ? (CONCENTRATION_REASON_LABELS[point.reason] ?? point.reason) : undefined
               return (
                 <tr key={point.as_of} className="border-t">
                   <th scope="row" className="py-2 pr-4 text-left font-normal">
@@ -274,21 +235,14 @@ function ConcentrationBody({ points }: { points: ConcentrationPoint[] }) {
                   </th>
                   <td className="py-2 pr-4">
                     {CONCENTRATION_STATE_LABELS[point.state]}
-                    {reason && (
-                      <span className="block text-xs text-muted-foreground">
-                        {reason}
-                      </span>
-                    )}
+                    {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
                   </td>
                   <td className="py-2 pr-4">{formatCount(point.support)}</td>
                   <td className="py-2 pr-4">
-                    {formatCount(point.coverage.observed)} з{' '}
-                    {formatCount(point.coverage.eligible)}
+                    {formatCount(point.coverage.observed)} з {formatCount(point.coverage.eligible)}
                   </td>
                   <td className="py-2 pr-4">
-                    {observed && point.hhi !== null
-                      ? formatRatio(point.hhi)
-                      : 'Немає даних'}
+                    {observed && point.hhi !== null ? formatRatio(point.hhi) : 'Немає даних'}
                   </td>
                   <td className="py-2 pr-4">
                     {observed && point.top_supplier_share !== null

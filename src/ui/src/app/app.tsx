@@ -13,14 +13,11 @@ import { AppShell } from './app-shell'
 import { MethodologyPage, NotFoundPage, WorkspacePage } from './pages'
 import { navigation } from './navigation'
 
-const ComponentPreview = import.meta.env.DEV
-  ? lazy(() => import('@/dev/component-preview'))
-  : null
+const ComponentPreview = import.meta.env.DEV ? lazy(() => import('@/dev/component-preview')) : null
 
 // Розділи, які ще готуються; свої сторінки мають окремі маршрути вище.
 const placeholderRoutes = navigation.filter(
-  ({ to }) =>
-    !['/dashboard', '/tenders', '/buyers', '/methodology'].includes(to),
+  ({ to }) => !['/dashboard', '/tenders', '/buyers', '/methodology'].includes(to),
 )
 
 export function App() {

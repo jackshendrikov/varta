@@ -20,8 +20,7 @@ export const CONCENTRATION_REASON_LABELS: Record<string, string> = {
 /** Виключення з активності за типом розкриття; коди сервера лишаються в даних, а не в тексті. */
 export const EXCLUSION_LABELS: Record<string, string> = {
   deferred_not_comparable: 'Відкладене розкриття (не порівнюється)',
-  voluntary_not_comparable:
-    'Добровільне розкриття, до 50 тис. (не порівнюється)',
+  voluntary_not_comparable: 'Добровільне розкриття, до 50 тис. (не порівнюється)',
 }
 
 export const ATTRIBUTION_LABELS: Record<string, string> = {

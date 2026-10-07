@@ -10,7 +10,7 @@ import { BuyerMonitorings } from './buyer-monitorings'
 import { BuyerOverview } from './buyer-overview'
 import { BuyerSeries } from './buyer-series'
 import { BuyerSuppliers } from './buyer-suppliers'
-import { isCpv, isRealDate } from './filter-values'
+import { isCpv, isRealDate } from '@/lib/filter-values'
 import { ProfileFilters, type PeriodBounds } from './profile-filters'
 import { useBuyerProfile, type ProfileFilters as Filters } from './use-buyers'
 
@@ -33,44 +33,33 @@ export function BuyerPage() {
   const profile = useBuyerProfile(id, filters)
 
   function applyFilters(next: Filters) {
-    setParams(
-      (current) => {
-        const copy = new URLSearchParams(current)
-        setOrDelete(copy, 'from', next.dateFrom)
-        setOrDelete(copy, 'to', next.dateTo)
-        setOrDelete(copy, 'cpv', next.cpv)
-        return copy
-      },
-      { replace: true },
-    )
+    setParams((current) => {
+      const copy = new URLSearchParams(current)
+      setOrDelete(copy, 'from', next.dateFrom)
+      setOrDelete(copy, 'to', next.dateTo)
+      setOrDelete(copy, 'cpv', next.cpv)
+      return copy
+    })
   }
 
   if (profile.isPending) return <LoadingState />
 
   if (profile.isError) {
     const failure = profile.error
-    const correlationId =
-      failure instanceof ApiFailure ? failure.correlationId : null
+    const correlationId = failure instanceof ApiFailure ? failure.correlationId : null
     if (failure instanceof ApiFailure && failure.status === 404) {
-      return (
-        <EmptyState
-          title="Замовника не знайдено"
-          description="Замовника не знайдено в поточних даних."
-        />
-      )
+      return <EmptyState title="Замовника не знайдено" description="Замовника не знайдено в поточних даних." />
     }
     // Форма зрізу лишається на місці: з 422 користувач має змінити або скинути зріз.
     if (failure instanceof ApiFailure && failure.status === 422) {
       return (
         <section className="space-y-6">
-          <ProfileFilters
-            value={filters}
-            bounds={null}
-            onApply={applyFilters}
-          />
+          <ProfileFilters key={JSON.stringify(filters)} value={filters} bounds={null} onApply={applyFilters} />
           <EmptyState
             title="Зріз недоступний"
-            description="Період поза опублікованими даними або CPV не відповідає формату. Змініть зріз або скиньте його."
+            description={
+              'Період поза опублікованими даними або CPV не відповідає формату. Змініть зріз ' + 'або скиньте його.'
+            }
           />
         </section>
       )
@@ -78,19 +67,12 @@ export function BuyerPage() {
     if (failure instanceof ApiFailure && failure.code === 'dataset_changed') {
       return (
         <ErrorState
-          onRetry={() =>
-            void queryClient.invalidateQueries({ queryKey: ['buyers'] })
-          }
+          onRetry={() => void queryClient.invalidateQueries({ queryKey: ['buyers'] })}
           correlationId={correlationId}
         />
       )
     }
-    return (
-      <ErrorState
-        onRetry={() => void profile.refetch()}
-        correlationId={correlationId}
-      />
-    )
+    return <ErrorState onRetry={() => void profile.refetch()} correlationId={correlationId} />
   }
 
   const { data, meta } = profile.data
@@ -117,14 +99,9 @@ export function BuyerPage() {
         <CoverageNotice coverage={data.coverage} />
       </header>
 
-      <ul
-        aria-label="Агрегати профілю"
-        className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3"
-      >
+      <ul aria-label="Агрегати профілю" className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">
-            Процедур у каталозі
-          </span>
+          <span className="block text-muted-foreground">Процедур у каталозі</span>
           <strong>{formatCount(data.n_catalog)}</strong>
         </li>
         <li className="rounded-xl border p-3">
@@ -136,22 +113,14 @@ export function BuyerPage() {
           <strong>{formatCount(data.n_top_1pct)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">
-            Частка високого пріоритету від скорованих
-          </span>
-          <strong>
-            {data.top_share === null
-              ? 'Немає даних'
-              : formatPercent(data.top_share)}
-          </strong>
+          <span className="block text-muted-foreground">Частка високого пріоритету від скорованих</span>
+          <strong>{data.top_share === null ? 'Немає даних' : formatPercent(data.top_share)}</strong>
           <span className="block text-xs text-muted-foreground">
             Відбір для перевірки, а не рейтинг ризику замовника.
           </span>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">
-            Сума високого пріоритету
-          </span>
+          <span className="block text-muted-foreground">Сума високого пріоритету</span>
           <strong>
             {data.top_amounts.length === 0
               ? 'Немає даних'
@@ -160,16 +129,12 @@ export function BuyerPage() {
         </li>
         <li className="rounded-xl border p-3">
           <span className="block text-muted-foreground">Період процедур</span>
-          <strong>{formatDate(data.first_date)}</strong> –{' '}
-          <strong>{formatDate(data.last_date)}</strong>
+          <strong>{formatDate(data.first_date)}</strong> – <strong>{formatDate(data.last_date)}</strong>
         </li>
         {(data.date_from || data.date_to) && (
           <li className="rounded-xl border p-3">
-            <span className="block text-muted-foreground">
-              Застосований період
-            </span>
-            <strong>{formatDate(data.date_from)}</strong> –{' '}
-            <strong>{formatDate(data.date_to)}</strong>
+            <span className="block text-muted-foreground">Застосований період</span>
+            <strong>{formatDate(data.date_from)}</strong> – <strong>{formatDate(data.date_to)}</strong>
           </li>
         )}
         {data.cpv && (
@@ -180,7 +145,7 @@ export function BuyerPage() {
         )}
       </ul>
 
-      <ProfileFilters value={filters} bounds={bounds} onApply={applyFilters} />
+      <ProfileFilters key={JSON.stringify(filters)} value={filters} bounds={bounds} onApply={applyFilters} />
 
       <nav aria-label="Розділи замовника">
         <ul className="flex flex-wrap gap-2">
@@ -196,10 +161,7 @@ export function BuyerPage() {
             </li>
           ))}
           <li>
-            <Link
-              to={feedHref}
-              className="rounded-md border px-3 py-1.5 text-sm"
-            >
+            <Link to={feedHref} className="rounded-md border px-3 py-1.5 text-sm">
               Процедури
             </Link>
           </li>
@@ -207,45 +169,26 @@ export function BuyerPage() {
       </nav>
 
       {tab === 'series' && periodSet && (
+        <p className="text-sm text-muted-foreground">Період сюди не застосовується: серії рахуються за датою фокусу.</p>
+      )}
+      {(tab === 'suppliers' || tab === 'monitorings') && (periodSet || cpvSet) && (
         <p className="text-sm text-muted-foreground">
-          Період сюди не застосовується: серії рахуються за датою фокусу.
+          Період і CPV сюди не застосовуються: вкладка показує весь опублікований період
+          {tab === 'suppliers' ? ' у UAH' : ' у всіх валютах'}.
         </p>
       )}
-      {(tab === 'suppliers' || tab === 'monitorings') &&
-        (periodSet || cpvSet) && (
-          <p className="text-sm text-muted-foreground">
-            Період і CPV сюди не застосовуються: вкладка показує весь каталог у
-            UAH.
-          </p>
-        )}
       {tab === 'overview' && cpvSet && (
         <p className="text-sm text-muted-foreground">
-          CPV сюди не застосовується: місячна активність і концентрація
-          рахуються без CPV.
+          CPV сюди не застосовується: місячна активність і концентрація рахуються без CPV.
         </p>
       )}
 
-      {tab === 'overview' && (
-        <BuyerOverview
-          buyerId={data.id}
-          datasetId={meta.dataset_id}
-          filters={filters}
-        />
-      )}
-      {tab === 'suppliers' && (
-        <BuyerSuppliers buyerId={data.id} datasetId={meta.dataset_id} />
-      )}
+      {tab === 'overview' && <BuyerOverview buyerId={data.id} datasetId={meta.dataset_id} filters={filters} />}
+      {tab === 'suppliers' && <BuyerSuppliers buyerId={data.id} datasetId={meta.dataset_id} />}
       {tab === 'series' && (
-        <BuyerSeries
-          buyerId={data.id}
-          datasetId={meta.dataset_id}
-          cpv={filters.cpv}
-          periodTo={meta.period.to}
-        />
+        <BuyerSeries buyerId={data.id} datasetId={meta.dataset_id} cpv={filters.cpv} periodTo={meta.period.to} />
       )}
-      {tab === 'monitorings' && (
-        <BuyerMonitorings buyerId={data.id} datasetId={meta.dataset_id} />
-      )}
+      {tab === 'monitorings' && <BuyerMonitorings buyerId={data.id} datasetId={meta.dataset_id} />}
     </section>
   )
 }
@@ -266,11 +209,7 @@ function parseFilters(params: URLSearchParams): Filters {
   }
 }
 
-function setOrDelete(
-  params: URLSearchParams,
-  key: string,
-  value: string | null,
-) {
+function setOrDelete(params: URLSearchParams, key: string, value: string | null) {
   if (value) params.set(key, value)
   else params.delete(key)
 }

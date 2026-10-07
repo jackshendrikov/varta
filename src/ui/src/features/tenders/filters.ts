@@ -1,4 +1,5 @@
 import type { paths } from '@/lib/api/schema'
+import { isCpv, isRealDate } from '@/lib/filter-values'
 
 export type Population = 'scored' | 'catalog'
 export type Category = 'goods' | 'services' | 'works'
@@ -39,9 +40,7 @@ export type TenderFilters = {
   indicatorState: string
 }
 
-type TenderQuery = NonNullable<
-  paths['/api/v1/tenders']['get']['parameters']['query']
->
+type TenderQuery = NonNullable<paths['/api/v1/tenders']['get']['parameters']['query']>
 
 // Ключі URL збігаються з параметрами API, щоб адреса читалася без перекладу.
 const FILTER_KEYS = [
@@ -67,13 +66,7 @@ const FILTER_KEYS = [
 
 const CATEGORIES: readonly string[] = ['goods', 'services', 'works']
 const DISCLOSURES: readonly string[] = ['mandatory', 'voluntary', 'deferred']
-const INDICATOR_STATES: readonly string[] = [
-  'observed',
-  'missing',
-  'signal',
-  'no_signal',
-]
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const INDICATOR_STATES: readonly string[] = ['observed', 'missing', 'signal', 'no_signal']
 const AMOUNT_PATTERN = /^\d{1,16}(\.\d{1,2})?$/
 
 export const defaultTenderFilters: TenderFilters = {
@@ -99,8 +92,7 @@ export const defaultTenderFilters: TenderFilters = {
 
 /** Читає фільтри з адреси; некоректні значення відкидаються, а не надсилаються в API. */
 export function parseTenderFilters(params: URLSearchParams): TenderFilters {
-  const population =
-    params.get('population') === 'catalog' ? 'catalog' : 'scored'
+  const population = params.get('population') === 'catalog' ? 'catalog' : 'scored'
   const isScored = population === 'scored'
   const scoreMin = params.get('score_min') ?? ''
   const validScore = isScored && isUnitInterval(scoreMin) ? scoreMin : ''
@@ -108,8 +100,8 @@ export function parseTenderFilters(params: URLSearchParams): TenderFilters {
     population,
     q: (params.get('q') ?? '').trim().slice(0, 200),
     buyerId: (params.get('buyer_id') ?? '').slice(0, 256),
-    dateFrom: pick(params.get('date_from'), DATE_PATTERN),
-    dateTo: pick(params.get('date_to'), DATE_PATTERN),
+    dateFrom: pickDate(params.get('date_from')),
+    dateTo: pickDate(params.get('date_to')),
     region: (params.get('region') ?? '').slice(0, 256),
     cpv: pick(params.get('cpv'), /^\d{5}$/),
     category: pickOne(params.get('category'), CATEGORIES),
@@ -119,25 +111,16 @@ export function parseTenderFilters(params: URLSearchParams): TenderFilters {
     scoreMin: validScore,
     // Диверсифікація й поріг бала є лише в оціненій сукупності.
     diversify: isScored && params.get('diversify') === 'buyer',
-    procurementMethodType: (params.get('procurement_method_type') ?? '').slice(
-      0,
-      256,
-    ),
+    procurementMethodType: (params.get('procurement_method_type') ?? '').slice(0, 256),
     enriched: pickOne(params.get('enriched'), ['true', 'false']),
-    monitoringStatus: pickOne(
-      params.get('monitoring_status'),
-      MONITORING_STATUSES,
-    ),
+    monitoringStatus: pickOne(params.get('monitoring_status'), MONITORING_STATUSES),
     indicator: (params.get('indicator') ?? '').slice(0, 256),
     indicatorState: pickOne(params.get('indicator_state'), INDICATOR_STATES),
   }
 }
 
 /** Повертає в адресу лише параметри, що відрізняються від значень за замовчуванням. */
-export function applyTenderFilters(
-  current: URLSearchParams,
-  filters: TenderFilters,
-): URLSearchParams {
+export function applyTenderFilters(current: URLSearchParams, filters: TenderFilters): URLSearchParams {
   const next = new URLSearchParams(current)
   for (const key of FILTER_KEYS) next.delete(key)
   const entries: [string, string][] = [
@@ -195,20 +178,18 @@ export function toTenderQuery(
     enriched: filters.enriched === '' ? null : filters.enriched === 'true',
     monitoring_status: filters.monitoringStatus || null,
     indicator: filters.indicator || null,
-    indicator_state: filters.indicator
-      ? ((filters.indicatorState || 'observed') as IndicatorState)
-      : null,
+    indicator_state: filters.indicator ? ((filters.indicatorState || 'observed') as IndicatorState) : null,
   }
 }
 
 /** Перевіряє поля форми; повертає текст помилки за ключем поля або порожній об'єкт. */
-export function validateTenderFilters(
-  filters: TenderFilters,
-): Partial<Record<keyof TenderFilters, string>> {
+export function validateTenderFilters(filters: TenderFilters): Partial<Record<keyof TenderFilters, string>> {
   const errors: Partial<Record<keyof TenderFilters, string>> = {}
-  if (filters.cpv && !/^\d{5}$/.test(filters.cpv)) {
+  if (filters.cpv && !isCpv(filters.cpv)) {
     errors.cpv = 'CPV складається з п’яти цифр, наприклад 09130.'
   }
+  if (filters.dateFrom && !isRealDate(filters.dateFrom)) errors.dateFrom = 'Початкова дата не існує.'
+  if (filters.dateTo && !isRealDate(filters.dateTo)) errors.dateTo = 'Кінцева дата не існує.'
   if (filters.dateFrom && filters.dateTo && filters.dateFrom > filters.dateTo) {
     errors.dateTo = 'Кінцева дата не може бути раніше початкової.'
   }
@@ -218,11 +199,7 @@ export function validateTenderFilters(
   if (filters.amountMax && !AMOUNT_PATTERN.test(filters.amountMax)) {
     errors.amountMax = 'Сума — число з не більш як двома десятковими знаками.'
   }
-  if (
-    filters.amountMin &&
-    filters.amountMax &&
-    compareDecimal(filters.amountMin, filters.amountMax) > 0
-  ) {
+  if (filters.amountMin && filters.amountMax && compareDecimal(filters.amountMin, filters.amountMax) > 0) {
     errors.amountMax = 'Максимум не може бути меншим за мінімум.'
   }
   if (filters.scoreMin && !isUnitInterval(filters.scoreMin)) {
@@ -256,6 +233,10 @@ export function filtersKey(filters: TenderFilters): string {
 
 function pick(value: string | null, pattern: RegExp): string {
   return value !== null && pattern.test(value) ? value : ''
+}
+
+function pickDate(value: string | null): string {
+  return value !== null && isRealDate(value) ? value : ''
 }
 
 function pickOne(value: string | null, allowed: readonly string[]): string {

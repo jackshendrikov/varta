@@ -5,7 +5,7 @@ import { EmptyState, LoadingState } from '@/components/states'
 import { formatCount, formatDate, formatMoney } from '@/lib/format'
 import type { components } from '@/lib/api/schema'
 import { ListError } from './list-error'
-import { LoadMore } from './load-more'
+import { LoadMore } from '@/components/cursor-load-more'
 import { SERIES_WINDOW_OPTIONS } from './labels'
 import { SeriesMembers } from './series-members'
 import { useBuyerSeries, type SeriesViewDays } from './use-buyers'
@@ -51,14 +51,10 @@ export function BuyerSeries({
         Серії
       </h2>
       <p className="text-sm text-muted-foreground">
-        Фокусні дати до {formatDate(periodTo)}. Вікно {viewDays} днів обмежує
-        перегляд, а не визначення серії. Сума серії не означає порушення.
+        Фокусні дати до {formatDate(periodTo)}. Вікно {viewDays} днів обмежує перегляд, а не визначення серії. Сума
+        серії не означає порушення.
       </p>
-      <div
-        role="group"
-        aria-label="Вікно перегляду серій"
-        className="flex gap-2"
-      >
+      <div role="group" aria-label="Вікно перегляду серій" className="flex gap-2">
         {SERIES_WINDOW_OPTIONS.map((option) => (
           <Button
             key={option.value}
@@ -83,9 +79,7 @@ export function BuyerSeries({
         />
       )}
 
-      {list.isSuccess && list.items.length === 0 && (
-        <EmptyState description="Для цього вікна серій не знайдено." />
-      )}
+      {list.isSuccess && list.items.length === 0 && <EmptyState description="Для цього вікна серій не знайдено." />}
 
       {list.items.length > 0 && (
         <>
@@ -97,12 +91,7 @@ export function BuyerSeries({
               onRestart={list.restart}
             />
           )}
-          <div
-            role="region"
-            tabIndex={0}
-            aria-label="Серії замовника"
-            className="overflow-x-auto"
-          >
+          <div role="region" tabIndex={0} aria-label="Серії замовника" className="overflow-x-auto">
             <table aria-label="Серії замовника" className="w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
@@ -138,9 +127,7 @@ export function BuyerSeries({
                     key={item.id}
                     item={item}
                     open={openId === item.id}
-                    onToggle={() =>
-                      setOpenId(openId === item.id ? null : item.id)
-                    }
+                    onToggle={() => setOpenId(openId === item.id ? null : item.id)}
                     datasetId={datasetId}
                   />
                 ))}
@@ -177,19 +164,11 @@ function SeriesRow({
       <tr className="border-t">
         <th scope="row" className="py-2 pr-4 text-left font-normal">
           <span className="font-mono text-xs">{item.id.slice(0, 8)}</span>
-          <span className="block text-xs text-muted-foreground">
-            {formatDate(item.focal_date)}
-          </span>
+          <span className="block text-xs text-muted-foreground">{formatDate(item.focal_date)}</span>
         </th>
         <td className="py-2 pr-4">
-          <span className="font-mono text-xs">
-            {item.supplier_id_hash.slice(0, 8)}
-          </span>
-          {!attributed && (
-            <span className="block text-xs text-muted-foreground">
-              Атрибуцію не визначено
-            </span>
-          )}
+          <span className="font-mono text-xs">{item.supplier_id_hash.slice(0, 8)}</span>
+          {!attributed && <span className="block text-xs text-muted-foreground">Атрибуцію не визначено</span>}
         </td>
         <td className="py-2 pr-4">{item.cpv}</td>
         <td className="py-2 pr-4">
@@ -198,11 +177,7 @@ function SeriesRow({
         <td className="py-2 pr-4">{formatCount(item.n_members)}</td>
         <td className="py-2 pr-4">{formatMoney(item.amount)}</td>
         <td className="py-2 pr-4">
-          {item.crosses_threshold === null
-            ? 'Невідомо'
-            : item.crosses_threshold
-              ? 'Перетинає'
-              : 'Не перетинає'}
+          {item.crosses_threshold === null ? 'Невідомо' : item.crosses_threshold ? 'Перетинає' : 'Не перетинає'}
         </td>
         <td className="py-2 pr-4">
           <button

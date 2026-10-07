@@ -1,19 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, Info } from 'lucide-react'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  XAxis,
-  YAxis,
-} from 'recharts'
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  UnauthorizedState,
-} from '@/components/states'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, XAxis, YAxis } from 'recharts'
+import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/components/states'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -30,20 +18,20 @@ export default function ComponentPreview() {
     <div className="space-y-8">
       <div
         role="note"
-        className="flex gap-3 rounded-xl border border-attention/20 bg-attention-soft p-4 text-sm leading-6 text-attention"
+        className={
+          'flex gap-3 rounded-xl border border-attention/20 bg-attention-soft p-4 text-sm ' + 'leading-6 text-attention'
+        }
       >
         <Info className="mt-1 size-5" aria-hidden="true" />
         <p>
-          <strong>Демонстраційні дані.</strong> Галерея доступна лише в режимі
-          розробки. Приклади не описують реальні закупівлі.
+          <strong>Демонстраційні дані.</strong> Галерея доступна лише в режимі розробки. Приклади не описують реальні
+          закупівлі.
         </p>
       </div>
       <div>
         <p className="eyebrow">Дизайн-система</p>
         <h1>Компоненти Varta</h1>
-        <p className="page-description">
-          Типографіка, керування та стани інтерфейсу.
-        </p>
+        <p className="page-description">Типографіка, керування та стани інтерфейсу.</p>
       </div>
       <Card>
         <h2 className="mb-5 text-xl font-semibold">Дії та позначки</h2>
@@ -57,15 +45,11 @@ export default function ComponentPreview() {
           <Button disabled>Недоступна дія</Button>
         </div>
         <p role="status" className="mt-4 text-sm text-muted-foreground">
-          {retried
-            ? 'Демонстраційну дію виконано.'
-            : 'Оберіть дію для перевірки.'}
+          {retried ? 'Демонстраційну дію виконано.' : 'Оберіть дію для перевірки.'}
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Badge className="bg-primary-soft text-primary">Дані доступні</Badge>
-          <Badge className="bg-attention-soft text-attention">
-            Часткові дані
-          </Badge>
+          <Badge className="bg-attention-soft text-attention">Часткові дані</Badge>
           <Badge>Немає оцінки</Badge>
         </div>
       </Card>
@@ -76,10 +60,7 @@ export default function ComponentPreview() {
         </div>
         <div className="space-y-3">
           <h2 className="text-lg font-semibold">Помилка</h2>
-          <ErrorState
-            onRetry={() => setRetried(true)}
-            correlationId="demo-request"
-          />
+          <ErrorState onRetry={() => setRetried(true)} correlationId="demo-request" />
         </div>
       </div>
       <EmptyState description="За вибраними умовами немає процедур. Спробуйте змінити фільтри." />
@@ -87,8 +68,7 @@ export default function ComponentPreview() {
       <Card>
         <h2 className="text-xl font-semibold">Приклад графіка</h2>
         <p className="mt-2 text-sm leading-7 text-muted-foreground">
-          Синтетичні кількості для перевірки вигляду. Ті самі значення наведені
-          в таблиці.
+          Синтетичні кількості для перевірки вигляду. Ті самі значення наведені в таблиці.
         </p>
         <div className="mt-6 h-56" aria-hidden="true">
           <ResponsiveContainer width="100%" height="100%">
@@ -96,19 +76,12 @@ export default function ComponentPreview() {
               <CartesianGrid vertical={false} stroke="#e2e7ec" />
               <XAxis dataKey="name" tick={{ fontSize: 12 }} />
               <YAxis allowDecimals={false} width={30} tick={{ fontSize: 12 }} />
-              <Bar
-                dataKey="count"
-                fill="#087f75"
-                radius={[5, 5, 0, 0]}
-                isAnimationActive={false}
-              />
+              <Bar dataKey="count" fill="#087f75" radius={[5, 5, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
         <table className="mt-5 w-full text-left text-sm">
-          <caption className="sr-only">
-            Значення демонстраційного графіка
-          </caption>
+          <caption className="sr-only">Значення демонстраційного графіка</caption>
           <thead>
             <tr className="border-b border-border">
               <th scope="col" className="py-3">

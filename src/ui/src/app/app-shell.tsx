@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
-import {
-  ArrowUpRight,
-  Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
-  X,
-} from 'lucide-react'
+import { ArrowUpRight, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { LogoutButton } from '@/features/auth/logout-button'
@@ -14,13 +8,7 @@ import { GlobalSearch } from '@/features/search/global-search'
 import { cn } from '@/lib/utils'
 import { navigation } from './navigation'
 
-function Navigation({
-  collapsed = false,
-  onNavigate,
-}: {
-  collapsed?: boolean
-  onNavigate?: () => void
-}) {
+function Navigation({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   return (
     <nav aria-label="Основна навігація" className="space-y-1.5">
       {navigation.map(({ to, label, icon: Icon }) => (
@@ -31,11 +19,7 @@ function Navigation({
           title={collapsed ? label : undefined}
           aria-label={collapsed ? label : undefined}
           className={({ isActive }) =>
-            cn(
-              'nav-link',
-              isActive && 'nav-link-active',
-              collapsed && 'justify-center px-0',
-            )
+            cn('nav-link', isActive && 'nav-link-active', collapsed && 'justify-center px-0')
           }
         >
           <Icon aria-hidden="true" className="size-5 shrink-0" />
@@ -43,12 +27,7 @@ function Navigation({
         </NavLink>
       ))}
       {import.meta.env.DEV && (
-        <NavLink
-          to="/dev/components"
-          onClick={onNavigate}
-          className="nav-link text-xs"
-          title="Компоненти · демо"
-        >
+        <NavLink to="/dev/components" onClick={onNavigate} className="nav-link text-xs" title="Компоненти · демо">
           <span aria-hidden="true">◇</span>
           <span className={collapsed ? 'sr-only' : ''}>Компоненти · демо</span>
         </NavLink>
@@ -57,32 +36,19 @@ function Navigation({
   )
 }
 
-function Brand({
-  collapsed = false,
-  onNavigate,
-}: {
-  collapsed?: boolean
-  onNavigate?: () => void
-}) {
+function Brand({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavigate?: () => void }) {
   return (
     <Link
       to="/dashboard"
       onClick={onNavigate}
       aria-label="Varta — головна"
-      className={cn(
-        'flex min-h-12 items-center gap-3',
-        collapsed && 'justify-center',
-      )}
+      className={cn('flex min-h-12 items-center gap-3', collapsed && 'justify-center')}
     >
       <img src="/varta-mark.svg" width="40" height="40" alt="" />
       {!collapsed && (
         <span>
-          <span className="block text-2xl font-bold tracking-tight text-white">
-            Varta
-          </span>
-          <span className="text-[10px] tracking-wide text-sidebar-foreground">
-            Уважність до закупівель
-          </span>
+          <span className="block text-2xl font-bold tracking-tight text-white">Varta</span>
+          <span className="text-[10px] tracking-wide text-sidebar-foreground">Уважність до закупівель</span>
         </span>
       )}
     </Link>
@@ -157,11 +123,7 @@ export function AppShell() {
           ) : (
             <>
               <span className="block font-semibold text-white">
-                Зрозуміти дані{' '}
-                <ArrowUpRight
-                  className="ml-1 inline size-3"
-                  aria-hidden="true"
-                />
+                Зрозуміти дані <ArrowUpRight className="ml-1 inline size-3" aria-hidden="true" />
               </span>
               Джерела, пріоритет і межі аналізу
             </>
@@ -183,19 +145,17 @@ export function AppShell() {
           </Button>
           <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
             <Dialog.Trigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="md:hidden"
-                aria-label="Відкрити меню"
-              >
+              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Відкрити меню">
                 <Menu />
               </Button>
             </Dialog.Trigger>
             <Dialog.Portal>
               <Dialog.Overlay className="fixed inset-0 z-40 bg-black/45" />
               <Dialog.Content
-                className="fixed inset-y-0 left-0 z-50 flex w-[min(304px,calc(100%-32px))] flex-col gap-8 overflow-y-auto bg-sidebar p-5 text-sidebar-foreground"
+                className={
+                  'fixed inset-y-0 left-0 z-50 flex w-[min(304px,calc(100%-32px))] flex-col gap-8 ' +
+                  'overflow-y-auto bg-sidebar p-5 text-sidebar-foreground'
+                }
                 onCloseAutoFocus={(event) => {
                   if (mobileNavigated.current) {
                     event.preventDefault()
@@ -205,17 +165,11 @@ export function AppShell() {
                 }}
               >
                 <Dialog.Title className="sr-only">Меню Varta</Dialog.Title>
-                <Dialog.Description className="sr-only">
-                  Перейдіть до потрібного розділу.
-                </Dialog.Description>
+                <Dialog.Description className="sr-only">Перейдіть до потрібного розділу.</Dialog.Description>
                 <div className="flex items-center justify-between">
                   <Brand onNavigate={closeAfterNavigation} />
                   <Dialog.Close asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Закрити меню"
-                    >
+                    <Button variant="ghost" size="icon" aria-label="Закрити меню">
                       <X />
                     </Button>
                   </Dialog.Close>
@@ -229,18 +183,12 @@ export function AppShell() {
             <span className="mx-2 text-border" aria-hidden="true">
               /
             </span>
-            <span className="font-semibold text-foreground">
-              {page?.label ?? 'Varta'}
-            </span>
+            <span className="font-semibold text-foreground">{page?.label ?? 'Varta'}</span>
           </span>
           <div className="ml-auto flex items-center gap-2 sm:gap-4">
             <GlobalSearch />
-            <Link
-              to="/methodology"
-              className="hidden min-h-11 items-center text-xs font-semibold text-primary lg:flex"
-            >
-              Про дані{' '}
-              <ArrowUpRight aria-hidden="true" className="ml-1 size-3.5" />
+            <Link to="/methodology" className="hidden min-h-11 items-center text-xs font-semibold text-primary lg:flex">
+              Про дані <ArrowUpRight aria-hidden="true" className="ml-1 size-3.5" />
             </Link>
             <LogoutButton />
           </div>
@@ -249,8 +197,7 @@ export function AppShell() {
           <Outlet />
         </main>
         <footer className="px-4 pb-6 text-xs leading-6 text-muted-foreground sm:px-8">
-          Varta · Сигнал допомагає обрати напрям перевірки. Висновок потребує
-          доказів.
+          Varta · Сигнал допомагає обрати напрям перевірки. Висновок потребує доказів.
         </footer>
       </div>
     </div>

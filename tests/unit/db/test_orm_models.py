@@ -28,6 +28,10 @@ def test_metadata_when_models_imported_then_product_tables_registered() -> None:
         "auth_challenge",
         "auth_session",
         "auth_rate_limit",
+        "saved_search",
+        "review_case",
+        "review_revision",
+        "workspace_idempotency",
     } | {t.copy.name for t in PRODUCT_TABLES}
 
 

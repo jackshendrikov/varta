@@ -1,10 +1,7 @@
 import type { components } from '@/lib/api/schema'
 
 /** Пояснення, чому процедура не оцінена; спільне для стрічки, шухлядки і картки. */
-export const UNAVAILABLE_REASONS: Record<
-  components['schemas']['ScoreReason'],
-  string
-> = {
+export const UNAVAILABLE_REASONS: Record<components['schemas']['ScoreReason'], string> = {
   outside_published_cohort: 'Поза опублікованим набором оцінок',
   insufficient_inputs: 'Недостатньо вхідних даних для оцінки',
   not_in_snapshot: 'Немає в поточних даних',
@@ -12,10 +9,7 @@ export const UNAVAILABLE_REASONS: Record<
 }
 
 /** Підписи режиму розкриття; «відкладено» пояснює, чому дані не порівнюються в часі. */
-export const DISCLOSURE_LABELS: Record<
-  components['schemas']['TenderSummary']['disclosure'],
-  string
-> = {
+export const DISCLOSURE_LABELS: Record<components['schemas']['TenderSummary']['disclosure'], string> = {
   mandatory: 'Розкриття обов’язкове',
   voluntary: 'Розкриття добровільне',
   deferred: 'Відкладено законом',
@@ -36,10 +30,7 @@ export const EXPLANATION_UNAVAILABLE_LABELS: Record<string, string> = {
 }
 
 /** Підписи статусів моніторингу; сирий статус джерела показується окремо. */
-export const MONITORING_STATUSES: Record<
-  components['schemas']['Monitoring']['status'],
-  string
-> = {
+export const MONITORING_STATUSES: Record<components['schemas']['Monitoring']['status'], string> = {
   active: 'Активний',
   addressed: 'Враховано',
   declined: 'Відхилено',

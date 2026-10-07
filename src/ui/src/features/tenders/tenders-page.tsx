@@ -1,24 +1,13 @@
-import {
-  useCallback,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { CoverageNotice, DatasetStamp } from '@/components/meta'
-import {
-  EmptyState,
-  ErrorState,
-  LoadingState,
-  UnauthorizedState,
-} from '@/components/states'
+import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/components/states'
 import { ApiFailure } from '@/lib/api/errors'
 import { formatCount } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import {
   applyTenderFilters,
   defaultTenderFilters,
@@ -46,23 +35,14 @@ export function TendersPage() {
   const drawerId = params.get('tender')
 
   const pages = feed.data?.pages
-  const rows = useMemo(
-    () => pages?.flatMap((page) => page.items) ?? [],
-    [pages],
-  )
+  const rows = useMemo(() => pages?.flatMap((page) => page.items) ?? [], [pages])
   const meta = pages?.[0]?.meta ?? null
   const failure = feed.error instanceof ApiFailure ? feed.error : null
 
-  const {
-    hasNextPage,
-    isFetchingNextPage,
-    isFetchNextPageError,
-    fetchNextPage,
-  } = feed
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed
   // Після помилки наступної сторінки автозавантаження зупиняється, інакше ефект повторює запити без паузи.
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError)
-      void fetchNextPage()
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage()
   }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage])
 
   function applyFilters(next: TenderFilters) {
@@ -124,8 +104,8 @@ export function TendersPage() {
         <p className="eyebrow">Відбір</p>
         <h1>Процедури</h1>
         <p className="page-description">
-          Закупівлі, які варто переглянути першими. Позначка показує місце
-          процедури серед оцінених, а не доведене порушення.
+          Закупівлі, які варто переглянути першими. Позначка показує місце процедури серед оцінених, а не доведене
+          порушення.
         </p>
       </div>
 
@@ -136,37 +116,25 @@ export function TendersPage() {
             aria-label="Сукупність процедур"
             className="inline-flex rounded-lg border border-border bg-card p-1"
           >
-            <PopulationButton
-              current={filters.population}
-              value="scored"
-              onSelect={setPopulation}
-            >
+            <PopulationButton current={filters.population} value="scored" onSelect={setPopulation}>
               Оцінені
             </PopulationButton>
-            <PopulationButton
-              current={filters.population}
-              value="catalog"
-              onSelect={setPopulation}
-            >
+            <PopulationButton current={filters.population} value="catalog" onSelect={setPopulation}>
               Усі завершені, у гривнях
             </PopulationButton>
           </div>
           <p className="text-sm text-muted-foreground">
             {filters.population === 'scored'
               ? 'Лише процедури з балом пріоритету.'
-              : 'Увесь каталог у гривнях. Процедури в інших валютах тут не показано; частина без балу позначена в рядках.'}
+              : 'Увесь каталог у гривнях. Процедури в інших валютах тут не показано; частина без ' +
+                'балу позначена в рядках.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <label className="flex min-h-11 w-full items-center gap-3 sm:max-w-md">
-            <span className="sr-only">
-              Пошук за назвою, кодом або замовником
-            </span>
-            <SearchInput
-              value={filters.q}
-              onCommit={(q) => applyFilters({ ...filters, q })}
-            />
+            <span className="sr-only">Пошук за назвою, кодом або замовником</span>
+            <SearchInput value={filters.q} onCommit={(q) => applyFilters({ ...filters, q })} />
           </label>
           {filters.population === 'scored' && (
             <label className="flex min-h-11 items-center gap-2 text-sm">
@@ -174,9 +142,7 @@ export function TendersPage() {
                 type="checkbox"
                 className="size-4 accent-primary"
                 checked={filters.diversify}
-                onChange={(event) =>
-                  applyFilters({ ...filters, diversify: event.target.checked })
-                }
+                onChange={(event) => applyFilters({ ...filters, diversify: event.target.checked })}
               />
               Один найсильніший результат від кожного замовника
             </label>
@@ -185,15 +151,9 @@ export function TendersPage() {
       </section>
 
       <details className="rounded-xl border border-border bg-card p-5" open>
-        <summary className="min-h-11 cursor-pointer text-sm font-semibold">
-          Фільтри
-        </summary>
+        <summary className="min-h-11 cursor-pointer text-sm font-semibold">Фільтри</summary>
         <div className="mt-5">
-          <TenderFilterForm
-            key={filtersKey(filters)}
-            filters={filters}
-            onApply={applyFilters}
-          />
+          <TenderFilterForm key={filtersKey(filters)} filters={filters} onApply={applyFilters} />
         </div>
       </details>
 
@@ -203,7 +163,9 @@ export function TendersPage() {
       {failure?.status === 409 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-attention/30 bg-attention-soft p-4 text-sm"
+          className={
+            'flex flex-wrap items-center gap-3 rounded-xl border border-attention/30 ' + 'bg-attention-soft p-4 text-sm'
+          }
         >
           <p>Дані оновилися під час перегляду. Стрічку треба перечитати.</p>
           <Button variant="outline" onClick={resetFeed}>
@@ -213,15 +175,13 @@ export function TendersPage() {
       )}
       {failure?.status === 422 && (
         <p role="alert" className="text-sm text-attention">
-          Ця комбінація фільтрів не підтримується. Змініть фільтри і застосуйте
-          знову.
+          Ця комбінація фільтрів не підтримується. Змініть фільтри і застосуйте знову.
         </p>
       )}
 
       {failure?.status === 429 && (
         <p role="alert" className="text-sm text-attention">
-          Забагато запитів. Спробуйте через{' '}
-          {failure.retryAfterSeconds ?? 'кілька'} с.
+          Забагато запитів. Спробуйте через {failure.retryAfterSeconds ?? 'кілька'} с.
         </p>
       )}
 
@@ -233,21 +193,16 @@ export function TendersPage() {
           description="Список процедур з’явиться після публікації даних. Тут не показуються тестові чи попередні числа."
         />
       )}
-      {!feed.isPending &&
-        feed.isError &&
-        rows.length === 0 &&
-        failure?.status !== 401 &&
-        failure?.status !== 503 && (
-          <ErrorState
-            onRetry={() => void feed.refetch()}
-            correlationId={failure?.correlationId ?? null}
-          />
-        )}
+      {!feed.isPending && feed.isError && rows.length === 0 && failure?.status !== 401 && failure?.status !== 503 && (
+        <ErrorState onRetry={() => void feed.refetch()} correlationId={failure?.correlationId ?? null} />
+      )}
 
       {feed.isFetchNextPageError && rows.length > 0 && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-3 rounded-xl border border-attention/30 bg-attention-soft p-4 text-sm"
+          className={
+            'flex flex-wrap items-center gap-3 rounded-xl border border-attention/30 ' + 'bg-attention-soft p-4 text-sm'
+          }
         >
           <p>Не вдалося завантажити наступні процедури.</p>
           <Button variant="outline" onClick={() => void fetchNextPage()}>
@@ -281,19 +236,10 @@ export function TendersPage() {
             Показано {formatCount(rows.length)} процедур
             {feed.hasNextPage ? ', прокрутіть список, щоб побачити ще' : ''}.
           </p>
-          <VirtualFeed
-            rows={rows}
-            onOpen={openTender}
-            hasMore={feed.hasNextPage}
-            onNeedMore={loadMore}
-          />
+          <VirtualFeed rows={rows} onOpen={openTender} hasMore={feed.hasNextPage} onNeedMore={loadMore} />
           {feed.hasNextPage && (
             <div className="flex justify-center">
-              <Button
-                variant="outline"
-                onClick={loadMore}
-                disabled={feed.isFetchingNextPage}
-              >
+              <Button variant="outline" onClick={loadMore} disabled={feed.isFetchingNextPage}>
                 {feed.isFetchingNextPage ? 'Завантажуємо…' : 'Показати ще'}
               </Button>
             </div>
@@ -307,12 +253,7 @@ export function TendersPage() {
       )}
 
       {drawerId && (
-        <TenderDrawer
-          key={drawerId}
-          tenderId={drawerId}
-          onClose={closeTender}
-          onCloseAutoFocus={restoreOpenerFocus}
-        />
+        <TenderDrawer key={drawerId} tenderId={drawerId} onClose={closeTender} onCloseAutoFocus={restoreOpenerFocus} />
       )}
     </div>
   )
@@ -335,7 +276,10 @@ function PopulationButton({
       type="button"
       aria-pressed={active}
       onClick={() => onSelect(value)}
-      className={`min-h-11 rounded-md px-4 text-sm font-semibold ${active ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-foreground'}`}
+      className={cn(
+        'min-h-11 rounded-md px-4 text-sm font-semibold',
+        active ? 'bg-primary-soft text-primary' : 'text-muted-foreground hover:text-foreground',
+      )}
     >
       {children}
     </button>
@@ -343,13 +287,7 @@ function PopulationButton({
 }
 
 /** Пошук фіксує значення в адресі з затримкою, щоб не створювати запис історії на кожен символ. */
-function SearchInput({
-  value,
-  onCommit,
-}: {
-  value: string
-  onCommit: (q: string) => void
-}) {
+function SearchInput({ value, onCommit }: { value: string; onCommit: (q: string) => void }) {
   const [text, setText] = useState(value)
   const [synced, setSynced] = useState(value)
   if (value !== synced) {
@@ -375,8 +313,7 @@ function SearchInput({
       onChange={(event) => setText(event.target.value)}
       onKeyDown={(event) => {
         // Enter з незміненим текстом не додає запис історії з тією самою адресою.
-        if (event.key === 'Enter' && text.trim() !== value)
-          onCommit(text.trim())
+        if (event.key === 'Enter' && text.trim() !== value) onCommit(text.trim())
       }}
     />
   )
@@ -416,12 +353,13 @@ function VirtualFeed({
       tabIndex={0}
       role="region"
       aria-label="Список процедур, прокручується"
-      className="max-h-[72vh] overflow-y-auto overscroll-contain rounded-xl border border-border bg-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className={
+        'max-h-[72vh] overflow-y-auto overscroll-contain rounded-xl border border-border ' +
+        'bg-card focus-visible:outline-2 focus-visible:outline-offset-2 ' +
+        'focus-visible:outline-primary'
+      }
     >
-      <ol
-        className="relative m-0 list-none p-0"
-        style={{ height: virtualizer.getTotalSize() }}
-      >
+      <ol className="relative m-0 list-none p-0" style={{ height: virtualizer.getTotalSize() }}>
         {items.map((item) => {
           const tender = rows[item.index]
           if (!tender) return null

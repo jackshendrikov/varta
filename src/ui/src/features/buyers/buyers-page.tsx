@@ -7,12 +7,8 @@ import { formatPercent } from '@/features/tenders/format'
 import { buyerPageHref } from '@/features/tenders/links'
 import { formatCount, formatMoney } from '@/lib/format'
 import { ListError } from './list-error'
-import { LoadMore } from './load-more'
-import {
-  useBuyers,
-  type BuyerListFilters,
-  type BuyerPopulation,
-} from './use-buyers'
+import { LoadMore } from '@/components/cursor-load-more'
+import { useBuyers, type BuyerListFilters, type BuyerPopulation } from './use-buyers'
 
 const POPULATIONS: { value: BuyerPopulation; label: string }[] = [
   { value: 'scored', label: 'Скоровані' },
@@ -71,11 +67,7 @@ export function BuyersPage() {
               onClick={() => {
                 const next = draft.trim()
                 setCommittedQ(next)
-                setParams(
-                  (current) =>
-                    withFilters(current, { population: option.value, q: next }),
-                  { replace: true },
-                )
+                setParams((current) => withFilters(current, { population: option.value, q: next }), { replace: true })
               }}
             >
               {option.label}
@@ -83,9 +75,7 @@ export function BuyersPage() {
           ))}
         </div>
         <label className="flex flex-col text-sm">
-          <span className="mb-1 text-muted-foreground">
-            Пошук за назвою або ЄДРПОУ
-          </span>
+          <span className="mb-1 text-muted-foreground">Пошук за назвою або ЄДРПОУ</span>
           <input
             type="search"
             maxLength={SEARCH_MAX_LENGTH}
@@ -108,10 +98,7 @@ export function BuyersPage() {
       )}
 
       {list.isSuccess && list.items.length === 0 && (
-        <EmptyState
-          title="Немає замовників за цим запитом"
-          description="Змініть сукупність або пошуковий запит."
-        />
+        <EmptyState title="Немає замовників за цим запитом" description="Змініть сукупність або пошуковий запит." />
       )}
 
       {list.items.length > 0 && (
@@ -125,16 +112,10 @@ export function BuyersPage() {
             />
           )}
           <p className="text-sm text-muted-foreground">
-            «Високий пріоритет» — верхній 1 % скорованих процедур за балом. Це
-            відбір для перевірки, а не рейтинг ризику: великі портфелі мають
-            перевагу за кількістю.
+            «Високий пріоритет» — верхній 1 % скорованих процедур за балом. Це відбір для перевірки, а не рейтинг
+            ризику: великі портфелі мають перевагу за кількістю.
           </p>
-          <div
-            role="region"
-            tabIndex={0}
-            aria-label="Замовники"
-            className="overflow-x-auto"
-          >
+          <div role="region" tabIndex={0} aria-label="Замовники" className="overflow-x-auto">
             <table aria-label="Замовники" className="w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
@@ -172,29 +153,19 @@ export function BuyersPage() {
                         {buyer.name ?? buyer.id}
                       </Link>
                     </td>
-                    <td className="py-2 pr-4">
-                      {formatCount(buyer.n_catalog)}
-                    </td>
+                    <td className="py-2 pr-4">{formatCount(buyer.n_catalog)}</td>
                     <td className="py-2 pr-4">{formatCount(buyer.n_scored)}</td>
+                    <td className="py-2 pr-4">{formatCount(buyer.n_top_1pct)}</td>
                     <td className="py-2 pr-4">
-                      {formatCount(buyer.n_top_1pct)}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {buyer.top_share === null
-                        ? 'Немає даних'
-                        : formatPercent(buyer.top_share)}
+                      {buyer.top_share === null ? 'Немає даних' : formatPercent(buyer.top_share)}
                     </td>
                     <td className="py-2 pr-4">
                       {buyer.top_amounts.length === 0
                         ? 'Немає даних'
-                        : buyer.top_amounts
-                            .map((money) => formatMoney(money))
-                            .join(', ')}
+                        : buyer.top_amounts.map((money) => formatMoney(money)).join(', ')}
                     </td>
                     <td className="py-2 pr-4">
-                      {buyer.max_score === null
-                        ? 'Немає даних'
-                        : scoreFormat.format(Number(buyer.max_score))}
+                      {buyer.max_score === null ? 'Немає даних' : scoreFormat.format(Number(buyer.max_score))}
                     </td>
                   </tr>
                 ))}
@@ -214,10 +185,7 @@ export function BuyersPage() {
 }
 
 // Оновлює лише задані фільтри; решта параметрів адреси лишається як є.
-function withFilters(
-  current: URLSearchParams,
-  next: Partial<BuyerListFilters>,
-): URLSearchParams {
+function withFilters(current: URLSearchParams, next: Partial<BuyerListFilters>): URLSearchParams {
   const copy = new URLSearchParams(current)
   const merged = { ...parseFilters(current), ...next }
   copy.set('population', merged.population)
@@ -227,7 +195,6 @@ function withFilters(
 }
 
 function parseFilters(params: URLSearchParams): BuyerListFilters {
-  const population =
-    params.get('population') === 'catalog' ? 'catalog' : 'scored'
+  const population = params.get('population') === 'catalog' ? 'catalog' : 'scored'
   return { population, q: (params.get('q') ?? '').trim() }
 }

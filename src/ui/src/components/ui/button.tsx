@@ -4,7 +4,9 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
 const variants = cva(
-  'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg px-4 ' +
+    'text-sm font-semibold transition-colors disabled:pointer-events-none ' +
+    'disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -25,8 +27,7 @@ export function Button({
   asChild = false,
   type = 'button',
   ...props
-}: ComponentProps<'button'> &
-  VariantProps<typeof variants> & { asChild?: boolean }) {
+}: ComponentProps<'button'> & VariantProps<typeof variants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : 'button'
   return (
     <Comp

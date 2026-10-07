@@ -10,15 +10,24 @@ import { currentUserQuery, type UserProfile } from '@/features/auth/session'
 const steps = [
   {
     title: 'Звідки дані',
-    body: 'Varta працює з відкритими даними Prozorro про завершені закупівлі. Це не весь ринок: записів, яких немає у відкритому джерелі, тут немає. Період і дату отримання даних видно на головній сторінці.',
+    body:
+      'Varta працює з відкритими даними Prozorro про завершені закупівлі. Це не весь ' +
+      'ринок: записів, яких немає у відкритому джерелі, тут немає. Період і дату ' +
+      'отримання даних видно на головній сторінці.',
   },
   {
     title: 'Що означає пріоритет',
-    body: 'Бал показує, які процедури варто переглянути першими. Це не ймовірність порушення і не доказ. Позначка «Верхній 1%» означає, що процедура входить до найвищих балів серед оцінених процедур. Однаковий бал дає однакову позначку.',
+    body:
+      'Бал показує, які процедури варто переглянути першими. Це не ймовірність ' +
+      'порушення і не доказ. Позначка «Верхній 1%» означає, що процедура входить до ' +
+      'найвищих балів серед оцінених процедур. Однаковий бал дає однакову позначку.',
   },
   {
     title: 'Як фіксувати висновок',
-    body: 'Висновок — ваша думка про сигнал, а не юридичне рішення. Для нього потрібне обґрунтування та посилання на документ або поле. Розділ «Мої перевірки» ще готується, тож до його запуску висновки не зберігаються.',
+    body:
+      'Висновок — ваша думка про сигнал, а не юридичне рішення. Для нього потрібне ' +
+      'обґрунтування та посилання на документ або поле. Розділ «Мої перевірки» ще ' +
+      'готується, тож до його запуску висновки не зберігаються.',
   },
 ]
 
@@ -38,7 +47,9 @@ export function OnboardingPage() {
           },
         }),
       ),
-    onSuccess: (updated) => {
+    onSuccess: (updated, profile) => {
+      const current = queryClient.getQueryData(currentUserQuery.queryKey)
+      if (current?.id !== profile.id || current.preferences_revision !== profile.preferences_revision) return
       queryClient.setQueryData(currentUserQuery.queryKey, updated)
       navigate('/dashboard', { replace: true })
     },
@@ -64,8 +75,7 @@ export function OnboardingPage() {
         <p className="eyebrow">Перед початком</p>
         <h1>Як читати Varta</h1>
         <p className="page-description">
-          Три короткі пояснення. Їх можна повторно переглянути в розділі «Як
-          працює Varta».
+          Три короткі пояснення. Їх можна повторно переглянути в розділі «Як працює Varta».
         </p>
       </div>
 
@@ -74,9 +84,7 @@ export function OnboardingPage() {
           Крок {step + 1} з {steps.length}
         </p>
         <h2 className="text-xl font-semibold">{current.title}</h2>
-        <p className="text-sm leading-7 text-muted-foreground">
-          {current.body}
-        </p>
+        <p className="text-sm leading-7 text-muted-foreground">{current.body}</p>
         <ol className="flex gap-2" aria-label="Прогрес">
           {steps.map((item, index) => (
             <li
@@ -95,11 +103,7 @@ export function OnboardingPage() {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="outline"
-          onClick={() => setStep((value) => Math.max(0, value - 1))}
-          disabled={step === 0}
-        >
+        <Button variant="outline" onClick={() => setStep((value) => Math.max(0, value - 1))} disabled={step === 0}>
           Назад
         </Button>
         {isLast ? (
@@ -112,10 +116,7 @@ export function OnboardingPage() {
         <Button variant="ghost" onClick={complete} disabled={finish.isPending}>
           Пропустити
         </Button>
-        <Link
-          to="/methodology"
-          className="ml-auto text-sm font-semibold text-primary"
-        >
+        <Link to="/methodology" className="ml-auto text-sm font-semibold text-primary">
           Як працює Varta
         </Link>
       </div>

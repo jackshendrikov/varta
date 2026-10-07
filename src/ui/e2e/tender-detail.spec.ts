@@ -174,53 +174,33 @@ async function mockApi(page: Page) {
         meta,
       })
     }
-    return json(
-      route,
-      { code: 'not_found', message: '', details: [], correlation_id: 'e2e' },
-      404,
-    )
+    return json(route, { code: 'not_found', message: '', details: [], correlation_id: 'e2e' }, 404)
   })
   return explanationRequests
 }
 
-test('картка відкривається з рядка стрічки, пояснює бал і повертає назад до стрічки', async ({
-  page,
-}) => {
+test('картка відкривається з рядка стрічки, пояснює бал і повертає назад до стрічки', async ({ page }) => {
   await mockApi(page)
   await page.goto('/tenders?population=scored')
 
   await page.getByRole('link', { name: 'Синтетична закупівля' }).first().click()
 
   await expect(page).toHaveURL(new RegExp(`/tenders/${TENDER}$`))
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Синтетична закупівля' }),
-  ).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Синтетична закупівля' })).toBeVisible()
   const table = page.getByRole('table', { name: /внески/i })
-  await expect(table.getByRole('row', { name: /Регіон/ })).toContainText(
-    'імпутовано',
-  )
-  await expect(
-    table.getByRole('row', { name: /Сума процедури/ }),
-  ).toContainText('+0,700')
+  await expect(table.getByRole('row', { name: /Регіон/ })).toContainText('імпутовано')
+  await expect(table.getByRole('row', { name: /Сума процедури/ })).toContainText('+0,700')
 
   await page.getByRole('button', { name: 'Назад' }).click()
   await expect(page).toHaveURL(/\/tenders\?population=scored$/)
 })
 
-test('пряма адреса нескорованої процедури показує причину без запиту пояснення', async ({
-  page,
-}) => {
+test('пряма адреса нескорованої процедури показує причину без запиту пояснення', async ({ page }) => {
   const explanationRequests = await mockApi(page)
   await page.goto(`/tenders/${UNSCORED}`)
 
-  await expect(
-    page.getByText(
-      'Процедуру не оцінено: Недостатньо вхідних даних для оцінки',
-    ),
-  ).toBeVisible()
-  await expect(
-    page.getByRole('link', { name: 'До стрічки процедур' }),
-  ).toBeVisible()
+  await expect(page.getByText('Процедуру не оцінено: Недостатньо вхідних даних для оцінки')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'До стрічки процедур' })).toBeVisible()
   // Дочірні секції мають завершитися, перш ніж рахувати запити пояснення.
   await expect(page.getByText('Пов’язаних процедур не знайдено.')).toBeVisible()
   expect(explanationRequests).toHaveLength(0)
@@ -228,21 +208,29 @@ test('пряма адреса нескорованої процедури пок
 
 test('картка процедури без горизонтального прокручування на 360 px і без порушень доступності', async ({
   page,
-}) => {
+}, testInfo) => {
   await mockApi(page)
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto(`/tenders/${TENDER}`)
   await expect(page.getByRole('table', { name: /внески/i })).toBeVisible()
 
   const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   )
   expect(overflow).toBeLessThanOrEqual(0)
 
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
-    .analyze()
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(results.violations).toEqual([])
+  await page.screenshot({ path: testInfo.outputPath('tender-card-mobile.png'), fullPage: true })
+})
+
+test('шухляда закривається Escape і повертає фокус до кнопки процедури', async ({ page }) => {
+  await mockApi(page)
+  await page.goto('/tenders')
+  const open = page.getByRole('button', { name: /деталі/i }).first()
+  await open.click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(open).toBeFocused()
 })

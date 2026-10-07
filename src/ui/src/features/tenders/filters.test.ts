@@ -10,23 +10,32 @@ import {
 } from './filters'
 
 describe('фільтри стрічки в адресі', () => {
+  it('відкидає неіснуючі календарні дати та приймає високосний день', () => {
+    const invalid = parseTenderFilters(new URLSearchParams('date_from=2023-02-29&date_to=2024-13-45'))
+    expect(invalid.dateFrom).toBe('')
+    expect(invalid.dateTo).toBe('')
+    const leap = parseTenderFilters(new URLSearchParams('date_from=2024-02-29'))
+    expect(leap.dateFrom).toBe('2024-02-29')
+    const errors = validateTenderFilters({ ...defaultTenderFilters, dateFrom: '2024-02-30' })
+    expect(errors.dateFrom).toBe('Початкова дата не існує.')
+  })
   it('відновлює той самий відбір після читання адреси', () => {
     const params = new URLSearchParams(
-      'population=scored&buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1000.50&score_min=0.25&diversify=buyer',
+      'population=scored&buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=' +
+        '09130&amount_min=1000.50&score_min=0.25&diversify=buyer',
     )
     const filters = parseTenderFilters(params)
     expect(filters.buyerId).toBe('00012345')
     expect(filters.diversify).toBe(true)
     expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
-      'buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1000.50&score_min=0.25&diversify=buyer',
+      'buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1' +
+        '000.50&score_min=0.25&diversify=buyer',
     )
   })
 
   it('відкидає некоректні значення замість надсилання їх в API', () => {
     const filters = parseTenderFilters(
-      new URLSearchParams(
-        'population=other&cpv=0913&category=cars&date_from=2024/01/01&score_min=1.5',
-      ),
+      new URLSearchParams('population=other&cpv=0913&category=cars&date_from=2024/01/01&score_min=1.5'),
     )
     expect(filters.population).toBe('scored')
     expect(filters.cpv).toBe('')
@@ -36,9 +45,7 @@ describe('фільтри стрічки в адресі', () => {
   })
 
   it('прибирає оцінкові фільтри з каталогу, бо API відповідає 422', () => {
-    const filters = parseTenderFilters(
-      new URLSearchParams('population=catalog&diversify=buyer&score_min=0.5'),
-    )
+    const filters = parseTenderFilters(new URLSearchParams('population=catalog&diversify=buyer&score_min=0.5'))
     expect(filters.diversify).toBe(false)
     expect(filters.scoreMin).toBe('')
     const query = toTenderQuery(filters, { cursor: null, datasetId: null })
@@ -65,12 +72,7 @@ describe('фільтри стрічки в адресі', () => {
   })
 
   it('не додає в адресу значення за замовчуванням', () => {
-    expect(
-      applyTenderFilters(
-        new URLSearchParams(),
-        defaultTenderFilters,
-      ).toString(),
-    ).toBe('')
+    expect(applyTenderFilters(new URLSearchParams(), defaultTenderFilters).toString()).toBe('')
   })
 
   it('зберігає сторонні параметри адреси, зокрема відкриту картку', () => {
@@ -105,7 +107,8 @@ describe('перевірка полів відбору', () => {
 describe('фільтри статусу, збагачення та індикаторів', () => {
   it('зберігає нові фільтри в адресі й передає їх в API', () => {
     const params = new URLSearchParams(
-      'procurement_method_type=reporting&enriched=false&monitoring_status=active&indicator=price_ratio&indicator_state=signal',
+      'procurement_method_type=reporting&enriched=false&monitoring_status=active&indica' +
+        'tor=price_ratio&indicator_state=signal',
     )
     const filters = parseTenderFilters(params)
     expect(filters.enriched).toBe('false')
@@ -115,15 +118,11 @@ describe('фільтри статусу, збагачення та індика�
     expect(query.monitoring_status).toBe('active')
     expect(query.indicator).toBe('price_ratio')
     expect(query.indicator_state).toBe('signal')
-    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
-      params.toString(),
-    )
+    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(params.toString())
   })
 
   it('відкидає невідомий статус моніторингу й стан без індикатора', () => {
-    const filters = parseTenderFilters(
-      new URLSearchParams('monitoring_status=whatever&indicator_state=signal'),
-    )
+    const filters = parseTenderFilters(new URLSearchParams('monitoring_status=whatever&indicator_state=signal'))
     expect(filters.monitoringStatus).toBe('')
     expect(
       applyTenderFilters(new URLSearchParams(), {

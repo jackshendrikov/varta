@@ -273,13 +273,14 @@ api:
     uv run uvicorn varta.api.app:create_app --factory --reload --no-access-log --port 8000
 
 ui:
-    cd src/ui && npm run dev
+    {{npm_command}} --prefix src/ui run dev
 
 ui-check:
-    cd src/ui && npm run check
+    {{npm_command}} --prefix src/ui run check
 
 ui-test-e2e:
-    cd src/ui && npm run build && npm run test:e2e
+    {{npm_command}} --prefix src/ui run build
+    {{npm_command}} --prefix src/ui run test:e2e
 
 openapi:
     uv run varta api export-openapi

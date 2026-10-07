@@ -16,8 +16,7 @@ export class ApiFailure extends Error {
 }
 
 export function toApiFailure(response: Response, error: unknown): ApiFailure {
-  const body: Partial<ErrorBody> =
-    typeof error === 'object' && error !== null ? error : {}
+  const body: Partial<ErrorBody> = typeof error === 'object' && error !== null ? error : {}
   const retryAfter = Number(response.headers.get('Retry-After'))
   return new ApiFailure(
     response.status,
@@ -28,11 +27,7 @@ export function toApiFailure(response: Response, error: unknown): ApiFailure {
 }
 
 /** Повертає дані успішної відповіді або кидає ApiFailure. */
-export function unwrap<T>(result: {
-  data?: T
-  error?: unknown
-  response: Response
-}): T {
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || result.data === undefined) {
     throw toApiFailure(result.response, result.error)
   }

@@ -5,20 +5,14 @@ import { tenderPageHref } from '@/features/tenders/links'
 import { formatDate } from '@/lib/format'
 import { TEMPORAL_LABELS } from './labels'
 import { ListError } from './list-error'
-import { LoadMore } from './load-more'
+import { LoadMore } from '@/components/cursor-load-more'
 import { useBuyerMonitorings } from './use-buyers'
 
 /**
  * Моніторинги замовника: кожен рядок веде до своєї процедури і має дату фокусу.
  * Статус не зводиться до одного badge, сирий статус джерела показується окремо.
  */
-export function BuyerMonitorings({
-  buyerId,
-  datasetId,
-}: {
-  buyerId: string
-  datasetId: string
-}) {
+export function BuyerMonitorings({ buyerId, datasetId }: { buyerId: string; datasetId: string }) {
   const list = useBuyerMonitorings(buyerId, datasetId)
 
   if (list.isPending) return <LoadingState />
@@ -50,12 +44,7 @@ export function BuyerMonitorings({
       {list.items.length === 0 ? (
         <EmptyState description="Моніторингів за замовником не знайдено." />
       ) : (
-        <div
-          role="region"
-          tabIndex={0}
-          aria-label="Моніторинги замовника"
-          className="overflow-x-auto"
-        >
+        <div role="region" tabIndex={0} aria-label="Моніторинги замовника" className="overflow-x-auto">
           <table aria-label="Моніторинги замовника" className="w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
@@ -75,7 +64,7 @@ export function BuyerMonitorings({
             </thead>
             <tbody>
               {list.items.map((monitoring) => (
-                <tr key={monitoring.id} className="border-t">
+                <tr key={`${monitoring.tender_id}-${monitoring.id}`} className="border-t">
                   <td className="py-2 pr-4">
                     <Link
                       to={tenderPageHref(monitoring.tender_id)}
@@ -84,18 +73,12 @@ export function BuyerMonitorings({
                       Відкрити процедуру
                     </Link>
                   </td>
-                  <td className="py-2 pr-4">
-                    {formatDate(monitoring.focal_date)}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {TEMPORAL_LABELS[monitoring.temporal_relation]}
-                  </td>
+                  <td className="py-2 pr-4">{formatDate(monitoring.focal_date)}</td>
+                  <td className="py-2 pr-4">{TEMPORAL_LABELS[monitoring.temporal_relation]}</td>
                   <td className="py-2 pr-4">
                     {MONITORING_STATUSES[monitoring.status]}
                     {monitoring.raw_status && (
-                      <span className="block text-xs text-muted-foreground">
-                        у джерелі: {monitoring.raw_status}
-                      </span>
+                      <span className="block text-xs text-muted-foreground">у джерелі: {monitoring.raw_status}</span>
                     )}
                   </td>
                 </tr>

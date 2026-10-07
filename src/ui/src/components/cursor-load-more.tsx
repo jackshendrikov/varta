@@ -10,11 +10,13 @@ export function LoadMore({
   busy,
   count,
   onClick,
+  endMessage = 'Усі записи показано.',
 }: {
   visible: boolean
   busy: boolean
   count: number
   onClick: () => void
+  endMessage?: string | undefined
 }) {
   const endRef = useRef<HTMLParagraphElement>(null)
   const wasVisible = useRef(visible)
@@ -33,13 +35,8 @@ export function LoadMore({
   }
   if (count === 0) return null
   return (
-    <p
-      ref={endRef}
-      tabIndex={-1}
-      role="status"
-      className="text-sm text-muted-foreground"
-    >
-      Усі записи показано.
+    <p ref={endRef} tabIndex={-1} role="status" className="text-sm text-muted-foreground">
+      {endMessage}
     </p>
   )
 }

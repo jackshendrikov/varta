@@ -18,34 +18,21 @@ export function EmptyState({
         <FolderSearch aria-hidden="true" className="size-7" />
       </span>
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="max-w-lg text-sm leading-7 text-muted-foreground">
-        {description}
-      </p>
+      <p className="max-w-lg text-sm leading-7 text-muted-foreground">{description}</p>
       {children}
     </Card>
   )
 }
 
-export function ErrorState({
-  onRetry,
-  correlationId,
-}: {
-  onRetry?: () => void
-  correlationId?: string | null
-}) {
+export function ErrorState({ onRetry, correlationId }: { onRetry?: () => void; correlationId?: string | null }) {
   return (
     <Card role="alert" className="space-y-4">
       <AlertCircle aria-hidden="true" className="text-attention" />
       <h2 className="text-lg font-semibold">Не вдалося завантажити дані</h2>
       <p className="text-sm leading-7 text-muted-foreground">
-        Спробуйте ще раз. Якщо помилка повториться, зверніться до
-        адміністратора.
+        Спробуйте ще раз. Якщо помилка повториться, зверніться до адміністратора.
       </p>
-      {correlationId && (
-        <p className="break-all text-xs text-muted-foreground">
-          Код звернення: {correlationId}
-        </p>
-      )}
+      {correlationId && <p className="break-all text-xs text-muted-foreground">Код звернення: {correlationId}</p>}
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
           Спробувати знову

@@ -82,12 +82,7 @@ export function DashboardPage() {
         />
       )
     }
-    return (
-      <ErrorState
-        onRetry={() => void overview.refetch()}
-        correlationId={failure?.correlationId ?? null}
-      />
-    )
+    return <ErrorState onRetry={() => void overview.refetch()} correlationId={failure?.correlationId ?? null} />
   }
 
   const { data, meta } = overview.data
@@ -100,27 +95,19 @@ export function DashboardPage() {
           <p className="eyebrow">Огляд</p>
           <h1>Огляд закупівель</h1>
           <p className="page-description">
-            Почніть із загальної картини й оберіть процедури, які варто
-            переглянути першими.
+            Почніть із загальної картини й оберіть процедури, які варто переглянути першими.
           </p>
         </div>
         <DatasetStamp meta={meta} />
       </div>
 
-      <section
-        aria-label="Ключові показники"
-        className="grid grid-cols-2 gap-4 xl:grid-cols-4"
-      >
+      <section aria-label="Ключові показники" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
         <Kpi
           label="Завершені процедури"
           value={formatCount(data.n_catalog)}
           hint="Завершені процедури в гривнях з опублікованих даних. Інші валюти не враховано."
         />
-        <Kpi
-          label="Оцінені моделлю"
-          value={formatCount(data.n_scored)}
-          hint="Процедури з балом пріоритету."
-        />
+        <Kpi label="Оцінені моделлю" value={formatCount(data.n_scored)} hint="Процедури з балом пріоритету." />
         <Kpi
           label="Верхній 1% оцінених"
           value={formatCount(data.n_top_1pct)}
@@ -134,12 +121,8 @@ export function DashboardPage() {
         />
       </section>
 
-      {data.money_coverage.status !== 'complete' && (
-        <CoverageNotice coverage={data.money_coverage} />
-      )}
-      {meta.coverage.status !== 'complete' && (
-        <CoverageNotice coverage={meta.coverage} />
-      )}
+      {data.money_coverage.status !== 'complete' && <CoverageNotice coverage={data.money_coverage} />}
+      {meta.coverage.status !== 'complete' && <CoverageNotice coverage={meta.coverage} />}
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-labelledby="priority-title" className="space-y-4">
@@ -148,14 +131,9 @@ export function DashboardPage() {
               <h2 id="priority-title" className="text-lg font-semibold">
                 Процедури для перевірки
               </h2>
-              <p className="text-sm text-muted-foreground">
-                Вісім процедур із найвищим балом.
-              </p>
+              <p className="text-sm text-muted-foreground">Вісім процедур із найвищим балом.</p>
             </div>
-            <Link
-              to="/tenders"
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary"
-            >
+            <Link to="/tenders" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
               Уся стрічка <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
@@ -168,19 +146,14 @@ export function DashboardPage() {
               <h2 id="buyers-title" className="text-lg font-semibold">
                 Замовники для перевірки
               </h2>
-              <p className="text-sm text-muted-foreground">
-                Більше процедур верхнього 1% — вища позиція.
-              </p>
+              <p className="text-sm text-muted-foreground">Більше процедур верхнього 1% — вища позиція.</p>
             </div>
             <BuyerList state={buyers} onRetry={onRetry} />
           </section>
 
           <Card className="space-y-3">
             <div className="flex items-start gap-3">
-              <FileSearch
-                aria-hidden="true"
-                className="mt-1 size-5 shrink-0 text-primary"
-              />
+              <FileSearch aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
               <div>
                 <h2 className="font-semibold">Мої перевірки</h2>
                 <p className="mt-1 text-sm leading-7 text-muted-foreground">
@@ -209,11 +182,7 @@ function Kpi({
   return (
     <Card className="space-y-2 p-4 sm:p-5">
       <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-      <p
-        className={`text-2xl font-semibold tabular-nums ${attention ? 'text-attention' : ''}`}
-      >
-        {value}
-      </p>
+      <p className={`text-2xl font-semibold tabular-nums ${attention ? 'text-attention' : ''}`}>{value}</p>
       <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
     </Card>
   )
@@ -234,12 +203,7 @@ function FeedPreview({
   if (state.isError) return <ErrorState onRetry={onRetry} />
   const items = state.data?.items ?? []
   if (items.length === 0) {
-    return (
-      <EmptyState
-        title="Оцінених процедур поки немає"
-        description="Стрічка з’явиться після публікації оцінок."
-      />
-    )
+    return <EmptyState title="Оцінених процедур поки немає" description="Стрічка з’явиться після публікації оцінок." />
   }
   return (
     <ol className="space-y-3">
@@ -247,14 +211,10 @@ function FeedPreview({
         <li key={tender.id}>
           <Card className="space-y-3 p-4">
             <p className="text-xs text-muted-foreground">
-              <span className="font-mono">{tender.code}</span> ·{' '}
-              {tender.buyer?.name ?? 'Замовник невідомий'}
+              <span className="font-mono">{tender.code}</span> · {tender.buyer?.name ?? 'Замовник невідомий'}
             </p>
             <h3 className="break-words font-semibold leading-snug">
-              <Link
-                to={tenderDrawerHref(tender.id)}
-                className="hover:text-primary"
-              >
+              <Link to={tenderDrawerHref(tender.id)} className="hover:text-primary">
                 {tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}
               </Link>
             </h3>
@@ -281,12 +241,7 @@ function BuyerList({
   if (state.isError) return <ErrorState onRetry={onRetry} />
   const items = state.data?.items ?? []
   if (items.length === 0) {
-    return (
-      <EmptyState
-        title="Замовників поки немає"
-        description="Список з’явиться після публікації оцінок."
-      />
-    )
+    return <EmptyState title="Замовників поки немає" description="Список з’явиться після публікації оцінок." />
   }
   return (
     <ul className="space-y-3">
@@ -297,20 +252,13 @@ function BuyerList({
             className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary"
           >
             <p className="font-semibold">{buyer.name ?? 'Назва не вказана'}</p>
-            <p className="font-mono text-xs text-muted-foreground">
-              {buyer.id}
-            </p>
+            <p className="font-mono text-xs text-muted-foreground">{buyer.id}</p>
             <p className="mt-3 text-sm">
-              Верхній 1%:{' '}
-              <span className="font-semibold tabular-nums">
-                {formatCount(buyer.n_top_1pct)}
-              </span>{' '}
-              з {formatCount(buyer.n_scored)} оцінених
+              Верхній 1%: <span className="font-semibold tabular-nums">{formatCount(buyer.n_top_1pct)}</span> з{' '}
+              {formatCount(buyer.n_scored)} оцінених
             </p>
             {buyer.max_score && (
-              <p className="text-xs text-muted-foreground">
-                Найвищий бал: {formatScore(buyer.max_score)}
-              </p>
+              <p className="text-xs text-muted-foreground">Найвищий бал: {formatScore(buyer.max_score)}</p>
             )}
           </Link>
         </li>
