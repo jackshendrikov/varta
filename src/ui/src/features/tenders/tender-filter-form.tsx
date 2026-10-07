@@ -1,6 +1,7 @@
-import { cloneElement, isValidElement, useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { Field } from '@/components/form-field'
 import { api } from '@/lib/api/client'
 import { unwrap } from '@/lib/api/errors'
 import { MONITORING_STATUSES, defaultTenderFilters, validateTenderFilters, type TenderFilters } from './filters'
@@ -238,43 +239,5 @@ export function TenderFilterForm({
         </Button>
       </div>
     </form>
-  )
-}
-
-function Field({
-  id,
-  label,
-  hint,
-  error,
-  children,
-}: {
-  id: string
-  label: string
-  hint?: string
-  error?: string
-  children: ReactNode
-}) {
-  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ')
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
-      {isValidElement<{ 'aria-describedby'?: string }>(children)
-        ? cloneElement(children, {
-            'aria-describedby': describedBy || undefined,
-          })
-        : children}
-      {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} role="alert" className="text-xs text-attention">
-          {error}
-        </p>
-      )}
-    </div>
   )
 }

@@ -7,6 +7,7 @@ import { CoverageNotice, DatasetStamp } from '@/components/meta'
 import { ErrorState, LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { TenderWorkspace, TenderWorkspaceEntry } from '@/features/cases/case-workspace'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
 import { LoadMore } from '@/components/cursor-load-more'
 import {
@@ -19,6 +20,7 @@ import { buyerPageHref } from '@/features/tenders/links'
 import { ApiFailure } from '@/lib/api/errors'
 import type { components } from '@/lib/api/schema'
 import { formatDate, formatMoney } from '@/lib/format'
+import { useMediaQuery } from '@/lib/use-media-query'
 import {
   useTenderDetail,
   useTenderExplanation,
@@ -33,76 +35,86 @@ type TenderDetail = components['schemas']['TenderDetail']
 export function TenderPage() {
   const { id = '' } = useParams()
   const detail = useTenderDetail(id)
+  // Бічна панель лише на широкому екрані; на вузькому повна форма відкривається окремою сторінкою.
+  const wide = useMediaQuery('(min-width: 1024px)')
 
   if (detail.isPending) return <LoadingState />
   if (detail.isError) return <DetailError error={detail.error} onRetry={() => void detail.refetch()} />
 
   const { data: tender, meta } = detail.data
   return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <BackLink />
-        <div>
-          <p className="eyebrow">Картка процедури</p>
-          <h1 className="break-words">{tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}</h1>
-          <p className="page-description font-mono text-sm">{tender.code}</p>
+    <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8 lg:space-y-0">
+      <div className="min-w-0 space-y-8">
+        <div className="space-y-4">
+          <BackLink />
+          <div>
+            <p className="eyebrow">Картка процедури</p>
+            <h1 className="break-words">{tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}</h1>
+            <p className="page-description font-mono text-sm">{tender.code}</p>
+          </div>
+          <DatasetStamp meta={meta} />
         </div>
-        <DatasetStamp meta={meta} />
+
+        <CoverageNotice coverage={tender.coverage} />
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Реквізити</h2>
+          <Facts tender={tender} />
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Поріг</h2>
+          <p className="text-sm">
+            {tender.threshold.value
+              ? formatMoney(tender.threshold.value)
+              : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02–28.06.2022 за законом немає.
+          </p>
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Пріоритет перевірки</h2>
+          <ReferenceBadge tender={tender} />
+          <p className="text-xs leading-6 text-muted-foreground">
+            Бал не є ймовірністю порушення. Він лише визначає порядок перегляду.
+          </p>
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Пояснення бала</h2>
+          <Explanation tender={tender} datasetId={meta.dataset_id} tenderId={id} />
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Додаткові сигнали</h2>
+          <p className="text-xs leading-6 text-muted-foreground">
+            Ці сигнали не входять до причин бала. Вони показують контекст процедури.
+          </p>
+          <SignalsList signals={tender.signals} />
+        </Card>
+
+        <Monitorings tenderId={id} datasetId={meta.dataset_id} />
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Пов’язані процедури</h2>
+          <Related tenderId={id} datasetId={meta.dataset_id} />
+        </Card>
       </div>
 
-      <CoverageNotice coverage={tender.coverage} />
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Реквізити</h2>
-        <Facts tender={tender} />
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Поріг</h2>
-        <p className="text-sm">
-          {tender.threshold.value
-            ? formatMoney(tender.threshold.value)
-            : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02–28.06.2022 за законом немає.
-        </p>
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Пріоритет перевірки</h2>
-        <ReferenceBadge tender={tender} />
-        <p className="text-xs leading-6 text-muted-foreground">
-          Бал не є ймовірністю порушення. Він лише визначає порядок перегляду.
-        </p>
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Пояснення бала</h2>
-        <Explanation tender={tender} datasetId={meta.dataset_id} tenderId={id} />
-      </Card>
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Додаткові сигнали</h2>
-        <p className="text-xs leading-6 text-muted-foreground">
-          Ці сигнали не входять до причин бала. Вони показують контекст процедури.
-        </p>
-        <SignalsList signals={tender.signals} />
-      </Card>
-
-      <Monitorings tenderId={id} datasetId={meta.dataset_id} />
-
-      <Card className="space-y-4">
-        <h2 className="font-semibold">Пов’язані процедури</h2>
-        <Related tenderId={id} datasetId={meta.dataset_id} />
-      </Card>
-
-      <Card className="space-y-2">
-        <h2 className="font-semibold">Висновок експерта</h2>
-        <p className="text-sm text-muted-foreground">
-          Збереження власних висновків з’явиться в наступній версії. Поки що його немає.
-        </p>
-      </Card>
+      <aside aria-labelledby="expert-title">
+        <Card className="space-y-4">
+          <h2 id="expert-title" className="font-semibold">
+            Висновок експерта
+          </h2>
+          {wide ? (
+            <TenderWorkspace tenderId={id} datasetId={meta.dataset_id} />
+          ) : (
+            <TenderWorkspaceEntry tenderId={id} datasetId={meta.dataset_id} />
+          )}
+        </Card>
+      </aside>
     </div>
   )
 }

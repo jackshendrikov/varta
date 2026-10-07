@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card'
 import { api } from '@/lib/api/client'
 import { ApiFailure, unwrap } from '@/lib/api/errors'
 import { resetCsrfToken } from '@/lib/api/csrf'
+import { startNewSession } from '@/lib/session-epoch'
 import { currentUserQuery } from './session'
 import { safeReturnTo } from './return-to'
 
@@ -46,6 +47,7 @@ export function LoginPage() {
       ),
     onSuccess: async (data) => {
       // Кеш попереднього користувача не має пережити вхід нового.
+      startNewSession()
       queryClient.removeQueries()
       resetCsrfToken()
       await queryClient.fetchQuery(currentUserQuery)

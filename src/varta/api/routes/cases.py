@@ -4,7 +4,16 @@ from uuid import UUID
 from fastapi import APIRouter, Header, Query
 
 from varta.api.workspace import CurrentUser, Snapshot, Workspace
-from varta.core.workspace_contract import IDEMPOTENCY_KEY_MAX_LENGTH
+from varta.core.workspace_contract import (
+    IDEMPOTENCY_KEY_MAX_LENGTH,
+    REVIEW_CATEGORY_LABELS,
+    REVIEW_CATEGORY_NOTE,
+    REVIEW_EVIDENCE_RULE,
+    REVIEW_REASON_RULE,
+    REVIEW_VERDICT_LABELS,
+    REVIEW_VERDICT_RULES,
+    RUBRIC_VERSION,
+)
 from varta.models.api.workspace import (
     Case,
     CaseInput,
@@ -12,6 +21,9 @@ from varta.models.api.workspace import (
     CaseUpdate,
     Review,
     ReviewInput,
+    RubricCategory,
+    RubricResponse,
+    RubricVerdict,
     WorkspacePage,
     WorkspaceParams,
 )
@@ -68,6 +80,22 @@ async def list_reviews(
     page = await repository.list_reviews(user.id, id, WorkspaceQuery(**params.model_dump()))
     return WorkspacePage(
         items=[Review.model_validate(row) for row in page.items], next_cursor=page.next_cursor, has_more=page.has_more
+    )
+
+
+@router.get("/reviews/rubric", response_model=RubricResponse)
+async def get_rubric() -> RubricResponse:
+    """Віддає словник висновку з того самого джерела, що й перевірка вхідної редакції."""
+    return RubricResponse(
+        version=RUBRIC_VERSION,
+        categories=[RubricCategory(code=code, label=label) for code, label in REVIEW_CATEGORY_LABELS.items()],
+        verdicts=[
+            RubricVerdict(code=code, label=label, rule=REVIEW_VERDICT_RULES[code])
+            for code, label in REVIEW_VERDICT_LABELS.items()
+        ],
+        reason_rule=REVIEW_REASON_RULE,
+        evidence_rule=REVIEW_EVIDENCE_RULE,
+        category_note=REVIEW_CATEGORY_NOTE,
     )
 
 

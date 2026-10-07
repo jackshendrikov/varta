@@ -157,8 +157,11 @@ export function DashboardPage() {
               <div>
                 <h2 className="font-semibold">Мої перевірки</h2>
                 <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                  Розділ ще готується. До його запуску висновки не зберігаються.
+                  Процедури, які ви взяли в роботу, і ваші висновки. Список приватний.
                 </p>
+                <Link to="/cases" className="mt-2 inline-block text-sm font-semibold text-primary">
+                  Відкрити мої перевірки
+                </Link>
               </div>
             </div>
           </Card>

@@ -2,7 +2,7 @@ from typing import Annotated, Literal, Self
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from pydantic import Field, StrictBool, StrictStr, field_validator, model_validator
+from pydantic import BeforeValidator, Field, StrictBool, StrictStr, field_validator, model_validator
 
 from varta.core.read_contract import CURSOR_MAX_LENGTH, DEFAULT_PAGE_SIZE, IDENTIFIER_MAX_LENGTH, MAX_PAGE_SIZE
 from varta.core.workspace_contract import (
@@ -11,7 +11,9 @@ from varta.core.workspace_contract import (
     SAVED_SEARCH_NAME_MAX_LENGTH,
     WORKSPACE_TEXT_MAX_LENGTH,
     CaseStatus,
+    ReviewCategory,
     ReviewVerdict,
+    RubricVersion,
 )
 from varta.models.api.common import ApiModel, Count, Identifier, Instant
 from varta.models.api.data import ExplanationData, TenderDetail
@@ -158,17 +160,15 @@ class EvidenceRef(ApiModel):
         return self
 
 
-class ReviewInput(ApiModel):
-    """Фіксує обґрунтовану думку експерта як нову редакцію без перезапису історії."""
+class ReviewBase(ApiModel):
+    """Задає спільні правила обґрунтування для нової та збереженої редакції висновку."""
 
     verdict: ReviewVerdict
     reason: Annotated[str, Field(min_length=1, max_length=WORKSPACE_TEXT_MAX_LENGTH)]
-    category: ShortText
     evidence: Annotated[list[EvidenceRef], Field(max_length=EVIDENCE_MAX_COUNT)]
-    rubric_version: ShortText
     supersedes_id: UUID | None
     expected_revision: Count
-    _texts = field_validator("reason", "category", "rubric_version")(_nonblank)
+    _texts = field_validator("reason")(_nonblank)
 
     @model_validator(mode="after")
     def _check_evidence(self) -> Self:
@@ -177,9 +177,23 @@ class ReviewInput(ApiModel):
         return self
 
 
-class Review(ReviewInput):
+def _unchanged(value: object) -> object:
+    return value
+
+
+class ReviewInput(ReviewBase):
+    """Фіксує обґрунтовану думку експерта як нову редакцію без перезапису історії."""
+
+    # Схема публікує чинний словник, а звіряє з ним лише новий запис, щоб повтор давнього запиту не відхилявся.
+    category: Annotated[ShortText, BeforeValidator(_unchanged, json_schema_input_type=ReviewCategory)]
+    rubric_version: Annotated[ShortText, BeforeValidator(_unchanged, json_schema_input_type=RubricVersion)]
+
+
+class Review(ReviewBase):
     """Передає історичний висновок з автором і походженням без включення до навчання."""
 
+    category: ShortText
+    rubric_version: ShortText
     id: UUID
     author_id: UUID
     created_at: Instant
@@ -198,9 +212,44 @@ class WorkspaceParams(ApiModel):
 
 
 class CaseParams(WorkspaceParams):
-    """Відбирає чергу за власним робочим статусом."""
+    """Відбирає чергу за власним робочим статусом або знаходить перевірку процедури в публікації."""
 
     status: CaseStatus | None = None
+    tender_id: Identifier | None = None
+    dataset_id: Identifier | None = None
+
+    @model_validator(mode="after")
+    def _check_lookup(self) -> Self:
+        # Процедура однозначна лише в межах публікації, тож неповний ключ не звужує чергу.
+        if (self.tender_id is None) != (self.dataset_id is None):
+            raise ValueError("Процедуру й набір даних потрібно передати разом")
+        return self
+
+
+class RubricCategory(ApiModel):
+    """Підписує тему перевірки для форми висновку."""
+
+    code: ReviewCategory
+    label: str
+
+
+class RubricVerdict(ApiModel):
+    """Підписує висновок і пояснює вимоги до його обґрунтування."""
+
+    code: ReviewVerdict
+    label: str
+    rule: str
+
+
+class RubricResponse(ApiModel):
+    """Передає єдиний словник експертного висновку для форми й перевірки входу."""
+
+    version: RubricVersion
+    categories: list[RubricCategory]
+    verdicts: list[RubricVerdict]
+    reason_rule: str
+    evidence_rule: str
+    category_note: str
 
 
 class WorkspacePage[T](ApiModel):

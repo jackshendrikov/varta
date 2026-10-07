@@ -16,6 +16,7 @@ import {
   type Population,
   type TenderFilters,
 } from './filters'
+import { SaveSearchForm } from '@/features/saved-searches/save-search-form'
 import { TenderFilterForm } from './tender-filter-form'
 import { TenderRow, type TenderSummary } from './tender-row'
 import { TenderDrawer } from './tender-drawer'
@@ -156,6 +157,8 @@ export function TendersPage() {
           <TenderFilterForm key={filtersKey(filters)} filters={filters} onApply={applyFilters} />
         </div>
       </details>
+
+      <SaveSearchForm filters={filters} />
 
       {meta && <DatasetStamp meta={meta} />}
       {meta && <CoverageNotice coverage={meta.coverage} />}

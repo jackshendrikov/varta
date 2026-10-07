@@ -381,6 +381,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews/rubric": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Rubric
+         * @description Віддає словник висновку з того самого джерела, що й перевірка вхідної редакції.
+         */
+        get: operations["get_rubric_api_v1_reviews_rubric_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/saved-searches": {
         parameters: {
             query?: never;
@@ -1536,24 +1556,65 @@ export interface components {
             supersedes_id: string | null;
             verdict: components["schemas"]["ReviewVerdict"];
         };
+        /** @enum {string} */
+        ReviewCategory: "competition" | "procedure_splitting" | "supplier_concentration" | "other";
         /**
          * ReviewInput
          * @description Фіксує обґрунтовану думку експерта як нову редакцію без перезапису історії.
          */
         ReviewInput: {
-            category: components["schemas"]["ShortText"];
+            category: components["schemas"]["ReviewCategory"];
             /** Evidence */
             evidence: components["schemas"]["EvidenceRef"][];
             expected_revision: components["schemas"]["Count"];
             /** Reason */
             reason: string;
-            rubric_version: components["schemas"]["ShortText"];
+            rubric_version: components["schemas"]["RubricVersion"];
             /** Supersedes Id */
             supersedes_id: string | null;
             verdict: components["schemas"]["ReviewVerdict"];
         };
         /** @enum {string} */
         ReviewVerdict: "risk_confirmed" | "risk_not_confirmed" | "insufficient_info";
+        /**
+         * RubricCategory
+         * @description Підписує тему перевірки для форми висновку.
+         */
+        RubricCategory: {
+            code: components["schemas"]["ReviewCategory"];
+            /** Label */
+            label: string;
+        };
+        /**
+         * RubricResponse
+         * @description Передає єдиний словник експертного висновку для форми й перевірки входу.
+         */
+        RubricResponse: {
+            /** Categories */
+            categories: components["schemas"]["RubricCategory"][];
+            /** Category Note */
+            category_note: string;
+            /** Evidence Rule */
+            evidence_rule: string;
+            /** Reason Rule */
+            reason_rule: string;
+            /** Verdicts */
+            verdicts: components["schemas"]["RubricVerdict"][];
+            version: components["schemas"]["RubricVersion"];
+        };
+        /**
+         * RubricVerdict
+         * @description Підписує висновок і пояснює вимоги до його обґрунтування.
+         */
+        RubricVerdict: {
+            code: components["schemas"]["ReviewVerdict"];
+            /** Label */
+            label: string;
+            /** Rule */
+            rule: string;
+        };
+        /** @constant */
+        RubricVersion: "varta-expert-review-v1";
         /**
          * SavedSearch
          * @description Передає власний запит з версією конкурентного редагування.
@@ -3003,6 +3064,8 @@ export interface operations {
                 limit?: number;
                 cursor?: string | null;
                 status?: components["schemas"]["CaseStatus"] | null;
+                tender_id?: components["schemas"]["Identifier"] | null;
+                dataset_id?: components["schemas"]["Identifier"] | null;
             };
             header?: never;
             path?: never;
@@ -3946,6 +4009,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DataResponse_ModelMeta_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_rubric_api_v1_reviews_rubric_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RubricResponse"];
                 };
             };
             /** @description Unauthorized */
