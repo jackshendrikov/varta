@@ -1,4 +1,12 @@
-import { BookOpen, Building2, ChartNoAxesCombined, ClipboardCheck, LayoutDashboard, ListFilter } from 'lucide-react'
+import {
+  BookOpen,
+  Bookmark,
+  Building2,
+  ChartNoAxesCombined,
+  ClipboardCheck,
+  LayoutDashboard,
+  ListFilter,
+} from 'lucide-react'
 
 export const navigation = [
   {
@@ -24,6 +32,12 @@ export const navigation = [
     label: 'Мої перевірки',
     icon: ClipboardCheck,
     description: 'Зберігайте докази та власні висновки в одному місці.',
+  },
+  {
+    to: '/saved-searches',
+    label: 'Збережені запити',
+    icon: Bookmark,
+    description: 'Повертайтеся до наборів фільтрів, які ви використовуєте найчастіше.',
   },
   {
     to: '/analytics',

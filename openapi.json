@@ -2234,11 +2234,11 @@
         "required": [
           "verdict",
           "reason",
-          "category",
           "evidence",
-          "rubric_version",
           "supersedes_id",
           "expected_revision",
+          "category",
+          "rubric_version",
           "id",
           "author_id",
           "created_at",
@@ -2251,12 +2251,21 @@
         "title": "Review",
         "type": "object"
       },
+      "ReviewCategory": {
+        "enum": [
+          "competition",
+          "procedure_splitting",
+          "supplier_concentration",
+          "other"
+        ],
+        "type": "string"
+      },
       "ReviewInput": {
         "additionalProperties": false,
         "description": "Фіксує обґрунтовану думку експерта як нову редакцію без перезапису історії.",
         "properties": {
           "category": {
-            "$ref": "#/components/schemas/ShortText"
+            "$ref": "#/components/schemas/ReviewCategory"
           },
           "evidence": {
             "items": {
@@ -2276,7 +2285,7 @@
             "type": "string"
           },
           "rubric_version": {
-            "$ref": "#/components/schemas/ShortText"
+            "$ref": "#/components/schemas/RubricVersion"
           },
           "supersedes_id": {
             "anyOf": [
@@ -2297,11 +2306,11 @@
         "required": [
           "verdict",
           "reason",
-          "category",
           "evidence",
-          "rubric_version",
           "supersedes_id",
-          "expected_revision"
+          "expected_revision",
+          "category",
+          "rubric_version"
         ],
         "title": "ReviewInput",
         "type": "object"
@@ -2312,6 +2321,98 @@
           "risk_not_confirmed",
           "insufficient_info"
         ],
+        "type": "string"
+      },
+      "RubricCategory": {
+        "additionalProperties": false,
+        "description": "Підписує тему перевірки для форми висновку.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReviewCategory"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ],
+        "title": "RubricCategory",
+        "type": "object"
+      },
+      "RubricResponse": {
+        "additionalProperties": false,
+        "description": "Передає єдиний словник експертного висновку для форми й перевірки входу.",
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/RubricCategory"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "category_note": {
+            "title": "Category Note",
+            "type": "string"
+          },
+          "evidence_rule": {
+            "title": "Evidence Rule",
+            "type": "string"
+          },
+          "reason_rule": {
+            "title": "Reason Rule",
+            "type": "string"
+          },
+          "verdicts": {
+            "items": {
+              "$ref": "#/components/schemas/RubricVerdict"
+            },
+            "title": "Verdicts",
+            "type": "array"
+          },
+          "version": {
+            "$ref": "#/components/schemas/RubricVersion"
+          }
+        },
+        "required": [
+          "version",
+          "categories",
+          "verdicts",
+          "reason_rule",
+          "evidence_rule",
+          "category_note"
+        ],
+        "title": "RubricResponse",
+        "type": "object"
+      },
+      "RubricVerdict": {
+        "additionalProperties": false,
+        "description": "Підписує висновок і пояснює вимоги до його обґрунтування.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ReviewVerdict"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rule": {
+            "title": "Rule",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "rule"
+        ],
+        "title": "RubricVerdict",
+        "type": "object"
+      },
+      "RubricVersion": {
+        "const": "varta-expert-review-v1",
         "type": "string"
       },
       "SavedSearch": {
@@ -5555,6 +5656,38 @@
               ],
               "title": "Status"
             }
+          },
+          {
+            "in": "query",
+            "name": "tender_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Identifier"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tender Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Identifier"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
           }
         ],
         "responses": {
@@ -6954,6 +7087,121 @@
         "summary": "Get Model",
         "tags": [
           "Metadata"
+        ]
+      }
+    },
+    "/api/v1/reviews/rubric": {
+      "get": {
+        "description": "Віддає словник висновку з того самого джерела, що й перевірка вхідної редакції.",
+        "operationId": "get_rubric_api_v1_reviews_rubric_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RubricResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Get Rubric",
+        "tags": [
+          "Workspace"
         ]
       }
     },

@@ -11,6 +11,7 @@ from tests.integration.test_auth import MailSink, headers, login
 from tests.integration.test_data_api import data_database as data_database  # noqa: PLC0414
 from tests.integration.test_product_publication import product_bundle as product_bundle  # noqa: PLC0414
 from tests.integration.test_product_publication import publication_database as publication_database  # noqa: PLC0414
+from tests.integration.test_workspace_repository import LEGACY_PAYLOAD, seed_legacy_review
 from varta.api.app import create_app
 from varta.api.settings import ApiSettings
 from varta.core.config import AuthSettings
@@ -70,9 +71,9 @@ def review_payload(**changes):
     return {
         "verdict": "risk_confirmed",
         "reason": "Синтетичне обґрунтування",
-        "category": "risk",
+        "category": "competition",
         "evidence": [{"kind": "field", "reference": "/tender/tender_value/amount", "description": "Сума"}],
-        "rubric_version": "synthetic-v1",
+        "rubric_version": "varta-expert-review-v1",
         "supersedes_id": None,
         "expected_revision": 0,
         **changes,
@@ -256,5 +257,101 @@ def test_case_when_dataset_or_owner_input_invalid_then_no_resource_is_created(wo
             assert response.status_code == status
         assert (await first.get("/api/v1/cases")).json()["items"] == []
         assert (await create_case(first, dataset, "validation-case"))["tender_id"] == TENDER
+
+    workspace_api(scenario)
+
+
+def test_cases_when_looked_up_by_tender_and_dataset_then_only_own_case_and_cursor_bound(workspace_api):
+    async def scenario(first, second, pool, dataset):
+        case = await create_case(first, dataset)
+        await create_case(first, dataset, "second-case-key", f"{2:032x}")
+        lookup = {"tender_id": TENDER, "dataset_id": dataset}
+
+        found = await first.get("/api/v1/cases", params={**lookup, "limit": 1})
+        foreign = await second.get("/api/v1/cases", params=lookup)
+        partial = [await first.get("/api/v1/cases", params={key: value}) for key, value in lookup.items()]
+        unfiltered = await first.get("/api/v1/cases", params={"limit": 1})
+        replayed = await first.get(
+            "/api/v1/cases", params={**lookup, "limit": 1, "cursor": unfiltered.json()["next_cursor"]}
+        )
+
+        assert found.status_code == 200 and found.headers["cache-control"] == "no-store"
+        assert found.json() == {"items": [case], "next_cursor": None, "has_more": False}
+        assert foreign.status_code == 200 and foreign.json() == {"items": [], "next_cursor": None, "has_more": False}
+        assert [(response.status_code, response.json()["code"]) for response in partial] == [
+            (422, "validation_error"),
+            (422, "validation_error"),
+        ]
+        assert unfiltered.json()["has_more"] is True
+        assert (replayed.status_code, replayed.json()["code"]) == (422, "invalid_cursor")
+
+    workspace_api(scenario)
+
+
+def test_rubric_when_session_then_vocabulary_returned_and_anonymous_rejected(workspace_api):
+    async def scenario(first, second, pool, dataset):
+        response = await first.get("/api/v1/reviews/rubric")
+        async with AsyncClient(transport=first._transport, base_url=ORIGIN) as anonymous:
+            rejected = await anonymous.get("/api/v1/reviews/rubric")
+
+        body = response.json()
+        assert response.status_code == 200 and response.headers["cache-control"] == "no-store"
+        assert body["version"] == "varta-expert-review-v1"
+        assert [item["code"] for item in body["categories"]] == [
+            "competition",
+            "procedure_splitting",
+            "supplier_concentration",
+            "other",
+        ]
+        assert [item["code"] for item in body["verdicts"]] == [
+            "risk_confirmed",
+            "risk_not_confirmed",
+            "insufficient_info",
+        ]
+        assert (rejected.status_code, rejected.json()["code"]) == (401, "session_required")
+
+    workspace_api(scenario)
+
+
+def test_review_when_vocabulary_outside_rubric_then_rejected_without_revision_or_replay_record(workspace_api):
+    async def scenario(first, second, pool, dataset):
+        case = await create_case(first, dataset)
+        path = f"/api/v1/cases/{case['id']}/reviews"
+        protection = {**await headers(first), "Idempotency-Key": "outside-rubric"}
+
+        rejected = [
+            await first.post(path, json=review_payload(**change), headers=protection)
+            for change in ({"category": "risk"}, {"rubric_version": "rubric-v0"})
+        ]
+        accepted = await first.post(path, json=review_payload(), headers=protection)
+
+        assert [(response.status_code, response.json()["code"]) for response in rejected] == [
+            (422, "validation_error"),
+            (422, "validation_error"),
+        ]
+        assert accepted.status_code == 201
+        assert [item["id"] for item in (await first.get(path)).json()["items"]] == [accepted.json()["id"]]
+        assert (await first.get(f"/api/v1/cases/{case['id']}")).json()["revision"] == 1
+
+    workspace_api(scenario)
+
+
+def test_review_when_legacy_vocabulary_replayed_then_stored_response_returned(workspace_api):
+    async def scenario(first, second, pool, dataset):
+        case = await create_case(first, dataset)
+        path = f"/api/v1/cases/{case['id']}/reviews"
+        stored = await seed_legacy_review(pool, case, "legacy-review")
+        protection = {**await headers(first), "Idempotency-Key": "legacy-review"}
+
+        replay = await first.post(path, json=review_payload(**LEGACY_PAYLOAD), headers=protection)
+
+        assert replay.status_code == 201
+        assert (replay.json()["id"], replay.json()["category"], replay.json()["rubric_version"]) == (
+            stored["id"],
+            "procedure",
+            "rubric-v0",
+        )
+        assert (await first.get(path)).json()["items"] == [replay.json()]
+        assert (await first.get(f"/api/v1/cases/{case['id']}")).json()["revision"] == 1
 
     workspace_api(scenario)

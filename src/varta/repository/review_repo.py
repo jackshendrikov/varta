@@ -13,7 +13,7 @@ from psycopg.types.json import Jsonb
 from psycopg_pool import PoolClosed, PoolTimeout, TooManyRequests
 
 from varta.core.exceptions import ApiError
-from varta.core.workspace_contract import WORKSPACE_CURSOR_NAMESPACE
+from varta.core.workspace_contract import REVIEW_CATEGORY_LABELS, RUBRIC_VERSION, WORKSPACE_CURSOR_NAMESPACE
 from varta.repository._read import ReadConnection, cursor_error, fetch_records
 from varta.repository.health import DatabasePool
 from varta.repository.models import ReadPage, Record
@@ -65,6 +65,11 @@ def _record(row: Record) -> Record:
             if key not in {"owner_id", "case_id"}
         },
     }
+
+
+def _validate_vocabulary(data: ReviewData) -> None:
+    if data.rubric_version != RUBRIC_VERSION or data.category not in REVIEW_CATEGORY_LABELS:
+        raise ApiError(422, "validation_error", "Категорія чи версія рубрики не відповідає чинному словнику висновку")
 
 
 def _validate_field_references(data: ReviewData, snapshot: Record) -> None:
@@ -139,6 +144,9 @@ class PostgresWorkspaceRepository:
         if table == "review_case" and query.status is not None:
             clauses.append(sql.SQL("status=%s"))
             params.append(query.status)
+        if table == "review_case" and query.tender_id is not None and query.dataset_id is not None:
+            clauses.append(sql.SQL("tender_id=%s AND dataset_id=%s"))
+            params.extend((query.tender_id, query.dataset_id))
         if query.cursor is not None:
             key = self._codec.decode(query.cursor, WORKSPACE_CURSOR_NAMESPACE, sort, filters)
             try:
@@ -295,6 +303,8 @@ class PostgresWorkspaceRepository:
             replay = await self._replay(connection, owner, operation, key, asdict(data))
             if replay is not None:
                 return replay
+            # Чинний словник обмежує лише нові редакції; збережена відповідь повтору лишається незмінною.
+            _validate_vocabulary(data)
             case = await self._owned(connection, "review_case", owner, identifier, lock=True)
             if case["revision"] != data.expected_revision:
                 raise _conflict()

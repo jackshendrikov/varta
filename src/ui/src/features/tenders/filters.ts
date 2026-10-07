@@ -43,7 +43,7 @@ export type TenderFilters = {
 type TenderQuery = NonNullable<paths['/api/v1/tenders']['get']['parameters']['query']>
 
 // Ключі URL збігаються з параметрами API, щоб адреса читалася без перекладу.
-const FILTER_KEYS = [
+export const FILTER_KEYS = [
   'population',
   'q',
   'buyer_id',

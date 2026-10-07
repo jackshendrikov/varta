@@ -53,6 +53,7 @@ def test_openapi_when_exported_without_environment_then_reproducible_schema(tmp_
         "/api/v1/cases",
         "/api/v1/cases/{id}",
         "/api/v1/cases/{id}/reviews",
+        "/api/v1/reviews/rubric",
         "/api/v1/saved-searches",
         "/api/v1/saved-searches/{id}",
     }

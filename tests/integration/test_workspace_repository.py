@@ -1,10 +1,13 @@
 import asyncio
 import json
 from dataclasses import replace
+from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
+from psycopg.types.json import Jsonb
 from psycopg_pool import AsyncConnectionPool
 
 from tests.integration.test_product_publication import publication_database as publication_database  # noqa: PLC0414
@@ -30,6 +33,21 @@ SNAPSHOT = {
     "model_artifact_sha256": "a" * 64,
     "artifact": {"tender": {"value": {"amount": "100.00"}, "items": [{"cpv": "09130"}]}, "explanation": None},
 }
+LEGACY_PAYLOAD = {
+    "verdict": "insufficient_info",
+    "reason": "Бракує протоколу розгляду",
+    "category": "procedure",
+    "evidence": [],
+    "rubric_version": "rubric-v0",
+    "supersedes_id": None,
+    "expected_revision": 0,
+}
+LEGACY_REVIEW = ReviewData("insufficient_info", "Бракує протоколу розгляду", "procedure", (), "rubric-v0", None, 0)
+# Канонічне тіло запиту, відбиток якого зберігає таблиця повторів.
+LEGACY_BODY = (
+    '{"category":"procedure","evidence":[],"expected_revision":0,"reason":"Бракує протоколу розгляду",'
+    '"rubric_version":"rubric-v0","supersedes_id":null,"verdict":"insufficient_info"}'
+)
 
 
 @pytest.fixture
@@ -56,6 +74,35 @@ def exercise(publication_database):
 
 async def snapshot(connection, data):
     return SNAPSHOT
+
+
+async def seed_legacy_review(pool, case, key):
+    """Відтворює редакцію та відповідь повтору, збережені за попереднього словника рубрики."""
+    frozen = case["evidence_snapshot"]
+    identifier, created_at = uuid4(), datetime(2026, 9, 1, 9, tzinfo=UTC)
+    content = {
+        **LEGACY_PAYLOAD,
+        "dataset_id": case["dataset_id"],
+        "model_id": frozen["model_id"],
+        "model_artifact_sha256": frozen["model_artifact_sha256"],
+        "label_origin": "expert_review",
+        "score_visible": True,
+    }
+    async with pool.connection() as connection, connection.transaction():
+        cursor = await connection.execute(
+            "UPDATE review_case SET revision=revision+1 WHERE id=%s RETURNING owner_id", (case["id"],)
+        )
+        (owner,) = await cursor.fetchone()
+        response = {**content, "id": str(identifier), "author_id": str(owner), "created_at": created_at.isoformat()}
+        await connection.execute(
+            "INSERT INTO review_revision (id,case_id,author_id,content,created_at) VALUES (%s,%s,%s,%s,%s)",
+            (identifier, case["id"], owner, Jsonb(content), created_at),
+        )
+        await connection.execute(
+            "INSERT INTO workspace_idempotency (owner_id,operation,key,payload_hash,response) VALUES (%s,%s,%s,%s,%s)",
+            (owner, f"reviews:create:{case['id']}", key, sha256(LEGACY_BODY.encode()).hexdigest(), Jsonb(response)),
+        )
+    return response
 
 
 def test_searches_when_edited_then_owner_revision_and_keyset_enforced(exercise):
@@ -116,6 +163,11 @@ def test_cases_when_concurrent_replayed_then_one_record_and_original_response(ex
         another = await repo.create_case(second, "same-key", data, provider)
         assert another["id"] != left["id"]
         assert len((await repo.list_cases(first, WorkspaceQuery(status="in_progress"))).items) == 1
+        lookup = WorkspaceQuery(limit=1, tender_id="synthetic-tender", dataset_id="synthetic-dataset")
+        assert [case["id"] for case in (await repo.list_cases(first, lookup)).items] == [left["id"]]
+        assert [case["id"] for case in (await repo.list_cases(second, lookup)).items] == [another["id"]]
+        other_dataset = lookup.model_copy(update={"dataset_id": "other-dataset"})
+        assert (await repo.list_cases(first, other_dataset)).items == []
 
     exercise(scenario)
 
@@ -144,9 +196,9 @@ def test_reviews_when_corrected_then_append_only_snapshot_and_latest_parent_requ
         data = ReviewData(
             "risk_confirmed",
             "Обґрунтування",
-            "procedure",
+            "procedure_splitting",
             ({"kind": "field", "reference": "/tender/value/amount"},),
-            "rubric-v1",
+            "varta-expert-review-v1",
             None,
             0,
         )
@@ -180,7 +232,13 @@ def test_reviews_when_field_is_not_frozen_then_validation_rolls_back(reference, 
         case = await repo.create_case(first, "case", CaseData("tender", "dataset"), snapshot)
         identifier = UUID(case["id"])
         invalid = ReviewData(
-            "risk_confirmed", "Причина", "procedure", ({"kind": "field", "reference": reference},), "rubric", None, 0
+            "risk_confirmed",
+            "Причина",
+            "procedure_splitting",
+            ({"kind": "field", "reference": reference},),
+            "varta-expert-review-v1",
+            None,
+            0,
         )
         with pytest.raises(ApiError) as error:
             await repo.create_review(first, identifier, "retry", invalid)
@@ -189,6 +247,40 @@ def test_reviews_when_field_is_not_frozen_then_validation_rolls_back(reference, 
         assert (await repo.list_reviews(first, identifier, WorkspaceQuery())).items == []
         valid = replace(invalid, evidence=({"kind": "field", "reference": "/tender/items/0/cpv"},))
         assert (await repo.create_review(first, identifier, "retry", valid))["id"]
+
+    exercise(scenario)
+
+
+def test_reviews_when_legacy_vocabulary_replayed_then_stored_response_without_new_revision(exercise):
+    async def scenario(repo, first, second, pool):
+        case = await repo.create_case(first, "case", CaseData("tender", "dataset"), snapshot)
+        identifier = UUID(case["id"])
+        stored = await seed_legacy_review(pool, case, "legacy-review")
+
+        replay = await repo.create_review(first, identifier, "legacy-review", LEGACY_REVIEW)
+
+        assert replay == stored
+        history = await repo.list_reviews(first, identifier, WorkspaceQuery())
+        assert [item["id"] for item in history.items] == [stored["id"]]
+        assert (await repo.get_case(first, identifier))["revision"] == 1
+
+    exercise(scenario)
+
+
+@pytest.mark.parametrize("change", [{"category": "procedure"}, {"rubric_version": "rubric-v0"}])
+def test_reviews_when_new_write_outside_current_rubric_then_rejected_without_revision_or_replay(change, exercise):
+    async def scenario(repo, first, second, pool):
+        case = await repo.create_case(first, "case", CaseData("tender", "dataset"), snapshot)
+        identifier = UUID(case["id"])
+        valid = ReviewData("risk_not_confirmed", "Причина", "competition", (), "varta-expert-review-v1", None, 0)
+
+        with pytest.raises(ApiError) as error:
+            await repo.create_review(first, identifier, "retry", replace(valid, **change))
+
+        assert (error.value.status_code, error.value.code) == (422, "validation_error")
+        assert (await repo.get_case(first, identifier))["revision"] == 0
+        assert (await repo.list_reviews(first, identifier, WorkspaceQuery())).items == []
+        assert (await repo.create_review(first, identifier, "retry", valid))["category"] == "competition"
 
     exercise(scenario)
 
@@ -247,6 +339,13 @@ def test_workspace_queries_when_bounded_then_use_owner_indexes_and_snapshot_prim
                     "ORDER BY updated_at DESC,id DESC LIMIT %s",
                     (first, "saved", 2),
                     "ix_review_case_owner_status_keyset",
+                ),
+                (
+                    "cases_lookup",
+                    "SELECT * FROM review_case WHERE owner_id=%s AND tender_id=%s AND dataset_id=%s "
+                    "ORDER BY updated_at DESC,id DESC LIMIT %s",
+                    (first, "tender-1", "dataset", 2),
+                    "uq_review_case_owner_tender_dataset",
                 ),
                 (
                     "reviews",

@@ -1,3 +1,4 @@
+import { epochOfResponse } from '../session-epoch'
 import type { components } from './schema'
 
 type ErrorBody = components['schemas']['ErrorResponse']
@@ -9,6 +10,8 @@ export class ApiFailure extends Error {
     readonly code: string,
     readonly correlationId: string | null,
     readonly retryAfterSeconds: number | null,
+    readonly fields: readonly string[] = [],
+    readonly epoch?: number,
   ) {
     super(code)
     this.name = 'ApiFailure'
@@ -23,6 +26,10 @@ export function toApiFailure(response: Response, error: unknown): ApiFailure {
     typeof body.code === 'string' ? body.code : 'unknown',
     typeof body.correlation_id === 'string' ? body.correlation_id : null,
     Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
+    Array.isArray(body.details)
+      ? body.details.flatMap((detail) => (typeof detail?.field === 'string' ? [detail.field] : []))
+      : [],
+    epochOfResponse(response),
   )
 }
 
@@ -32,4 +39,9 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
     throw toApiFailure(result.response, result.error)
   }
   return result.data
+}
+
+/** 409 revision_conflict: запис змінено після того, як його було прочитано. */
+export function isRevisionConflict(error: unknown): boolean {
+  return error instanceof ApiFailure && error.code === 'revision_conflict'
 }

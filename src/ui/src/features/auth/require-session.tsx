@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { ErrorState, LoadingState } from '@/components/states'
+import { dropDraftsOfOthers } from '@/features/cases/draft-store'
 import { ApiFailure } from '@/lib/api/errors'
 import { currentUserQuery } from './session'
 
@@ -8,6 +10,12 @@ import { currentUserQuery } from './session'
 export function RequireSession() {
   const location = useLocation()
   const me = useQuery(currentUserQuery)
+  const userId = me.data?.id
+
+  // Чернетки переживають прострочення сесії лише для того самого користувача.
+  useEffect(() => {
+    if (userId) dropDraftsOfOthers(userId)
+  }, [userId])
 
   if (me.isPending) return <LoadingState />
   if (me.isError) {

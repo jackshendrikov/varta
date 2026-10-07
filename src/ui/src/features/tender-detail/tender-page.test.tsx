@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { currentUserQuery } from '@/features/auth/session'
 import { createQueryClient } from '@/lib/query'
+import { OWNER, makeCase } from '@/test/api-stub'
 import { TenderPage } from './tender-page'
 
 const TENDER_ID = '00000000000000000000000000000001'
@@ -156,6 +158,9 @@ const related = {
   meta,
 }
 
+// Власні перевірки користувача для процедури; за замовчуванням порожньо.
+let ownCases: unknown[] = []
+
 function jsonResponse(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -201,6 +206,10 @@ function stubApi(
     if (url.pathname === `/api/v1/tenders/${TENDER_ID}/related`) {
       return jsonResponse(related)
     }
+    // Особиста перевірка для процедури: у цих тестах її ще не розпочато.
+    if (url.pathname === '/api/v1/cases') {
+      return jsonResponse({ items: ownCases, next_cursor: null, has_more: false })
+    }
     return jsonResponse({ code: 'unexpected', message: '', details: [], correlation_id: 'test' }, 500)
   })
   vi.stubGlobal('fetch', fetchMock)
@@ -208,8 +217,10 @@ function stubApi(
 }
 
 function renderPage() {
+  const client = createQueryClient()
+  client.setQueryData(currentUserQuery.queryKey, OWNER)
   return render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[`/tenders/${TENDER_ID}`]}>
         <Routes>
           <Route path="/tenders/:id" element={<TenderPage />} />
@@ -222,6 +233,7 @@ function renderPage() {
 describe('картка процедури', () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
+    ownCases = []
   })
 
   afterEach(() => {
@@ -358,5 +370,56 @@ describe('картка процедури', () => {
     expect(calls.find((url) => url.searchParams.get('cursor') === 'next-tender')?.searchParams.get('dataset_id')).toBe(
       'dataset-1',
     )
+  })
+})
+
+function stubViewport(wide: boolean) {
+  vi.stubGlobal('matchMedia', () => ({
+    matches: wide,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+  }))
+}
+
+describe('висновок експерта в картці', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    ownCases = []
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    ownCases = []
+  })
+
+  it('на широкому екрані показує робочий стан у бічній панелі', async () => {
+    stubApi(detail())
+    stubViewport(true)
+    ownCases = [makeCase({ tender_id: TENDER_ID })]
+    // stubViewport після stubApi лишає fetch заглушки, бо stubGlobal замінює лише matchMedia.
+    renderPage()
+
+    const aside = await screen.findByRole('complementary', { name: 'Висновок експерта' })
+    expect(await within(aside).findByRole('heading', { name: 'Робочий стан' })).toBeInTheDocument()
+  })
+
+  it('на вузькому екрані веде до окремої сторінки перевірки', async () => {
+    stubApi(detail())
+    stubViewport(false)
+    ownCases = [makeCase({ tender_id: TENDER_ID })]
+    renderPage()
+
+    const link = await screen.findByRole('link', { name: 'Відкрити перевірку' })
+    expect(link).toHaveAttribute('href', '/cases/00000000-0000-4000-8000-000000000001')
+    expect(screen.queryByRole('heading', { name: 'Робочий стан' })).toBeNull()
+  })
+
+  it('без розпочатої перевірки пропонує її почати, а не показує заглушку', async () => {
+    stubApi(detail())
+    stubViewport(true)
+    renderPage()
+
+    expect(await screen.findByRole('button', { name: 'Почати перевірку' })).toBeInTheDocument()
+    expect(screen.queryByText(/з’явиться в наступній версії/)).toBeNull()
   })
 })

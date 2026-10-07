@@ -4,7 +4,7 @@ from uuid import UUID
 
 from varta.core.workspace_contract import CaseStatus, ReviewVerdict
 from varta.repository._read import ReadConnection
-from varta.repository.models import ReadQuery, Record
+from varta.repository.models import ReadQuery, Record, TextFilter
 
 type SnapshotProvider = Callable[[ReadConnection, "CaseData"], Awaitable[Record]]
 
@@ -57,6 +57,8 @@ class ReviewData:
 
 
 class WorkspaceQuery(ReadQuery):
-    """Обмежує приватну сторінку та дозволяє фільтр стану перевірки."""
+    """Обмежує приватну сторінку та дозволяє фільтр стану чи процедури в публікації."""
 
     status: CaseStatus | None = None
+    tender_id: TextFilter | None = None
+    dataset_id: TextFilter | None = None
