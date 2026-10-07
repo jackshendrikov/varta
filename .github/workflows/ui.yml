@@ -43,8 +43,8 @@ jobs:
           git diff --exit-code -- openapi.json
       - name: Check client drift, lint, tests and production build
         run: npm run check
-      - name: Install browser
-        run: npx playwright install --with-deps chromium
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
       - name: Check responsive layout and production isolation
         run: npm run test:e2e
       - name: Upload browser evidence
