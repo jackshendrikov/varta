@@ -27,7 +27,8 @@ test('аналітика: ключові числа, місяці з розри�
   await expect(page.getByText(/спільний знаменник/)).toBeVisible()
 
   await expect(page.getByRole('table', { name: 'Режими розкриття' })).toContainText('Відкладено законом')
-  await expect(page.getByText(/Дату актуальності джерел не встановлено/)).toBeVisible()
+  await expect(page.getByText('Дата побудови знімка')).toBeVisible()
+  await expect(page.getByText('Джерела перевірено станом на')).toHaveCount(0)
 
   // Режим «усі» додає цензурований місяць відкладеного розкриття.
   await page.getByRole('button', { name: 'Усі режими розкриття' }).click()
@@ -90,7 +91,10 @@ test('аналітика й методика на 360 px: без горизон�
   for (const path of ['/analytics', '/methodology']) {
     await page.goto(path)
     if (path === '/analytics') await expect(page.getByRole('table', { name: 'Розділи CPV' })).toBeVisible()
-    else await expect(page.getByText('Відбиток артефакта')).toBeVisible()
+    else {
+      await page.getByText('Версії моделі й даних', { exact: true }).click()
+      await expect(page.getByText('Відбиток артефакта')).toBeVisible()
+    }
 
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

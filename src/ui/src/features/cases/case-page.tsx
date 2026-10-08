@@ -56,7 +56,7 @@ export function CasePage() {
           {tender.buyer ? (
             <>
               {tender.buyer.name ?? 'Назва замовника не вказана'},{' '}
-              <Link to={buyerPageHref(tender.buyer.id)} className="text-primary underline-offset-4 hover:underline">
+              <Link to={buyerPageHref(tender.buyer.id)} className="text-primary underline underline-offset-4">
                 профіль
               </Link>
             </>

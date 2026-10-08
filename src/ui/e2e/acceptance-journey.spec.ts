@@ -14,6 +14,9 @@ test('від входу до збереженого вердикту й пове
 
   await page.getByRole('link', { name: 'Процедури', exact: true }).first().click()
   await page.getByRole('link', { name: 'Синтетична закупівля' }).first().click()
+  const drawer = page.getByRole('dialog', { name: 'Деталі процедури' })
+  await expect(drawer).toBeVisible()
+  await drawer.getByRole('link', { name: 'Відкрити повну картку' }).click()
   await expect(page).toHaveURL(new RegExp(`/tenders/${TENDER}$`))
 
   const aside = page.getByRole('complementary', { name: 'Моя перевірка' })
