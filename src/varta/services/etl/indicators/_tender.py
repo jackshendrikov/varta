@@ -114,6 +114,7 @@ def _materialize_v2_stages(
     supplier_filter: str,
     vocabularies: Mapping[str, CategoryVocabulary],
     has_pair_history: bool,
+    with_threshold_bands: bool,
     n_rows: int,
     tmp_dir: str,
 ) -> list[Path]:
@@ -127,7 +128,7 @@ def _materialize_v2_stages(
     del history_frame
 
     context_path = Path(tmp_dir) / "context.parquet"
-    context_frame = _context_frame(silver_path, vocabularies)
+    context_frame = _context_frame(silver_path, vocabularies, with_threshold_bands=with_threshold_bands)
     context_frame.write_parquet(context_path, compression="zstd")
     paths.append(context_path)
     del context_frame
@@ -247,6 +248,7 @@ def build_ind_tender(
                 supplier_filter=supplier_filter,
                 vocabularies=vocabularies,
                 has_pair_history=has_pair_history,
+                with_threshold_bands=FeatureSetVersion.V4 in _released(feature_set_version),
                 n_rows=n_rows,
                 tmp_dir=v2_stage.name,
             )

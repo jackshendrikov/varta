@@ -28,6 +28,11 @@
       "status": "partial",
       "reason": "two_unscored_procedures"
     },
+    "ranking": {
+      "stratified": true,
+      "score_revision": null,
+      "scored_share": 0.9900990099009901
+    },
     "demo": true
   },
   "catalog": [
@@ -6862,6 +6867,11 @@
         "status": "partial",
         "reason": "two_unscored_procedures"
       },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
+      },
       "demo": true
     }
   },
@@ -8248,6 +8258,11 @@
           "status": "partial",
           "reason": "two_unscored_procedures"
         },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
+        },
         "demo": true
       }
     },
@@ -9632,6 +9647,11 @@
           "unit": "procedures",
           "status": "partial",
           "reason": "two_unscored_procedures"
+        },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
         },
         "demo": true
       }
@@ -11018,6 +11038,11 @@
           "status": "partial",
           "reason": "two_unscored_procedures"
         },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
+        },
         "demo": true
       }
     },
@@ -12400,6 +12425,11 @@
           "status": "partial",
           "reason": "two_unscored_procedures"
         },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
+        },
         "demo": true
       }
     }
@@ -12565,6 +12595,11 @@
         "status": "partial",
         "reason": "two_unscored_procedures"
       },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
+      },
       "demo": true
     }
   },
@@ -12689,6 +12724,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     }
@@ -12896,6 +12936,11 @@
         "status": "partial",
         "reason": "two_unscored_procedures"
       },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
+      },
       "demo": true
     }
   },
@@ -13001,6 +13046,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "not_all_monitorings_collected"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.75
       },
       "demo": true
     }
@@ -13135,6 +13185,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     }
@@ -13273,6 +13328,11 @@
         "status": "partial",
         "reason": "two_unscored_procedures"
       },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
+      },
       "demo": true
     }
   },
@@ -13333,6 +13393,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     }
@@ -13450,6 +13515,11 @@
         "status": "partial",
         "reason": "two_unscored_procedures"
       },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
+      },
       "demo": true
     }
   },
@@ -13499,6 +13569,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     }
@@ -13570,6 +13645,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     },
@@ -13650,6 +13730,11 @@
         "unit": "procedures",
         "status": "partial",
         "reason": "two_unscored_procedures"
+      },
+      "ranking": {
+        "stratified": true,
+        "score_revision": null,
+        "scored_share": 0.9900990099009901
       },
       "demo": true
     }
@@ -13785,6 +13870,11 @@
           "status": "partial",
           "reason": "two_unscored_procedures"
         },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
+        },
         "demo": true
       }
     },
@@ -13818,6 +13908,11 @@
           "unit": "procedures",
           "status": "partial",
           "reason": "two_unscored_procedures"
+        },
+        "ranking": {
+          "stratified": true,
+          "score_revision": null,
+          "scored_share": 0.9900990099009901
         },
         "demo": true
       }

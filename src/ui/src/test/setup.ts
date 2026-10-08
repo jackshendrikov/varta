@@ -12,3 +12,9 @@ if (!('ResizeObserver' in globalThis)) {
     disconnect() {}
   } as unknown as typeof ResizeObserver
 }
+
+// jsdom не реалізує pointer capture і прокручування, потрібні Radix Select.
+HTMLElement.prototype.hasPointerCapture ??= () => false
+HTMLElement.prototype.setPointerCapture ??= () => undefined
+HTMLElement.prototype.releasePointerCapture ??= () => undefined
+HTMLElement.prototype.scrollIntoView ??= () => undefined

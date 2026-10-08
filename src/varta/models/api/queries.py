@@ -14,7 +14,16 @@ from varta.core.read_contract import (
     QUERY_TEXT_MAX_LENGTH,
     SeriesViewDays,
 )
-from varta.repository.models import BuyerQuery, Probability, QueryAmount, StatsQuery, TenderQuery, TextFilter
+from varta.repository.models import (
+    DEFAULT_PER_BUYER,
+    MAX_PER_BUYER,
+    BuyerQuery,
+    Probability,
+    QueryAmount,
+    StatsQuery,
+    TenderQuery,
+    TextFilter,
+)
 
 
 class DatasetQuery(BaseModel):
@@ -32,8 +41,15 @@ class TenderParams(DatasetQuery):
     population: Literal["scored", "catalog"] = Field(
         default="scored", description="Оцінена когорта або весь каталог завершених процедур"
     )
-    sort: Literal["score_desc", "date_desc"] | None = None
-    diversify: Literal["none", "buyer"] = "none"
+    sort: Literal["score_desc", "percentile_desc", "date_desc"] | None = Field(
+        default=None, description="Для оцінених: бал або процентиль у страті; для каталогу: дата"
+    )
+    diversify: Literal["none", "buyer"] | None = Field(
+        default=None, description="Типово buyer для оцінених процедур і none для каталогу"
+    )
+    per_buyer: int = Field(
+        default=DEFAULT_PER_BUYER, ge=1, le=MAX_PER_BUYER, description="Найбільше процедур одного замовника при buyer"
+    )
     buyer_id: TextFilter | None = None
     q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
     date_from: date | None = Field(default=None, description="Включна початкова дата regime_date за Europe/Kyiv")
@@ -51,7 +67,10 @@ class TenderParams(DatasetQuery):
     disclosure: Literal["mandatory", "voluntary", "deferred"] | None = None
     enriched: bool | None = None
     score_min: Probability | None = None
-    top_1pct: bool | None = None
+    top_1pct: bool | None = Field(default=None, description="Верхній 1 % у межах страти")
+    priority_band: Literal["A", "B", "C"] | None = Field(
+        default=None, description="Група пріоритету в межах страти; не є ймовірністю"
+    )
     monitoring_status: TextFilter | None = None
     indicator: TextFilter | None = None
     indicator_state: Literal["observed", "missing", "signal", "no_signal"] | None = None

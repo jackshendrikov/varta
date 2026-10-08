@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { api } from '@/lib/api/client'
@@ -73,106 +73,134 @@ export function LoginPage() {
   const secondsLeft = challenge ? Math.max(0, Math.ceil((challenge.retryAt - now) / 1000)) : 0
 
   return (
-    <div className="mx-auto max-w-md space-y-7">
-      <div>
-        <p className="eyebrow">Вхід</p>
-        <h1>Увійти до Varta</h1>
-        <p className="page-description">
-          Введіть робочу адресу електронної пошти. Ми надішлемо одноразовий шестизначний код. Пароль не потрібен.
+    <main className="login-layout">
+      <div className="w-full max-w-md space-y-7">
+        <Link
+          to="/methodology"
+          aria-label="Varta — про сервіс"
+          className="flex items-center gap-3 text-2xl font-semibold tracking-tight"
+        >
+          <img src="/varta-mark.svg" width="44" height="44" alt="" /> Varta
+        </Link>
+        <div>
+          <p className="eyebrow">Вхід</p>
+          <h1>Увійти до Varta</h1>
+          <p className="page-description">
+            Введіть робочу адресу електронної пошти. Ми надішлемо одноразовий шестизначний код. Пароль не потрібен.
+          </p>
+        </div>
+
+        {!challenge ? (
+          <Card>
+            <form className="space-y-5" onSubmit={submitEmail} noValidate>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold" htmlFor="login-email">
+                  Електронна пошта
+                </label>
+                <input
+                  id="login-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  required
+                  maxLength={254}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  aria-describedby={startError ? 'login-email-error' : undefined}
+                  aria-invalid={startError ? true : undefined}
+                  className="field"
+                />
+              </div>
+              {startError && (
+                <p id="login-email-error" role="alert" className="text-sm text-attention">
+                  {startError}
+                </p>
+              )}
+              <Button type="submit" disabled={start.isPending || email.trim() === ''}>
+                {start.isPending ? 'Надсилаємо…' : 'Надіслати код'}
+              </Button>
+              <p className="text-xs leading-6 text-muted-foreground">
+                Вхід доступний запрошеним користувачам. Якщо ваша адреса має доступ, лист із кодом надійде за кілька
+                хвилин.
+              </p>
+            </form>
+          </Card>
+        ) : (
+          <Card>
+            <form className="space-y-5" onSubmit={submitCode} noValidate>
+              <div className="space-y-2">
+                <label className="text-sm font-semibold" htmlFor="login-code">
+                  Код із листа
+                </label>
+                <input
+                  id="login-code"
+                  name="code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  value={code}
+                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+                  aria-describedby={verifyError ? 'login-code-error' : 'login-code-hint'}
+                  aria-invalid={verifyError ? true : undefined}
+                  className="field text-center text-xl tracking-[0.3em]"
+                />
+                <p id="login-code-hint" className="text-xs text-muted-foreground">
+                  Код дійсний 10 хвилин і діє для п'яти спроб.
+                </p>
+              </div>
+              {verifyError && (
+                <p id="login-code-error" role="alert" className="text-sm text-attention">
+                  {verifyError}
+                </p>
+              )}
+              <Button type="submit" disabled={verify.isPending || code.length !== 6}>
+                {verify.isPending ? 'Перевіряємо…' : 'Увійти'}
+              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button
+                  variant="ghost"
+                  disabled={start.isPending || verify.isPending}
+                  onClick={() => {
+                    setChallenge(null)
+                    setCode('')
+                    start.reset()
+                    verify.reset()
+                  }}
+                >
+                  Змінити адресу
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={secondsLeft > 0 || start.isPending}
+                  onClick={() => start.mutate(email.trim())}
+                >
+                  Надіслати код ще раз
+                </Button>
+                {secondsLeft > 0 && (
+                  <span className="text-sm text-muted-foreground" aria-hidden="true">
+                    через {secondsLeft} с
+                  </span>
+                )}
+              </div>
+              {startError && (
+                <p role="alert" className="text-sm text-attention">
+                  {startError}
+                </p>
+              )}
+            </form>
+          </Card>
+        )}
+        <p className="text-center text-sm text-muted-foreground">
+          <Link to="/methodology" className="text-primary hover:underline">
+            Як працює Varta
+          </Link>{' '}
+          · Аналіз відкритих даних Prozorro
         </p>
       </div>
-
-      {!challenge ? (
-        <Card>
-          <form className="space-y-5" onSubmit={submitEmail} noValidate>
-            <div className="space-y-2">
-              <label className="text-sm font-semibold" htmlFor="login-email">
-                Електронна пошта
-              </label>
-              <input
-                id="login-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                maxLength={254}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                aria-describedby={startError ? 'login-email-error' : undefined}
-                aria-invalid={startError ? true : undefined}
-                className="field"
-              />
-            </div>
-            {startError && (
-              <p id="login-email-error" role="alert" className="text-sm text-attention">
-                {startError}
-              </p>
-            )}
-            <Button type="submit" disabled={start.isPending || email.trim() === ''}>
-              {start.isPending ? 'Надсилаємо…' : 'Надіслати код'}
-            </Button>
-            <p className="text-xs leading-6 text-muted-foreground">
-              Якщо адреса має доступ до Varta, код надійде на пошту. Відповідь однакова незалежно від того, чи є акаунт.
-            </p>
-          </form>
-        </Card>
-      ) : (
-        <Card>
-          <form className="space-y-5" onSubmit={submitCode} noValidate>
-            <div className="space-y-2">
-              <label className="text-sm font-semibold" htmlFor="login-code">
-                Код із листа
-              </label>
-              <input
-                id="login-code"
-                name="code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
-                maxLength={6}
-                required
-                value={code}
-                onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-                aria-describedby={verifyError ? 'login-code-error' : 'login-code-hint'}
-                aria-invalid={verifyError ? true : undefined}
-                className="field font-mono tracking-[0.3em]"
-              />
-              <p id="login-code-hint" className="text-xs text-muted-foreground">
-                Код дійсний 10 хвилин і діє для п'яти спроб.
-              </p>
-            </div>
-            {verifyError && (
-              <p id="login-code-error" role="alert" className="text-sm text-attention">
-                {verifyError}
-              </p>
-            )}
-            <Button type="submit" disabled={verify.isPending || code.length !== 6}>
-              {verify.isPending ? 'Перевіряємо…' : 'Увійти'}
-            </Button>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={secondsLeft > 0 || start.isPending}
-                onClick={() => start.mutate(email.trim())}
-              >
-                Надіслати код ще раз
-              </Button>
-              {secondsLeft > 0 && (
-                <span className="text-sm text-muted-foreground" aria-hidden="true">
-                  через {secondsLeft} с
-                </span>
-              )}
-            </div>
-            {startError && (
-              <p role="alert" className="text-sm text-attention">
-                {startError}
-              </p>
-            )}
-          </form>
-        </Card>
-      )}
-    </div>
+    </main>
   )
 }
 

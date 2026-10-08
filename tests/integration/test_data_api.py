@@ -251,3 +251,119 @@ def test_search_when_exact_code_exists_then_full_text_failure_does_not_block_loo
         assert response.json()["data"]["tenders"][0]["id"] == _FIRST
 
     run_api(data_database, exercise)
+
+
+def test_tenders_when_stratified_dataset_then_api_returns_stratum_band_signals_and_per_buyer_limit(data_database):
+    async def exercise(client):
+        feed = await client.get("/api/v1/tenders?limit=10")
+        assert feed.status_code == 200, feed.text
+        first = feed.json()["items"][0]
+        assert (first["stratum"], first["stratum_n"], first["priority_band"]) == ("A:50k_100k", 3, "C")
+        assert first["stratum_percentile"] == 0.0 and first["top_1pct"] is False and first["tail_count"] == 3
+        assert first["subject_signals"] == dict.fromkeys(
+            (
+                "threshold_band",
+                "series_sum_crosses_threshold",
+                "buyer_hhi_window",
+                "top_supplier_share_window",
+                "pair_first_time",
+            )
+        )
+        assert [row["id"] for row in feed.json()["items"]] == [f"{3:032x}", f"{2:032x}", f"{1:032x}"]
+        one = await client.get("/api/v1/tenders?per_buyer=1")
+        assert [row["id"] for row in one.json()["items"]] == [f"{3:032x}"]
+        everything = await client.get("/api/v1/tenders?per_buyer=1&diversify=none")
+        assert len(everything.json()["items"]) == 3
+        band = await client.get("/api/v1/tenders?priority_band=C")
+        assert len(band.json()["items"]) == 3
+        assert (await client.get("/api/v1/tenders?priority_band=A")).json()["items"] == []
+        unscored = await client.get(f"/api/v1/tenders/{_LAST}")
+        assert unscored.json()["data"]["score_unavailable_reason"] == "insufficient_inputs"
+        assert unscored.json()["data"]["stratum"] is None
+
+    run_api(data_database, exercise)
+
+
+def test_tenders_when_percentile_sort_then_cursor_walks_every_row_once(data_database):
+    async def exercise(client):
+        ids = []
+        params = {"sort": "percentile_desc", "limit": 1, "diversify": "none"}
+        while True:
+            page = (await client.get("/api/v1/tenders", params=params)).json()
+            ids.extend(row["id"] for row in page["items"])
+            if not page["has_more"]:
+                break
+            params["cursor"] = page["next_cursor"]
+        assert ids == [f"{3:032x}", f"{2:032x}", f"{1:032x}"]
+        score_cursor = (await client.get("/api/v1/tenders?limit=1&diversify=none")).json()["next_cursor"]
+        crossed = await client.get("/api/v1/tenders", params={"sort": "percentile_desc", "cursor": score_cursor})
+        assert crossed.status_code == 422
+
+    run_api(data_database, exercise)
+
+
+def test_meta_when_stratified_publication_then_ranking_block_and_applied_sort_reported(data_database):
+    async def exercise(client):
+        feed = (await client.get("/api/v1/tenders?limit=1")).json()
+        ranking = feed["meta"]["ranking"]
+        assert ranking == {"stratified": True, "score_revision": None, "scored_share": 0.75}
+        assert feed["sort_applied"] == "score_desc"
+        percentile = (await client.get("/api/v1/tenders?sort=percentile_desc")).json()
+        assert percentile["sort_applied"] == "percentile_desc"
+        catalog = (await client.get("/api/v1/tenders?population=catalog")).json()
+        assert catalog["sort_applied"] == "date_desc"
+
+    run_api(data_database, exercise)
+
+
+def test_tenders_when_publication_predates_strata_then_scored_rows_stay_visible_by_score(data_database):
+    with psycopg.connect(data_database) as connection:
+        connection.execute("UPDATE dataset_publication SET manifest = manifest - 'stratification'")
+        connection.execute(
+            "UPDATE fact_tender SET stratum=NULL, stratum_n=NULL, stratum_percentile=NULL, priority_band=NULL, "
+            "buyer_rank=NULL"
+        )
+
+    async def exercise(client):
+        params = {"sort": "percentile_desc", "limit": 1, "diversify": "none"}
+        ids = []
+        while True:
+            page = (await client.get("/api/v1/tenders", params=params)).json()
+            assert page["meta"]["ranking"]["stratified"] is False
+            assert page["sort_applied"] == "score_desc"
+            ids.extend(row["id"] for row in page["items"])
+            if not page["has_more"]:
+                break
+            params["cursor"] = page["next_cursor"]
+        assert ids == [f"{3:032x}", f"{2:032x}", f"{1:032x}"]
+        default = await client.get("/api/v1/tenders?sort=percentile_desc")
+        assert len(default.json()["items"]) == 3
+        band = await client.get("/api/v1/tenders?priority_band=A")
+        assert band.status_code == 422
+        assert band.json()["code"] == "unavailable_in_publication"
+
+    run_api(data_database, exercise)
+
+
+def test_cursor_when_scores_refreshed_in_place_then_old_cursor_rejected_as_dataset_changed(data_database):
+    async def exercise(client):
+        first = (await client.get("/api/v1/tenders?limit=1&diversify=none")).json()
+        assert (
+            await client.get("/api/v1/tenders", params={"cursor": first["next_cursor"], "diversify": "none"})
+        ).status_code == 200
+        with psycopg.connect(data_database) as connection:
+            connection.execute(
+                "UPDATE dataset_publication SET manifest = jsonb_set(manifest, '{score_refresh}', "
+                '\'{"state": "done", "revision": "delta-1"}\')'
+            )
+        stale = await client.get("/api/v1/tenders", params={"cursor": first["next_cursor"], "diversify": "none"})
+        assert stale.status_code == 409
+        assert stale.json()["code"] == "dataset_changed"
+        assert "delta-1" not in stale.text
+        fresh = (await client.get("/api/v1/tenders?limit=1&diversify=none")).json()
+        assert fresh["meta"]["ranking"]["score_revision"] == "delta-1"
+        assert (
+            await client.get("/api/v1/tenders", params={"cursor": fresh["next_cursor"], "diversify": "none"})
+        ).status_code == 200
+
+    run_api(data_database, exercise)

@@ -10,6 +10,10 @@ const base = {
   tail_share: 0.01,
   top_1pct: false,
   reference_n: 300,
+  stratum: 'A:50k_100k',
+  stratum_n: 1200,
+  stratum_percentile: 0.874,
+  priority_band: 'B' as const,
 }
 
 describe('позначка пріоритету', () => {
@@ -31,15 +35,125 @@ describe('позначка пріоритету', () => {
     expect(screen.queryByText(/Бал пріоритету/)).not.toBeInTheDocument()
   })
 
-  it('позначає верхній 1% окремо від інших рівнів', () => {
-    render(<ReferenceBadge tender={{ ...base, top_1pct: true }} />)
-    expect(screen.getByText('Верхній 1%')).toBeVisible()
-    expect(screen.getByText('3 з 300 оцінених мають такий самий або вищий бал')).toBeVisible()
+  it('показує групу й процентиль у страті замість бала «X / 1»', () => {
+    render(<ReferenceBadge tender={base} />)
+    expect(screen.getByText('Пріоритет B')).toBeVisible()
+    expect(screen.getByText('87-й із 100')).toBeVisible()
+    expect(screen.getByText(/сегмент A · 50–100 тис\. грн, 1\s200 процедур/)).toBeVisible()
+    expect(screen.queryByText(/\/ 1/)).not.toBeInTheDocument()
+    expect(screen.queryByText('0,500')).not.toBeInTheDocument()
   })
 
-  it('показує частку, а не ймовірність порушення', () => {
-    render(<ReferenceBadge tender={{ ...base, tail_share: 0.25, tail_count: 75 }} />)
+  it('розрізняє групи не лише кольором: у кожній є літера', () => {
+    const { rerender } = render(<ReferenceBadge tender={{ ...base, priority_band: 'A' }} />)
+    expect(screen.getByText('Пріоритет A')).toBeVisible()
+    rerender(<ReferenceBadge tender={{ ...base, priority_band: 'C' }} />)
+    expect(screen.getByText('Пріоритет C')).toBeVisible()
+  })
+
+  it('на кордонах процентиля не виходить за 0 і 100', () => {
+    const { rerender } = render(<ReferenceBadge tender={{ ...base, stratum_percentile: 1 }} />)
+    expect(screen.getByText('100-й із 100')).toBeVisible()
+    rerender(<ReferenceBadge tender={{ ...base, stratum_percentile: 0 }} />)
+    expect(screen.getByText('0-й із 100')).toBeVisible()
+  })
+
+  it('підказка процентиля називає страту в читабельній формі', () => {
+    render(<ReferenceBadge tender={base} />)
+    expect(screen.getByText(/Процентиль у страті/)).toHaveAttribute('title', 'сегмент A · 50–100 тис. грн')
+  })
+
+  it('без групи не вигадує її, а процентиль показує', () => {
+    render(<ReferenceBadge tender={{ ...base, priority_band: null }} />)
+    expect(screen.getByText('Група пріоритету не визначена')).toBeVisible()
+    expect(screen.queryByText(/^Пріоритет [ABC]$/)).not.toBeInTheDocument()
+    expect(screen.getByText('87-й із 100')).toBeVisible()
+  })
+
+  it('без страти й процентиля повертається до позиції в усій сукупності', () => {
+    render(
+      <ReferenceBadge
+        tender={{
+          ...base,
+          stratum: null,
+          stratum_n: null,
+          stratum_percentile: null,
+          priority_band: null,
+          tail_share: 0.25,
+          tail_count: 75,
+        }}
+      />,
+    )
     expect(screen.getByText('Верхні 25%')).toBeVisible()
+    expect(screen.getByText('75 з 300 оцінених мають такий самий або вищий бал')).toBeVisible()
+    expect(screen.queryByText(/Страта:/)).not.toBeInTheDocument()
+  })
+
+  it('у публікації без страт не пише про невизначену групу, а лишає позицію в сукупності', () => {
+    render(
+      <ReferenceBadge
+        stratified={false}
+        tender={{
+          ...base,
+          stratum: null,
+          stratum_n: null,
+          stratum_percentile: null,
+          priority_band: null,
+          tail_share: 0.25,
+          tail_count: 75,
+        }}
+      />,
+    )
+    expect(screen.queryByText('Група пріоритету не визначена')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Процентиль у страті/)).not.toBeInTheDocument()
+    expect(screen.getByText('Верхні 25%')).toBeVisible()
+  })
+
+  it('позначає верхній 1% у страті', () => {
+    render(<ReferenceBadge tender={{ ...base, top_1pct: true }} />)
+    expect(screen.getByText('Верхній 1% у страті')).toBeVisible()
+  })
+
+  it('сирий бал лише в деталях і з поясненням, що це не ймовірність', () => {
+    const { rerender } = render(<ReferenceBadge tender={base} />)
+    expect(screen.queryByText(/Внутрішнє значення моделі/)).not.toBeInTheDocument()
+    rerender(<ReferenceBadge tender={base} detailed />)
+    expect(screen.getByText(/Внутрішнє значення моделі/)).toHaveTextContent('0,500')
+    expect(screen.getByText(/Внутрішнє значення моделі/)).toHaveTextContent('не ймовірність')
+  })
+
+  it('пояснює стан поза областю моделі окремим блоком, а не порожнім полем', () => {
+    render(
+      <ReferenceBadge
+        tender={{
+          ...base,
+          score: null,
+          score_unavailable_reason: 'outside_model_support',
+          stratum: null,
+          stratum_n: null,
+          stratum_percentile: null,
+          priority_band: null,
+          tail_count: null,
+          tail_share: null,
+          top_1pct: null,
+        }}
+      />,
+    )
+    expect(screen.getByText('Поза областю застосування моделі')).toBeVisible()
+    expect(screen.getByText(/Розкриття добровільне або сума поза діапазоном навчання/)).toBeVisible()
+    expect(screen.getByText(/лише предметні сигнали/)).toBeVisible()
+    expect(screen.queryByText('Не оцінено')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Процентиль/)).not.toBeInTheDocument()
+  })
+
+  it('невідому причину відсутності бала лишає наявним текстом', () => {
+    render(<ReferenceBadge tender={{ ...base, score: null, score_unavailable_reason: null }} />)
+    expect(screen.getByText('Не оцінено')).toBeVisible()
+    expect(screen.getByText('Причина відсутності оцінки невідома')).toBeVisible()
+  })
+
+  it('не називає ймовірністю жодну позначку пріоритету', () => {
+    render(<ReferenceBadge tender={base} />)
     expect(screen.queryByText(/ймовірн/i)).not.toBeInTheDocument()
   })
 })

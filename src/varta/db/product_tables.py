@@ -42,7 +42,7 @@ _NULLABLE_COLUMNS: dict[str, frozenset[str]] = {
     "product_region": frozenset({"name_uk"}),
     "tender_features": frozenset(),
     "tender_suppliers": frozenset({"award_value"}),
-    "buyer_summary": frozenset({"buyer_name", "top_share", "max_score", "first_date", "last_date"}),
+    "buyer_summary": frozenset({"buyer_name", "top_share", "max_score", "first_date", "last_date", "priority_rate"}),
     "buyer_activity_monthly": frozenset({"total_value", "top_value"}),
     "buyer_supplier_summary": frozenset({"award_value", "first_date", "last_date"}),
     "buyer_supplier_amounts": frozenset(
@@ -138,6 +138,12 @@ Index(
     Base.metadata.tables["buyer_summary"].c.dataset_id,
     text("n_top_1pct DESC"),
     text("max_score DESC NULLS LAST"),
+    text("buyer_id DESC"),
+)
+Index(
+    "ix_buyer_summary_priority",
+    Base.metadata.tables["buyer_summary"].c.dataset_id,
+    text("priority_rate DESC NULLS LAST"),
     text("buyer_id DESC"),
 )
 Index(

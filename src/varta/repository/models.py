@@ -20,7 +20,19 @@ PUBLISHED_INDICATORS: Final = frozenset(
     name
     for name, spec in FEATURES.items()
     if spec.source is not FeatureSource.PRECOMPUTED
-    and spec.since in {FeatureSetVersion.V1, FeatureSetVersion.V2, FeatureSetVersion.V3}
+    and spec.since in {FeatureSetVersion.V1, FeatureSetVersion.V2, FeatureSetVersion.V3, FeatureSetVersion.V4}
+)
+
+# Типова кількість процедур одного замовника в добірці зі списку оцінених процедур.
+DEFAULT_PER_BUYER: Final = 3
+MAX_PER_BUYER: Final = 10
+# Предметні сигнали публікуються як спостережені значення ознак, без обчислення в запиті.
+SUBJECT_SIGNAL_FEATURES: Final = (
+    "in_salient_band_1pct",
+    "series_sum_crosses_threshold",
+    "buyer_hhi_window",
+    "top_supplier_share_window",
+    "pair_first_time",
 )
 
 type Record = dict[str, object]
@@ -49,8 +61,9 @@ class TenderQuery(ReadQuery):
     """Визначає дозволені фільтри та сумісне сортування процедур."""
 
     population: Literal["scored", "catalog"] = "scored"
-    sort: Literal["score", "date"] | None = None
+    sort: Literal["score", "percentile", "date"] | None = None
     diversify: Literal["none", "buyer"] = "none"
+    per_buyer: int = Field(default=DEFAULT_PER_BUYER, ge=1, le=MAX_PER_BUYER, strict=True)
     buyer_id: TextFilter | None = None
     q: Annotated[str, Field(min_length=1, max_length=QUERY_TEXT_MAX_LENGTH)] | None = None
     from_date: date | None = None
@@ -67,9 +80,19 @@ class TenderQuery(ReadQuery):
     enriched: bool | None = None
     score_min: Probability | None = None
     top_1pct: bool | None = None
+    priority_band: Literal["A", "B", "C"] | None = None
     monitoring_status: TextFilter | None = None
     indicator: TextFilter | None = None
     indicator_state: Literal["observed", "missing", "signal", "no_signal"] | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _default_diversify(cls, data: object) -> object:
+        """Типово не більше N на замовника лише в загальній стрічці оцінених; для одного замовника й каталогу - ні."""
+        if isinstance(data, dict) and data.get("diversify") is None:
+            general = data.get("population", "scored") == "scored" and data.get("buyer_id") is None
+            return {**data, "diversify": "buyer" if general else "none"}
+        return data
 
     @field_validator("indicator")
     @classmethod
@@ -80,11 +103,14 @@ class TenderQuery(ReadQuery):
 
     @model_validator(mode="after")
     def _check_compatibility(self) -> Self:
-        expected_sort = "score" if self.population == "scored" else "date"
-        if self.sort is not None and self.sort != expected_sort:
+        allowed_sorts = {"score", "percentile"} if self.population == "scored" else {"date"}
+        if self.sort is not None and self.sort not in allowed_sorts:
             raise ValueError("Сортування несумісне з обраною сукупністю")
         if self.population == "catalog" and (
-            self.score_min is not None or self.top_1pct is not None or self.diversify != "none"
+            self.score_min is not None
+            or self.top_1pct is not None
+            or self.priority_band is not None
+            or self.diversify != "none"
         ):
             raise ValueError("Фільтри балів і різні замовники потребують оцінених процедур")
         if self.from_date is not None and self.to_date is not None and self.from_date > self.to_date:
@@ -105,8 +131,8 @@ class TenderQuery(ReadQuery):
 
     @property
     def ordering(self) -> str:
-        """Повертає єдине підтримуване сортування обраної сукупності."""
-        return "score" if self.population == "scored" else "date"
+        """Повертає сортування обраної сукупності; для оцінених типовим є бал."""
+        return self.sort or ("score" if self.population == "scored" else "date")
 
 
 class BuyerQuery(ReadQuery):
@@ -168,6 +194,18 @@ class DatasetSnapshot:
     manifest: Record
     model_artifact: Record
     category_vocabulary: Record
+
+    @property
+    def score_revision(self) -> str | None:
+        """Версія застосованого оновлення балів; None, доки публікація не оновлювалась на місці."""
+        refresh = self.manifest.get("score_refresh")
+        revision = refresh.get("revision") if isinstance(refresh, dict) else None
+        return revision if isinstance(revision, str) and revision else None
+
+    @property
+    def stratified(self) -> bool:
+        """Страти й процентилі є лише в публікаціях, чий маніфест їх описує."""
+        return self.manifest.get("stratification") is not None
 
 
 @dataclass(frozen=True, slots=True)

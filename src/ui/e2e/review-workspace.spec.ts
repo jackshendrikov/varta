@@ -10,7 +10,7 @@ test('два користувачі: власні перевірки, черне
   await page.goto(`/tenders/${TENDER}`)
 
   // Початок перевірки: подвійний клік створює один запис.
-  const aside = page.getByRole('complementary', { name: 'Висновок експерта' })
+  const aside = page.getByRole('complementary', { name: 'Моя перевірка' })
   await aside.getByRole('button', { name: 'Почати перевірку' }).dblclick()
   await expect(aside.getByRole('heading', { name: 'Робочий стан' })).toBeVisible()
   expect(server.cases).toHaveLength(1)
@@ -68,13 +68,13 @@ test('два користувачі: власні перевірки, черне
 test('конфлікт редакцій у двох вкладках не губить текст і дозволяє повторити', async ({ page, context }) => {
   const server = await installServer(context)
   await page.goto(`/tenders/${TENDER}`)
-  const first = page.getByRole('complementary', { name: 'Висновок експерта' })
+  const first = page.getByRole('complementary', { name: 'Моя перевірка' })
   await first.getByRole('button', { name: 'Почати перевірку' }).click()
   await expect(first.getByRole('heading', { name: 'Робочий стан' })).toBeVisible()
 
   const other = await context.newPage()
   await other.goto(`/tenders/${TENDER}`)
-  const second = other.getByRole('complementary', { name: 'Висновок експерта' })
+  const second = other.getByRole('complementary', { name: 'Моя перевірка' })
   await second.getByLabel('Приватна нотатка').fill('Нотатка з другої вкладки')
   await second.getByRole('button', { name: 'Зберегти стан і нотатку' }).click()
   await expect(second.getByText(/Збережено на сервері/)).toBeVisible()
@@ -115,7 +115,7 @@ test('сторінка перевірки на 360 px: без горизонта
 test('після простроченої сесії чернетка не переходить до іншого користувача', async ({ page, context }) => {
   const server = await installServer(context)
   await page.goto(`/tenders/${TENDER}`)
-  const aside = page.getByRole('complementary', { name: 'Висновок експерта' })
+  const aside = page.getByRole('complementary', { name: 'Моя перевірка' })
   await aside.getByRole('button', { name: 'Почати перевірку' }).click()
   await expect(aside.getByRole('heading', { name: 'Робочий стан' })).toBeVisible()
   await aside.getByLabel('Приватна нотатка').fill('Нотатка першого користувача')

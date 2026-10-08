@@ -828,6 +828,8 @@ export interface components {
              * @enum {string}
              */
             scope: "published_catalog_all_currencies" | "filtered_catalog";
+            /** @default null */
+            smoothed_top_share: components["schemas"]["Ratio"] | null;
             /** Top Amounts */
             top_amounts: components["schemas"]["Money"][];
             top_share: components["schemas"]["Ratio"] | null;
@@ -1063,6 +1065,7 @@ export interface components {
             model_artifact_sha256: string;
             model_id: components["schemas"]["Identifier"];
             period: components["schemas"]["Period"];
+            ranking: components["schemas"]["Ranking"];
             reference_id: components["schemas"]["Identifier"];
             reference_n: components["schemas"]["Count"];
             /** Scope Description */
@@ -1279,6 +1282,7 @@ export interface components {
             model_artifact_sha256: string;
             model_id: components["schemas"]["Identifier"];
             period: components["schemas"]["Period"];
+            ranking: components["schemas"]["Ranking"];
             reference_id: components["schemas"]["Identifier"];
             reference_n: components["schemas"]["Count"];
             source_time: components["schemas"]["SourceTime"];
@@ -1498,8 +1502,21 @@ export interface components {
             /** Onboarding Completed */
             onboarding_completed: boolean;
         };
+        /** @enum {string} */
+        PriorityBand: "A" | "B" | "C";
         Probability: number | string;
         QueryAmount: number | string;
+        /**
+         * Ranking
+         * @description Каже клієнту, чи доступні страти, яку версію балів показано і яку частку каталогу оцінено.
+         */
+        Ranking: {
+            score_revision: components["schemas"]["Identifier"] | null;
+            /** Scored Share */
+            scored_share: number | null;
+            /** Stratified */
+            stratified: boolean;
+        };
         Ratio: number;
         /**
          * RelatedTender
@@ -1649,7 +1666,7 @@ export interface components {
         };
         Score: string;
         /** @enum {string} */
-        ScoreReason: "outside_published_cohort" | "insufficient_inputs" | "not_in_snapshot" | "unknown";
+        ScoreReason: "outside_model_support" | "outside_published_cohort" | "insufficient_inputs" | "not_in_snapshot" | "unknown";
         /**
          * SearchData
          * @description Обмежує результати пошуку двома групами сутностей.
@@ -1741,6 +1758,8 @@ export interface components {
             /** Window Days */
             window_days: number | null;
         };
+        /** @enum {string} */
+        SortApplied: "score_desc" | "percentile_desc" | "date_desc";
         /**
          * SourceTime
          * @description Відокремлює час отримання джерела від дати актуальності даних.
@@ -1798,6 +1817,20 @@ export interface components {
             n_catalog: components["schemas"]["Count"];
             n_scored: components["schemas"]["Count"];
             n_top_1pct: components["schemas"]["Count"];
+        };
+        /**
+         * SubjectSignals
+         * @description Предметні сигнали з опублікованих ознак; відсутнє значення лишається null, а не нулем.
+         */
+        SubjectSignals: {
+            buyer_hhi_window?: components["schemas"]["Ratio"] | null;
+            /** Pair First Time */
+            pair_first_time?: boolean | null;
+            /** Series Sum Crosses Threshold */
+            series_sum_crosses_threshold?: boolean | null;
+            /** Threshold Band */
+            threshold_band?: boolean | null;
+            top_supplier_share_window?: components["schemas"]["Ratio"] | null;
         };
         /**
          * SupplierAmounts
@@ -1870,6 +1903,7 @@ export interface components {
             /** Enriched */
             enriched: boolean;
             id: components["schemas"]["Identifier"];
+            priority_band?: components["schemas"]["PriorityBand"] | null;
             /** Procurement Method Type */
             procurement_method_type: string;
             /** Prozorro Url */
@@ -1890,6 +1924,11 @@ export interface components {
             /** Signals */
             signals: components["schemas"]["Signal"][];
             source_time: components["schemas"]["SourceTime"];
+            /** Stratum */
+            stratum?: string | null;
+            stratum_n?: components["schemas"]["Count"] | null;
+            stratum_percentile?: components["schemas"]["Ratio"] | null;
+            subject_signals?: components["schemas"]["SubjectSignals"] | null;
             tail_count: components["schemas"]["Count"] | null;
             tail_share: components["schemas"]["Ratio"] | null;
             tender_value: components["schemas"]["Money"] | null;
@@ -1900,8 +1939,23 @@ export interface components {
             top_1pct: boolean | null;
         };
         /**
+         * TenderPage
+         * @description Додає до сторінки процедур сортування, яке справді застосовано до публікації.
+         */
+        TenderPage: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["TenderSummary"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+            sort_applied: components["schemas"]["SortApplied"];
+        };
+        /**
          * TenderSummary
-         * @description Показує процедуру з пріоритетом відносно незмінної референтної сукупності.
+         * @description Показує процедуру з пріоритетом відносно страти, а без страти - відносно референтної сукупності.
          * @example {
          *       "buyer": {
          *         "id": "11111111",
@@ -1943,6 +1997,7 @@ export interface components {
             /** Enriched */
             enriched: boolean;
             id: components["schemas"]["Identifier"];
+            priority_band?: components["schemas"]["PriorityBand"] | null;
             /** Procurement Method Type */
             procurement_method_type: string;
             reference_n: components["schemas"]["Count"];
@@ -1957,6 +2012,11 @@ export interface components {
             score_unavailable_reason: components["schemas"]["ScoreReason"] | null;
             /** Segment */
             segment: string;
+            /** Stratum */
+            stratum?: string | null;
+            stratum_n?: components["schemas"]["Count"] | null;
+            stratum_percentile?: components["schemas"]["Ratio"] | null;
+            subject_signals?: components["schemas"]["SubjectSignals"] | null;
             tail_count: components["schemas"]["Count"] | null;
             tail_share: components["schemas"]["Ratio"] | null;
             tender_value: components["schemas"]["Money"] | null;
@@ -5171,8 +5231,12 @@ export interface operations {
                 cursor?: string | null;
                 /** @description Оцінена когорта або весь каталог завершених процедур */
                 population?: "scored" | "catalog";
-                sort?: ("score_desc" | "date_desc") | null;
-                diversify?: "none" | "buyer";
+                /** @description Для оцінених: бал або процентиль у страті; для каталогу: дата */
+                sort?: ("score_desc" | "percentile_desc" | "date_desc") | null;
+                /** @description Типово buyer для оцінених процедур і none для каталогу */
+                diversify?: ("none" | "buyer") | null;
+                /** @description Найбільше процедур одного замовника при buyer */
+                per_buyer?: number;
                 buyer_id?: components["schemas"]["TextFilter"] | null;
                 q?: string | null;
                 /** @description Включна початкова дата regime_date за Europe/Kyiv */
@@ -5191,7 +5255,10 @@ export interface operations {
                 disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
                 enriched?: boolean | null;
                 score_min?: components["schemas"]["Probability"] | null;
+                /** @description Верхній 1 % у межах страти */
                 top_1pct?: boolean | null;
+                /** @description Група пріоритету в межах страти; не є ймовірністю */
+                priority_band?: ("A" | "B" | "C") | null;
                 monitoring_status?: components["schemas"]["TextFilter"] | null;
                 indicator?: components["schemas"]["TextFilter"] | null;
                 indicator_state?: ("observed" | "missing" | "signal" | "no_signal") | null;
@@ -5208,7 +5275,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_TenderSummary_"];
+                    "application/json": components["schemas"]["TenderPage"];
                 };
             };
             /** @description Unauthorized */

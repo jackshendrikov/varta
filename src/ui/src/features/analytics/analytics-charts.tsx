@@ -5,7 +5,7 @@ import { disclosureName, type MonthlyChartRow } from './chart-data'
 
 const MIN_TICK_GAP = 16
 const RANKED_LEFT_MARGIN = 12
-const RANKED_LABEL_WIDTH = 96
+const RANKED_LABEL_WIDTH = 110
 
 const SERIES_COLORS: Record<string, string> = {
   mandatory: 'var(--primary)',
@@ -14,6 +14,9 @@ const SERIES_COLORS: Record<string, string> = {
 }
 
 const formatValue = (value: unknown) => formatCount(typeof value === 'number' ? value : null)
+const compact = new Intl.NumberFormat('uk-UA', { notation: 'compact', maximumFractionDigits: 1 })
+const formatAxis = (value: number) => compact.format(value)
+const tooltipStyle = { border: '1px solid var(--border)', borderRadius: 12, fontSize: 12, padding: '12px 16px' }
 
 /** Кількість процедур по місяцях; місяць без спостереження (null) не має стовпчика. */
 export function MonthlyBars({ rows, partitions }: { rows: MonthlyChartRow[]; partitions: string[] }) {
@@ -21,11 +24,22 @@ export function MonthlyBars({ rows, partitions }: { rows: MonthlyChartRow[]; par
     <ChartFrame
       label="Кількість завершених процедур по місяцях, у гривнях"
       chart={
-        <BarChart data={rows} accessibilityLayer={false}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-          <XAxis dataKey="label" interval="preserveStartEnd" minTickGap={MIN_TICK_GAP} />
-          <YAxis allowDecimals={false} tickFormatter={formatValue} />
-          <Tooltip formatter={formatValue} />
+        <BarChart data={rows} margin={{ top: 10, right: 8, left: -10, bottom: 8 }} accessibilityLayer>
+          <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="var(--border)" />
+          <XAxis
+            dataKey="label"
+            interval="preserveStartEnd"
+            minTickGap={MIN_TICK_GAP}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={12}
+          />
+          <YAxis allowDecimals={false} tickFormatter={formatAxis} tickLine={false} axisLine={false} />
+          <Tooltip
+            formatter={formatValue}
+            contentStyle={tooltipStyle}
+            cursor={{ fill: 'var(--primary-soft)', opacity: 0.6 }}
+          />
           {partitions.length > 1 && <Legend />}
           {partitions.map((disclosure) => (
             <Bar
@@ -34,6 +48,8 @@ export function MonthlyBars({ rows, partitions }: { rows: MonthlyChartRow[]; par
               name={disclosureName(disclosure)}
               fill={SERIES_COLORS[disclosure] ?? 'var(--muted-foreground)'}
               isAnimationActive={false}
+              radius={[4, 4, 0, 0]}
+              maxBarSize={32}
             />
           ))}
         </BarChart>
@@ -49,13 +65,37 @@ export function RankedBars({ rows, label, unit }: { rows: RankedRow[]; label: st
   return (
     <ChartFrame
       label={label}
+      height={Math.max(280, rows.length * 36 + 60)}
       chart={
-        <BarChart data={rows} layout="vertical" margin={{ left: RANKED_LEFT_MARGIN }} accessibilityLayer={false}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-          <XAxis type="number" allowDecimals={false} tickFormatter={formatValue} />
-          <YAxis type="category" dataKey="label" width={RANKED_LABEL_WIDTH} />
-          <Tooltip formatter={formatValue} />
-          <Bar dataKey="count" name={unit} fill="var(--primary)" isAnimationActive={false} />
+        <BarChart
+          data={rows}
+          layout="vertical"
+          margin={{ left: RANKED_LEFT_MARGIN, right: 20, top: 8, bottom: 8 }}
+          accessibilityLayer
+        >
+          <CartesianGrid horizontal={false} strokeDasharray="3 4" stroke="var(--border)" />
+          <XAxis type="number" allowDecimals={false} tickFormatter={formatAxis} axisLine={false} tickLine={false} />
+          <YAxis
+            type="category"
+            dataKey="label"
+            width={RANKED_LABEL_WIDTH}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(value: string) => (value.length > 18 ? `${value.slice(0, 17)}…` : value)}
+          />
+          <Tooltip
+            formatter={formatValue}
+            contentStyle={tooltipStyle}
+            cursor={{ fill: 'var(--primary-soft)', opacity: 0.6 }}
+          />
+          <Bar
+            dataKey="count"
+            name={unit}
+            fill="var(--primary)"
+            isAnimationActive={false}
+            radius={[0, 5, 5, 0]}
+            maxBarSize={22}
+          />
         </BarChart>
       }
     />

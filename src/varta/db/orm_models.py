@@ -39,6 +39,22 @@ class FactTender(Base):
             text("tender_id DESC"),
             postgresql_where=text("score_final IS NOT NULL"),
         ),
+        Index(
+            "ix_fact_tender_percentile_keyset",
+            "dataset_id",
+            text("stratum_percentile DESC"),
+            text("score_final DESC"),
+            text("tender_id DESC"),
+            postgresql_where=text("score_final IS NOT NULL AND stratum_percentile IS NOT NULL"),
+        ),
+        Index(
+            "ix_fact_tender_band_keyset",
+            "dataset_id",
+            "priority_band",
+            text("score_final DESC"),
+            text("tender_id DESC"),
+            postgresql_where=text("priority_band IN ('A', 'B')"),
+        ),
         Index("ix_fact_tender_catalog_keyset", "dataset_id", text("regime_date DESC"), text("tender_id DESC")),
         Index("ix_fact_tender_code", "dataset_id", "tender_code", "tender_id"),
         Index("ix_fact_tender_buyer_date", "dataset_id", "buyer_id", text("regime_date DESC"), text("tender_id DESC")),
@@ -96,6 +112,12 @@ class FactTender(Base):
     top_1pct: Mapped[bool | None] = mapped_column(Boolean)
     score_unavailable_reason: Mapped[str | None] = mapped_column(Text)
     supplier_attribution_known: Mapped[bool | None] = mapped_column(Boolean)
+    stratum: Mapped[str | None] = mapped_column(Text)
+    stratum_n: Mapped[int | None] = mapped_column(BigInteger)
+    stratum_percentile: Mapped[float | None] = mapped_column(Float)
+    priority_band: Mapped[str | None] = mapped_column(Text)
+    # Ранг серед процедур замовника за порядком percentile-видачі (процентиль, бал, id); NULL, якщо замовник невідомий.
+    buyer_rank: Mapped[int | None] = mapped_column(BigInteger)
     indicators: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     search_tsv: Mapped[str | None] = mapped_column(
         TSVECTOR,

@@ -20,6 +20,7 @@ from varta.domain.features import (
     robust_scaler_from_dict,
     robust_scaler_to_dict,
 )
+from varta.domain.scoring.support import THRESHOLD_BAND_FEATURES, THRESHOLD_RATIO_BAND_EDGES
 from varta.services.etl.external import PlaceholderRule
 
 from ._constants import (
@@ -46,6 +47,7 @@ __all__ = [
     "_write_parquet",
     "_write_scaler",
     "amount_context_exprs",
+    "threshold_band_exprs",
 ]
 
 _CONTEXT_FRAME_COLUMNS: Final[tuple[str, ...]] = (
@@ -210,42 +212,72 @@ def _encode_category(feature: str, vocabulary: CategoryVocabulary) -> pl.Expr:
     return expr.alias(feature)
 
 
-def amount_context_exprs() -> tuple[pl.Expr, pl.Expr]:
-    """Формує вирази логарифма суми та відношення суми закупівлі до відповідного порога."""
+def _uah_value_expr() -> pl.Expr:
+    """Формує предикат гривневої невід'ємної суми."""
     value = pl.col("tender_value_kop")
-    uah_value = (pl.col("currency") == _UAH) & value.is_not_null() & (value >= 0)
-    multi_lot = ((pl.col("value_source") == _LOT_VALUE_SOURCE) & (pl.col("n_lots") > 1)).fill_null(value=False)
-    threshold = pl.col("threshold_applied_kop")
+    return (pl.col("currency") == _UAH) & value.is_not_null() & (value >= 0)
 
-    ratio_ok = (
-        uah_value
+
+def _ratio_ok_expr() -> pl.Expr:
+    """Формує предикат, за якого сума співставна з додатним застосовним порогом."""
+    multi_lot = ((pl.col("value_source") == _LOT_VALUE_SOURCE) & (pl.col("n_lots") > 1)).fill_null(value=False)
+
+    return (
+        _uah_value_expr()
         & pl.col("threshold_applicable").fill_null(value=False)
         & ~pl.col("threshold_ambiguous").fill_null(value=False)
         & ~multi_lot
         & ~(pl.col("disclosure") == _DEFERRED).fill_null(value=False)
-        & (threshold > 0).fill_null(value=False)
+        & (pl.col("threshold_applied_kop") > 0).fill_null(value=False)
     )
 
+
+def amount_context_exprs() -> tuple[pl.Expr, pl.Expr]:
+    """Формує вирази логарифма суми та відношення суми закупівлі до відповідного порога."""
+    value = pl.col("tender_value_kop")
+    threshold = pl.col("threshold_applied_kop")
+
     return (
-        pl.when(uah_value)
+        pl.when(_uah_value_expr())
         .then((value.cast(pl.Float64) / _KOPIYKY_PER_UAH).log1p())
         .otherwise(pl.lit(None, dtype=pl.Float64))
         .alias("log_amount"),
-        pl.when(ratio_ok)
+        pl.when(_ratio_ok_expr())
         .then(value.cast(pl.Float64) / threshold.cast(pl.Float64))
         .otherwise(pl.lit(None, dtype=pl.Float64))
         .alias("amount_to_threshold_ratio"),
     )
 
 
-def _context_frame(silver_path: Path, vocabularies: Mapping[str, CategoryVocabulary]) -> pl.DataFrame:
+def threshold_band_exprs() -> tuple[pl.Expr, ...]:
+    """Формує one-hot смуги відношення суми до порога; неспівставна сума дає нулі в усіх шести."""
+    # Int128: добуток суми на знаменник межі не переповнює Int64 навіть на хибно великих сумах
+    value = pl.col("tender_value_kop").cast(pl.Int128)
+    threshold = pl.col("threshold_applied_kop").cast(pl.Int128)
+    # Відношення value/threshold >= p/q порівнюється цілими value*q >= p*threshold: межа не зсувається float-похибкою
+    reached = [(value * edge.denominator) >= (threshold * edge.numerator) for edge in THRESHOLD_RATIO_BAND_EDGES]
+    ok = _ratio_ok_expr()
+    zero = pl.lit(0, dtype=pl.Int8)
+    in_band = [~reached[0], *(reached[i - 1] & ~reached[i] for i in range(1, len(reached))), reached[-1]]
+
+    return tuple(
+        pl.when(ok).then(flag.cast(pl.Int8)).otherwise(zero).alias(name)
+        for name, flag in zip(THRESHOLD_BAND_FEATURES, in_band, strict=True)
+    )
+
+
+def _context_frame(
+    silver_path: Path, vocabularies: Mapping[str, CategoryVocabulary], *, with_threshold_bands: bool = False
+) -> pl.DataFrame:
     """Генерує набір ознак фінансового та предметного контексту закупівлі."""
+    bands = threshold_band_exprs() if with_threshold_bands else ()
     return (
         pl.scan_parquet(silver_path)
         .select(_CONTEXT_FRAME_COLUMNS)
         .select(
             pl.col("id").alias("tender_id"),
             *amount_context_exprs(),
+            *bands,
             *(_encode_category(feature, vocabularies[feature]) for feature in _CATEGORY_SOURCES),
             (~pl.col("enriched").fill_null(value=False)).cast(pl.Int8).alias("context_not_enriched"),
         )

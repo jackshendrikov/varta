@@ -80,7 +80,7 @@ export default function ComponentPreview() {
             </BarChart>
           </ResponsiveContainer>
         </div>
-        <table className="mt-5 w-full text-left text-sm">
+        <table className="data-table mt-5 w-full text-left text-sm">
           <caption className="sr-only">Значення демонстраційного графіка</caption>
           <thead>
             <tr className="border-b border-border">

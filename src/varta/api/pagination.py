@@ -17,6 +17,7 @@ class _CursorPayload(BaseModel):
     version: Literal[1]
     dataset_id: str = Field(min_length=1, max_length=256)
     sort: str = Field(min_length=1, max_length=64)
+    score_revision: str | None = Field(default=None, max_length=256)
     filters_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     key: list[str | None] = Field(min_length=1, max_length=8)
 
@@ -49,10 +50,13 @@ class HmacCursorCodec:
             raise ValueError("Ключ підпису курсорів має містити щонайменше 32 байти")
         self._secret = secret
 
-    def encode(self, dataset_id: str, sort: str, filters: Record, key: CursorKey) -> str:
+    def encode(
+        self, dataset_id: str, sort: str, filters: Record, key: CursorKey, *, score_revision: str | None = None
+    ) -> str:
         payload = _CursorPayload(
             version=1,
             dataset_id=dataset_id,
+            score_revision=score_revision,
             sort=sort,
             filters_sha256=hashlib.sha256(_canonical(filters)).hexdigest(),
             key=list(key),
@@ -64,7 +68,9 @@ class HmacCursorCodec:
             raise invalid_cursor()
         return token
 
-    def decode(self, token: str, dataset_id: str, sort: str, filters: Record) -> CursorKey:
+    def decode(
+        self, token: str, dataset_id: str, sort: str, filters: Record, *, score_revision: str | None = None
+    ) -> CursorKey:
         if not 1 <= len(token) <= 4096:
             raise invalid_cursor()
         try:
@@ -78,6 +84,7 @@ class HmacCursorCodec:
             raise invalid_cursor() from None
         if payload.sort != sort or payload.filters_sha256 != hashlib.sha256(_canonical(filters)).hexdigest():
             raise invalid_cursor()
-        if payload.dataset_id != dataset_id:
+        # Оновлення балів на місці змінює порядок за незмінного dataset_id, тож курсор прив'язано й до версії
+        if payload.dataset_id != dataset_id or payload.score_revision != score_revision:
             raise ApiError(409, "dataset_changed", "Дані оновлено; почніть вибірку з першої сторінки")
         return tuple(payload.key)

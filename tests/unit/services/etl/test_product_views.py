@@ -194,7 +194,7 @@ def test_reference_when_tied_scores_then_same_tail_and_no_fake_top_percent(bundl
     assert fact["top_1pct"].sum() == 0
     assert buyer["n_scored"] == 3
     assert buyer["top_share"] == 0
-    assert fact["score_unavailable_reason"][3] == "unknown"
+    assert fact["score_unavailable_reason"][3] == "insufficient_inputs"
     assert fact["top_1pct"][3] is None
 
 

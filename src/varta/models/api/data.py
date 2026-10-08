@@ -3,12 +3,15 @@ from typing import Annotated, Literal, Self
 
 from pydantic import ConfigDict, Field, model_validator
 
-from varta.models.api.common import ApiModel, Count, Coverage, Identifier, Instant, Meta, Money, SourceTime
+from varta.models.api.common import ApiModel, Count, Coverage, Identifier, Instant, Meta, Money, Page, SourceTime
 
 type Ratio = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 type Finite = Annotated[float, Field(allow_inf_nan=False)]
 type Score = Annotated[str, Field(pattern=r"^(?:0\.\d{9}|1\.000000000)$")]
-type ScoreReason = Literal["outside_published_cohort", "insufficient_inputs", "not_in_snapshot", "unknown"]
+type ScoreReason = Literal[
+    "outside_model_support", "outside_published_cohort", "insufficient_inputs", "not_in_snapshot", "unknown"
+]
+type PriorityBand = Literal["A", "B", "C"]
 
 
 class BuyerRef(ApiModel):
@@ -18,8 +21,18 @@ class BuyerRef(ApiModel):
     name: str | None
 
 
+class SubjectSignals(ApiModel):
+    """Предметні сигнали з опублікованих ознак; відсутнє значення лишається null, а не нулем."""
+
+    threshold_band: bool | None = None
+    series_sum_crosses_threshold: bool | None = None
+    buyer_hhi_window: Ratio | None = None
+    top_supplier_share_window: Ratio | None = None
+    pair_first_time: bool | None = None
+
+
 class TenderSummary(ApiModel):
-    """Показує процедуру з пріоритетом відносно незмінної референтної сукупності."""
+    """Показує процедуру з пріоритетом відносно страти, а без страти - відносно референтної сукупності."""
 
     model_config = ConfigDict(
         json_schema_extra={
@@ -68,22 +81,33 @@ class TenderSummary(ApiModel):
     reference_n: Count
     tail_share: Ratio | None
     top_1pct: bool | None
+    stratum: str | None = None
+    stratum_n: Count | None = None
+    stratum_percentile: Ratio | None = None
+    priority_band: PriorityBand | None = None
+    subject_signals: SubjectSignals | None = None
 
     @model_validator(mode="after")
     def _check_reference(self) -> Self:
+        stratified = (self.stratum, self.stratum_n, self.stratum_percentile, self.priority_band)
         if self.score is None:
             if self.score_unavailable_reason is None or any(
-                value is not None for value in (self.tail_count, self.tail_share, self.top_1pct)
+                value is not None for value in (self.tail_count, self.tail_share, self.top_1pct, *stratified)
             ):
                 raise ValueError("Неоцінена процедура потребує причини без рейтингових показників")
-        elif (
+            return self
+        if any(value is None for value in stratified) and any(value is not None for value in stratified):
+            raise ValueError("Страта, її обсяг, процентиль і група мають бути задані разом")
+        # Хвіст рахується в межах страти; без неї - у межах усієї референтної сукупності.
+        denominator = self.stratum_n if self.stratum_n is not None else self.reference_n
+        if (
             self.score_unavailable_reason is not None
             or self.tail_count is None
             or self.tail_share is None
-            or self.reference_n == 0
-            or self.tail_count > self.reference_n
-            or abs(self.tail_share - self.tail_count / self.reference_n) > 1e-9
-            or self.top_1pct != (self.tail_count * 100 <= self.reference_n)
+            or denominator == 0
+            or self.tail_count > denominator
+            or abs(self.tail_share - self.tail_count / denominator) > 1e-9
+            or self.top_1pct != (self.tail_count * 100 <= denominator)
         ):
             raise ValueError("Рейтинг не узгоджений із референтною сукупністю")
         return self
@@ -238,6 +262,15 @@ class SearchData(ApiModel):
 
     tenders: list[TenderSummary]
     buyers: list[BuyerRef]
+
+
+type SortApplied = Literal["score_desc", "percentile_desc", "date_desc"]
+
+
+class TenderPage(Page[TenderSummary]):
+    """Додає до сторінки процедур сортування, яке справді застосовано до публікації."""
+
+    sort_applied: SortApplied
 
 
 class DatasetMeta(Meta):

@@ -7,9 +7,41 @@ from psycopg import sql
 from psycopg.types.json import Jsonb
 
 from varta.core.exceptions import PipelineError, SchemaError
+from varta.db._copy_schema import CopyTable
 from varta.db.product_schema import PRODUCT_TABLES, ProductTable
 from varta.services.etl._product_models import ProductManifest
 from varta.services.etl.product_views import verify_product_bundle
+
+
+def copy_parquet_rows(
+    connection: psycopg.Connection[tuple[object, ...]],
+    reader: duckdb.DuckDBPyConnection,
+    spec: CopyTable,
+    path: Path,
+    target: sql.Identifier,
+    batch_size: int,
+) -> int:
+    """Потоково копіює Parquet у таблицю бінарним COPY, звіряючи порядок колонок із контрактом."""
+    columns = sql.SQL(", ").join(map(sql.Identifier, spec.columns))
+    reader.execute("SELECT * FROM read_parquet(?)", [str(path)])
+    actual = tuple(item[0] for item in reader.description)
+    if actual != spec.columns:
+        raise SchemaError(f"Схема COPY відрізняється від проєкції {spec.name}")
+    total = 0
+    with (
+        connection.cursor() as cursor,
+        cursor.copy(sql.SQL("COPY {} ({}) FROM STDIN (FORMAT BINARY)").format(target, columns)) as copy,
+    ):
+        copy.set_types(spec.pg_types)
+        while rows := reader.fetchmany(batch_size):
+            for row in rows:
+                values = tuple(
+                    Jsonb(json.loads(value)) if kind == "jsonb" and value is not None else value
+                    for kind, value in zip(spec.pg_types, row, strict=True)
+                )
+                copy.write_row(values)
+            total += len(rows)
+    return total
 
 
 def _copy_stage(
@@ -28,24 +60,7 @@ def _copy_stage(
             stage, columns, sql.Identifier(spec.name)
         )
     )
-    reader.execute("SELECT * FROM read_parquet(?)", [str(directory / spec.file_name)])
-    actual = tuple(item[0] for item in reader.description)
-    if actual != spec.columns:
-        raise SchemaError(f"Схема COPY відрізняється від проєкції {spec.name}")
-    total = 0
-    with (
-        connection.cursor() as cursor,
-        cursor.copy(sql.SQL("COPY {} ({}) FROM STDIN (FORMAT BINARY)").format(stage, columns)) as copy,
-    ):
-        copy.set_types(spec.pg_types)
-        while rows := reader.fetchmany(batch_size):
-            for row in rows:
-                values = tuple(
-                    Jsonb(json.loads(value)) if kind == "jsonb" and value is not None else value
-                    for kind, value in zip(spec.pg_types, row, strict=True)
-                )
-                copy.write_row(values)
-            total += len(rows)
+    total = copy_parquet_rows(connection, reader, spec, directory / spec.file_name, stage, batch_size)
     keys = sql.SQL(", ").join(map(sql.Identifier, table.key))
     connection.execute(sql.SQL("ALTER TABLE {} ADD PRIMARY KEY ({})").format(stage, keys))
     connection.execute(sql.SQL("ANALYZE {}").format(stage))

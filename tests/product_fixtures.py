@@ -1,5 +1,8 @@
 import json
-from datetime import UTC, date, datetime
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -189,3 +192,78 @@ def replace_source(sources: ProductSources, name: str, frame: pl.DataFrame) -> P
     path = sources.artifacts[name].path
     frame.write_parquet(path)
     return refresh_sources(sources)
+
+
+@dataclass(frozen=True, slots=True)
+class TenderSpec:
+    """Описує одну синтетичну процедуру для перевірки страт, груп і причин відсутності бала."""
+
+    score: float | None = 0.5
+    segment: str = "A"
+    value: Decimal | None = Decimal("60000.00")
+    currency: str | None = "UAH"
+    buyer: str | None = "11111111"
+    disclosure: str | None = "mandatory"
+
+
+def _explanation(score: float) -> str:
+    raw = math.log(score / (1 - score))
+    return json.dumps(
+        {
+            "model_id": "synthetic_model",
+            "explanation_space": "log_odds",
+            "base_value": 0.0,
+            "raw_score": raw,
+            "output_link": "sigmoid",
+            "contributions": {"amount": {"value": 1.0, "contribution": raw, "observed": True}},
+        }
+    )
+
+
+def population_sources(directory: Path, specs: Sequence[TenderSpec]) -> ProductSources:
+    """Будує узгоджену популяцію з довільним складом процедур замість чотирьох типових."""
+    sources = product_sources(directory)
+    mart_frame = pl.read_parquet(sources.artifacts["mart"].path)
+    silver_frame = pl.read_parquet(sources.artifacts["silver"].path)
+    mart_template, silver_template = mart_frame.row(0, named=True), silver_frame.row(0, named=True)
+    mart_rows, silver_rows = [], []
+    for i, spec in enumerate(specs):
+        tender_id = f"{i + 1:032x}"
+        supplier = f"{20_000_000 + i:08d}"
+        day = date(2023, 11, 1) + timedelta(days=i % 28)
+        kop = None if spec.value is None else int(spec.value * 100)
+        mart_rows.append(
+            {
+                **mart_template,
+                "tender_id": tender_id,
+                "tender_code": f"SYNTHETIC-{i + 1}",
+                "regime_date": day,
+                "segment": spec.segment,
+                "buyer_id": spec.buyer,
+                "supplier_id_hash": supplier,
+                "tender_value": spec.value,
+                "award_value": spec.value,
+                "currency": spec.currency,
+                "disclosure": spec.disclosure,
+                "score_final": spec.score,
+                "indicators": _explanation(spec.score) if spec.score is not None else "{}",
+            }
+        )
+        silver_rows.append(
+            {
+                **silver_template,
+                "id": tender_id,
+                "buyer_id": spec.buyer,
+                "supplier_id": supplier,
+                "supplier_ids": [supplier],
+                "regime_date": day,
+                "currency": spec.currency,
+                "tender_value_kop": kop,
+                "award_value_kop": kop,
+                "disclosure": spec.disclosure,
+            }
+        )
+    sources = replace_source(sources, "mart", pl.DataFrame(mart_rows, schema=mart_frame.schema))
+    sources = replace_source(sources, "silver", pl.DataFrame(silver_rows, schema=silver_frame.schema))
+    features = pl.DataFrame({"tender_id": [f"{i + 1:032x}" for i in range(len(specs))], "amount": [1.0] * len(specs)})
+    return replace_source(sources, "features", features)

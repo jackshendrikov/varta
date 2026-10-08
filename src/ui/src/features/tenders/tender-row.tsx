@@ -12,9 +12,11 @@ export type TenderSummary = components['schemas']['TenderSummary']
 export function TenderRow({
   tender,
   onOpen,
+  stratified = true,
 }: {
   tender: TenderSummary
   onOpen: (id: string, trigger: HTMLButtonElement) => void
+  stratified?: boolean
 }) {
   const title = tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`
   const category = tender.category ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша') : 'Категорія не вказана'
@@ -22,7 +24,8 @@ export function TenderRow({
   return (
     <article
       className={
-        'grid gap-4 border-b border-border px-4 py-4 ' + 'sm:grid-cols-[minmax(0,1fr)_minmax(180px,auto)] sm:px-5'
+        'grid gap-5 border-b border-border px-4 py-5 transition-colors hover:bg-primary-soft/30 ' +
+        'sm:grid-cols-[minmax(0,1fr)_minmax(180px,auto)] sm:px-5'
       }
     >
       <div className="min-w-0 space-y-1.5">
@@ -50,10 +53,10 @@ export function TenderRow({
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:items-end sm:text-right">
-        <p className="text-sm font-semibold tabular-nums">
+        <p className="text-base font-semibold tabular-nums">
           {tender.tender_value ? formatMoney(tender.tender_value) : 'Сума не вказана'}
         </p>
-        <ReferenceBadge tender={tender} />
+        <ReferenceBadge tender={tender} stratified={stratified} />
         <Button
           variant="outline"
           className="min-h-11 self-start sm:self-end"

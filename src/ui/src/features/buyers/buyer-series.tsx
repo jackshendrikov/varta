@@ -92,7 +92,7 @@ export function BuyerSeries({
             />
           )}
           <div role="region" tabIndex={0} aria-label="Серії замовника" className="overflow-x-auto">
-            <table aria-label="Серії замовника" className="w-full text-sm">
+            <table aria-label="Серії замовника" className="data-table w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">

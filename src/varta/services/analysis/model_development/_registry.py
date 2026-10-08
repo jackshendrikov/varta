@@ -9,6 +9,7 @@ from typing import Any, Literal
 from varta.core.exceptions import ScoringError
 from varta.domain.features import FEATURES, FeatureGroup, FeatureSetVersion
 from varta.domain.scoring.gbm import ClassWeight
+from varta.domain.scoring.support import SUPPORT_MODEL_FEATURES
 from varta.services.analysis.scoring import PRACTICAL_DEV_DELTA_AUC
 
 from ._constants import _DEAD_DATE_FEATURES, _ENRICHMENT_FLAG, _FINGERPRINT_CHARS
@@ -57,6 +58,7 @@ class FeatureScope(StrEnum):
     V3_WITHOUT_DEAD_DATE = "v3_without_dead_date"
     V3_WITHOUT_CONCENTRATION = "v3_without_concentration"
     V3_WITHOUT_CONTEXT_NOT_ENRICHED = "v3_without_context_not_enriched"
+    SUPPORT_V4 = "support_v4"
 
 
 Decision = Literal["go", "no_go"]
@@ -248,5 +250,9 @@ def candidate_feature_names(spec: CandidateSpec, available: Sequence[str]) -> tu
             return tuple(name for name in names if FEATURES[name].group is not FeatureGroup.CONCENTRATION)
         case FeatureScope.V3_WITHOUT_CONTEXT_NOT_ENRICHED:
             return tuple(name for name in names if name != _ENRICHMENT_FLAG)
+        case FeatureScope.SUPPORT_V4:
+            # Порядок доменної специфікації задає розкладку колонок матриці, а не порядок переданого простору
+            present = frozenset(names)
+            return tuple(name for name in SUPPORT_MODEL_FEATURES if name in present)
         case _:
             return names

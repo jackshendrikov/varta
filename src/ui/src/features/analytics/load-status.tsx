@@ -56,7 +56,7 @@ export function AmountCell({ amount, coverage }: { amount: Money | null; coverag
   const partial = partialCoverage(coverage)
   return (
     <>
-      {amount ? formatMoney(amount) : 'Немає даних'}
+      <span className="whitespace-nowrap tabular-nums">{amount ? formatMoney(amount) : 'Немає даних'}</span>
       {partial && (
         <span className="block text-xs text-muted-foreground">
           відома для {formatCount(partial.observed)} із {formatCount(partial.eligible)} процедур

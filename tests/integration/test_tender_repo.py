@@ -1,6 +1,7 @@
 import asyncio
 import json
 from collections.abc import Callable, Coroutine, Iterator
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 from typing import Annotated, Any
@@ -91,7 +92,7 @@ def test_scored_when_ten_pages_with_ties_then_no_duplicates_or_missing(run_read)
         for i in range(10):
             async with read_dataset(pool) as context:
                 repo = PostgresTenderRepository(*context, _CODEC)
-                page = await repo.list(TenderQuery(limit=20, cursor=cursor))
+                page = await repo.list(TenderQuery(diversify="none", limit=20, cursor=cursor))
                 ids.extend(row["tender_id"] for row in page.items)
                 assert all(row["score_final"] is not None for row in page.items)
                 assert page.has_more == (i < 9)
@@ -123,29 +124,229 @@ def test_catalog_when_unscored_then_reason_and_date_order_preserved(run_read):
     run_read(exercise)
 
 
-def test_diversify_when_filtered_then_representative_chosen_before_paging(run_read):
+def _publish_percentiles(connection: psycopg.Connection) -> None:
+    connection.execute(
+        "UPDATE fact_tender SET stratum='A:50k_100k', stratum_n=200, priority_band='C', "
+        "stratum_percentile=((tender_id::numeric % 10) / 10)::float8 WHERE score_final IS NOT NULL"
+    )
+
+
+def _rank_buyers(connection: psycopg.Connection) -> None:
+    """Повторює buyer_rank вітрини: ранг у порядку percentile-видачі."""
+    connection.execute(
+        "UPDATE fact_tender t SET buyer_rank = r.rn FROM (SELECT tender_id, row_number() OVER "
+        "(PARTITION BY buyer_id ORDER BY stratum_percentile DESC, score_final DESC, tender_id DESC) AS rn "
+        "FROM fact_tender WHERE score_final IS NOT NULL AND buyer_id IS NOT NULL) r WHERE t.tender_id = r.tender_id"
+    )
+
+
+def _percentile_key(i: int) -> tuple[float, float, int]:
+    return (i % 10) / 10, (i % 4) / 4, i
+
+
+def _expected_ids(limit_per_buyer: int | None, *, even_only: bool = False, key=lambda i: (i % 4, i)) -> list[str]:
+    """Оракул: спершу відбір, потім ранг замовника в порядку видачі."""
+    ordered = sorted(range(1, 201), key=key, reverse=True)
+    seen: dict[int, int] = {}
+    ids = []
+    for i in ordered:
+        if even_only and i % 2:
+            continue
+        buyer = None if i % 17 == 0 else i % 7
+        rank = 0
+        if buyer is not None:
+            rank = seen[buyer] = seen.get(buyer, 0) + 1
+        if limit_per_buyer is None or buyer is None or rank <= limit_per_buyer:
+            ids.append(f"{i:032d}")
+    return ids
+
+
+async def _collect(pool, query: TenderQuery) -> list[dict]:
+    items, cursor = [], None
+    while True:
+        async with read_dataset(pool) as context:
+            page = await PostgresTenderRepository(*context, _CODEC).list(query.model_copy(update={"cursor": cursor}))
+        items.extend(page.items)
+        if not page.has_more:
+            return items
+        cursor = page.next_cursor
+
+
+@pytest.mark.parametrize("sort", ["score", "percentile"])
+def test_diversify_when_rank_limit_then_at_most_n_per_buyer_with_stable_paging(run_read, read_database, sort):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
+
     async def exercise(pool):
-        items = []
-        cursor = None
-        while True:
-            async with read_dataset(pool) as context:
-                page = await PostgresTenderRepository(*context, _CODEC).list(
-                    TenderQuery(region="even", diversify="buyer", limit=2, cursor=cursor)
-                )
-                items.extend(page.items)
-                if not page.has_more:
-                    break
-                cursor = page.next_cursor
-        candidates = sorted((i for i in range(2, 201, 2)), key=lambda i: (i % 4, i), reverse=True)
-        buyers = set()
-        expected = []
-        for i in candidates:
-            buyer = None if i % 17 == 0 else i % 7
-            if buyer is None or buyer not in buyers:
-                expected.append(f"{i:032d}")
-                buyers.add(buyer)
-        assert [item["tender_id"] for item in items] == expected
-        assert len([item for item in items if item["buyer_id"] is None]) > 1
+        limited = await _collect(pool, TenderQuery(sort=sort, per_buyer=2, limit=7))
+        key = _percentile_key if sort == "percentile" else (lambda i: (i % 4, i))
+        assert [item["tender_id"] for item in limited] == _expected_ids(2, key=key)
+        assert len({item["tender_id"] for item in limited}) == len(limited)
+        per_buyer = [item["buyer_id"] for item in limited if item["buyer_id"] is not None]
+        assert max(per_buyer.count(buyer) for buyer in set(per_buyer)) == 2
+        assert len([item for item in limited if item["buyer_id"] is None]) > 2
+
+    run_read(exercise)
+
+
+def test_diversify_when_http_default_shape_then_precomputed_rank_gives_same_page_as_window(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
+
+    async def exercise(pool):
+        fast = await _collect(pool, TenderQuery(sort="percentile", currency="UAH", per_buyer=2, limit=9))
+        # Усі рядки фікстури enriched, тож цей відбір нічого не звужує, але вмикає віконний шлях
+        window = await _collect(pool, TenderQuery(sort="percentile", enriched=True, per_buyer=2, limit=9))
+        expected = _expected_ids(2, key=_percentile_key)
+        assert [i["tender_id"] for i in fast] == [i["tender_id"] for i in window] == expected
+        assert await _collect(pool, TenderQuery(sort="percentile", currency="EUR")) == []
+
+    run_read(exercise)
+
+
+def test_diversify_when_explicit_none_then_all_scored_rows_even_if_ranked(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
+
+    async def exercise(pool):
+        everything = await _collect(pool, TenderQuery(diversify="none", limit=50))
+        assert [item["tender_id"] for item in everything] == _expected_ids(None)
+
+    run_read(exercise)
+
+
+def test_diversify_when_filtered_then_rank_is_computed_within_the_filtered_set(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
+
+    async def exercise(pool):
+        filtered = await _collect(pool, TenderQuery(region="even", per_buyer=1, limit=3))
+        assert [item["tender_id"] for item in filtered] == _expected_ids(1, even_only=True)
+
+    run_read(exercise)
+
+
+@pytest.mark.parametrize("sort", ["score", "percentile"])
+def test_diversify_when_buyer_has_higher_scored_other_cpv_then_filtered_procedure_is_not_hidden(
+    run_read, read_database, sort
+):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "UPDATE fact_tender SET buyer_id='00009999', cpv5='11111', regime_date='2024-06-01' "
+            "WHERE tender_id IN (lpad('1',32,'0'), lpad('2',32,'0'), lpad('3',32,'0'))"
+        )
+        connection.execute(
+            "UPDATE fact_tender SET buyer_id='00009999', cpv5='22222', regime_date='2025-02-01' "
+            "WHERE tender_id = lpad('4',32,'0')"
+        )
+        _publish_percentiles(connection)
+        connection.execute(
+            "UPDATE fact_tender SET stratum_percentile = CASE WHEN tender_id = lpad('4',32,'0') THEN 0.1 ELSE 0.9 END "
+            "WHERE tender_id IN (lpad('1',32,'0'), lpad('2',32,'0'), lpad('3',32,'0'), lpad('4',32,'0'))"
+        )
+        _rank_buyers(connection)
+        rank = connection.execute("SELECT buyer_rank FROM fact_tender WHERE tender_id = lpad('4',32,'0')").fetchone()
+        assert rank == (4,)
+
+    async def exercise(pool):
+        by_cpv = await _collect(pool, TenderQuery(sort=sort, cpv5="22222", limit=1))
+        by_period = await _collect(
+            pool, TenderQuery(sort=sort, from_date=date(2025, 2, 1), to_date=date(2025, 2, 1), limit=1)
+        )
+        assert [item["tender_id"] for item in by_cpv] == [f"{4:032d}"]
+        assert [item["tender_id"] for item in by_period] == [f"{4:032d}"]
+        single_buyer = await _collect(pool, TenderQuery(sort=sort, buyer_id="00009999"))
+        assert len(single_buyer) == 4
+
+    run_read(exercise)
+
+
+def test_percentile_sort_when_filtered_and_diversified_then_keyset_has_no_gaps_or_repeats(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "UPDATE fact_tender SET stratum='A:50k_100k', stratum_n=200, priority_band='C', "
+            "stratum_percentile=((tender_id::numeric % 10) / 10)::float8 WHERE score_final IS NOT NULL"
+        )
+
+    async def exercise(pool):
+        for limit in (1, 5, 40):
+            items = await _collect(pool, TenderQuery(sort="percentile", region="even", per_buyer=2, limit=limit))
+            expected = _expected_ids(2, even_only=True, key=lambda i: ((i % 10) / 10, (i % 4) / 4, i))
+            assert [item["tender_id"] for item in items] == expected
+
+    run_read(exercise)
+
+
+def test_diversify_when_ranks_not_published_then_nothing_is_dropped(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+
+    async def exercise(pool):
+        items = await _collect(pool, TenderQuery(sort="percentile", limit=100))
+        assert len(items) == 200
+
+    run_read(exercise)
+
+
+def test_percentile_sort_when_heavy_ties_then_three_part_keyset_has_no_gaps_or_repeats(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "UPDATE fact_tender SET stratum='A:50k_100k', stratum_n=200, priority_band='C', "
+            "stratum_percentile=((tender_id::numeric % 10) / 10)::float8 WHERE score_final IS NOT NULL"
+        )
+
+    async def exercise(pool):
+        items = await _collect(pool, TenderQuery(sort="percentile", diversify="none", limit=13))
+        expected = sorted(range(1, 201), key=lambda i: ((i % 10) / 10, (i % 4) / 4, i), reverse=True)
+        assert [item["tender_id"] for item in items] == [f"{i:032d}" for i in expected]
+        assert items[0]["stratum"] == "A:50k_100k" and items[0]["stratum_n"] == 200
+
+    run_read(exercise)
+
+
+def test_percentile_sort_when_some_rows_lack_percentile_then_they_are_excluded(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute("UPDATE fact_tender SET stratum_percentile=0.5 WHERE tender_id <= lpad('30', 32, '0')")
+
+    async def exercise(pool):
+        items = await _collect(pool, TenderQuery(sort="percentile", diversify="none", limit=10))
+        assert len(items) == 30
+
+    run_read(exercise)
+
+
+def test_priority_band_when_filtered_then_only_band_rows_in_score_order(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "UPDATE fact_tender SET priority_band='A' WHERE tender_id IN (lpad('7',32,'0'), lpad('8',32,'0'))"
+        )
+        connection.execute("UPDATE fact_tender SET priority_band='B' WHERE tender_id = lpad('3',32,'0')")
+
+    async def exercise(pool):
+        only_a = await _collect(pool, TenderQuery(priority_band="A", diversify="none"))
+        assert [item["tender_id"] for item in only_a] == [f"{7:032d}", f"{8:032d}"]
+        assert {item["priority_band"] for item in only_a} == {"A"}
+
+    run_read(exercise)
+
+
+def test_list_when_features_published_then_subject_signal_values_attached_only_for_known_names(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "INSERT INTO tender_features VALUES ('synthetic-a', lpad('199',32,'0'), "
+            '\'{"indicator_values":{"buyer_hhi_window":0.5,"pair_first_time":null,"amount":9.0}}\')'
+        )
+
+    async def exercise(pool):
+        async with read_dataset(pool) as context:
+            page = await PostgresTenderRepository(*context, _CODEC).list(TenderQuery(diversify="none", limit=3))
+        by_id = {row["tender_id"]: row["subject_signals"] for row in page.items}
+        assert by_id[f"{199:032d}"] == {"buyer_hhi_window": 0.5, "pair_first_time": None}
+        assert all(value == {} for key, value in by_id.items() if key != f"{199:032d}")
 
     run_read(exercise)
 
@@ -171,27 +372,55 @@ def test_cursor_when_filters_or_dataset_change_then_rejected_and_snapshot_consis
     run_read(exercise)
 
 
-def test_buyers_when_scores_null_then_keyset_traverses_nulls_without_skipping(run_read):
+async def _collect_buyers(pool, query: BuyerQuery) -> list[dict]:
+    items, cursor = [], None
+    while True:
+        async with read_dataset(pool) as context:
+            page = await PostgresBuyerRepository(*context, _CODEC).list(query.model_copy(update={"cursor": cursor}))
+        items.extend(page.items)
+        if not page.has_more:
+            return items
+        cursor = page.next_cursor
+
+
+def test_buyers_when_no_rates_then_keyset_traverses_by_buyer_id_without_skipping(run_read):
     async def exercise(pool):
-        items = []
-        cursor = None
-        while True:
-            async with read_dataset(pool) as context:
-                repo = PostgresBuyerRepository(*context, _CODEC)
-                page = await repo.list(BuyerQuery(limit=1, cursor=cursor))
-                items.extend(page.items)
-                if not page.has_more:
-                    break
-                cursor = page.next_cursor
-        assert [item["buyer_id"] for item in items] == [
-            "00000003",
-            "00000002",
-            "00000001",
-            "00000006",
-            "00000005",
-            "00000004",
-        ]
+        items = await _collect_buyers(pool, BuyerQuery(limit=1))
+        assert [item["buyer_id"] for item in items] == [f"{i:08d}" for i in range(6, 0, -1)]
         assert "buyer_score" not in items[0]
+
+    run_read(exercise)
+
+
+def test_buyers_when_rates_tie_or_null_then_rate_desc_then_id_desc_with_nulls_last(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        for buyer, rate in (("00000001", 0.02), ("00000002", 0.02), ("00000003", 0.05), ("00000005", 0.001)):
+            connection.execute("UPDATE buyer_summary SET priority_rate=%s WHERE buyer_id=%s", (rate, buyer))
+
+    async def exercise(pool):
+        for limit in (1, 2, 4):
+            items = await _collect_buyers(pool, BuyerQuery(limit=limit))
+            assert [item["buyer_id"] for item in items] == [
+                "00000003",
+                "00000002",
+                "00000001",
+                "00000005",
+                "00000006",
+                "00000004",
+            ]
+
+    run_read(exercise)
+
+
+def test_buyers_when_small_buyer_has_all_top_but_no_rate_then_ranked_after_supported_buyers(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute("UPDATE buyer_summary SET n_top_1pct=2, n_scored=2 WHERE buyer_id='00000006'")
+        connection.execute("UPDATE buyer_summary SET priority_rate=0.011 WHERE buyer_id='00000001'")
+
+    async def exercise(pool):
+        ids = [item["buyer_id"] for item in await _collect_buyers(pool, BuyerQuery(limit=2))]
+        assert ids[0] == "00000001"
+        assert ids.index("00000006") > 0
 
     run_read(exercise)
 
@@ -211,33 +440,6 @@ def test_stats_when_multiple_currency_partitions_then_keyset_keeps_all(run_read)
                 cursor = page.next_cursor
         assert [item["currency"] for item in items] == ["EUR", "UAH", "USD"]
         assert all(item["n_catalog"] == 10 for item in items)
-
-    run_read(exercise)
-
-
-def test_buyers_when_counts_differ_and_first_score_null_then_lower_counts_kept(run_read, read_database):
-    with psycopg.connect(read_database.get_secret_value()) as connection:
-        connection.execute("UPDATE buyer_summary SET n_top_1pct=2,n_scored=2 WHERE buyer_id='00000006'")
-        connection.execute("UPDATE buyer_summary SET n_top_1pct=1 WHERE buyer_id='00000003'")
-
-    async def exercise(pool):
-        items = []
-        cursor = None
-        while True:
-            async with read_dataset(pool) as context:
-                page = await PostgresBuyerRepository(*context, _CODEC).list(BuyerQuery(limit=1, cursor=cursor))
-                items.extend(page.items)
-                if not page.has_more:
-                    break
-                cursor = page.next_cursor
-        assert [item["buyer_id"] for item in items] == [
-            "00000006",
-            "00000003",
-            "00000002",
-            "00000001",
-            "00000005",
-            "00000004",
-        ]
 
     run_read(exercise)
 
@@ -279,6 +481,8 @@ def test_read_when_no_publication_or_pool_closed_then_safe_unavailable_error(run
 @pytest.mark.parametrize("analyze", [False, True])
 def test_query_plans_when_isolated_publication_then_real_queries_explained(run_read, read_database, analyze):
     with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
         connection.execute(
             "INSERT INTO buyer_summary (dataset_id,buyer_id,n_catalog,n_scored,n_top_1pct,n_enriched) "
             "SELECT 'synthetic-a','synthetic-' || i,1,0,0,0 FROM generate_series(1,60) i"
@@ -303,8 +507,12 @@ def test_query_plans_when_isolated_publication_then_real_queries_explained(run_r
 def test_query_plans_when_one_query_fails_then_savepoint_preserves_remaining_plans(
     run_read, read_database, monkeypatch
 ):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        _publish_percentiles(connection)
+        _rank_buyers(connection)
+
     def statement(query, snapshot, codec):
-        if query.diversify == "buyer":
+        if query.diversify == "buyer" and query.per_buyer == 1:
             return sql.Composed([sql.SQL("SELECT 1 / 0")]), []
         return original_tender_statement(query, snapshot, codec)
 
@@ -403,5 +611,31 @@ def test_dependencies_when_request_reads_multiple_repositories_then_one_snapshot
         assert response.json()["datasets"] == ["synthetic-a"] * 3
         assert pool.get_stats()["requests_num"] - before == 1
         assert pool.get_stats()["pool_available"] == 1
+
+    run_read(exercise)
+
+
+def test_statements_when_new_sorts_and_filters_then_partial_indexes_are_usable(run_read, read_database):
+    with psycopg.connect(read_database.get_secret_value()) as connection:
+        connection.execute(
+            "UPDATE fact_tender SET stratum='A:50k_100k', stratum_n=200, stratum_percentile=0.5, "
+            "priority_band=CASE WHEN tender_id::numeric % 20 = 0 THEN 'A' ELSE 'C' END WHERE score_final IS NOT NULL"
+        )
+        connection.execute("ANALYZE fact_tender")
+
+    async def exercise(pool):
+        cases = [
+            ("ix_fact_tender_percentile_keyset", TenderQuery(sort="percentile", diversify="none")),
+            ("ix_fact_tender_percentile_keyset", TenderQuery(sort="percentile", currency="UAH")),
+            ("ix_fact_tender_band_keyset", TenderQuery(priority_band="A", diversify="none")),
+            ("ix_fact_tender_score_keyset", TenderQuery(diversify="none")),
+        ]
+        async with read_dataset(pool) as (connection, snapshot):
+            await connection.execute("SET LOCAL enable_seqscan = off")
+            for index, query in cases:
+                statement, params = original_tender_statement(query, snapshot, _CODEC)
+                cursor = await connection.execute(sql.SQL("EXPLAIN ") + statement, params)
+                plan = "\n".join(row[0] for row in await cursor.fetchall())
+                assert index in plan, (index, plan)
 
     run_read(exercise)

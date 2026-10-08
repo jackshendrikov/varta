@@ -23,7 +23,11 @@ const meta = {
   demo: false,
 }
 
-function stubApi(options: { modelHash?: string; unpublished?: boolean } = {}) {
+function stubApi(options: { modelHash?: string; unpublished?: boolean; scoredShare?: number | null } = {}) {
+  const published = {
+    ...meta,
+    ranking: { stratified: true, score_revision: null, scored_share: options.scoredShare ?? null },
+  }
   const paths: string[] = []
   vi.stubGlobal(
     'fetch',
@@ -34,7 +38,10 @@ function stubApi(options: { modelHash?: string; unpublished?: boolean } = {}) {
         return failure('dataset_unavailable', 503)
       }
       if (path === '/api/v1/meta/dataset') {
-        return json({ data: { ...meta, scope_description: 'Опис', completed_only: true, sources: [] }, meta })
+        return json({
+          data: { ...meta, scope_description: 'Опис', completed_only: true, sources: [] },
+          meta: published,
+        })
       }
       if (path === '/api/v1/meta/model') {
         return json({
@@ -103,7 +110,8 @@ describe('методика', () => {
     expect(await screen.findByText('a'.repeat(64))).toBeInTheDocument()
     expect(screen.getByText(/01\.03\.2022/)).toBeInTheDocument()
     expect(screen.getByText('Бал не є ймовірністю порушення.')).toBeInTheDocument()
-    expect(screen.getByText('Дату актуальності джерел не встановлено')).toBeInTheDocument()
+    expect(screen.queryByText('Дату актуальності джерел не встановлено')).not.toBeInTheDocument()
+    expect(screen.queryByText('Дата невідома')).not.toBeInTheDocument()
     const details = screen.getByText(/Технічні назви ознак \(2\)/).closest('details') as HTMLElement
     expect(details).not.toHaveAttribute('open')
     await user.click(screen.getByText(/Технічні назви ознак/))
@@ -128,6 +136,60 @@ describe('методика', () => {
     expect(screen.getByText(/постановою № 169/)).toBeInTheDocument()
   })
 
+  it('чесно називає мітку навчання: порушення за моніторингом ДАСУ, а не неконкурентність', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(
+      screen.getByText(/підтверджене порушення за моніторингом Держаудитслужби, а не неконкурентність/),
+    ).toBeVisible()
+    expect(screen.getByText(/частково відображає відбір Держаудитслужби/)).toBeVisible()
+  })
+
+  it('описує область застосування, страти та порядкову природу процентиля й груп', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.getByText(/обов’язковим розкриттям і сумою в діапазоні навчання/)).toBeVisible()
+    expect(screen.queryByText(/≈\s?87|87\s%/)).toBeNull()
+    expect(screen.getByText(/сегмент A · 50–100 тис\. грн/)).toBeVisible()
+    expect(screen.getByText(/між стратами їх порівнювати не можна/)).toBeVisible()
+    expect(screen.getAllByText(/Модель розрізняє групи, а не окремі процедури/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Це порядкові ознаки, не ймовірність/)).toBeVisible()
+  })
+
+  it('називає обрізані справа мітки 2025 року й відсутність незалежної оцінки', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.getByText(/Мітки 2025 року обрізані справа/)).toBeVisible()
+    expect(screen.getByText(/не можна вважати незалежно підтвердженою/)).toBeVisible()
+  })
+
+  it('розкриває залежність бала від суми та відсутність валідації дроблення', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.getByText(/Бал залежить від суми закупівлі/)).toBeVisible()
+    expect(screen.getByText(/Модель не є детектором дроблення/)).toBeVisible()
+    expect(screen.getByText(/сигнали серій потребують окремої перевірки/)).toBeVisible()
+  })
+
+  it('не описує бал як шкалу від 0 до 1 і не обіцяє ймовірності', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.queryByText(/Бал від 0 до 1/)).toBeNull()
+    expect(screen.queryByText(/80% імовірності/)).toBeNull()
+  })
+
+  it('після входу пояснює, що оцінені лише процедури в області моделі', async () => {
+    stubApi()
+    renderPage(true)
+
+    expect(await screen.findByText(/лише ті, що лежать в області застосування моделі/)).toBeVisible()
+  })
+
   it('не показує модель і знімок, якщо відбитки артефакта різних публікацій не збігаються', async () => {
     stubApi({ modelHash: 'c'.repeat(64) })
     renderPage(true)
@@ -143,5 +205,31 @@ describe('методика', () => {
 
     expect(await screen.findByText(/Дані ще не опубліковано/)).toBeInTheDocument()
     expect(screen.queryByText(/зверніться до адміністратора/)).toBeNull()
+  })
+
+  it('після входу показує виміряну частку без бала й пояснює знаменник', async () => {
+    stubApi({ scoredShare: 0.1234 })
+    renderPage(true)
+
+    const text = await screen.findByText(/87,7 % завершених процедур каталогу в гривнях/)
+    expect(text).toHaveTextContent('не має модельного бала')
+    expect(screen.queryByText(/значна частина сукупності/i)).toBeNull()
+  })
+
+  it('без виміряної частки не називає числа', async () => {
+    stubApi({ scoredShare: null })
+    renderPage(true)
+
+    await screen.findByText('a'.repeat(64))
+    expect(screen.getByText(/Значна частина сукупності не має модельного бала/)).toBeVisible()
+    expect(screen.queryByText(/\d[\d,]* %\s+завершених/)).toBeNull()
+  })
+
+  it('гостю не називає числа, бо покриття стосується конкретної публікації', () => {
+    stubApi({ scoredShare: 0.1234 })
+    renderPage(false)
+
+    expect(screen.getByText(/Значна частина сукупності не має модельного бала/)).toBeVisible()
+    expect(screen.queryByText(/87,7/)).toBeNull()
   })
 })

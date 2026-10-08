@@ -96,6 +96,8 @@ describe('оболонка Varta', () => {
     stubApi(null)
     renderApp('/dashboard')
     expect(await screen.findByRole('heading', { level: 1, name: 'Увійти до Varta' })).toBeVisible()
+    expect(screen.queryByRole('navigation', { name: 'Основна навігація' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Пошук' })).not.toBeInTheDocument()
   })
 
   it('зберігає згортання меню та назви посилань', async () => {

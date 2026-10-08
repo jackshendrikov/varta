@@ -17,9 +17,13 @@ from varta.repository.models import (
 class CursorCodec(Protocol):
     """Підписує позицію та перевіряє незмінність контексту вибірки."""
 
-    def encode(self, dataset_id: str, sort: str, filters: Record, key: CursorKey) -> str: ...
+    def encode(
+        self, dataset_id: str, sort: str, filters: Record, key: CursorKey, *, score_revision: str | None = None
+    ) -> str: ...
 
-    def decode(self, token: str, dataset_id: str, sort: str, filters: Record) -> CursorKey: ...
+    def decode(
+        self, token: str, dataset_id: str, sort: str, filters: Record, *, score_revision: str | None = None
+    ) -> CursorKey: ...
 
 
 class TenderRepository(Protocol):

@@ -16,7 +16,7 @@ test('від входу до збереженого вердикту й пове
   await page.getByRole('link', { name: 'Синтетична закупівля' }).first().click()
   await expect(page).toHaveURL(new RegExp(`/tenders/${TENDER}$`))
 
-  const aside = page.getByRole('complementary', { name: 'Висновок експерта' })
+  const aside = page.getByRole('complementary', { name: 'Моя перевірка' })
   await aside.getByRole('button', { name: 'Почати перевірку' }).click()
   await expect(aside.getByRole('heading', { name: 'Робочий стан' })).toBeVisible()
   await aside.getByRole('radio', { name: 'Ризик не підтверджено' }).check()

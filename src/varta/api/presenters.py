@@ -1,5 +1,6 @@
+import math
 from decimal import Decimal
-from typing import Final, cast
+from typing import Final, cast, get_args
 
 from pydantic import ValidationError
 
@@ -12,7 +13,9 @@ from varta.models.api.data import (
     Explanation,
     ExplanationData,
     PublishedExplanation,
+    ScoreReason,
     Signal,
+    SubjectSignals,
     TenderDetail,
     TenderSummary,
 )
@@ -27,6 +30,9 @@ _CATEGORY_SOURCES: Final = {
     "disclosure_code": "disclosure",
     "buyer_region_code": "procuring_entity_region",
 }
+
+_SCORE_REASONS: Final = frozenset(get_args(ScoreReason.__value__))
+_RATIO_TOLERANCE: Final = 1e-9
 
 
 def mapping(value: object) -> Record:
@@ -65,6 +71,14 @@ def metadata(snapshot: DatasetSnapshot) -> Meta:
                 "unknown_reason": "Час отримання всього набору джерел не встановлено",
             },
             "coverage": coverage(int(str(counts["scored"])), int(str(counts["catalog"]))),
+            "ranking": {
+                "stratified": snapshot.stratified,
+                "score_revision": snapshot.score_revision,
+                # Частка невідома, якщо в маніфесті немає знаменника, а не нульова
+                "scored_share": int(str(counts["scored"])) / int(str(counts["catalog"]))
+                if int(str(counts["catalog"])) > 0
+                else None,
+            },
             "demo": False,
         }
     )
@@ -76,11 +90,38 @@ def money(value: object, currency: object) -> Money | None:
     return Money.model_validate({"amount": str(value), "currency": currency})
 
 
+def _flag(value: object) -> bool | None:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)) and value in (0, 1):
+        return bool(value)
+    return None
+
+
+def _ratio(value: object) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if not math.isfinite(number) or not -_RATIO_TOLERANCE <= number <= 1 + _RATIO_TOLERANCE:
+        return None
+    return min(max(number, 0.0), 1.0)
+
+
+def subject_signals(values: Record) -> SubjectSignals:
+    """Переносить збережені значення ознак як є; відсутнє або неправдоподібне значення стає null."""
+    return SubjectSignals(
+        threshold_band=_flag(values.get("in_salient_band_1pct")),
+        series_sum_crosses_threshold=_flag(values.get("series_sum_crosses_threshold")),
+        buyer_hhi_window=_ratio(values.get("buyer_hhi_window")),
+        top_supplier_share_window=_ratio(values.get("top_supplier_share_window")),
+        pair_first_time=_flag(values.get("pair_first_time")),
+    )
+
+
 def tender_summary(row: Record, meta: Meta) -> TenderSummary:
     """Передає опублікований рейтинг без зміни знаменника після фільтрації."""
     score = row.get("score_final")
     reason = row.get("score_unavailable_reason")
-    allowed_reasons = {"outside_published_cohort", "insufficient_inputs", "not_in_snapshot", "unknown"}
     return TenderSummary.model_validate(
         {
             "id": row["tender_id"],
@@ -97,11 +138,16 @@ def tender_summary(row: Record, meta: Meta) -> TenderSummary:
             "disclosure": row.get("disclosure") or "unknown",
             "enriched": row["enriched"],
             "score": format(Decimal(str(score)), ".9f") if score is not None else None,
-            "score_unavailable_reason": (reason if reason in allowed_reasons else "unknown") if score is None else None,
+            "score_unavailable_reason": (reason if reason in _SCORE_REASONS else "unknown") if score is None else None,
             "tail_count": row.get("tail_count") if score is not None else None,
             "reference_n": meta.reference_n,
             "tail_share": row.get("tail_share") if score is not None else None,
             "top_1pct": row.get("top_1pct") if score is not None else None,
+            "stratum": row.get("stratum") if score is not None else None,
+            "stratum_n": row.get("stratum_n") if score is not None else None,
+            "stratum_percentile": row.get("stratum_percentile") if score is not None else None,
+            "priority_band": row.get("priority_band") if score is not None else None,
+            "subject_signals": subject_signals(mapping(row["subject_signals"])) if "subject_signals" in row else None,
         }
     )
 
@@ -133,6 +179,7 @@ def tender_detail(row: Record, features: Record, meta: Meta, snapshot: DatasetSn
     return TenderDetail.model_validate(
         {
             **summary.model_dump(),
+            "subject_signals": subject_signals(values) if values else None,
             "award_value": money(row.get("award_value"), row.get("currency")),
             "published_at": row.get("published_date"),
             "source_time": meta.source_time,

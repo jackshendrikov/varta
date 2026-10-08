@@ -1,0 +1,63 @@
+{
+  "accepted": true,
+  "checks": {
+    "audit_history_matches_artifact": true,
+    "indicators_match_artifact": true,
+    "silver_matches_artifact": true,
+    "vocabulary_matches_artifact": true
+  },
+  "data_nodes": {
+    "audit_history_details": {
+      "path": "data\\bronze\\audit\\monitoring_details_audit_history_v1.parquet",
+      "sha256": "ffed9c6d5b1e09582d56f0a29b07c10679701eda529849ac55eb42736c852af5"
+    },
+    "category_vocabulary_v3": {
+      "path": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\models\\category_vocabulary_v6_v4.json",
+      "sha256": "578fc7565202b706d691bb25b65611bb1b26fd65565f190126042f4ac641ebd7"
+    },
+    "indicators_v3_parquet": {
+      "path": "data\\gold\\indicators_v4.parquet",
+      "sha256": "5d2d1381aef1c1b4e8b135102b42a49c239a6681c14fc2637b8b1bc7b35d4d75"
+    },
+    "mart_tender_parquet": {
+      "path": "data\\gold\\support_v2\\mart_tender.parquet",
+      "sha256": "1c8a849f51280796273646e57db1729c6223142170132457ac09d7e6ae5ae283"
+    },
+    "scorer_artifact": {
+      "path": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\models\\scorer_additive_context_support_v2.json",
+      "sha256": "670ef0354101c97d6dc8a225b805ef08152daf1c1456306f0b3a4763c1ad0073"
+    },
+    "silver_tenders": {
+      "path": "data\\silver\\tenders.parquet",
+      "sha256": "2fba41245a10b649045800c4f4fffc7f752222819779b3cd1e1e628d7be80719"
+    }
+  },
+  "generated_at": "2026-10-08T08:40:11.159846+00:00",
+  "git_dirty": true,
+  "git_sha": "b99b27de8688b39ed527e55073a2a61feb1baf6b",
+  "kind": "support_run",
+  "model_id": "additive_context_support_v2",
+  "offenders": [],
+  "scoring": {
+    "duration_s": 498.70811980002327,
+    "model_id": "additive_context_support_v2",
+    "n_by_reason": {
+      "insufficient_inputs": 741579,
+      "outside_model_support": 10346782
+    },
+    "n_distinct_scores": 616636,
+    "n_no_prior_and_censored": 313499,
+    "n_population": 11716772,
+    "n_replicas": 20,
+    "n_scored": 628411,
+    "no_prior_and_censored_share_of_scored": 0.49887573578438316,
+    "peak_memory_bytes": 4483194880,
+    "population_value_kop": 165407498442585,
+    "score_max": 0.8879518992655684,
+    "score_median": 0.6778757489704595,
+    "score_min": 0.06217572891555831,
+    "scored_share": 0.05363345808896853,
+    "scored_value_kop": 57002313559974,
+    "scored_value_share": 0.3446174695626644
+  }
+}

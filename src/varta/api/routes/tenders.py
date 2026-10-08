@@ -1,5 +1,5 @@
 from datetime import UTC, date, datetime, time
-from typing import Annotated
+from typing import Annotated, Final
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Path, Query
@@ -8,10 +8,10 @@ from pydantic import ValidationError
 from varta.api.dependencies import ReadContext, get_detail_repository, get_tender_repository
 from varta.api.presenters import coverage, explanation_data, mapping, metadata, tender_detail, tender_summary
 from varta.core.exceptions import ApiError
-from varta.models.api.common import DataResponse, Page
-from varta.models.api.data import ExplanationData, Monitoring, RelatedTender, TenderDetail, TenderSummary
+from varta.models.api.common import DataResponse, Meta, Page
+from varta.models.api.data import ExplanationData, Monitoring, RelatedTender, SortApplied, TenderDetail, TenderPage
 from varta.models.api.queries import DatasetQuery, MonitoringParams, RelatedParams, TenderParams
-from varta.repository.models import NestedQuery, Record
+from varta.repository.models import NestedQuery, Record, TenderQuery
 from varta.repository.protocols import DetailRepository, TenderRepository
 
 router = APIRouter(tags=["Procedures"])
@@ -27,28 +27,48 @@ async def require_tender(repository: TenderRepository, identifier: str) -> Recor
     return row
 
 
-@router.get("/tenders", response_model=Page[TenderSummary])
+_SORT_NAMES: Final[dict[str, SortApplied]] = {
+    "score": "score_desc",
+    "percentile": "percentile_desc",
+    "date": "date_desc",
+}
+
+
+def publication_query(query: TenderQuery, meta: Meta) -> tuple[TenderQuery, SortApplied]:
+    """Узгоджує запит із можливостями публікації: без страт процентиль замінюється балом, групи недоступні."""
+    if meta.ranking.stratified:
+        return query, _SORT_NAMES[query.ordering]
+    if query.priority_band is not None:
+        raise ApiError(422, "unavailable_in_publication", "Група пріоритету недоступна в цій публікації")
+    if query.sort == "percentile":
+        query = query.model_copy(update={"sort": "score"})
+    return query, _SORT_NAMES[query.ordering]
+
+
+@router.get("/tenders", response_model=TenderPage)
 async def list_tenders(
     params: Annotated[TenderParams, Query()], repository: Tenders, context: ReadContext
-) -> Page[TenderSummary]:
+) -> TenderPage:
     """Відбирає оцінені процедури або каталог зі стабільним підписаним курсором."""
     try:
         query = params.query()
     except ValidationError as exc:
         raise ApiError(422, "invalid_query", "Фільтри чи сортування несумісні; перевірте параметри відбору") from exc
     meta = metadata(context[1])
+    query, sort_applied = publication_query(query, meta)
     if any(
         day is not None and not meta.period.from_date <= day <= meta.period.to
         for day in (query.from_date, query.to_date)
     ):
         raise ApiError(422, "invalid_query", "Період виходить за межі опублікованих даних")
     page = await repository.list(query)
-    return Page(
+    return TenderPage(
         items=[tender_summary(row, meta) for row in page.items],
         next_cursor=page.next_cursor,
         has_more=page.has_more,
         dataset_id=page.dataset_id,
         meta=meta,
+        sort_applied=sort_applied,
     )
 
 

@@ -1,6 +1,6 @@
+import math
 from builtins import list as list_type
 from datetime import date
-from decimal import Decimal, InvalidOperation
 from typing import Final
 
 from psycopg import sql
@@ -19,7 +19,7 @@ from varta.repository.models import (
 from varta.repository.protocols import CursorCodec
 
 _CATALOG_CURSOR_FIELDS: Final = 2
-_PRIORITY_CURSOR_FIELDS: Final = 3
+_PRIORITY_CURSOR_FIELDS: Final = 2
 _NESTED_CURSOR_FIELDS: Final = 2
 
 
@@ -56,29 +56,20 @@ def buyer_statement(
         params.extend([count, key[1]])
     elif key is not None:
         try:
-            if key[0] is None or key[2] is None or not key[2]:
-                raise ValueError("Порожній ключ")
-            count = int(key[0])
-            score = Decimal(key[1]) if key[1] is not None else None
-            if not 0 <= count <= JSON_SAFE_INTEGER_MAX or (
-                score is not None and (not score.is_finite() or not 0 <= score <= 1)
-            ):
+            rate = float(key[0]) if key[0] is not None else None
+            if not key[1] or (rate is not None and (not math.isfinite(rate) or not 0 <= rate <= 1)):
                 raise ValueError("Невірний ключ")
-        except (ValueError, InvalidOperation):
+        except ValueError:
             raise cursor_error() from None
-        if score is None:
-            clauses.append(sql.SQL("(n_top_1pct < %s OR (n_top_1pct = %s AND max_score IS NULL AND buyer_id < %s))"))
-            params.extend([count, count, key[2]])
+        if rate is None:
+            clauses.append(sql.SQL("(priority_rate IS NULL AND buyer_id < %s)"))
+            params.append(key[1])
         else:
-            clauses.append(
-                sql.SQL("((n_top_1pct, max_score, buyer_id) < (%s, %s, %s) OR (n_top_1pct = %s AND max_score IS NULL))")
-            )
-            params.extend([count, score, key[2], count])
+            clauses.append(sql.SQL("((priority_rate, buyer_id) < (%s, %s) OR priority_rate IS NULL)"))
+            params.extend([rate, key[1]])
     params.append(query.limit + 1)
     order = (
-        "n_catalog DESC, buyer_id DESC"
-        if query.sort == "catalog"
-        else "n_top_1pct DESC, max_score DESC NULLS LAST, buyer_id DESC"
+        "n_catalog DESC, buyer_id DESC" if query.sort == "catalog" else "priority_rate DESC NULLS LAST, buyer_id DESC"
     )
     return sql.SQL("SELECT * FROM buyer_summary WHERE {} ORDER BY {} LIMIT %s").format(
         sql.SQL(" AND ").join(clauses), sql.SQL(order)
@@ -86,7 +77,7 @@ def buyer_statement(
 
 
 class PostgresBuyerRepository:
-    """Читає агрегати замовників без трактування їх як валідованого buyer score."""
+    """Читає агрегати замовників; ранг за згладженою часткою не є валідованим рейтингом замовника."""
 
     def __init__(self, connection: ReadConnection, snapshot: DatasetSnapshot, codec: CursorCodec) -> None:
         self._connection, self._snapshot, self._codec = connection, snapshot, codec
@@ -98,11 +89,7 @@ class PostgresBuyerRepository:
         def key(row: Record) -> CursorKey:
             if query.sort == "catalog":
                 return str(row["n_catalog"]), str(row["buyer_id"])
-            return (
-                str(row["n_top_1pct"]),
-                None if row["max_score"] is None else str(row["max_score"]),
-                str(row["buyer_id"]),
-            )
+            return None if row["priority_rate"] is None else str(row["priority_rate"]), str(row["buyer_id"])
 
         return make_page(rows, query, self._snapshot, self._codec, f"buyers:{query.sort}", key)
 

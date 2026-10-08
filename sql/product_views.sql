@@ -16,20 +16,51 @@ SELECT m.* EXCLUDE (score_final, supplier_name_masked, supplier_name, buyer_id, 
        CASE WHEN legal_id(m.procuring_entity_id) THEN m.procuring_entity_id END AS procuring_entity_id,
        CASE WHEN legal_id(m.supplier_id_hash) THEN m.supplier_name ELSE NULL END AS supplier_name,
        CAST(m.score_final AS DECIMAL(10,9)) AS score_final,
-       CASE WHEN m.score_final IS NULL THEN 'unknown' END AS score_unavailable_reason
-FROM mart m;
+       CASE
+           WHEN m.score_final IS NOT NULL THEN NULL
+           WHEN m.segment <> 'A' THEN 'outside_model_support'
+           WHEN m.disclosure IS NOT NULL AND m.disclosure <> 'mandatory' THEN 'outside_model_support'
+           WHEN m.disclosure IS NULL OR m.tender_value IS NULL OR m.currency IS NULL THEN 'insufficient_inputs'
+           WHEN m.currency <> 'UAH' THEN 'outside_model_support'
+           WHEN m.tender_value < p.support_amount_min OR m.tender_value > p.support_amount_max
+               THEN 'outside_model_support'
+           ELSE 'insufficient_inputs'
+       END AS score_unavailable_reason
+FROM mart m CROSS JOIN product_params p;
 
-CREATE TABLE score_reference AS
-SELECT score_final,
-       SUM(n) OVER (ORDER BY score_final DESC ROWS UNBOUNDED PRECEDING)::BIGINT AS tail_count,
-       SUM(n) OVER ()::BIGINT AS reference_n,
-       SUM(n) OVER (ORDER BY score_final DESC ROWS UNBOUNDED PRECEDING)::DOUBLE / SUM(n) OVER () AS tail_share
-FROM (SELECT score_final, COUNT(*) AS n FROM catalog WHERE score_final IS NOT NULL GROUP BY score_final);
+CREATE TABLE tender_strata AS
+WITH banded AS (
+    SELECT c.tender_id, c.buyer_id, c.score_final,
+           c.segment || ':' || COALESCE(b.label, 'unknown_amount') AS stratum
+    FROM catalog c
+    LEFT JOIN amount_bands b ON c.currency = 'UAH' AND c.tender_value >= COALESCE(b.lower_bound, c.tender_value)
+         AND (b.upper_bound IS NULL OR c.tender_value < b.upper_bound)
+    WHERE c.score_final IS NOT NULL
+), percentiled AS (
+    SELECT tender_id, buyer_id, stratum, score_final,
+           COUNT(*) OVER (PARTITION BY stratum) AS stratum_n,
+           COUNT(*) OVER (PARTITION BY stratum ORDER BY score_final DESC) AS tail_count,
+           percent_rank() OVER (PARTITION BY stratum ORDER BY score_final ASC) AS stratum_percentile
+    FROM banded
+), ranked AS (
+    -- Ранг замовника в типовому порядку видачі (процентиль, бал, id), щоб ліміт на замовника збігався зі сторінкою
+    SELECT *, ROW_NUMBER() OVER (
+               PARTITION BY buyer_id ORDER BY stratum_percentile DESC, score_final DESC, tender_id DESC
+           ) AS buyer_rank
+    FROM percentiled
+)
+SELECT r.tender_id, r.stratum, r.stratum_n, r.tail_count, r.tail_count::DOUBLE / r.stratum_n AS tail_share,
+       r.stratum_percentile, r.tail_count * 100 <= r.stratum_n AS top_1pct,
+       CASE WHEN r.tail_count * 10000 <= p.band_a_edge_bp * r.stratum_n THEN 'A'
+            WHEN r.tail_count * 10000 <= p.band_b_edge_bp * r.stratum_n THEN 'B'
+            ELSE 'C' END AS priority_band,
+       CASE WHEN r.buyer_id IS NOT NULL THEN r.buyer_rank END AS buyer_rank
+FROM ranked r CROSS JOIN product_params p;
 
 CREATE VIEW fact_tender AS
-SELECT c.*, r.tail_count, r.tail_share, r.tail_count * 100 <= r.reference_n AS top_1pct,
-       e.attribution_known AS supplier_attribution_known
-FROM catalog c LEFT JOIN score_reference r USING (score_final) JOIN events e ON e.id = c.tender_id;
+SELECT c.*, s.tail_count, s.tail_share, s.top_1pct, s.stratum, s.stratum_n, s.stratum_percentile, s.priority_band,
+       s.buyer_rank, e.attribution_known AS supplier_attribution_known
+FROM catalog c LEFT JOIN tender_strata s USING (tender_id) JOIN events e ON e.id = c.tender_id;
 
 CREATE VIEW product_cpv AS
 SELECT DISTINCT c.cpv5, d.name_uk, d.name_uk IS NOT NULL AS known
@@ -40,12 +71,16 @@ SELECT DISTINCT c.region, d.name_uk, d.name_uk IS NOT NULL AS known
 FROM catalog c LEFT JOIN dimension_region d USING (region) WHERE c.region IS NOT NULL;
 
 CREATE VIEW buyer_summary AS
-SELECT buyer_id, MAX(buyer_name) AS buyer_name, COUNT(*) AS n_catalog,
-       COUNT(score_final) AS n_scored, COUNT(*) FILTER (WHERE top_1pct) AS n_top_1pct,
-       COUNT(*) FILTER (WHERE top_1pct)::DOUBLE / NULLIF(COUNT(score_final), 0) AS top_share,
-       MAX(score_final) AS max_score, MIN(regime_date) AS first_date, MAX(regime_date) AS last_date,
-       COUNT(*) FILTER (WHERE enriched) AS n_enriched
-FROM fact_tender WHERE buyer_id IS NOT NULL GROUP BY buyer_id;
+SELECT a.*, CASE WHEN a.n_scored >= p.buyer_min_scored
+                 THEN (a.n_top_1pct + p.buyer_smoothing_a) / (a.n_scored + p.buyer_smoothing_b) END AS priority_rate
+FROM (
+    SELECT buyer_id, MAX(buyer_name) AS buyer_name, COUNT(*) AS n_catalog,
+           COUNT(score_final) AS n_scored, COUNT(*) FILTER (WHERE top_1pct) AS n_top_1pct,
+           COUNT(*) FILTER (WHERE top_1pct)::DOUBLE / NULLIF(COUNT(score_final), 0) AS top_share,
+           MAX(score_final) AS max_score, MIN(regime_date) AS first_date, MAX(regime_date) AS last_date,
+           COUNT(*) FILTER (WHERE enriched) AS n_enriched
+    FROM fact_tender WHERE buyer_id IS NOT NULL GROUP BY buyer_id
+) a CROSS JOIN product_params p;
 
 CREATE VIEW buyer_activity_monthly AS
 SELECT buyer_id, date_trunc('month', regime_date)::DATE AS month,

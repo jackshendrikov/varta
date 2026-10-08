@@ -37,6 +37,7 @@ def buyer_summary(row: Record, amounts: list[Record]) -> BuyerSummary:
             "n_scored": scored,
             "n_top_1pct": top,
             "top_share": top / scored if scored else None,
+            "smoothed_top_share": row.get("priority_rate"),
             "max_score": format(Decimal(str(row["max_score"])), f".{SCORE_SCALE}f")
             if row["max_score"] is not None
             else None,

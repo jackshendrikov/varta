@@ -50,6 +50,7 @@ function profile(overrides: Record<string, unknown> = {}) {
     n_scored: 20,
     n_top_1pct: 2,
     top_share: 0.1,
+    smoothed_top_share: 0.0312,
     max_score: '0.912345678',
     top_amounts: [],
     total_amounts: [],
@@ -644,6 +645,8 @@ describe('профіль замовника', () => {
     })
     expect(within(summary).getByText('Скорованих')).toBeInTheDocument()
     expect(within(summary).getByText('10%')).toBeInTheDocument()
+    expect(within(summary).getByText('3,12%')).toBeInTheDocument()
+    expect(within(summary).getByText('Згладжена частка високого пріоритету')).toBeInTheDocument()
     expect(within(summary).getByText('CPV 09130')).toBeInTheDocument()
     expect(within(summary).getByText(formatDate('2024-01-01'))).toBeInTheDocument()
   })

@@ -196,8 +196,13 @@ export function AppShell() {
         <main id="main" ref={main} tabIndex={-1} className="main-content">
           <Outlet />
         </main>
-        <footer className="px-4 pb-6 text-xs leading-6 text-muted-foreground sm:px-8">
-          Varta · Сигнал допомагає обрати напрям перевірки. Висновок потребує доказів.
+        <footer className="app-footer">
+          <p>
+            <span className="font-semibold text-foreground">Varta</span> · Аналітика публічних закупівель
+          </p>
+          <Link to="/methodology" className="font-medium text-primary hover:underline">
+            Джерела даних і принципи роботи <ArrowUpRight aria-hidden="true" className="inline size-3.5" />
+          </Link>
         </footer>
       </div>
     </div>

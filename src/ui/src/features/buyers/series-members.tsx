@@ -36,7 +36,7 @@ export function SeriesMembers({ seriesId, datasetId }: { seriesId: string; datas
       {list.items.length === 0 ? (
         <EmptyState description="Процедур у складі серії не знайдено." />
       ) : (
-        <table aria-label="Члени серії" className="w-full text-sm">
+        <table aria-label="Члени серії" className="data-table w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th scope="col" className="py-2 pr-4">

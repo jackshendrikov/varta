@@ -42,6 +42,7 @@ class FeatureSetVersion(StrEnum):
     V1 = "v1"
     V2 = "v2"
     V3 = "v3"
+    V4 = "v4"
 
 
 # Порядок випуску версій: ознака входить у простір версії, не ранішої за названу в її since.
@@ -49,6 +50,7 @@ _VERSION_ORDER: Final[tuple[FeatureSetVersion, ...]] = (
     FeatureSetVersion.V1,
     FeatureSetVersion.V2,
     FeatureSetVersion.V3,
+    FeatureSetVersion.V4,
 )
 DEFAULT_FEATURE_SET_VERSION: Final = FeatureSetVersion.V1
 

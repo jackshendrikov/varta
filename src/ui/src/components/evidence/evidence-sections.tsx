@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge } from '@/components/ui/status-badge'
+import { INDICATOR_LABELS } from '@/features/tenders/indicator-labels'
 import { MONITORING_STATUSES } from '@/features/tenders/labels'
 import { tenderPageHref } from '@/features/tenders/links'
 import type { components } from '@/lib/api/schema'
@@ -29,21 +30,25 @@ export function SignalsList({ signals }: { signals: Signal[] }) {
     return <p className="text-sm text-muted-foreground">Додаткових сигналів немає в поточних даних.</p>
   }
   return (
-    <ul className="divide-y divide-border">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {signals.map((signal) => (
-        <li key={signal.key} className="space-y-1 py-3">
-          <p className="text-sm font-semibold">{signal.label}</p>
+        <li key={signal.key} className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
+          <p className="text-sm font-semibold">{INDICATOR_LABELS[signal.key] ?? signal.label.split(/[.;]/)[0]}</p>
           <p className="text-xs text-muted-foreground">
-            <Badge className="mr-2">{SIGNAL_STATES[signal.state]}</Badge>
+            <StatusBadge state={signal.state}>{SIGNAL_STATES[signal.state]}</StatusBadge>
             {signal.value !== null && (
-              <span className="mr-2 font-semibold tabular-nums">
+              <span className="ml-2 text-sm font-semibold tabular-nums">
                 {signal.value.toLocaleString('uk-UA', {
                   maximumFractionDigits: 4,
                 })}
               </span>
             )}
-            {signal.reason ?? (signal.state === 'observed' ? null : 'Причину не вказано')}
           </p>
+          <details className="text-xs leading-6 text-muted-foreground">
+            <summary className="cursor-pointer text-primary">Що означає показник</summary>
+            <p>{signal.label}</p>
+            {signal.reason && <p>{signal.reason}</p>}
+          </details>
         </li>
       ))}
     </ul>
@@ -85,7 +90,7 @@ function MonitoringRegion({ title, description, items }: { title: string; descri
             className="space-y-1 rounded-xl border border-border p-4 text-sm"
           >
             <p className="font-semibold">
-              {MONITORING_STATUSES[monitoring.status]}
+              <StatusBadge state={monitoring.status}>{MONITORING_STATUSES[monitoring.status]}</StatusBadge>
               {monitoring.raw_status && (
                 <span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
                   у джерелі: {monitoring.raw_status}

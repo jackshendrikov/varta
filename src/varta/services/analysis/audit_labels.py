@@ -1,11 +1,11 @@
 import csv
 import json
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, NotRequired, TypedDict
 
 import polars as pl
 
@@ -50,11 +50,60 @@ _LABEL_SCHEMA: Final[pl.Schema] = pl.Schema(
     }
 )
 
+_FLAG_VALUES: Final[frozenset[str]] = frozenset({"true", "false"})
+_COMPETITION_MAPPING_COLUMNS: Final[frozenset[str]] = frozenset(
+    {"violation_type", "competition_core", "competition_extended"}
+)
+_MENTION_DETAIL_COLUMNS: Final[frozenset[str]] = frozenset(
+    {"violation_occurred", "violation_types", "conclusion_published_at"}
+)
+_COMPETITION_DETAIL_COLUMNS: Final[frozenset[str]] = _MENTION_DETAIL_COLUMNS | {"tender_id"}
+_COMPETITION_SCHEMA: Final[pl.Schema] = pl.Schema(
+    {
+        "tender_id": pl.String(),
+        "competition_core": pl.Boolean(),
+        "competition_core_available_at": pl.Datetime("us", "UTC"),
+        "competition_extended": pl.Boolean(),
+        "competition_extended_available_at": pl.Datetime("us", "UTC"),
+        "unknown_violation_types": pl.List(pl.String()),
+    }
+)
+
 
 @dataclass(slots=True, frozen=True)
 class LabelBuildResult:
     audit: dict[str, Any]
     sensitivity: dict[str, Any]
+
+
+@dataclass(slots=True, frozen=True)
+class CompetitionViolationTypes:
+    """Відомі коди порушень і вкладені набори ядра та розширеного набору, пов'язані з конкуренцією."""
+
+    known: frozenset[str]
+    core: frozenset[str]
+    extended: frozenset[str]
+
+
+class ViolationMentionCounts(TypedDict):
+    """Згадки кодів і кількість моніторингів із кодами наборів конкуренції в межах однієї групи."""
+
+    monitorings: int
+    confirmed_monitorings: int
+    mentions: dict[str, int]
+    confirmed_mentions: dict[str, int]
+    core_monitorings: int
+    extended_monitorings: int
+
+
+class ViolationMentionReport(TypedDict):
+    """Згадки кодів загалом і в розрізі року та сегмента за наявності цих колонок."""
+
+    overall: ViolationMentionCounts
+    unknown_violation_types: list[str]
+    by_year: NotRequired[dict[str, ViolationMentionCounts]]
+    by_segment: NotRequired[dict[str, ViolationMentionCounts]]
+    by_segment_year: NotRequired[dict[str, dict[str, ViolationMentionCounts]]]
 
 
 def load_violation_type_mapping(path: Path) -> dict[str, bool]:
@@ -103,6 +152,16 @@ def _aware_utc(value: object) -> datetime | None:
     return value.astimezone(UTC)
 
 
+def _conclusion_outcome(row: Mapping[str, object]) -> int | None:
+    """Класифікує висновок: 1 — оприлюднене порушення з типом, 0 — оприлюднена відсутність, None — нерозв'язаний."""
+    is_published = _aware_utc(row["conclusion_published_at"]) is not None
+    if row["violation_occurred"] is True and is_published and bool(row["violation_types"]):
+        return 1
+    if row["violation_occurred"] is False and is_published:
+        return 0
+    return None
+
+
 def _resolve_primary_and_reason(
     positives: list[dict[str, Any]], negatives: list[dict[str, Any]], unknowns: list[dict[str, Any]], conflict: bool
 ) -> tuple[int | None, datetime | None, str]:
@@ -136,10 +195,10 @@ def _resolve_tender(rows: list[dict[str, Any]], mapping: dict[str, bool]) -> dic
 
     for row in rows:
         statuses.add(str(row["status"]))
-        is_published = _aware_utc(row["conclusion_published_at"]) is not None
-        if row["violation_occurred"] is True and is_published and bool(row["violation_types"]):
+        outcome = _conclusion_outcome(row)
+        if outcome == 1:
             positives.append(row)
-        elif row["violation_occurred"] is False and is_published:
+        elif outcome == 0:
             negatives.append(row)
         else:
             unknowns.append(row)
@@ -347,3 +406,148 @@ def binary_labels_from_audit(
         str(row["tender_id"]): int(row[label_column])
         for row in selected.select("tender_id", label_column).iter_rows(named=True)
     }
+
+
+def load_competition_violation_types(path: Path) -> CompetitionViolationTypes:
+    """Завантажує з CSV відомі коди порушень і набори ядра та розширеного набору, пов'язані з конкуренцією."""
+    if not path.exists():
+        raise SchemaError(f"audit labels: competition mapping не знайдено ({path})")
+    known: set[str] = set()
+    core: set[str] = set()
+    extended: set[str] = set()
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        missing = sorted(_COMPETITION_MAPPING_COLUMNS - set(reader.fieldnames or ()))
+        if missing:
+            raise SchemaError(f"audit labels: competition mapping без колонок {', '.join(missing)}")
+        for row in reader:
+            code = (row["violation_type"] or "").strip()
+            in_core = (row["competition_core"] or "").strip().lower()
+            in_extended = (row["competition_extended"] or "").strip().lower()
+            if not code or code in known or in_core not in _FLAG_VALUES or in_extended not in _FLAG_VALUES:
+                raise SchemaError(f"audit labels: некоректний або дубльований competition mapping code '{code}'")
+            # Розширений набір — рівень чутливості над ядром, тож ядро мусить бути в ньому вкладене.
+            if in_core == "true" and in_extended == "false":
+                raise SchemaError(f"audit labels: код '{code}' у ядрі, але поза розширеним набором")
+            known.add(code)
+            if in_core == "true":
+                core.add(code)
+            if in_extended == "true":
+                extended.add(code)
+    if not known:
+        raise SchemaError("audit labels: competition mapping порожній")
+    return CompetitionViolationTypes(known=frozenset(known), core=frozenset(core), extended=frozenset(extended))
+
+
+def _row_codes(row: Mapping[str, object]) -> list[str]:
+    """Повертає коди типів порушень висновку моніторингу як рядки."""
+    codes = row["violation_types"]
+    return [str(code) for code in codes] if isinstance(codes, list) else []
+
+
+def _competition_flag(
+    rows: Sequence[Mapping[str, object]], codes: frozenset[str], has_unknown_codes: bool
+) -> tuple[bool | None, datetime | None]:
+    """Визначає наявність підтвердженого порушення з набору кодів і момент, з якого цей висновок публічний."""
+    outcomes = [_conclusion_outcome(row) for row in rows]
+    matched = [
+        published
+        for row, outcome in zip(rows, outcomes, strict=True)
+        if outcome == 1
+        and not codes.isdisjoint(_row_codes(row))
+        and (published := _aware_utc(row["conclusion_published_at"])) is not None
+    ]
+    if matched:
+        return True, min(matched)
+    # Заперечення, як і нульова основна мітка, можливе лише за розв'язаних висновків і відомих кодів.
+    if has_unknown_codes or None in outcomes:
+        return None, None
+    return False, max(
+        published for row in rows if (published := _aware_utc(row["conclusion_published_at"])) is not None
+    )
+
+
+def _resolve_competition(rows: Sequence[Mapping[str, object]], types: CompetitionViolationTypes) -> dict[str, object]:
+    """Згортає моніторинги однієї процедури у прапорці ядра й розширеного набору з моментами їх публічності."""
+    positive_codes = {code for row in rows if _conclusion_outcome(row) == 1 for code in _row_codes(row)}
+    unknown = sorted(positive_codes - types.known)
+    core, core_available_at = _competition_flag(rows, types.core, bool(unknown))
+    extended, extended_available_at = _competition_flag(rows, types.extended, bool(unknown))
+    return {
+        "tender_id": str(rows[0]["tender_id"]),
+        "competition_core": core,
+        "competition_core_available_at": core_available_at,
+        "competition_extended": extended,
+        "competition_extended_available_at": extended_available_at,
+        "unknown_violation_types": unknown,
+    }
+
+
+def build_competition_labels(details: pl.DataFrame, types: CompetitionViolationTypes) -> pl.DataFrame:
+    """Будує для кожної процедури прапорці підтвердженого порушення з ядра й розширеного набору конкуренції."""
+    missing = sorted(_COMPETITION_DETAIL_COLUMNS - set(details.columns))
+    if missing:
+        raise SchemaError(f"audit labels: у details бракує колонок {', '.join(missing)}")
+
+    grouped: dict[str, list[dict[str, object]]] = {}
+    for row in details.iter_rows(named=True):
+        tender_id = str(row["tender_id"] or "")
+        if tender_id:
+            grouped.setdefault(tender_id, []).append(row)
+
+    label_rows = [_resolve_competition(rows, types) for _, rows in sorted(grouped.items())]
+    return pl.DataFrame(label_rows, schema=_COMPETITION_SCHEMA)
+
+
+def _mention_counts(rows: Sequence[Mapping[str, object]], types: CompetitionViolationTypes) -> ViolationMentionCounts:
+    """Рахує згадки кожного коду та моніторинги з кодами ядра й розширеного набору в групі висновків."""
+    confirmed = [_row_codes(row) for row in rows if _conclusion_outcome(row) == 1]
+    mentions = Counter(code for row in rows for code in _row_codes(row))
+    confirmed_mentions = Counter(code for codes in confirmed for code in codes)
+    return {
+        "monitorings": len(rows),
+        "confirmed_monitorings": len(confirmed),
+        "mentions": dict(sorted(mentions.items())),
+        "confirmed_mentions": dict(sorted(confirmed_mentions.items())),
+        "core_monitorings": sum(1 for codes in confirmed if not types.core.isdisjoint(codes)),
+        "extended_monitorings": sum(1 for codes in confirmed if not types.extended.isdisjoint(codes)),
+    }
+
+
+def _buckets(rows: Sequence[Mapping[str, object]], column: str) -> dict[str, list[Mapping[str, object]]]:
+    """Розбиває висновки за значенням колонки; пропущене значення потрапляє в групу unmatched."""
+    result: dict[str, list[Mapping[str, object]]] = {}
+    for row in rows:
+        value = row[column]
+        result.setdefault("unmatched" if value is None else str(value), []).append(row)
+    return dict(sorted(result.items()))
+
+
+def _grouped_counts(
+    rows: Sequence[Mapping[str, object]], column: str, types: CompetitionViolationTypes
+) -> dict[str, ViolationMentionCounts]:
+    """Рахує згадки кодів окремо для кожного значення колонки."""
+    return {key: _mention_counts(bucket, types) for key, bucket in _buckets(rows, column).items()}
+
+
+def violation_type_mention_report(details: pl.DataFrame, types: CompetitionViolationTypes) -> ViolationMentionReport:
+    """Рахує згадки кожного коду порушення загалом і в розрізі колонок year та segment, якщо вони є."""
+    missing = sorted(_MENTION_DETAIL_COLUMNS - set(details.columns))
+    if missing:
+        raise SchemaError(f"audit labels: у details бракує колонок {', '.join(missing)}")
+
+    rows: list[Mapping[str, object]] = list(details.iter_rows(named=True))
+    report: ViolationMentionReport = {
+        "overall": _mention_counts(rows, types),
+        "unknown_violation_types": sorted({code for row in rows for code in _row_codes(row)} - types.known),
+    }
+    if "year" in details.columns:
+        report["by_year"] = _grouped_counts(rows, "year", types)
+    if "segment" in details.columns:
+        segments = _buckets(rows, "segment")
+        report["by_segment"] = {segment: _mention_counts(bucket, types) for segment, bucket in segments.items()}
+        if "year" in details.columns:
+            report["by_segment_year"] = {
+                segment: _grouped_counts(bucket, "year", types) for segment, bucket in segments.items()
+            }
+    return report

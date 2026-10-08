@@ -5,6 +5,11 @@ export type Population = 'scored' | 'catalog'
 export type Category = 'goods' | 'services' | 'works'
 export type Disclosure = 'mandatory' | 'voluntary' | 'deferred'
 export type IndicatorState = 'observed' | 'missing' | 'signal' | 'no_signal'
+export type PriorityBand = 'A' | 'B' | 'C'
+
+// Кількості, які пропонує перемикач; сервер приймає 1–10, але сторінка не плодить довільних значень.
+export const PER_BUYER_OPTIONS = ['1', '2', '3', '5', '10'] as const
+export const DEFAULT_PER_BUYER = '3'
 
 export const MONITORING_STATUSES = [
   'active',
@@ -31,7 +36,14 @@ export type TenderFilters = {
   amountMin: string
   amountMax: string
   scoreMin: string
+  // Типово увімкнено для оцінених, як на сервері; вимкнення передається явно.
   diversify: boolean
+  // "" — типова кількість процедур від одного замовника
+  perBuyer: string
+  // "" — за процентилем у страті, "score_desc" — за внутрішнім балом моделі
+  sort: string
+  // "" — будь-яка група пріоритету
+  priorityBand: string
   procurementMethodType: string
   // "" — без обмеження, "true"/"false" — відповідає полю enriched
   enriched: string
@@ -57,6 +69,9 @@ export const FILTER_KEYS = [
   'amount_max',
   'score_min',
   'diversify',
+  'per_buyer',
+  'sort',
+  'priority_band',
   'procurement_method_type',
   'enriched',
   'monitoring_status',
@@ -67,6 +82,7 @@ export const FILTER_KEYS = [
 const CATEGORIES: readonly string[] = ['goods', 'services', 'works']
 const DISCLOSURES: readonly string[] = ['mandatory', 'voluntary', 'deferred']
 const INDICATOR_STATES: readonly string[] = ['observed', 'missing', 'signal', 'no_signal']
+const PRIORITY_BANDS: readonly string[] = ['A', 'B', 'C']
 const AMOUNT_PATTERN = /^\d{1,16}(\.\d{1,2})?$/
 
 export const defaultTenderFilters: TenderFilters = {
@@ -82,7 +98,10 @@ export const defaultTenderFilters: TenderFilters = {
   amountMin: '',
   amountMax: '',
   scoreMin: '',
-  diversify: false,
+  diversify: true,
+  perBuyer: '',
+  sort: '',
+  priorityBand: '',
   procurementMethodType: '',
   enriched: '',
   monitoringStatus: '',
@@ -109,8 +128,11 @@ export function parseTenderFilters(params: URLSearchParams): TenderFilters {
     amountMin: pick(params.get('amount_min'), AMOUNT_PATTERN),
     amountMax: pick(params.get('amount_max'), AMOUNT_PATTERN),
     scoreMin: validScore,
-    // Диверсифікація й поріг бала є лише в оціненій сукупності.
-    diversify: isScored && params.get('diversify') === 'buyer',
+    // Диверсифікація, сортування й групи пріоритету є лише в оціненій сукупності.
+    diversify: isScored && params.get('diversify') !== 'none',
+    perBuyer: isScored ? pickOne(params.get('per_buyer'), PER_BUYER_OPTIONS) : '',
+    sort: isScored ? pickOne(params.get('sort'), ['score_desc']) : '',
+    priorityBand: isScored ? pickOne(params.get('priority_band'), PRIORITY_BANDS) : '',
     procurementMethodType: (params.get('procurement_method_type') ?? '').slice(0, 256),
     enriched: pickOne(params.get('enriched'), ['true', 'false']),
     monitoringStatus: pickOne(params.get('monitoring_status'), MONITORING_STATUSES),
@@ -136,7 +158,10 @@ export function applyTenderFilters(current: URLSearchParams, filters: TenderFilt
     ['amount_min', filters.amountMin],
     ['amount_max', filters.amountMax],
     ['score_min', filters.scoreMin],
-    ['diversify', filters.diversify ? 'buyer' : ''],
+    ['diversify', filters.population === 'scored' && !filters.diversify ? 'none' : ''],
+    ['per_buyer', filters.population === 'scored' && filters.diversify ? filters.perBuyer : ''],
+    ['sort', filters.population === 'scored' ? filters.sort : ''],
+    ['priority_band', filters.population === 'scored' ? filters.priorityBand : ''],
     ['procurement_method_type', filters.procurementMethodType],
     ['enriched', filters.enriched],
     ['monitoring_status', filters.monitoringStatus],
@@ -150,16 +175,25 @@ export function applyTenderFilters(current: URLSearchParams, filters: TenderFilt
   return next
 }
 
-/** Збирає запит до API; курсор додається окремо, тому зміна фільтрів його скидає. */
+/**
+ * Збирає запит до API; курсор додається окремо, тому зміна фільтрів його скидає.
+ * Без страт у публікації порядок за процентилем і групи пріоритету недоступні, тож не надсилаються.
+ */
 export function toTenderQuery(
   filters: TenderFilters,
   page: { cursor: string | null; datasetId: string | null },
+  stratified = true,
 ): TenderQuery {
   const isScored = filters.population === 'scored'
+  const byScore = filters.sort === 'score_desc' || !stratified
   return {
     population: filters.population,
-    sort: isScored ? 'score_desc' : 'date_desc',
-    diversify: filters.diversify ? 'buyer' : 'none',
+    sort: isScored ? (byScore ? 'score_desc' : 'percentile_desc') : 'date_desc',
+    // Усередині одного замовника обмеження «по N на замовника» позбавило б його список процедур.
+    diversify: isScored && filters.diversify && !filters.buyerId ? 'buyer' : 'none',
+    ...(isScored && filters.diversify && !filters.buyerId && filters.perBuyer
+      ? { per_buyer: Number(filters.perBuyer) }
+      : {}),
     limit: 100,
     cursor: page.cursor,
     dataset_id: page.datasetId,
@@ -174,6 +208,7 @@ export function toTenderQuery(
     amount_min: filters.amountMin || null,
     amount_max: filters.amountMax || null,
     score_min: isScored && filters.scoreMin ? filters.scoreMin : null,
+    priority_band: isScored && stratified ? ((filters.priorityBand || null) as PriorityBand | null) : null,
     procurement_method_type: filters.procurementMethodType || null,
     enriched: filters.enriched === '' ? null : filters.enriched === 'true',
     monitoring_status: filters.monitoringStatus || null,

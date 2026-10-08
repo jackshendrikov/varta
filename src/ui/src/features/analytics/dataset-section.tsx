@@ -20,14 +20,18 @@ export function DatasetSection({ dataset }: { dataset: DatasetMeta }) {
         </dd>
         <dt className="text-muted-foreground">Дата побудови знімка</dt>
         <dd>{formatDateTime(dataset.built_at)}</dd>
-        <dt className="text-muted-foreground">Дата отримання даних</dt>
-        <dd>{time.observed_at ? formatDateTime(time.observed_at) : 'Дата невідома'}</dd>
-        <dt className="text-muted-foreground">Актуальність джерел</dt>
-        <dd>
-          {time.as_of
-            ? formatDateTime(time.as_of)
-            : `Дату актуальності джерел не встановлено${time.unknown_reason ? `: ${time.unknown_reason}` : ''}`}
-        </dd>
+        {time.observed_at && (
+          <>
+            <dt className="text-muted-foreground">Дані отримано</dt>
+            <dd>{formatDateTime(time.observed_at)}</dd>
+          </>
+        )}
+        {time.as_of && (
+          <>
+            <dt className="text-muted-foreground">Джерела перевірено станом на</dt>
+            <dd>{formatDateTime(time.as_of)}</dd>
+          </>
+        )}
         <dt className="text-muted-foreground">Усі оцінені процедури набору</dt>
         <dd>{formatCount(dataset.reference_n)} процедур</dd>
       </dl>

@@ -49,7 +49,7 @@ export function CpvSection({ datasetId, comparison }: { datasetId: string; compa
             />
           )}
           <div role="region" tabIndex={0} aria-label="Розділи CPV, таблиця" className="overflow-x-auto">
-            <table aria-label="Розділи CPV" className="w-full text-sm">
+            <table aria-label="Розділи CPV" className="data-table w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
@@ -134,7 +134,7 @@ export function DisclosureSection({ datasetId }: { datasetId: string }) {
             rows={rows.map((group) => ({ label: disclosureName(group.disclosure), count: group.count }))}
           />
           <div role="region" tabIndex={0} aria-label="Режими розкриття, таблиця" className="overflow-x-auto">
-            <table aria-label="Режими розкриття" className="w-full text-sm">
+            <table aria-label="Режими розкриття" className="data-table w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
