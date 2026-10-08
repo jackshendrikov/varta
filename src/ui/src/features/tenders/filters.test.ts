@@ -27,10 +27,58 @@ describe('фільтри стрічки в адресі', () => {
     const filters = parseTenderFilters(params)
     expect(filters.buyerId).toBe('00012345')
     expect(filters.diversify).toBe(true)
+    // Диверсифікація за замовником типова для оцінених, тож в адресі лишається лише її вимкнення.
     expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
-      'buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1' +
-        '000.50&score_min=0.25&diversify=buyer',
+      'buyer_id=00012345&date_from=2024-01-01&date_to=2024-12-31&cpv=09130&amount_min=1' + '000.50&score_min=0.25',
     )
+  })
+
+  it('типово діверсифікує оцінені за замовником і сортує за процентилем', () => {
+    const filters = parseTenderFilters(new URLSearchParams())
+    expect(filters.diversify).toBe(true)
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null })
+    expect(query.diversify).toBe('buyer')
+    expect(query.sort).toBe('percentile_desc')
+    expect(query).not.toHaveProperty('per_buyer')
+    expect(query.priority_band).toBeNull()
+  })
+
+  it('для одного замовника не обмежує кількість його процедур', () => {
+    const filters = parseTenderFilters(new URLSearchParams('buyer_id=00012345&per_buyer=3'))
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null })
+    expect(query.diversify).toBe('none')
+    expect(query).not.toHaveProperty('per_buyer')
+  })
+
+  it('без страт у публікації надсилає порядок за балом і не надсилає групу пріоритету', () => {
+    const filters = parseTenderFilters(new URLSearchParams('priority_band=A'))
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null }, false)
+    expect(query.sort).toBe('score_desc')
+    expect(query.priority_band).toBeNull()
+  })
+
+  it('вимкнену диверсифікацію пише в адресу явно й надсилає як none', () => {
+    const filters = parseTenderFilters(new URLSearchParams('diversify=none&per_buyer=2'))
+    expect(filters.diversify).toBe(false)
+    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe('diversify=none')
+    expect(toTenderQuery(filters, { cursor: null, datasetId: null }).diversify).toBe('none')
+  })
+
+  it('передає групу пріоритету, кількість від замовника й порядок за балом', () => {
+    const params = new URLSearchParams('priority_band=B&per_buyer=2&sort=score_desc')
+    const filters = parseTenderFilters(params)
+    const query = toTenderQuery(filters, { cursor: null, datasetId: null })
+    expect(query).toMatchObject({ priority_band: 'B', per_buyer: 2, sort: 'score_desc', diversify: 'buyer' })
+    expect(applyTenderFilters(new URLSearchParams(), filters).toString()).toBe(
+      'per_buyer=2&sort=score_desc&priority_band=B',
+    )
+  })
+
+  it('відкидає невідомі групи, кількості й порядок', () => {
+    const filters = parseTenderFilters(new URLSearchParams('priority_band=D&per_buyer=11&sort=date_desc'))
+    expect(filters.priorityBand).toBe('')
+    expect(filters.perBuyer).toBe('')
+    expect(filters.sort).toBe('')
   })
 
   it('відкидає некоректні значення замість надсилання їх в API', () => {
@@ -45,13 +93,16 @@ describe('фільтри стрічки в адресі', () => {
   })
 
   it('прибирає оцінкові фільтри з каталогу, бо API відповідає 422', () => {
-    const filters = parseTenderFilters(new URLSearchParams('population=catalog&diversify=buyer&score_min=0.5'))
+    const filters = parseTenderFilters(
+      new URLSearchParams('population=catalog&diversify=buyer&score_min=0.5&priority_band=A&sort=score_desc'),
+    )
     expect(filters.diversify).toBe(false)
     expect(filters.scoreMin).toBe('')
     const query = toTenderQuery(filters, { cursor: null, datasetId: null })
     expect(query.diversify).toBe('none')
     expect(query.score_min).toBeNull()
     expect(query.sort).toBe('date_desc')
+    expect(query.priority_band).toBeNull()
   })
 
   it('змінює ключ кешу при будь-якій зміні фільтрів, тож курсор скидається', () => {

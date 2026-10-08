@@ -7,6 +7,23 @@ __all__ = ["FEATURES"]
 
 _WINDOW_DATING: Final = "regime_date proxy; чутливість до осі та покриття виміряно діагностикою датування"
 
+
+def _threshold_band(bounds: str) -> FeatureSpec:
+    """Описує одну смугу відношення очікуваної вартості до застосовного порога."""
+    return FeatureSpec(
+        group=FeatureGroup.CONTEXT,
+        source=FeatureSource.COMPUTED,
+        dtype=FeatureDtype.BINARY,
+        requires_enrichment=False,
+        may_be_label_source=True,
+        description=(
+            f"Відношення очікуваної вартості до застосовного на дату порога лежить у смузі {bounds}. "
+            "Невідомий або незастосовний поріг дає нуль у всіх смугах, а не окрему категорію."
+        ),
+        since=FeatureSetVersion.V4,
+    )
+
+
 FEATURES: Final[dict[str, FeatureSpec]] = {
     "distance_to_salient_threshold": FeatureSpec(
         group=FeatureGroup.THRESHOLD,
@@ -176,6 +193,12 @@ FEATURES: Final[dict[str, FeatureSpec]] = {
         ),
         since=FeatureSetVersion.V2,
     ),
+    "threshold_band_lt_0_90": _threshold_band("[0; 0,9)"),
+    "threshold_band_0_90_1_00": _threshold_band("[0,9; 1,0)"),
+    "threshold_band_1_00_1_10": _threshold_band("[1,0; 1,1)"),
+    "threshold_band_1_10_1_25": _threshold_band("[1,1; 1,25)"),
+    "threshold_band_1_25_1_50": _threshold_band("[1,25; 1,5)"),
+    "threshold_band_ge_1_50": _threshold_band("[1,5; +inf)"),
     "category_code": FeatureSpec(
         group=FeatureGroup.CONTEXT,
         source=FeatureSource.COMPUTED,

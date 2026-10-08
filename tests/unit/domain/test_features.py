@@ -292,6 +292,13 @@ def test_label_source_names_when_real_registry_then_lists_structural_features():
         "top_supplier_share_window",
         "top_supplier_share_cpv5_window",
         "amount_to_threshold_ratio",
+        # Смуги відношення до порога несуть ту саму інформацію про близькість до порога, що й відношення.
+        "threshold_band_lt_0_90",
+        "threshold_band_0_90_1_00",
+        "threshold_band_1_00_1_10",
+        "threshold_band_1_10_1_25",
+        "threshold_band_1_25_1_50",
+        "threshold_band_ge_1_50",
         # Блок історії моніторингу похідний від того самого зовнішнього критерію, що й мітка ДАСУ.
         "audit_known_outcomes_365d",
         "audit_positive_outcomes_365d",

@@ -116,6 +116,7 @@ def test_buyers_when_counts_and_null_scores_tie_then_pages_are_stable(data_datab
             "max_score,first_date,last_date,n_enriched) SELECT dataset_id,id,NULL,4,0,0,NULL,NULL,NULL,NULL,0 "
             "FROM active_dataset CROSS JOIN (VALUES ('22222222'),('33333333')) AS v(id)"
         )
+        connection.execute("UPDATE buyer_summary SET priority_rate = 0.01 WHERE buyer_id = %s", (BUYER,))
 
     async def exercise(client):
         identifiers = []

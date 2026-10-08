@@ -2,6 +2,7 @@ import json
 import time
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
@@ -26,6 +27,7 @@ from varta.domain.features import FeatureSetVersion
 from varta.domain.identifiers import IdentifierClassifier
 from varta.domain.thresholds import ThresholdResolver
 from varta.domain.thresholds import decree1178_start as _decree1178_start
+from varta.repository.models import DEFAULT_PER_BUYER
 from varta.services.analysis.auc_ceiling import (
     AUC_CEILING_REGISTRY_PATH,
     AucCeilingReport,
@@ -86,7 +88,24 @@ from varta.services.analysis.profiling import (
 from varta.services.analysis.regime_break import RegimeBreakArtifact, compute_regime_break
 from varta.services.analysis.robustness import RobustnessReport, compute_robustness
 from varta.services.analysis.scoring import _file_sha256, load_scorer_artifact
+from varta.services.analysis.scoring.top_k_acceptance import (
+    DEFAULT_AMOUNT_FEATURES,
+    AcceptanceConfig,
+    AcceptanceReport,
+    CriterionStatus,
+    OverallStatus,
+    ProductInput,
+    RunMetadata,
+    acceptance_payload,
+    bind_product,
+    config_params,
+    evaluate_acceptance,
+    load_product_frame,
+    read_replicas,
+    read_support_bounds,
+)
 from varta.services.analysis.splitting import SplittingArtifact, compute_splitting
+from varta.services.analysis.support_scorer import support_scorer_paths
 from varta.services.analysis.verification import VerificationReport, compare, render_latex, render_markdown
 from varta.services.etl.external import (
     load_cpv_category_map,
@@ -110,6 +129,8 @@ _EVIDENCE_CONFIG_PATH: Final = _CONFIG_DIR / "thesis_evidence_v1.json"
 
 _DIRECT_PLAN: Final = "benchmark"
 _MAX_FAILED_SHARE: Final = 0.03
+# Неповне приймання не є ні успіхом, ні провалом моделі: автоматизація має відрізняти його від обох
+_ACCEPTANCE_EXIT_CODES: Final = {OverallStatus.PASS: 0, OverallStatus.FAIL: 1, OverallStatus.INCOMPLETE: 2}
 
 if TYPE_CHECKING:
     from varta.core.config import Settings
@@ -1523,6 +1544,196 @@ def baseline_comparison(
     typer.echo(
         f"Порівняння: спільних мічених {report['n_labeled_common']} із {report['n_labeled_scored']}; {table_path}"
     )
+
+
+@pipeline_step("top_k_acceptance")
+def _top_acceptance(
+    product_dir: Path,
+    score_column: str,
+    amount_features: tuple[str, ...],
+    replicas_path: Path,
+    audit_flags_path: Path,
+    buyer_rank_column: str | None,
+    config: AcceptanceConfig,
+) -> tuple[AcceptanceReport, ProductInput]:
+    """Приймає топ-K продуктового набору за критеріями артефактів ранжування."""
+    product = load_product_frame(
+        product_dir,
+        score_column=score_column,
+        amount_features=amount_features,
+        audit_flags_path=audit_flags_path,
+        buyer_rank_column=buyer_rank_column,
+    )
+    report = evaluate_acceptance(
+        product.frame, columns=product.columns, config=config, replicas=read_replicas(replicas_path)
+    )
+    return report, product
+
+
+def _acceptance_input(option: Path | None, default: Path, what: str) -> Path:
+    """Шлях входу приймання: явна опція або файл, який пише score-support; відсутній типовий - явна помилка."""
+    if option is not None:
+        return option
+    if not default.exists():
+        typer.echo(
+            f"Приймання топу: не знайдено {what} {default}. Його створює `just score-support` "
+            "(varta model score-support); інший файл задайте опцією.",
+            err=True,
+        )
+        raise typer.Exit(1)
+    return default
+
+
+def _uah_to_kop(value: str | None, option: str) -> int | None:
+    """Переводить межу суми з гривень у цілі копійки без округлення."""
+    if value is None:
+        return None
+    try:
+        kop = Decimal(value) * 100
+    except InvalidOperation:
+        raise typer.BadParameter(f"{option}: очікується десяткове число гривень") from None
+    if kop != kop.to_integral_value():
+        raise typer.BadParameter(f"{option}: сума задана точніше за копійку")
+    return int(kop)
+
+
+@app.command("top-k-acceptance")
+def top_acceptance(
+    ctx: typer.Context,
+    product_dir: Annotated[
+        Path, typer.Argument(exists=True, file_okay=False, help="каталог продуктового набору з fact_tender.parquet")
+    ],
+    score_column: Annotated[str, typer.Option("--score-column", help="колонка бала для ранжування")] = "score_final",
+    amount_feature: Annotated[
+        list[str] | None, typer.Option("--amount-feature", help="ознака суми в розкладі бала; можна повторювати")
+    ] = None,
+    replicas: Annotated[
+        Path | None,
+        typer.Option(
+            "--replicas",
+            exists=True,
+            dir_okay=False,
+            help="Parquet реплік: replicate_id, tender_id, score; типово support_replicas.parquet зі score-support",
+        ),
+    ] = None,
+    audit_flags: Annotated[
+        Path | None,
+        typer.Option(
+            "--audit-flags",
+            exists=True,
+            dir_okay=False,
+            help="Parquet: tender_id, audit_no_prior_audit, audit_history_365d_censored; "
+            "типово support_diagnostics.parquet зі score-support",
+        ),
+    ] = None,
+    per_buyer: Annotated[
+        int, typer.Option("--per-buyer", min=1, help="найбільше процедур одного замовника в продуктовому списку")
+    ] = DEFAULT_PER_BUYER,
+    buyer_rank_column: Annotated[
+        str | None,
+        typer.Option("--buyer-rank-column", help="колонка рангу замовника у вітрині; типово buyer_rank, якщо вона є"),
+    ] = None,
+    model_artifact: Annotated[
+        Path | None,
+        typer.Option(
+            "--model-artifact", exists=True, dir_okay=False, help="JSON моделі з support.min_value_kop/max_value_kop"
+        ),
+    ] = None,
+    support_amount_min: Annotated[
+        str | None, typer.Option("--support-amount-min", help="нижня межа суми підтримки моделі, грн")
+    ] = None,
+    support_amount_max: Annotated[
+        str | None, typer.Option("--support-amount-max", help="верхня межа суми підтримки моделі, грн")
+    ] = None,
+    min_distinct_scores: Annotated[
+        int | None, typer.Option("--min-distinct-scores", min=1, help="мінімум різних балів у топі; без нього - звіт")
+    ] = None,
+    output: Annotated[Path | None, typer.Option("--output", dir_okay=False, help="файл метрик")] = None,
+) -> None:
+    """Перевіряє продуктовий топ; зберігає звіт і повертає 0 для pass, 1 для fail, 2 для incomplete."""
+    settings: Settings = ctx.obj
+    features = tuple(amount_feature) if amount_feature else DEFAULT_AMOUNT_FEATURES
+    option_bounds = (
+        _uah_to_kop(support_amount_min, "--support-amount-min"),
+        _uah_to_kop(support_amount_max, "--support-amount-max"),
+    )
+    support_outputs = support_scorer_paths(_MODELS_DIR, settings.paths.reports_dir, settings.paths.data_dir / "gold")
+    flags_path = _acceptance_input(audit_flags, support_outputs.diagnostics, "прапорців історії аудитів")
+    replicas_path = _acceptance_input(replicas, support_outputs.replicas, "реплік скорингу")
+    with catch_varta_error():
+        # Звіт має стосуватися саме опублікованого набору й саме його моделі, інакше гейт оновлення нічого не доводить
+        binding = bind_product(product_dir, model_artifact)
+        artifact_bounds = read_support_bounds(model_artifact) if model_artifact is not None else (None, None)
+        # Межа з командного рядка переважає межу з артефакту моделі
+        bounds = tuple(
+            option if option is not None else artifact
+            for option, artifact in zip(option_bounds, artifact_bounds, strict=True)
+        )
+        config = AcceptanceConfig(
+            buyer_display_cap=per_buyer,
+            support_min_kop=bounds[0],
+            support_max_kop=bounds[1],
+            min_distinct_scores=min_distinct_scores,
+            seed=settings.pipeline.pipeline_seed,
+        )
+    started = time.perf_counter()
+    with catch_varta_error():
+        report, product = _top_acceptance(
+            product_dir, score_column, features, replicas_path, flags_path, buyer_rank_column, config
+        )
+    duration_s = time.perf_counter() - started
+
+    inputs = {name: _file_sha256(path) for name, path in product.inputs.items()}
+    inputs["replicas"] = _file_sha256(replicas_path)
+    model_sha256 = _file_sha256(model_artifact) if model_artifact is not None else None
+    if model_sha256 is not None:
+        inputs["model_artifact"] = model_sha256
+    git_sha, git_dirty, _ = git_state()
+    params: dict[str, object] = {
+        "product_dir": str(product_dir),
+        "dataset_id": binding.dataset_id,
+        "stratification": binding.stratification,
+        "per_buyer": per_buyer,
+        "score_column": score_column,
+        "amount_features": list(features),
+        "amount_features_found": list(product.amount_features_found),
+        "audit_flags": str(flags_path),
+        "audit_flags_source": product.audit_flags_source,
+        "replicas": str(replicas_path),
+        "buyer_rank_column": product.columns.buyer_rank,
+        "model_artifact": str(model_artifact) if model_artifact is not None else None,
+        # Зв'язок звіту з моделлю: оновлення балів звіряє цей хеш з артефактом, який публікує
+        "model_artifact_sha256": model_sha256,
+        **config_params(config),
+    }
+    metadata = RunMetadata(
+        git_sha=git_sha,
+        git_dirty=git_dirty,
+        params=params,
+        inputs=inputs,
+        duration_s=duration_s,
+        generated_at=datetime.now(UTC),
+    )
+    metrics_path = output or settings.paths.reports_dir / "metrics" / "top_k_acceptance.json"
+    metrics_path.parent.mkdir(parents=True, exist_ok=True)
+    with metrics_path.open("w", encoding="utf-8", newline="\n") as handle:
+        json.dump(acceptance_payload(report, metadata), handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+
+    counts = ", ".join(f"{status.value} {count}" for status, count in report.counts.items())
+    disclosed = ", ".join(f"{status.value} {count}" for status, count in report.disclosed_counts.items())
+    # Необчислене розкрите обмеження робить підсумок неповним, тож це має бути видно в консолі
+    unfinished = report.disclosed_counts[CriterionStatus.NOT_COMPUTED] > 0
+    pending = "; неповно через необчислені розкриті обмеження" if unfinished else ""
+    typer.echo(
+        f"Приймання топу: {report.status.value} за продуктовим списком ({counts}); розкриті обмеження: {disclosed}"
+        f"{pending}; "
+        f"скоровано {report.scored_rows} з {report.input_rows}, сукупностей {len(report.scopes)}. "
+        f"Метрики у {metrics_path}"
+    )
+    exit_code = _ACCEPTANCE_EXIT_CODES[report.status]
+    if exit_code:
+        raise typer.Exit(exit_code)
 
 
 @app.command()

@@ -95,6 +95,7 @@ from ._scaling import (
     _write_parquet,
     _write_scaler,
     amount_context_exprs,
+    threshold_band_exprs,
 )
 from ._temporal import _deferred_calendar_months, _months_between, _temporal_features
 from ._tender import (
@@ -202,6 +203,7 @@ __all__ = [
     "_write_scaler",
     "_write_vocabularies",
     "amount_context_exprs",
+    "threshold_band_exprs",
     "build_feature_coverage",
     "build_ind_tender",
     "build_pair_history",

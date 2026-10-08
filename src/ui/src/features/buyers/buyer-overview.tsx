@@ -98,7 +98,7 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
         <>
           <MonthlyChart rows={monthlyChartRows(points)} />
           <div role="region" tabIndex={0} aria-label="Активність по місяцях, UAH" className="overflow-x-auto">
-            <table aria-label="Активність по місяцях, UAH" className="w-full text-sm">
+            <table aria-label="Активність по місяцях, UAH" className="data-table w-full text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
@@ -201,7 +201,7 @@ function ConcentrationBody({ points }: { points: ConcentrationPoint[] }) {
     <>
       <ConcentrationChart rows={concentrationChartRows(points)} />
       <div role="region" tabIndex={0} aria-label="Концентрація постачальників, UAH" className="overflow-x-auto">
-        <table aria-label="Концентрація постачальників, UAH" className="w-full text-sm">
+        <table aria-label="Концентрація постачальників, UAH" className="data-table w-full text-sm">
           <thead>
             <tr className="text-left text-muted-foreground">
               <th scope="col" className="py-2 pr-4">

@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/status-badge'
 import { Link } from 'react-router'
 import { EmptyState, LoadingState } from '@/components/states'
 import { MONITORING_STATUSES } from '@/features/tenders/labels'
@@ -45,7 +46,7 @@ export function BuyerMonitorings({ buyerId, datasetId }: { buyerId: string; data
         <EmptyState description="Моніторингів за замовником не знайдено." />
       ) : (
         <div role="region" tabIndex={0} aria-label="Моніторинги замовника" className="overflow-x-auto">
-          <table aria-label="Моніторинги замовника" className="w-full text-sm">
+          <table aria-label="Моніторинги замовника" className="data-table w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
                 <th scope="col" className="py-2 pr-4">
@@ -76,7 +77,7 @@ export function BuyerMonitorings({ buyerId, datasetId }: { buyerId: string; data
                   <td className="py-2 pr-4">{formatDate(monitoring.focal_date)}</td>
                   <td className="py-2 pr-4">{TEMPORAL_LABELS[monitoring.temporal_relation]}</td>
                   <td className="py-2 pr-4">
-                    {MONITORING_STATUSES[monitoring.status]}
+                    <StatusBadge state={monitoring.status}>{MONITORING_STATUSES[monitoring.status]}</StatusBadge>
                     {monitoring.raw_status && (
                       <span className="block text-xs text-muted-foreground">у джерелі: {monitoring.raw_status}</span>
                     )}

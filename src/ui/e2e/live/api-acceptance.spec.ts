@@ -76,6 +76,7 @@ test('реальна методика: узгоджена модель, похо
   const model = (await response.json()) as Envelope<components['schemas']['ModelMeta']>
   await page.setViewportSize(MOBILE_VIEWPORT)
   await page.goto('/methodology')
+  await page.getByText('Версії моделі й даних', { exact: true }).click()
   await expect(page.getByText(model.data.model_id, { exact: true })).toBeVisible()
   await expect(page.getByText(model.data.artifact_sha256, { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Звідки беруться дані' })).toBeVisible()

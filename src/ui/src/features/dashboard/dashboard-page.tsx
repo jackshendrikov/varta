@@ -7,10 +7,11 @@ import { Card } from '@/components/ui/card'
 import { api } from '@/lib/api/client'
 import { ApiFailure, unwrap } from '@/lib/api/errors'
 import type { components } from '@/lib/api/schema'
-import { formatCount, formatMoney } from '@/lib/format'
+import { formatCount, formatMoney, formatCompactMoney } from '@/lib/format'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
-import { formatScore } from '@/features/tenders/format'
+import { formatPercent } from '@/features/tenders/format'
 import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
+import { isStratified } from '@/features/tenders/ranking'
 
 type BuyerSummary = components['schemas']['BuyerSummary']
 type TenderSummary = components['schemas']['TenderSummary']
@@ -28,6 +29,8 @@ export function DashboardPage() {
   })
   // Панелі читають той самий знімок, що й KPI, щоб не змішувати dataset.
   const datasetId = overview.data?.meta.dataset_id ?? null
+  // Без страт у публікації процентилів немає, тож стрічка йде за внутрішнім балом.
+  const stratified = isStratified(overview.data?.meta)
   // Повтор починається з огляду: новий знімок змінить ключі панелей.
   const onRetry = () => {
     void queryClient.invalidateQueries({
@@ -54,7 +57,7 @@ export function DashboardPage() {
   })
 
   const feed = useQuery({
-    queryKey: ['tenders', 'preview', datasetId],
+    queryKey: ['tenders', 'preview', datasetId, stratified],
     enabled: datasetId !== null,
     queryFn: async () =>
       unwrap(
@@ -63,7 +66,7 @@ export function DashboardPage() {
             query: {
               dataset_id: datasetId,
               population: 'scored',
-              sort: 'score_desc',
+              sort: stratified ? 'percentile_desc' : 'score_desc',
               limit: 8,
             },
           },
@@ -107,17 +110,21 @@ export function DashboardPage() {
           value={formatCount(data.n_catalog)}
           hint="Завершені процедури в гривнях з опублікованих даних. Інші валюти не враховано."
         />
-        <Kpi label="Оцінені моделлю" value={formatCount(data.n_scored)} hint="Процедури з балом пріоритету." />
         <Kpi
-          label="Верхній 1% оцінених"
+          label="Оцінені моделлю"
+          value={formatCount(data.n_scored)}
+          hint="Процедури з модельною оцінкою пріоритету."
+        />
+        <Kpi
+          label="Верхній 1% у стратах"
           value={formatCount(data.n_top_1pct)}
-          hint={`З ${formatCount(data.n_scored)} оцінених. Однаковий бал дає однакову позначку.`}
+          hint={`З ${formatCount(data.n_scored)} оцінених. Верхній 1% визначається окремо в кожній страті.`}
           attention
         />
         <Kpi
           label="Сума процедур"
-          value={topAmount ? formatMoney(topAmount) : 'Немає даних'}
-          hint="Гривні. Процедури в інших валютах сюди не додаються."
+          value={formatCompactMoney(topAmount)}
+          hint={`Точно: ${formatMoney(topAmount)}. Очікувана вартість у гривнях; інші валюти не враховано.`}
         />
       </section>
 
@@ -131,13 +138,17 @@ export function DashboardPage() {
               <h2 id="priority-title" className="text-lg font-semibold">
                 Процедури для перевірки
               </h2>
-              <p className="text-sm text-muted-foreground">Вісім процедур із найвищим балом.</p>
+              <p className="text-sm text-muted-foreground">
+                {stratified
+                  ? 'Вісім процедур із найвищим процентилем у своїй страті.'
+                  : 'Вісім процедур із найвищим внутрішнім балом моделі.'}
+              </p>
             </div>
             <Link to="/tenders" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
               Уся стрічка <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
-          <FeedPreview state={feed} onRetry={onRetry} />
+          <FeedPreview state={feed} onRetry={onRetry} stratified={stratified} />
         </section>
 
         <aside aria-label="Замовники та власні перевірки" className="space-y-6">
@@ -146,7 +157,7 @@ export function DashboardPage() {
               <h2 id="buyers-title" className="text-lg font-semibold">
                 Замовники для перевірки
               </h2>
-              <p className="text-sm text-muted-foreground">Більше процедур верхнього 1% — вища позиція.</p>
+              <p className="text-sm text-muted-foreground">Вища згладжена частка верхнього 1% — вища позиція.</p>
             </div>
             <BuyerList state={buyers} onRetry={onRetry} />
           </section>
@@ -185,7 +196,7 @@ function Kpi({
   return (
     <Card className="space-y-2 p-4 sm:p-5">
       <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-      <p className={`text-2xl font-semibold tabular-nums ${attention ? 'text-attention' : ''}`}>{value}</p>
+      <p className={`metric-value ${attention ? 'text-attention' : ''}`}>{value}</p>
       <p className="text-xs leading-5 text-muted-foreground">{hint}</p>
     </Card>
   )
@@ -194,6 +205,7 @@ function Kpi({
 function FeedPreview({
   state,
   onRetry,
+  stratified,
 }: {
   state: {
     isPending: boolean
@@ -201,6 +213,7 @@ function FeedPreview({
     data?: { items: TenderSummary[] }
   }
   onRetry: () => void
+  stratified: boolean
 }) {
   if (state.isPending) return <LoadingState />
   if (state.isError) return <ErrorState onRetry={onRetry} />
@@ -221,7 +234,7 @@ function FeedPreview({
                 {tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}
               </Link>
             </h3>
-            <ReferenceBadge tender={tender} />
+            <ReferenceBadge tender={tender} stratified={stratified} />
           </Card>
         </li>
       ))}
@@ -257,12 +270,14 @@ function BuyerList({
             <p className="font-semibold">{buyer.name ?? 'Назва не вказана'}</p>
             <p className="font-mono text-xs text-muted-foreground">{buyer.id}</p>
             <p className="mt-3 text-sm">
-              Верхній 1%: <span className="font-semibold tabular-nums">{formatCount(buyer.n_top_1pct)}</span> з{' '}
-              {formatCount(buyer.n_scored)} оцінених
+              Згладжена частка верхнього 1%:{' '}
+              <span className="font-semibold tabular-nums">
+                {buyer.smoothed_top_share == null ? 'Немає даних' : formatPercent(buyer.smoothed_top_share)}
+              </span>
             </p>
-            {buyer.max_score && (
-              <p className="text-xs text-muted-foreground">Найвищий бал: {formatScore(buyer.max_score)}</p>
-            )}
+            <p className="text-xs text-muted-foreground">
+              {formatCount(buyer.n_top_1pct)} з {formatCount(buyer.n_scored)} оцінених
+            </p>
           </Link>
         </li>
       ))}

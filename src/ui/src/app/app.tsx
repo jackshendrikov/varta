@@ -22,9 +22,9 @@ const ComponentPreview = import.meta.env.DEV ? lazy(() => import('@/dev/componen
 export function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<AppShell />}>
         <Route index element={<Navigate to="/dashboard" replace />} />
-        <Route path="/login" element={<LoginPage />} />
         <Route path="/methodology" element={<MethodologyPage />} />
         <Route element={<RequireSession />}>
           <Route path="/onboarding" element={<OnboardingPage />} />

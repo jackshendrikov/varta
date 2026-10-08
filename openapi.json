@@ -284,6 +284,17 @@
             "title": "Scope",
             "type": "string"
           },
+          "smoothed_top_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "top_amounts": {
             "items": {
               "$ref": "#/components/schemas/Money"
@@ -942,6 +953,9 @@
           "period": {
             "$ref": "#/components/schemas/Period"
           },
+          "ranking": {
+            "$ref": "#/components/schemas/Ranking"
+          },
           "reference_id": {
             "$ref": "#/components/schemas/Identifier"
           },
@@ -973,6 +987,7 @@
           "built_at",
           "source_time",
           "coverage",
+          "ranking",
           "demo",
           "scope_description",
           "completed_only",
@@ -1436,6 +1451,9 @@
           "period": {
             "$ref": "#/components/schemas/Period"
           },
+          "ranking": {
+            "$ref": "#/components/schemas/Ranking"
+          },
           "reference_id": {
             "$ref": "#/components/schemas/Identifier"
           },
@@ -1456,6 +1474,7 @@
           "built_at",
           "source_time",
           "coverage",
+          "ranking",
           "demo"
         ],
         "title": "Meta",
@@ -2089,6 +2108,14 @@
         "title": "PreferenceUpdate",
         "type": "object"
       },
+      "PriorityBand": {
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ],
+        "type": "string"
+      },
       "Probability": {
         "anyOf": [
           {
@@ -2113,6 +2140,46 @@
             "type": "string"
           }
         ]
+      },
+      "Ranking": {
+        "additionalProperties": false,
+        "description": "Каже клієнту, чи доступні страти, яку версію балів показано і яку частку каталогу оцінено.",
+        "properties": {
+          "score_revision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Identifier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scored_share": {
+            "anyOf": [
+              {
+                "maximum": 1,
+                "minimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scored Share"
+          },
+          "stratified": {
+            "title": "Stratified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stratified",
+          "score_revision",
+          "scored_share"
+        ],
+        "title": "Ranking",
+        "type": "object"
       },
       "Ratio": {
         "maximum": 1,
@@ -2505,6 +2572,7 @@
       },
       "ScoreReason": {
         "enum": [
+          "outside_model_support",
           "outside_published_cohort",
           "insufficient_inputs",
           "not_in_snapshot",
@@ -2769,6 +2837,14 @@
         "title": "Signal",
         "type": "object"
       },
+      "SortApplied": {
+        "enum": [
+          "score_desc",
+          "percentile_desc",
+          "date_desc"
+        ],
+        "type": "string"
+      },
       "SourceTime": {
         "additionalProperties": false,
         "description": "Відокремлює час отримання джерела від дати актуальності даних.",
@@ -2960,6 +3036,67 @@
           "exclusions"
         ],
         "title": "StatsOverview",
+        "type": "object"
+      },
+      "SubjectSignals": {
+        "additionalProperties": false,
+        "description": "Предметні сигнали з опублікованих ознак; відсутнє значення лишається null, а не нулем.",
+        "properties": {
+          "buyer_hhi_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pair_first_time": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pair First Time"
+          },
+          "series_sum_crosses_threshold": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Sum Crosses Threshold"
+          },
+          "threshold_band": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Threshold Band"
+          },
+          "top_supplier_share_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "SubjectSignals",
         "type": "object"
       },
       "SupplierAmounts": {
@@ -3217,6 +3354,16 @@
           "id": {
             "$ref": "#/components/schemas/Identifier"
           },
+          "priority_band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorityBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "procurement_method_type": {
             "title": "Procurement Method Type",
             "type": "string"
@@ -3294,6 +3441,47 @@
           },
           "source_time": {
             "$ref": "#/components/schemas/SourceTime"
+          },
+          "stratum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stratum"
+          },
+          "stratum_n": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stratum_percentile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject_signals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectSignals"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tail_count": {
             "anyOf": [
@@ -3382,9 +3570,58 @@
         "title": "TenderDetail",
         "type": "object"
       },
+      "TenderPage": {
+        "additionalProperties": false,
+        "description": "Додає до сторінки процедур сортування, яке справді застосовано до публікації.",
+        "properties": {
+          "dataset_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TenderSummary"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "sort_applied": {
+            "$ref": "#/components/schemas/SortApplied"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "has_more",
+          "dataset_id",
+          "meta",
+          "sort_applied"
+        ],
+        "title": "TenderPage",
+        "type": "object"
+      },
       "TenderSummary": {
         "additionalProperties": false,
-        "description": "Показує процедуру з пріоритетом відносно незмінної референтної сукупності.",
+        "description": "Показує процедуру з пріоритетом відносно страти, а без страти - відносно референтної сукупності.",
         "examples": [
           {
             "buyer": {
@@ -3465,6 +3702,16 @@
           "id": {
             "$ref": "#/components/schemas/Identifier"
           },
+          "priority_band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriorityBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "procurement_method_type": {
             "title": "Procurement Method Type",
             "type": "string"
@@ -3511,6 +3758,47 @@
           "segment": {
             "title": "Segment",
             "type": "string"
+          },
+          "stratum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stratum"
+          },
+          "stratum_n": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stratum_percentile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subject_signals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SubjectSignals"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "tail_count": {
             "anyOf": [
@@ -8977,6 +9265,7 @@
             }
           },
           {
+            "description": "Для оцінених: бал або процентиль у страті; для каталогу: дата",
             "in": "query",
             "name": "sort",
             "required": false,
@@ -8985,6 +9274,7 @@
                 {
                   "enum": [
                     "score_desc",
+                    "percentile_desc",
                     "date_desc"
                   ],
                   "type": "string"
@@ -8993,21 +9283,44 @@
                   "type": "null"
                 }
               ],
+              "description": "Для оцінених: бал або процентиль у страті; для каталогу: дата",
               "title": "Sort"
             }
           },
           {
+            "description": "Типово buyer для оцінених процедур і none для каталогу",
             "in": "query",
             "name": "diversify",
             "required": false,
             "schema": {
-              "default": "none",
-              "enum": [
-                "none",
-                "buyer"
+              "anyOf": [
+                {
+                  "enum": [
+                    "none",
+                    "buyer"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
               ],
-              "title": "Diversify",
-              "type": "string"
+              "description": "Типово buyer для оцінених процедур і none для каталогу",
+              "title": "Diversify"
+            }
+          },
+          {
+            "description": "Найбільше процедур одного замовника при buyer",
+            "in": "query",
+            "name": "per_buyer",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "Найбільше процедур одного замовника при buyer",
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Per Buyer",
+              "type": "integer"
             }
           },
           {
@@ -9271,6 +9584,7 @@
             }
           },
           {
+            "description": "Верхній 1 % у межах страти",
             "in": "query",
             "name": "top_1pct",
             "required": false,
@@ -9283,7 +9597,31 @@
                   "type": "null"
                 }
               ],
+              "description": "Верхній 1 % у межах страти",
               "title": "Top 1Pct"
+            }
+          },
+          {
+            "description": "Група пріоритету в межах страти; не є ймовірністю",
+            "in": "query",
+            "name": "priority_band",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Група пріоритету в межах страти; не є ймовірністю",
+              "title": "Priority Band"
             }
           },
           {
@@ -9346,7 +9684,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Page_TenderSummary_"
+                  "$ref": "#/components/schemas/TenderPage"
                 }
               }
             },

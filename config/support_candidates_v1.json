@@ -1,0 +1,136 @@
+{
+  "version": "v1",
+  "registered_at": "2026-10-07",
+  "status": "pre_registered",
+  "purpose": "Попередньо зареєстрований перелік кандидатів адитивного скорера в області підтримки моделі та правило вибору. Зафіксовано до будь-якого прогону на даних; зміна будь-якого поля після прогону — нова версія файлу, а не уточнення.",
+  "model_id": "additive_context_support_v2",
+  "feature_set_version": "v4",
+  "base_specification": "SUPPORT_MODEL_FEATURES",
+  "feature_scope": "support_v4",
+  "random_state": 42,
+  "bootstrap_repeats": 2000,
+  "logistic": {
+    "c_grid": [0.01, 0.1, 1.0, 10.0],
+    "class_weight": "balanced",
+    "c_selection": "inner_forward_cv_on_train",
+    "inner_splits": 5,
+    "note": "Те саме сімейство, сітка C і процедура вибору C, що й у замороженого скорера: C обирається лише inner forward CV на навчальній частині фолду."
+  },
+  "folds": {
+    "selection": ["dev_2024h1", "dev_2024h2"],
+    "sensitivity": ["dev_buyer_disjoint"],
+    "excluded": ["reused_2025"],
+    "reused_policy": "reused_2025 не бере участі в навчанні, виборі C, виборі меж підтримки чи виборі кандидата. Оцінюється один раз окремим прапорцем --evaluate-selected-on-reused лише для кандидата, уже обраного в записаному звіті; результат подається як reused, а не confirmatory."
+  },
+  "support": {
+    "disclosure": "mandatory",
+    "currency": "UAH",
+    "bounds_population": "мічені рядки навчальної частини фолду зі зрілою на межі навчання міткою, disclosure=mandatory, гривнева невід'ємна сума tender_value_kop",
+    "lower_quantile": [1, 100],
+    "upper_quantile": [99, 100],
+    "quantile_method": "lower",
+    "quantile_note": "Без інтерполяції: межа — значення порядкової статистики з індексом floor(q*(n-1)) у копійках, тобто наявна сума навчальних даних.",
+    "winsorize": "log_amount кандидатів підтримки рахується від суми, обрізаної до меж підтримки фолду",
+    "outside": "рядки поза підтримкою не входять ні в навчання, ні в оцінювання жодного кандидата, включно з референсом"
+  },
+  "feature_blocks": {
+    "enrichment_dependent": ["entity_kind_code", "buyer_region_code"],
+    "audit_history": [
+      "audit_known_outcomes_365d",
+      "audit_positive_outcomes_365d",
+      "audit_laplace_rate_365d",
+      "audit_published_conclusions_365d",
+      "audit_days_since_last_conclusion"
+    ],
+    "subject_indicators": [
+      "in_salient_band_1pct",
+      "distance_to_salient_threshold",
+      "series_length",
+      "series_sum_crosses_threshold",
+      "buyer_hhi_window",
+      "top_supplier_share_window",
+      "pair_first_time",
+      "pair_prior_count_365d"
+    ],
+    "threshold_bands": [
+      "threshold_band_lt_0_90",
+      "threshold_band_0_90_1_00",
+      "threshold_band_1_00_1_10",
+      "threshold_band_1_10_1_25",
+      "threshold_band_1_25_1_50",
+      "threshold_band_ge_1_50"
+    ]
+  },
+  "candidates": [
+    {
+      "name": "c1_full",
+      "drop_blocks": [],
+      "note": "Повна специфікація v4 області підтримки."
+    },
+    {
+      "name": "c2_no_enrichment_context",
+      "drop_blocks": ["enrichment_dependent"],
+      "note": "Без entity_kind_code і buyer_region_code: їхні відомі рівні є лише на збагачених рядках, тож ознака зсуває бал на користь збагачених процедур."
+    },
+    {
+      "name": "c3_no_audit_history",
+      "drop_blocks": ["enrichment_dependent", "audit_history"],
+      "note": "c2 без історії моніторингів замовника."
+    },
+    {
+      "name": "c4_no_subject_indicators",
+      "drop_blocks": ["enrichment_dependent", "subject_indicators"],
+      "note": "c2 без предметних індикаторів."
+    },
+    {
+      "name": "c5_no_threshold_bands",
+      "drop_blocks": ["enrichment_dependent", "threshold_bands"],
+      "note": "c2 без смуг відношення суми до порога."
+    }
+  ],
+  "reference": {
+    "name": "c6_frozen_reference",
+    "registry": "config/auc_ceiling_v1.json",
+    "scorer_spec": "config/frozen_scorer_v1.json",
+    "note": "Рецепт замороженого скорера additive_context_audit_history (ознаки v3, препроцесор із прапорцями пропусків, ті самі сітка C і inner CV), перенавчений на тих самих рядках області підтримки кожного фолду. Заморожені артефакти не читаються й не перезаписуються."
+  },
+  "selection_rule": {
+    "name": "smallest_sufficient",
+    "comparator": "c6_frozen_reference",
+    "statistic": "paired_delta_auc_lower_95",
+    "interval": "buyer_cluster_bootstrap",
+    "reference_interval": "row_bootstrap",
+    "margin": -0.03,
+    "aggregation": "every_fold",
+    "folds": ["dev_2024h1", "dev_2024h2"],
+    "order": ["fewest_features", "highest_mean_auc"],
+    "no_eligible": "no_candidate",
+    "unresolved_tie": "tie_unresolved",
+    "note": "Допустимий кандидат — той, у якого на кожному фолді вибору нижня межа 95 % парного бутстреп-ДІ ΔAUC проти c6 з ресемплінгом цілих замовників (buyer-cluster) не менша за -0,03; середнє по фолдах не замінює жоден фолд. Кластерний ДІ обрано, бо процедури одного замовника залежні і рядковий ДІ занижує невизначеність; рядковий ДІ звітується лише довідково й у рішенні не бере участі. Серед допустимих обирається кандидат із найменшою кількістю вихідних ознак, за рівності — з вищим середнім AUC двох фолдів. Референс не обирається. Якщо допустимих немає — результат no_candidate; якщо після обох правил лишається рівність — tie_unresolved, без вибору першого за порядком. Межа -0,03 — запобіжник неменшовартісності, а не головний критерій."
+  },
+  "metrics": {
+    "precision_ks": [100, 500, 1000],
+    "value_stratum_min_kop": 5000000,
+    "value_stratum_note": "Страта очікуваної вартості від 50 тис. грн включно; лише описова.",
+    "topk": {
+      "ks": [100, 1000],
+      "bootstrap_refits": 20,
+      "population": "усі процедури сегмента A у вікні оцінювання фолду в області підтримки, мічені й немічені",
+      "procedure": "B перенавчань логістичної регресії на бутстреп-вибірках рядків навчальної частини; препроцесор і C зафіксовані на основному фіті; ранжування за спаданням бала, рівність — за tender_id; стійкість — середній попарний Jaccard топ-K"
+    },
+    "competition_targets": ["competition_core", "competition_extended"],
+    "competition_note": "Описова чутливість: моделі навчаються лише на primary_label; AUC проти міток конкуренції звітується з бутстреп-ДІ без жодного навчання чи вибору на них."
+  },
+  "input_sha256": {
+    "silver": "2fba41245a10b649045800c4f4fffc7f752222819779b3cd1e1e628d7be80719",
+    "indicators": "87713f4e479a35de0042864b78e67c43147096b9050aac63998e54e8541ff837",
+    "labels": "8ec48d5c2063f269a97540b3ce34f92f11983b2e2f176ba783d5b0f22486af46",
+    "audit_history_details": "ffed9c6d5b1e09582d56f0a29b07c10679701eda529849ac55eb42736c852af5",
+    "audit_violation_mapping": "9bfdde7cc717485d36c17c6da7dd23555488157a5ad34782e01733fa16432ef3",
+    "competition_mapping": "4a038d3a483a2ad7a8761da2b7acc5ff679cdf3f376c0df1ee6493e156d432cb",
+    "reference_registry": "70f9ef2dadac2006a81ee3a4c8bbc339c0158bdfc3884f9d6269acc7dc60e77a",
+    "reference_spec": "7face9db3a04b82692947ed9566eaae1021d65bf499b0fe2426f9ed5f20f6c6e",
+    "label_details": null
+  },
+  "input_sha256_note": "silver, indicators (indicators_v3), labels — з config/frozen_inputs_v1.json; audit_history_details — з input_sha256 прийнятого маніфесту скорера. label_details (джерело audit_labels_v1) не має замороженого хешу: він записується у звіт під час прогону. Розбіжність будь-якого зафіксованого хешу зупиняє прогін."
+}

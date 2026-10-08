@@ -207,3 +207,28 @@ def test_supplier_evidence_when_period_and_cpv_filtered_then_multi_supplier_mone
     # Assert
     assert items == [("12345678", 1, None), ("87654321", 1, None)]
     assert summary == (1, Decimal("990000.00"), Decimal("990000.00"))
+
+
+def test_publish_when_stratified_then_strata_rank_and_unscored_nulls_loaded(
+    publication_database: str, product_bundle: Path
+) -> None:
+    # Act
+    publish_product_views(publication_database, product_bundle, batch_size=2)
+
+    # Assert
+    with psycopg.connect(publication_database) as connection:
+        rows = connection.execute(
+            "SELECT stratum, stratum_n, tail_count, priority_band, buyer_rank, top_1pct, stratum_percentile "
+            "FROM fact_tender ORDER BY tender_id"
+        ).fetchall()
+        rate = connection.execute("SELECT priority_rate FROM buyer_summary").fetchone()
+        stored = connection.execute("SELECT manifest->'stratification'->>'buyer_min_scored' FROM dataset_publication")
+        minimum = stored.fetchone()
+    assert rows[:3] == [
+        ("A:50k_100k", 3, 3, "C", 3, False, 0.0),
+        ("A:50k_100k", 3, 3, "C", 2, False, 0.0),
+        ("A:50k_100k", 3, 3, "C", 1, False, 0.0),
+    ]
+    assert rows[3] == (None,) * 7
+    assert rate == (None,)
+    assert minimum == ("20",)

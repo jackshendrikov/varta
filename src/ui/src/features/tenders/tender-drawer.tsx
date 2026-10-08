@@ -8,6 +8,7 @@ import type { components } from '@/lib/api/schema'
 import { formatDate, formatMoney } from '@/lib/format'
 import { DISCLOSURE_LABELS } from './labels'
 import { ReferenceBadge } from './reference-badge'
+import { SubjectSignals } from './subject-signals'
 import { buyerPageHref, tenderPageHref } from './links'
 import { useTenderDetail } from '@/features/tender-detail/use-tender-detail'
 
@@ -81,7 +82,7 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
           <dt className="text-muted-foreground">Код</dt>
           <dd className="font-mono">{tender.code}</dd>
-          <dt className="text-muted-foreground">Дата за регламентом</dt>
+          <dt className="text-muted-foreground">Дата процедури</dt>
           <dd>{formatDate(tender.regime_date)}</dd>
           <dt className="text-muted-foreground">Очікувана вартість</dt>
           <dd className="tabular-nums">{tender.tender_value ? formatMoney(tender.tender_value) : 'Не вказано'}</dd>
@@ -104,10 +105,19 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
         <h4 id="drawer-score" className="text-sm font-semibold">
           Пріоритет перевірки
         </h4>
-        <ReferenceBadge tender={tender} />
-        <p className="text-xs leading-6 text-muted-foreground">
-          Бал не є ймовірністю порушення. Він лише визначає порядок перегляду.
-        </p>
+        <ReferenceBadge tender={tender} detailed />
+        {tender.score !== null && (
+          <p className="text-xs leading-6 text-muted-foreground">
+            Група й процентиль лише впорядковують перегляд у межах страти. Це не ймовірність порушення.
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="drawer-signals" className="space-y-2">
+        <h4 id="drawer-signals" className="text-sm font-semibold">
+          Предметні сигнали
+        </h4>
+        <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
       </section>
 
       <section aria-labelledby="drawer-threshold" className="space-y-2">

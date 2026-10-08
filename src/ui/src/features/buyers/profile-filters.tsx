@@ -52,7 +52,7 @@ export function ProfileFilters({
             min={bounds?.from}
             max={bounds?.to}
             onChange={(event) => setDateFrom(event.target.value)}
-            className="rounded-md border px-3 py-2"
+            className="field"
           />
         </label>
         <label className="flex flex-col">
@@ -63,7 +63,7 @@ export function ProfileFilters({
             min={bounds?.from}
             max={bounds?.to}
             onChange={(event) => setDateTo(event.target.value)}
-            className="rounded-md border px-3 py-2"
+            className="field"
           />
         </label>
         <label className="flex flex-col">
@@ -73,7 +73,7 @@ export function ProfileFilters({
             maxLength={5}
             value={cpv}
             onChange={(event) => setCpv(event.target.value)}
-            className="rounded-md border px-3 py-2"
+            className="field"
           />
         </label>
         <Button type="submit">Застосувати</Button>

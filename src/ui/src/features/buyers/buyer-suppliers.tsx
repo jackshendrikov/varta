@@ -55,7 +55,7 @@ export function BuyerSuppliers({ buyerId, datasetId }: { buyerId: string; datase
         <EmptyState description="Постачальників за процедурами замовника не знайдено." />
       ) : (
         <div role="region" tabIndex={0} aria-label="Постачальники замовника" className="overflow-x-auto">
-          <table aria-label="Постачальники замовника" className="w-full text-sm">
+          <table aria-label="Постачальники замовника" className="data-table w-full text-sm">
             <thead>
               <tr className="text-left text-muted-foreground">
                 <th scope="col" className="py-2 pr-4">

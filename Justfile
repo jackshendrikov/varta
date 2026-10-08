@@ -145,6 +145,9 @@ indicators-v2:
 indicators-v3:
     uv run varta etl indicators --feature-set-version v3
 
+indicators-v4:
+    uv run varta etl indicators --feature-set-version v4
+
 freeze-scorer:
     uv run varta etl freeze-scorer
 
@@ -162,6 +165,22 @@ evaluate-protocol-final:
 
 model-development:
     uv run varta etl model-development --feature-set-version v3
+
+# Кандидати області підтримки лише на dev-фолдах; reused_2025 - окремий одноразовий прапорець
+develop-support *args:
+    uv run varta model develop-support {{args}}
+
+# Заморожування обраного кандидата в окремий артефакт; артефакти замороженого комплекту не чіпає
+freeze-support:
+    uv run varta model freeze-support
+
+# Скорування сукупності моделлю області підтримки в окремий gold-каталог і маніфест для продуктових вітрин
+score-support:
+    uv run varta model score-support
+
+# Продуктові вітрини моделі області підтримки; межі суми беруться з її артефакту
+product-views-support memory_mb="1024":
+    uv run varta model product-views-support --memory-limit-mb {{memory_mb}}
 
 auc-ceiling:
     uv run varta analysis auc-ceiling
@@ -223,6 +242,9 @@ injection:
 robustness:
     uv run varta analysis robustness
 
+top-k-acceptance directory *args:
+    uv run varta analysis top-k-acceptance "{{directory}}" {{args}}
+
 manual-review-export:
     uv run varta analysis manual-review-export
 
@@ -253,19 +275,10 @@ tables:
 final-manifest:
     uv run varta analysis final-manifest
 
-# Похідні аналізи після вже прийнятого фінального протоколу; не повторюють його 40-хвилинний прогін.
 final-analysis-after-protocol: bunching splitting concentration regime-break population coverage verify price-feasibility profile injection external-validity robustness figures
 
-# Повний автоматичний analysis-блок. Не включає ручний review і final-manifest: між export та score
-# потрібні людські вердикти.
 final-analysis: evaluate-protocol-final final-analysis-after-protocol
 
-# Один узгоджений автоматичний прогін SCR-7 над уже замороженими indicators v2/v3 і scorer.
-# indicators-v2/indicators-v3/freeze-scorer навмисно НЕ в ланцюжку: final-manifest
-# звіряє їх з поточними даними хешем (frozen_input), а не перераховує - перерахунок мовчки замінив би
-# заморожений артефакт і fingerprints. silver, crawl-audit-details і manual-review-* теж не входять:
-# перший - окрема свідома важка дія, решта - stateful кроки, що незворотно переписують blind-вибірку
-# чи вимагають мережевого збору.
 final-run: score-final gold final-analysis
 
 # ── Застосунок ──────────────────────────────────────────────────────────────

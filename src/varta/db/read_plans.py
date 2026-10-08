@@ -55,18 +55,30 @@ async def _collect_query_plans(conninfo: str, codec: CursorCodec, *, analyze: bo
         await connection.execute("SELECT set_config('statement_timeout', '30000', true)")
         tenders = PostgresTenderRepository(connection, snapshot, codec)
         buyers = PostgresBuyerRepository(connection, snapshot, codec)
-        scored = await tenders.list(TenderQuery())
+        scored = await tenders.list(TenderQuery(sort="percentile", limit=5))
         catalog = await tenders.list(TenderQuery(population="catalog"))
         buyer_page = await buyers.list(BuyerQuery())
         queries: list[tuple[str, sql.Composed, list[object]]] = [
-            ("scored_first", *tender_statement(TenderQuery(), snapshot, codec)),
+            ("scored_first", *tender_statement(TenderQuery(sort="percentile"), snapshot, codec)),
+            ("scored_score_window", *tender_statement(TenderQuery(), snapshot, codec)),
             ("catalog_first", *tender_statement(TenderQuery(population="catalog"), snapshot, codec)),
             ("buyers_first", *buyer_statement(BuyerQuery(), snapshot, codec)),
             ("stats_monthly", *stats_statement(StatsQuery(dimension="monthly"), snapshot, codec)),
-            ("scored_distinct_buyers", *tender_statement(TenderQuery(diversify="buyer"), snapshot, codec)),
+            ("scored_distinct_buyers", *tender_statement(TenderQuery(sort="percentile", per_buyer=1), snapshot, codec)),
+            ("scored_all_buyers", *tender_statement(TenderQuery(diversify="none"), snapshot, codec)),
+            (
+                "scored_percentile_window",
+                *tender_statement(TenderQuery(sort="percentile", enriched=True), snapshot, codec),
+            ),
+            ("scored_band_a", *tender_statement(TenderQuery(priority_band="A"), snapshot, codec)),
         ]
         if scored.next_cursor is not None:
-            queries.append(("scored_next", *tender_statement(TenderQuery(cursor=scored.next_cursor), snapshot, codec)))
+            queries.append(
+                (
+                    "scored_next",
+                    *tender_statement(TenderQuery(sort="percentile", cursor=scored.next_cursor), snapshot, codec),
+                )
+            )
         if catalog.next_cursor is not None:
             queries.append(
                 (

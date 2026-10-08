@@ -11,7 +11,7 @@ import { LoadMore } from '@/components/cursor-load-more'
 import { useBuyers, type BuyerListFilters, type BuyerPopulation } from './use-buyers'
 
 const POPULATIONS: { value: BuyerPopulation; label: string }[] = [
-  { value: 'scored', label: 'Скоровані' },
+  { value: 'scored', label: 'Оцінені моделлю' },
   { value: 'catalog', label: 'Весь каталог' },
 ]
 
@@ -19,8 +19,6 @@ const POPULATIONS: { value: BuyerPopulation; label: string }[] = [
 const SEARCH_DEBOUNCE_MS = 300
 // Сервер відхиляє довший пошуковий рядок (read_contract.py), тож поле обмежує ввід так само.
 const SEARCH_MAX_LENGTH = 200
-
-const scoreFormat = new Intl.NumberFormat('uk-UA', { maximumFractionDigits: 3 })
 
 /** Сторінка замовників: фільтри живуть в URL, сортування й пагінація — на сервері. */
 export function BuyersPage() {
@@ -56,13 +54,18 @@ export function BuyersPage() {
         {meta && <DatasetStamp meta={meta} />}
       </header>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Сукупність" className="flex gap-2">
+      <div className="flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4">
+        <div role="group" aria-label="Сукупність" className="inline-flex min-h-11 rounded-lg bg-muted p-1">
           {POPULATIONS.map((option) => (
             <Button
               key={option.value}
               type="button"
-              variant="outline"
+              variant="ghost"
+              className={
+                filters.population === option.value
+                  ? 'min-h-9 bg-card text-primary shadow-sm'
+                  : 'min-h-9 text-muted-foreground'
+              }
               aria-pressed={filters.population === option.value}
               onClick={() => {
                 const next = draft.trim()
@@ -74,14 +77,15 @@ export function BuyersPage() {
             </Button>
           ))}
         </div>
-        <label className="flex flex-col text-sm">
+        <label className="flex w-full flex-col text-sm sm:max-w-md sm:flex-1">
           <span className="mb-1 text-muted-foreground">Пошук за назвою або ЄДРПОУ</span>
           <input
             type="search"
             maxLength={SEARCH_MAX_LENGTH}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            className="rounded-md border px-3 py-2"
+            className="field"
+            placeholder="Назва організації або ЄДРПОУ"
           />
         </label>
       </div>
@@ -112,11 +116,12 @@ export function BuyersPage() {
             />
           )}
           <p className="text-sm text-muted-foreground">
-            «Високий пріоритет» — верхній 1 % скорованих процедур за балом. Це відбір для перевірки, а не рейтинг
-            ризику: великі портфелі мають перевагу за кількістю.
+            «Високий пріоритет» — верхній 1 % оцінених процедур у своїй страті. Замовників впорядковано за згладженою
+            часткою: вона стримує випадкові викиди у малих портфелях і не дає великим перевагу за самою кількістю. Це
+            відбір для перевірки, а не рейтинг ризику.
           </p>
           <div role="region" tabIndex={0} aria-label="Замовники" className="overflow-x-auto">
-            <table aria-label="Замовники" className="w-full text-sm">
+            <table aria-label="Замовники" className="data-table w-full min-w-[960px] text-sm">
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
@@ -126,19 +131,19 @@ export function BuyersPage() {
                     Процедур у каталозі
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Скорованих
+                    Оцінених
+                  </th>
+                  <th scope="col" className="py-2 pr-4">
+                    Згладжена частка високого пріоритету
                   </th>
                   <th scope="col" className="py-2 pr-4">
                     Високий пріоритет
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Частка високого пріоритету
+                    Незгладжена частка
                   </th>
                   <th scope="col" className="py-2 pr-4">
                     Сума високого пріоритету
-                  </th>
-                  <th scope="col" className="py-2 pr-4">
-                    Макс. бал
                   </th>
                 </tr>
               </thead>
@@ -152,20 +157,21 @@ export function BuyersPage() {
                       >
                         {buyer.name ?? buyer.id}
                       </Link>
+                      <p className="mt-1 text-xs text-muted-foreground">ЄДРПОУ {buyer.id}</p>
                     </td>
-                    <td className="py-2 pr-4">{formatCount(buyer.n_catalog)}</td>
-                    <td className="py-2 pr-4">{formatCount(buyer.n_scored)}</td>
-                    <td className="py-2 pr-4">{formatCount(buyer.n_top_1pct)}</td>
-                    <td className="py-2 pr-4">
+                    <td className="numeric-cell">{formatCount(buyer.n_catalog)}</td>
+                    <td className="numeric-cell">{formatCount(buyer.n_scored)}</td>
+                    <td className="numeric-cell font-semibold">
+                      {buyer.smoothed_top_share == null ? 'Немає даних' : formatPercent(buyer.smoothed_top_share)}
+                    </td>
+                    <td className="numeric-cell">{formatCount(buyer.n_top_1pct)}</td>
+                    <td className="numeric-cell">
                       {buyer.top_share === null ? 'Немає даних' : formatPercent(buyer.top_share)}
                     </td>
-                    <td className="py-2 pr-4">
+                    <td className="numeric-cell">
                       {buyer.top_amounts.length === 0
                         ? 'Немає даних'
                         : buyer.top_amounts.map((money) => formatMoney(money)).join(', ')}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {buyer.max_score === null ? 'Немає даних' : scoreFormat.format(Number(buyer.max_score))}
                     </td>
                   </tr>
                 ))}

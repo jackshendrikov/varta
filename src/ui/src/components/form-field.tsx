@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, type ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, type ReactNode } from 'react'
 
 /** Підпис, підказка й помилка поля форми з правильними aria-зв'язками. */
 export function Field({
@@ -23,11 +23,13 @@ export function Field({
       <label htmlFor={id} className="text-sm font-semibold">
         {label}
       </label>
-      {isValidElement<{ 'aria-describedby'?: string }>(children)
-        ? cloneElement(children, {
-            'aria-describedby': describedBy || undefined,
-          })
-        : children}
+      {Children.map(children, (child) =>
+        isValidElement<{ id?: string; 'aria-describedby'?: string }>(child) && child.props.id === id
+          ? cloneElement(child, {
+              'aria-describedby': describedBy || undefined,
+            })
+          : child,
+      )}
       {hint && !error && (
         <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}

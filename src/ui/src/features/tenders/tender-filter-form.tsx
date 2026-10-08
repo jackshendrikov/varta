@@ -1,6 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
+import { SearchSelect } from '@/components/ui/search-select'
+import { INDICATOR_LABELS } from './indicator-labels'
 import { Field } from '@/components/form-field'
 import { api } from '@/lib/api/client'
 import { unwrap } from '@/lib/api/errors'
@@ -9,8 +12,8 @@ import { MONITORING_STATUSES, defaultTenderFilters, validateTenderFilters, type 
 /** Чернетка фільтрів; застосовується лише кнопкою, а при зміні адреси перемальовується. */
 const MONITORING_LABELS: Record<(typeof MONITORING_STATUSES)[number], string> = {
   active: 'Активний',
-  addressed: 'Надано відповідь (статус джерела)',
-  declined: 'Відхилено (статус джерела)',
+  addressed: 'Враховано',
+  declined: 'Відхилено',
   completed: 'Завершено',
   closed: 'Закрито',
   stopped: 'Зупинено',
@@ -22,9 +25,12 @@ const MONITORING_LABELS: Record<(typeof MONITORING_STATUSES)[number], string> = 
 export function TenderFilterForm({
   filters,
   onApply,
+  stratified = true,
 }: {
   filters: TenderFilters
   onApply: (next: TenderFilters) => void
+  // Групи пріоритету існують лише в публікації зі стратами.
+  stratified?: boolean
 }) {
   const [draft, setDraft] = useState(filters)
   const [errors, setErrors] = useState<ReturnType<typeof validateTenderFilters>>({})
@@ -35,6 +41,12 @@ export function TenderFilterForm({
   })
   const regionDimension = regions.data?.data.dimensions.find(({ id }) => id === 'region')
   const indicatorDimension = regions.data?.data.dimensions.find(({ id }) => id === 'indicator')
+  const binaryIndicators = new Set(
+    regions.data?.data.dimensions.find(({ id }) => id === 'binary_indicator')?.values.map(({ value }) => value),
+  )
+  const selectedIndicator = indicatorDimension?.values.find(({ value }) => value === draft.indicator)
+  const regionOptions =
+    regionDimension?.values.filter((item) => item.coverage.observed > 0 && /[А-Яа-яІіЇїЄєҐґ]/u.test(item.label)) ?? []
   const isScored = draft.population === 'scored'
 
   function patch(values: Partial<TenderFilters>) {
@@ -49,7 +61,12 @@ export function TenderFilterForm({
   }
 
   return (
-    <form className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" onSubmit={submit} noValidate>
+    <form
+      aria-label="Фільтри процедур"
+      className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      onSubmit={submit}
+      noValidate
+    >
       <Field id="filter-date-from" label="Дата від">
         <input
           id="filter-date-from"
@@ -81,46 +98,51 @@ export function TenderFilterForm({
         />
       </Field>
       <Field id="filter-region" label="Регіон">
-        <select
+        <SearchSelect
           id="filter-region"
-          className="field"
+          label="Регіон"
           value={draft.region}
-          onChange={(event) => patch({ region: event.target.value })}
-        >
-          <option value="">Усі регіони</option>
-          <option value="unknown">Регіон не вказано</option>
-          {regionDimension?.values.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+          disabled={regions.isPending || regions.isError}
+          onValueChange={(region) => patch({ region })}
+          options={[
+            { value: '', label: 'Усі регіони' },
+            { value: 'unknown', label: 'Регіон не вказано' },
+            ...regionOptions.map((item) => ({
+              value: item.value,
+              label: item.label,
+              description:
+                regionOptions.filter((other) => other.label === item.label).length > 1
+                  ? `Значення у джерелі: ${item.value}`
+                  : undefined,
+            })),
+          ]}
+        />
       </Field>
       <Field id="filter-category" label="Категорія предмета">
-        <select
+        <Select
           id="filter-category"
           className="field"
           value={draft.category}
-          onChange={(event) => patch({ category: event.target.value })}
+          onValueChange={(value) => patch({ category: value })}
         >
           <option value="">Усі категорії</option>
           <option value="goods">Товари</option>
           <option value="services">Послуги</option>
           <option value="works">Роботи</option>
-        </select>
+        </Select>
       </Field>
       <Field id="filter-disclosure" label="Розкриття">
-        <select
+        <Select
           id="filter-disclosure"
           className="field"
           value={draft.disclosure}
-          onChange={(event) => patch({ disclosure: event.target.value })}
+          onValueChange={(value) => patch({ disclosure: value })}
         >
           <option value="">Будь-яке</option>
           <option value="mandatory">Обов’язкове</option>
           <option value="voluntary">Добровільне (самовідібрана сукупність)</option>
           <option value="deferred">Відкладено законом</option>
-        </select>
+        </Select>
       </Field>
       <Field id="filter-amount-min" label="Сума від, грн" error={errors.amountMin}>
         <input
@@ -156,24 +178,24 @@ export function TenderFilterForm({
           onChange={(event) => patch({ procurementMethodType: event.target.value.trim() })}
         />
       </Field>
-      <Field id="filter-enriched" label="Збагачення даними">
-        <select
+      <Field id="filter-enriched" label="Додаткові дані Prozorro">
+        <Select
           id="filter-enriched"
           className="field"
           value={draft.enriched}
-          onChange={(event) => patch({ enriched: event.target.value })}
+          onValueChange={(value) => patch({ enriched: value })}
         >
           <option value="">Не враховувати</option>
-          <option value="true">Лише збагачені</option>
-          <option value="false">Лише незбагачені</option>
-        </select>
+          <option value="true">Є додаткові дані</option>
+          <option value="false">Без додаткових даних</option>
+        </Select>
       </Field>
       <Field id="filter-monitoring" label="Статус моніторингу">
-        <select
+        <Select
           id="filter-monitoring"
           className="field"
           value={draft.monitoringStatus}
-          onChange={(event) => patch({ monitoringStatus: event.target.value })}
+          onValueChange={(value) => patch({ monitoringStatus: value })}
         >
           <option value="">Будь-який</option>
           {MONITORING_STATUSES.map((status) => (
@@ -181,49 +203,83 @@ export function TenderFilterForm({
               {MONITORING_LABELS[status]}
             </option>
           ))}
-        </select>
+        </Select>
       </Field>
       <Field id="filter-indicator" label="Індикатор" error={errors.indicator}>
-        <select
+        <SearchSelect
           id="filter-indicator"
-          className="field"
+          label="Індикатор"
           value={draft.indicator}
+          disabled={regions.isPending || regions.isError}
           aria-invalid={errors.indicator ? true : undefined}
-          onChange={(event) => patch({ indicator: event.target.value })}
-        >
-          <option value="">Не обмежувати</option>
-          {indicatorDimension?.values.map((item) => (
-            <option key={item.value} value={item.value}>
-              {item.label}
-            </option>
-          ))}
-        </select>
+          onValueChange={(indicator) => patch({ indicator, indicatorState: '' })}
+          options={[
+            { value: '', label: 'Не обмежувати' },
+            ...(indicatorDimension?.values.map((item) => ({
+              value: item.value,
+              label: INDICATOR_LABELS[item.value] ?? item.label.split(/[.;]/)[0] ?? item.value,
+              description: item.label,
+            })) ?? []),
+          ]}
+        />
+        {selectedIndicator && (
+          <details className="text-xs leading-5 text-muted-foreground">
+            <summary className="cursor-pointer text-primary">Про цей індикатор</summary>
+            <p>{selectedIndicator.label}</p>
+          </details>
+        )}
       </Field>
-      <Field id="filter-indicator-state" label="Стан індикатора">
-        <select
+      <Field
+        id="filter-indicator-state"
+        label="Стан індикатора"
+        hint={
+          !draft.indicator
+            ? 'Спочатку оберіть індикатор вище'
+            : binaryIndicators.has(draft.indicator)
+              ? 'Сигнал означає спрацювання правила, а не доведене порушення'
+              : 'Цей показник має числове значення, без правила спрацювання'
+        }
+      >
+        <Select
           id="filter-indicator-state"
           className="field"
           value={draft.indicatorState}
           disabled={!draft.indicator}
-          onChange={(event) => patch({ indicatorState: event.target.value })}
+          onValueChange={(value) => patch({ indicatorState: value })}
         >
           <option value="">Значення спостережене</option>
           <option value="missing">Значення відсутнє</option>
-          <option value="signal">Сигнал за правилом</option>
-          <option value="no_signal">Правило не спрацювало</option>
-        </select>
+          {binaryIndicators.has(draft.indicator) && <option value="signal">Сигнал за правилом</option>}
+          {binaryIndicators.has(draft.indicator) && <option value="no_signal">Правило не спрацювало</option>}
+        </Select>
       </Field>
-      {isScored && (
-        <Field id="filter-score-min" label="Мінімальний бал" hint="Від 0 до 1" error={errors.scoreMin}>
-          <input
-            id="filter-score-min"
-            inputMode="decimal"
+      {isScored && stratified && (
+        <Field id="filter-priority-band" label="Група пріоритету" hint="Порядкова група в межах страти, не ймовірність">
+          <Select
+            id="filter-priority-band"
             className="field"
-            value={draft.scoreMin}
-            aria-invalid={errors.scoreMin ? true : undefined}
-            onChange={(event) => patch({ scoreMin: event.target.value.trim() })}
-          />
+            value={draft.priorityBand}
+            onValueChange={(value) => patch({ priorityBand: value })}
+          >
+            <option value="">Будь-яка</option>
+            <option value="A">A — найвищий пріоритет</option>
+            <option value="B">B — середній пріоритет</option>
+            <option value="C">C — найнижчий пріоритет</option>
+          </Select>
         </Field>
+      )}
+      {regions.isPending && (
+        <p role="status" className="text-xs text-muted-foreground sm:col-span-2 xl:col-span-4">
+          Завантажуємо регіони й індикатори…
+        </p>
+      )}
+      {regions.isError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 sm:col-span-2 xl:col-span-4">
+          <p className="text-sm text-attention">Не вдалося завантажити довідники.</p>
+          <Button variant="outline" onClick={() => void regions.refetch()}>
+            Повторити завантаження
+          </Button>
+        </div>
       )}
       <div className="flex flex-wrap items-end gap-3 sm:col-span-2 xl:col-span-4">
         <Button type="submit">Застосувати</Button>

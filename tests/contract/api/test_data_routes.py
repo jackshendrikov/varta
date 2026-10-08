@@ -51,6 +51,9 @@ def test_tenders_when_openapi_generated_then_filter_parameters_documented():
         "limit",
         "cursor",
         "indicator_state",
+        "priority_band",
+        "per_buyer",
+        "diversify",
     }
 
 

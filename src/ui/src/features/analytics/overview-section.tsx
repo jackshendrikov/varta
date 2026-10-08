@@ -3,7 +3,7 @@ import { LoadingState } from '@/components/states'
 import { Card } from '@/components/ui/card'
 import { formatPercent } from '@/features/tenders/format'
 import { DISCLOSURE_LABELS } from '@/features/tenders/labels'
-import { formatCount, formatMoney } from '@/lib/format'
+import { formatCount, formatMoney, formatCompactMoney } from '@/lib/format'
 import { describeExclusion } from './chart-data'
 import { StatsError } from './stats-error'
 import { useOverview, type StatsComparison } from './use-stats'
@@ -37,21 +37,25 @@ function OverviewBody({ data, referenceN }: { data: Overview; referenceN: number
           value={formatCount(data.n_catalog)}
           hint="Кількість процедур у гривнях; це не платежі й не транзакції."
         />
-        <Kpi label="Оцінені моделлю" value={formatCount(data.n_scored)} hint="Процедури з балом пріоритету." />
         <Kpi
-          label="Верхній 1% серед оцінених"
+          label="Оцінені моделлю"
+          value={formatCount(data.n_scored)}
+          hint="Процедури з модельною оцінкою пріоритету."
+        />
+        <Kpi
+          label="Верхній 1% у стратах"
           value={formatCount(data.n_top_1pct)}
           hint={
             topShare === null
               ? 'Частка не визначена: немає оцінених процедур.'
-              : `Верхній 1% визначається серед усіх ${formatCount(referenceN)} оцінених процедур набору. ` +
-                `Тут його частка від оцінених процедур цієї вибірки: ${formatPercent(topShare)}.`
+              : `Верхній 1% визначається окремо в кожній страті серед ${formatCount(referenceN)} оцінених процедур ` +
+                `набору. Тут його частка від оцінених процедур цієї вибірки: ${formatPercent(topShare)}.`
           }
         />
         <Kpi
           label="Очікувана вартість, UAH"
-          value={amount ? formatMoney(amount) : 'Немає даних'}
-          hint={`Сума очікуваної вартості як опубліковано, а не сума договорів. Відома для ${formatCount(
+          value={formatCompactMoney(amount)}
+          hint={`Точно: ${formatMoney(amount)}. Сума очікуваної вартості як опубліковано. Відома для ${formatCount(
             data.money_coverage.observed,
           )} із ${formatCount(data.money_coverage.eligible)} процедур; решта не входить до суми й не є нулем.`}
         />
@@ -77,7 +81,7 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint: strin
   return (
     <Card className="space-y-2">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="metric-value">{value}</p>
       <p className="text-xs leading-6 text-muted-foreground">{hint}</p>
     </Card>
   )

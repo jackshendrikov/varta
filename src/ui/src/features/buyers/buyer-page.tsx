@@ -113,11 +113,16 @@ export function BuyerPage() {
           <strong>{formatCount(data.n_top_1pct)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Частка високого пріоритету від скорованих</span>
-          <strong>{data.top_share === null ? 'Немає даних' : formatPercent(data.top_share)}</strong>
+          <span className="block text-muted-foreground">Згладжена частка високого пріоритету</span>
+          <strong>{data.smoothed_top_share == null ? 'Немає даних' : formatPercent(data.smoothed_top_share)}</strong>
           <span className="block text-xs text-muted-foreground">
-            Відбір для перевірки, а не рейтинг ризику замовника.
+            Стримує випадкові викиди в малих портфелях; за нею впорядковано замовників. Це відбір для перевірки, а не
+            рейтинг ризику замовника.
           </span>
+        </li>
+        <li className="rounded-xl border p-3">
+          <span className="block text-muted-foreground">Незгладжена частка від скорованих</span>
+          <strong>{data.top_share === null ? 'Немає даних' : formatPercent(data.top_share)}</strong>
         </li>
         <li className="rounded-xl border p-3">
           <span className="block text-muted-foreground">Сума високого пріоритету</span>

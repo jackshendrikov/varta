@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TenderWorkspace, TenderWorkspaceEntry } from '@/features/cases/case-workspace'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
+import { SubjectSignals } from '@/features/tenders/subject-signals'
 import { LoadMore } from '@/components/cursor-load-more'
 import {
   CATEGORY_LABELS,
@@ -36,14 +37,14 @@ export function TenderPage() {
   const { id = '' } = useParams()
   const detail = useTenderDetail(id)
   // Бічна панель лише на широкому екрані; на вузькому повна форма відкривається окремою сторінкою.
-  const wide = useMediaQuery('(min-width: 1024px)')
+  const wide = useMediaQuery('(min-width: 1280px)')
 
   if (detail.isPending) return <LoadingState />
   if (detail.isError) return <DetailError error={detail.error} onRetry={() => void detail.refetch()} />
 
   const { data: tender, meta } = detail.data
   return (
-    <div className="space-y-8 lg:grid lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-8 lg:space-y-0">
+    <div className="space-y-8 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-6 xl:space-y-0">
       <div className="min-w-0 space-y-8">
         <div className="space-y-4">
           <BackLink />
@@ -56,6 +57,22 @@ export function TenderPage() {
         </div>
 
         <CoverageNotice coverage={tender.coverage} />
+
+        <Card className="space-y-4 border-primary/20 bg-primary-soft/30">
+          <h2 className="font-semibold">Пріоритет перевірки</h2>
+          <ReferenceBadge tender={tender} detailed />
+          {tender.score !== null && (
+            <p className="text-xs leading-6 text-muted-foreground">
+              Група пріоритету й процентиль впорядковують процедури лише в межах їхньої страти. Модель розрізняє групи,
+              а не окремі процедури; це не ймовірність порушення.
+            </p>
+          )}
+        </Card>
+
+        <Card className="space-y-4">
+          <h2 className="font-semibold">Предметні сигнали</h2>
+          <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
+        </Card>
 
         <Card className="space-y-4">
           <h2 className="font-semibold">Реквізити</h2>
@@ -71,14 +88,6 @@ export function TenderPage() {
           </p>
           <p className="text-xs text-muted-foreground">
             Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02–28.06.2022 за законом немає.
-          </p>
-        </Card>
-
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Пріоритет перевірки</h2>
-          <ReferenceBadge tender={tender} />
-          <p className="text-xs leading-6 text-muted-foreground">
-            Бал не є ймовірністю порушення. Він лише визначає порядок перегляду.
           </p>
         </Card>
 
@@ -106,7 +115,7 @@ export function TenderPage() {
       <aside aria-labelledby="expert-title">
         <Card className="space-y-4">
           <h2 id="expert-title" className="font-semibold">
-            Висновок експерта
+            Моя перевірка
           </h2>
           {wide ? (
             <TenderWorkspace tenderId={id} datasetId={meta.dataset_id} />
@@ -145,49 +154,69 @@ function Facts({ tender }: { tender: TenderDetail }) {
   // Посилання лише на https: адреса з API не має стати javascript: або іншою схемою.
   const prozorro = tender.prozorro_url?.startsWith('https://') ? tender.prozorro_url : null
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-sm">
-      <dt className="text-muted-foreground">Дата за регламентом</dt>
-      <dd>{formatDate(tender.regime_date)}</dd>
-      <dt className="text-muted-foreground">Очікувана вартість</dt>
-      <dd className="tabular-nums">{tender.tender_value ? formatMoney(tender.tender_value) : 'Не вказано'}</dd>
-      <dt className="text-muted-foreground">Сума договору</dt>
-      <dd className="tabular-nums">
-        {tender.award_value ? formatMoney(tender.award_value) : 'Немає даних'}
-        <span className="block text-xs text-muted-foreground">Для порогів не використовується.</span>
-      </dd>
-      <dt className="text-muted-foreground">Розкриття</dt>
-      <dd>{DISCLOSURE_LABELS[tender.disclosure]}</dd>
-      <dt className="text-muted-foreground">Категорія</dt>
-      <dd>{tender.category ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша') : 'Не вказано'}</dd>
-      <dt className="text-muted-foreground">CPV</dt>
-      <dd className="font-mono">{tender.cpv ?? 'Не вказано'}</dd>
-      <dt className="text-muted-foreground">Спосіб закупівлі</dt>
-      <dd className="break-words font-mono">{tender.procurement_method_type}</dd>
-      <dt className="text-muted-foreground">Замовник</dt>
-      <dd>
-        {tender.buyer ? (
-          <Link to={buyerPageHref(tender.buyer.id)} className="font-semibold text-primary">
-            {tender.buyer.name ?? 'Назва не вказана'}
-          </Link>
-        ) : (
-          'Замовник невідомий'
-        )}
-      </dd>
-      <dt className="text-muted-foreground">Дані збагачено</dt>
-      <dd>{tender.enriched ? 'Так' : 'Ні'}</dd>
+    <dl className="detail-facts">
+      <div>
+        <dt className="text-muted-foreground">Дата процедури</dt>
+        <dd>{formatDate(tender.regime_date)}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Очікувана вартість</dt>
+        <dd className="tabular-nums">{tender.tender_value ? formatMoney(tender.tender_value) : 'Не вказано'}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Сума договору</dt>
+        <dd className="tabular-nums">
+          {tender.award_value ? formatMoney(tender.award_value) : 'Немає даних'}
+          <span className="block text-xs text-muted-foreground">Для порогів не використовується.</span>
+        </dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Розкриття</dt>
+        <dd>{DISCLOSURE_LABELS[tender.disclosure]}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Категорія</dt>
+        <dd>{tender.category ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша') : 'Не вказано'}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">CPV</dt>
+        <dd className="font-mono">{tender.cpv ?? 'Не вказано'}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Спосіб закупівлі</dt>
+        <dd className="break-words font-mono">{tender.procurement_method_type}</dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Замовник</dt>
+        <dd>
+          {tender.buyer ? (
+            <Link to={buyerPageHref(tender.buyer.id)} className="font-semibold text-primary">
+              {tender.buyer.name ?? 'Назва не вказана'}
+            </Link>
+          ) : (
+            'Замовник невідомий'
+          )}
+        </dd>
+      </div>
+      <div>
+        <dt className="text-muted-foreground">Додаткові відомості Prozorro</dt>
+        <dd>{tender.enriched ? 'Є додаткові дані' : 'Не зібрано'}</dd>
+      </div>
       {prozorro && (
         <>
-          <dt className="text-muted-foreground">Prozorro</dt>
-          <dd>
-            <a
-              href={prozorro}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold text-primary"
-            >
-              Відкрити на Prozorro <ExternalLink aria-hidden="true" className="size-3.5" />
-            </a>
-          </dd>
+          <div>
+            <dt className="text-muted-foreground">Prozorro</dt>
+            <dd>
+              <a
+                href={prozorro}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-primary"
+              >
+                Відкрити на Prozorro <ExternalLink aria-hidden="true" className="size-3.5" />
+              </a>
+            </dd>
+          </div>
         </>
       )}
     </dl>
@@ -200,6 +229,13 @@ function Explanation({ tender, tenderId, datasetId }: { tender: TenderDetail; te
 
   if (!scored) {
     const reason = tender.score_unavailable_reason
+    if (reason === 'outside_model_support') {
+      return (
+        <p className="text-sm text-muted-foreground">
+          Модель до цієї процедури не застосовується, тож пояснення бала немає.
+        </p>
+      )
+    }
     return (
       <p className="text-sm text-muted-foreground">
         Процедуру не оцінено: {reason ? UNAVAILABLE_REASONS[reason] : UNAVAILABLE_REASONS.unknown}.
@@ -247,7 +283,7 @@ function Monitorings({ tenderId, datasetId }: { tenderId: string; datasetId: str
     <Card className="space-y-4">
       <h2 className="font-semibold">Моніторинги</h2>
       <p className="text-xs leading-6 text-muted-foreground">
-        Поточний статус — на останній відомий знімок даних, а не перевірка зараз.
+        Статуси наведено за зібраними відомостями. Перевірте актуальні документи на Prozorro перед висновком.
       </p>
       <SectionBody section={monitorings}>
         {(items) =>

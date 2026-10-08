@@ -98,6 +98,14 @@ class Period(ApiModel):
         return self
 
 
+class Ranking(ApiModel):
+    """Каже клієнту, чи доступні страти, яку версію балів показано і яку частку каталогу оцінено."""
+
+    stratified: bool
+    score_revision: Identifier | None
+    scored_share: Annotated[float, Field(ge=0, le=1)] | None
+
+
 class Meta(ApiModel):
     """Прив'язує відповідь до набору даних, моделі й відомого покриття."""
 
@@ -110,6 +118,7 @@ class Meta(ApiModel):
     built_at: Instant
     source_time: SourceTime
     coverage: Coverage
+    ranking: Ranking
     demo: bool
 
 

@@ -5,12 +5,12 @@ import { formatDate } from '@/lib/format'
 type Meta = components['schemas']['Meta']
 type Coverage = components['schemas']['Coverage']
 
-/** Період закупівель і дата отримання даних; невідома дата лишається невідомою. */
+/** Період закупівель; дату отримання показуємо лише коли вона відома. */
 export function DatasetStamp({ meta }: { meta: Meta }) {
   return (
     <p className="text-xs leading-6 text-muted-foreground">
       Закупівлі з {formatDate(meta.period.from)} по {formatDate(meta.period.to)}
-      {' · '}дані отримано: {formatDate(meta.source_time.observed_at)}
+      {meta.source_time.observed_at && <> · Дані отримано {formatDate(meta.source_time.observed_at)}</>}
     </p>
   )
 }

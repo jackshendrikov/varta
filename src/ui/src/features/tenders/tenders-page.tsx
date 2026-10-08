@@ -3,21 +3,27 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { CoverageNotice, DatasetStamp } from '@/components/meta'
 import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/components/states'
+import { useAnalyticsDataset } from '@/features/analytics/use-stats'
 import { ApiFailure } from '@/lib/api/errors'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
   applyTenderFilters,
+  DEFAULT_PER_BUYER,
+  PER_BUYER_OPTIONS,
   defaultTenderFilters,
   filtersKey,
   parseTenderFilters,
+  toTenderQuery,
   type Population,
   type TenderFilters,
 } from './filters'
 import { SaveSearchForm } from '@/features/saved-searches/save-search-form'
 import { TenderFilterForm } from './tender-filter-form'
+import { isStratified } from './ranking'
 import { TenderRow, type TenderSummary } from './tender-row'
 import { TenderDrawer } from './tender-drawer'
 import { useTenderFeed } from './use-tender-feed'
@@ -30,7 +36,10 @@ export function TendersPage() {
   const location = useLocation()
   const navigate = useNavigate()
   const filters = useMemo(() => parseTenderFilters(params), [params])
-  const feed = useTenderFeed(filters)
+  // Порядок за процентилем існує лише в публікації зі стратами, тому стрічка чекає на її метадані.
+  const dataset = useAnalyticsDataset()
+  const stratified = isStratified(dataset.data?.meta)
+  const feed = useTenderFeed(filters, { stratified, enabled: !dataset.isPending })
   const queryClient = useQueryClient()
   const openerRef = useRef<HTMLElement | null>(null)
   const drawerId = params.get('tender')
@@ -39,6 +48,11 @@ export function TendersPage() {
   const rows = useMemo(() => pages?.flatMap((page) => page.items) ?? [], [pages])
   const meta = pages?.[0]?.meta ?? null
   const failure = feed.error instanceof ApiFailure ? feed.error : null
+  const requestedSort = toTenderQuery(filters, { cursor: null, datasetId: null }, stratified).sort
+  const appliedSort = pages?.[0]?.sort_applied ?? requestedSort
+  // Порядок за балом, якого користувач не обирав, треба назвати, інакше стрічка читається як процентильна.
+  const scoreOrderImposed =
+    filters.population === 'scored' && appliedSort === 'score_desc' && !(stratified && filters.sort === 'score_desc')
 
   const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = feed
   // Після помилки наступної сторінки автозавантаження зупиняється, інакше ефект повторює запити без паузи.
@@ -51,7 +65,15 @@ export function TendersPage() {
   }
 
   function setPopulation(population: Population) {
-    applyFilters({ ...filters, population, diversify: false, scoreMin: '' })
+    applyFilters({
+      ...filters,
+      population,
+      diversify: population === 'scored',
+      perBuyer: '',
+      sort: '',
+      priorityBand: '',
+      scoreMin: '',
+    })
   }
 
   function openTender(id: string, trigger: HTMLElement) {
@@ -105,8 +127,8 @@ export function TendersPage() {
         <p className="eyebrow">Відбір</p>
         <h1>Процедури</h1>
         <p className="page-description">
-          Закупівлі, які варто переглянути першими. Позначка показує місце процедури серед оцінених, а не доведене
-          порушення.
+          Закупівлі, які варто переглянути першими. Група пріоритету й процентиль показують місце процедури у своїй
+          страті, а не доведене порушення.
         </p>
       </div>
 
@@ -126,7 +148,7 @@ export function TendersPage() {
           </div>
           <p className="text-sm text-muted-foreground">
             {filters.population === 'scored'
-              ? 'Лише процедури з балом пріоритету.'
+              ? 'Лише процедури з модельною оцінкою пріоритету.'
               : 'Увесь каталог у гривнях. Процедури в інших валютах тут не показано; частина без ' +
                 'балу позначена в рядках.'}
           </p>
@@ -138,23 +160,71 @@ export function TendersPage() {
             <SearchInput value={filters.q} onCommit={(q) => applyFilters({ ...filters, q })} />
           </label>
           {filters.population === 'scored' && (
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-4 accent-primary"
-                checked={filters.diversify}
-                onChange={(event) => applyFilters({ ...filters, diversify: event.target.checked })}
-              />
-              Один найсильніший результат від кожного замовника
-            </label>
+            <>
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={filters.diversify}
+                  onChange={(event) => applyFilters({ ...filters, diversify: event.target.checked })}
+                />
+                Обмежити кількість процедур від одного замовника
+              </label>
+              {filters.diversify && (
+                <div className="flex min-h-11 items-center gap-2 text-sm">
+                  <span>Не більше</span>
+                  <Select
+                    id="per-buyer"
+                    aria-label="Найбільше процедур від одного замовника"
+                    className="field w-20"
+                    value={filters.perBuyer || DEFAULT_PER_BUYER}
+                    onValueChange={(perBuyer) =>
+                      applyFilters({ ...filters, perBuyer: perBuyer === DEFAULT_PER_BUYER ? '' : perBuyer })
+                    }
+                  >
+                    {PER_BUYER_OPTIONS.map((count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    ))}
+                  </Select>
+                  <span>від замовника</span>
+                </div>
+              )}
+              {stratified && (
+                <div className="flex min-h-11 items-center gap-2 text-sm">
+                  <span>Порядок</span>
+                  <Select
+                    id="sort"
+                    aria-label="Порядок процедур"
+                    className="field"
+                    value={filters.sort}
+                    onValueChange={(sort) => applyFilters({ ...filters, sort })}
+                  >
+                    <option value="">За процентилем у страті</option>
+                    <option value="score_desc">За внутрішнім балом моделі</option>
+                  </Select>
+                </div>
+              )}
+            </>
           )}
         </div>
+        {scoreOrderImposed && (
+          <p className="text-sm text-muted-foreground">
+            Порядок: за внутрішнім балом (стратифікація недоступна в цій публікації)
+          </p>
+        )}
       </section>
 
       <details className="rounded-xl border border-border bg-card p-5" open>
         <summary className="min-h-11 cursor-pointer text-sm font-semibold">Фільтри</summary>
         <div className="mt-5">
-          <TenderFilterForm key={filtersKey(filters)} filters={filters} onApply={applyFilters} />
+          <TenderFilterForm
+            key={filtersKey(filters)}
+            filters={filters}
+            onApply={applyFilters}
+            stratified={stratified}
+          />
         </div>
       </details>
 
@@ -239,7 +309,13 @@ export function TendersPage() {
             Показано {formatCount(rows.length)} процедур
             {feed.hasNextPage ? ', прокрутіть список, щоб побачити ще' : ''}.
           </p>
-          <VirtualFeed rows={rows} onOpen={openTender} hasMore={feed.hasNextPage} onNeedMore={loadMore} />
+          <VirtualFeed
+            rows={rows}
+            onOpen={openTender}
+            hasMore={feed.hasNextPage}
+            onNeedMore={loadMore}
+            stratified={stratified}
+          />
           {feed.hasNextPage && (
             <div className="flex justify-center">
               <Button variant="outline" onClick={loadMore} disabled={feed.isFetchingNextPage}>
@@ -327,11 +403,13 @@ function VirtualFeed({
   onOpen,
   hasMore,
   onNeedMore,
+  stratified,
 }: {
   rows: TenderSummary[]
   onOpen: (id: string, trigger: HTMLElement) => void
   hasMore: boolean
   onNeedMore: () => void
+  stratified: boolean
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   // TanStack Virtual не сумісний з автомемоізацією; пересчёт на кожному рендері очікуваний.
@@ -374,7 +452,7 @@ function VirtualFeed({
               className="absolute left-0 top-0 w-full"
               style={{ transform: `translateY(${item.start}px)` }}
             >
-              <TenderRow tender={tender} onOpen={onOpen} />
+              <TenderRow tender={tender} onOpen={onOpen} stratified={stratified} />
             </li>
           )
         })}

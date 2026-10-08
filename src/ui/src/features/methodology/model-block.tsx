@@ -28,10 +28,10 @@ export function ModelBlock() {
     return (
       <Card className="space-y-2" aria-labelledby="live-model-title">
         <h2 id="live-model-title" className="text-xl font-semibold">
-          Модель і знімок даних
+          Модель і набір даних
         </h2>
         <p className="text-sm leading-7 text-muted-foreground">
-          Актуальна модель, її ідентифікатор, період навчання та дата отримання даних показуються після входу.{' '}
+          Актуальна модель, її ідентифікатор, період навчання та версія набору даних показуються після входу.{' '}
           <Link to="/login?returnTo=%2Fmethodology" className="font-semibold text-primary">
             Увійти
           </Link>
@@ -43,7 +43,7 @@ export function ModelBlock() {
   return (
     <Card className="space-y-4" aria-labelledby="live-model-title">
       <h2 id="live-model-title" className="text-xl font-semibold">
-        Модель і знімок даних
+        Модель і набір даних
       </h2>
       {(dataset.isPending || model.isPending) && <LoadingState />}
       {unpublished && (
@@ -77,31 +77,28 @@ export function ModelBlock() {
       {dataset.isSuccess && model.isSuccess && !mismatch && (
         <>
           <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
-            <dt className="text-muted-foreground">Модель</dt>
-            <dd className="font-mono break-all">{model.data.data.model_id}</dd>
-            <dt className="text-muted-foreground">Відбиток артефакта</dt>
-            <dd className="font-mono break-all text-xs">{model.data.data.artifact_sha256}</dd>
             <dt className="text-muted-foreground">Період навчання</dt>
             <dd>{describeTraining(model.data.data.training_period)}</dd>
-            <dt className="text-muted-foreground">Знімок даних</dt>
-            <dd className="font-mono break-all text-xs">{dataset.data.data.dataset_id}</dd>
             <dt className="text-muted-foreground">Усі оцінені процедури набору</dt>
             <dd>{formatCount(dataset.data.data.reference_n)} процедур</dd>
-            <dt className="text-muted-foreground">Дата отримання даних</dt>
-            <dd>
-              {dataset.data.data.source_time.observed_at
-                ? formatDateTime(dataset.data.data.source_time.observed_at)
-                : 'Дата невідома'}
-            </dd>
-            <dt className="text-muted-foreground">Актуальність джерел</dt>
-            <dd>
-              {dataset.data.data.source_time.as_of
-                ? formatDateTime(dataset.data.data.source_time.as_of)
-                : 'Дату актуальності джерел не встановлено'}
-            </dd>
-            <dt className="text-muted-foreground">Дата побудови знімка</dt>
+            {dataset.data.data.source_time.observed_at && (
+              <>
+                <dt className="text-muted-foreground">Дані отримано</dt>
+                <dd>{formatDateTime(dataset.data.data.source_time.observed_at)}</dd>
+              </>
+            )}
+            {dataset.data.data.source_time.as_of && (
+              <>
+                <dt className="text-muted-foreground">Джерела перевірено станом на</dt>
+                <dd>{formatDateTime(dataset.data.data.source_time.as_of)}</dd>
+              </>
+            )}
+            <dt className="text-muted-foreground">Набір підготовлено</dt>
             <dd>{formatDateTime(dataset.data.data.built_at)}</dd>
           </dl>
+          <p className="text-xs leading-6 text-muted-foreground">
+            Оцінені процедури — лише ті, що лежать в області застосування моделі; решта без модельного бала.
+          </p>
           <div className="space-y-1 text-sm">
             <h3 className="font-semibold">Обмеження моделі</h3>
             <ul aria-label="Обмеження моделі" className="list-inside list-disc space-y-1 text-muted-foreground">
@@ -110,6 +107,18 @@ export function ModelBlock() {
               ))}
             </ul>
           </div>
+          <details className="text-sm">
+            <summary className="min-h-11 py-3 font-semibold">Версії моделі й даних</summary>
+            <dl className="grid gap-3 rounded-lg bg-muted p-4 text-sm">
+              {' '}
+              <dt className="text-muted-foreground">Модель</dt>
+              <dd className="font-mono break-all">{model.data.data.model_id}</dd>
+              <dt className="text-muted-foreground">Відбиток артефакта</dt>
+              <dd className="font-mono break-all text-xs">{model.data.data.artifact_sha256}</dd>
+              <dt className="text-muted-foreground">Версія даних</dt>
+              <dd className="font-mono break-all text-xs">{dataset.data.data.dataset_id}</dd>
+            </dl>
+          </details>
           <details className="text-sm">
             <summary className="min-h-11 cursor-pointer py-3 font-semibold">
               Технічні назви ознак ({formatCount(model.data.data.feature_names.length)})

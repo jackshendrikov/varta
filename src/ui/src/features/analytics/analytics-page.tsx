@@ -54,7 +54,7 @@ export function AnalyticsPage() {
   }
 
   return (
-    <div className="space-y-9">
+    <div className="analytics-page space-y-7">
       <div>
         <p className="eyebrow">Аналітика</p>
         <h1 ref={headingRef} tabIndex={-1}>
@@ -62,9 +62,31 @@ export function AnalyticsPage() {
         </h1>
         <p className="page-description">
           Кількість і суми завершених процедур у гривнях, їх розподіл за місяцями, розділами CPV і режимами розкриття.
-          Це процедури, а не платежі. Знімок — збережена версія отриманих відомостей; числа не є оцінкою ризику.
+          Кожен графік і таблиця показують ту саму обрану групу закупівель. Суми означають очікувану вартість процедур,
+          а не фактичні платежі.
         </p>
       </div>
+
+      <nav aria-label="Розділи аналітики" className="flex flex-wrap gap-2 text-sm">
+        {[
+          ['overview-title', 'Ключові числа'],
+          ['monthly-title', 'Динаміка'],
+          ['cpv-title', 'Предмет закупівлі'],
+          ['disclosure-title', 'Оприлюднення'],
+          ['dataset-title', 'Про дані'],
+        ].map(([id, label]) => (
+          <a
+            key={id}
+            href={`#${id}`}
+            className={cn(
+              'rounded-lg border border-border bg-card px-4 py-2.5 font-medium',
+              'hover:border-primary hover:text-primary',
+            )}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
 
       <section aria-label="Сукупність" className="space-y-3">
         <div

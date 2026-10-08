@@ -52,6 +52,7 @@ class BuyerSummary(ApiModel):
     n_scored: Count
     n_top_1pct: Count
     top_share: Ratio | None
+    smoothed_top_share: Ratio | None = None
     max_score: Score | None
     top_amounts: list[Money]
     total_amounts: list[Money]

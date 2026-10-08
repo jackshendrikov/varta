@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
+from varta.services.etl._product_strata import Stratification
+
 type Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 type Count = Annotated[int, Field(ge=0)]
 
@@ -33,6 +35,7 @@ class ProductOptions(BaseModel):
     memory_limit_mb: int = Field(default=1024, ge=128)
     threads: int = Field(default=2, ge=1, le=32)
     batch_size: int = Field(default=10_000, ge=1, le=100_000)
+    stratification: Stratification = Field(default_factory=Stratification)
 
 
 class ProductFile(BaseModel):
@@ -92,6 +95,7 @@ class ProductManifest(BaseModel):
     observed_at: AwareDatetime | None = None
     observation_time_source: Literal["unavailable"] = "unavailable"
     reference_population: Literal["published_scored"] = "published_scored"
+    stratification: Stratification | None = None
 
 
 class ContributionPayload(BaseModel):

@@ -55,7 +55,7 @@ def cursor_key(
     """Звіряє контекст і кількість компонентів ключа перед SQL-запитом."""
     if query.cursor is None:
         return None
-    key = codec.decode(query.cursor, snapshot.dataset_id, sort, query.filters())
+    key = codec.decode(query.cursor, snapshot.dataset_id, sort, query.filters(), score_revision=snapshot.score_revision)
     if len(key) != size or any(value is not None and len(value) > IDENTIFIER_MAX_LENGTH for value in key):
         raise cursor_error()
     return key
@@ -77,6 +77,8 @@ def make_page(
     """Визначає наступну сторінку за одним додатковим рядком."""
     items = rows[: query.limit]
     token = (
-        codec.encode(snapshot.dataset_id, sort, query.filters(), key(items[-1])) if len(rows) > query.limit else None
+        codec.encode(snapshot.dataset_id, sort, query.filters(), key(items[-1]), score_revision=snapshot.score_revision)
+        if len(rows) > query.limit
+        else None
     )
     return ReadPage(items, token, snapshot.dataset_id)

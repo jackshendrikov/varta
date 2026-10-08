@@ -128,3 +128,52 @@ def test_upgrade_when_stopped_at_0001_then_indexes_absent_then_added_by_0002(mig
 
     command.upgrade(migration_schema, "0002")
     assert _indexes() >= _EXPECTED_INDEXES
+
+
+def test_upgrade_0010_when_rows_exist_then_new_columns_null_and_partial_indexes_exclude_them(
+    migration_schema: Config,
+) -> None:
+    # Arrange
+    command.upgrade(migration_schema, "0009")
+    with psycopg.connect(_conninfo(), autocommit=True) as conn:
+        conn.execute(
+            "INSERT INTO fact_tender (tender_id, tender_code, year, regime_date, procurement_method_type, segment, "
+            "enriched, score_final) VALUES ('synthetic', 'SYNTHETIC', 2025, DATE '2025-01-01', 'reporting', 'A', "
+            "true, 0.5)",
+            prepare=False,
+        )
+
+    # Act
+    command.upgrade(migration_schema, "head")
+
+    # Assert
+    with psycopg.connect(_conninfo(), autocommit=True) as conn:
+        row = conn.execute(
+            "SELECT stratum, stratum_n, stratum_percentile, priority_band, buyer_rank FROM fact_tender"
+        ).fetchone()
+    assert row == (None,) * 5
+    percentile = _index_def("ix_fact_tender_percentile_keyset")
+    assert "stratum_percentile DESC, score_final DESC, tender_id DESC" in percentile
+    assert "stratum_percentile IS NOT NULL" in percentile
+    assert "priority_band = ANY" in _index_def("ix_fact_tender_band_keyset")
+    assert "priority_rate DESC NULLS LAST, buyer_id DESC" in _index_def("ix_buyer_summary_priority")
+
+
+def test_downgrade_0010_when_applied_then_new_columns_and_indexes_removed(migration_schema: Config) -> None:
+    command.upgrade(migration_schema, "head")
+
+    command.downgrade(migration_schema, "0009")
+
+    assert {
+        "ix_fact_tender_percentile_keyset",
+        "ix_fact_tender_band_keyset",
+        "ix_buyer_summary_priority",
+    } & _indexes() == set()
+    with psycopg.connect(_conninfo(), autocommit=True) as conn:
+        columns = {
+            row[0]
+            for row in conn.execute(
+                "SELECT column_name FROM information_schema.columns WHERE table_schema = %s", (_SCHEMA,)
+            ).fetchall()
+        }
+    assert not {"stratum", "stratum_n", "stratum_percentile", "priority_band", "buyer_rank", "priority_rate"} & columns

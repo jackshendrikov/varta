@@ -126,7 +126,12 @@ def test_every_declared_feature_set_version_resolves_to_a_space():
     sizes = {version: len(feature_space(LabelProvenance.EXTERNAL, version=version)) for version in versions}
 
     # Assert
-    assert sizes == {FeatureSetVersion.V1: 12, FeatureSetVersion.V2: 27, FeatureSetVersion.V3: 43}
+    assert sizes == {
+        FeatureSetVersion.V1: 12,
+        FeatureSetVersion.V2: 27,
+        FeatureSetVersion.V3: 43,
+        FeatureSetVersion.V4: 49,
+    }
 
 
 def test_categorical_features_belong_to_context_and_are_dictionary_coded():

@@ -1,0 +1,4086 @@
+{
+  "step": "develop_support",
+  "git_sha": "b99b27de8688b39ed527e55073a2a61feb1baf6b",
+  "git_dirty": true,
+  "params": {
+    "candidates_config": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\support_candidates_v2.json",
+    "config_version": "v2",
+    "config_fingerprint": "d4be626dc8253319",
+    "random_state": 42,
+    "bootstrap_repeats": 2000,
+    "topk_bootstrap_refits": 20,
+    "evaluate_selected_on_reused": false,
+    "inputs": {
+      "silver": "data\\silver\\tenders.parquet",
+      "indicators": "data\\gold\\indicators_v3.parquet",
+      "labels": "data\\silver\\audit_labels_v1.parquet",
+      "label_details": "data\\bronze\\audit\\monitoring_details_v1.parquet",
+      "audit_history_details": "data\\bronze\\audit\\monitoring_details_audit_history_v1.parquet",
+      "audit_violation_mapping": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\audit_violation_types_v1.csv",
+      "competition_mapping": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\audit_violation_types_v2.csv",
+      "candidates_config": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\support_candidates_v2.json"
+    }
+  },
+  "input_rows": 2755,
+  "output_rows": 12845,
+  "duration_s": 958.6218181999866,
+  "generated_at": "2026-10-08T10:43:00.622150+00:00",
+  "config": {
+    "version": "v2",
+    "registered_at": "2026-10-08",
+    "fingerprint": "d4be626dc8253319",
+    "model_id": "additive_context_support_v2",
+    "feature_scope": "support_v4",
+    "support_quantiles": {
+      "lower": [
+        1,
+        100
+      ],
+      "upper": [
+        99,
+        100
+      ],
+      "method": "lower"
+    },
+    "c_grid": [
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "value_stratum_min_kop": 5000000,
+    "topk_ks": [
+      100,
+      1000
+    ],
+    "candidates": [
+      {
+        "name": "c1_full",
+        "drop_blocks": [],
+        "feature_names": [
+          "log_amount",
+          "threshold_band_lt_0_90",
+          "threshold_band_0_90_1_00",
+          "threshold_band_1_00_1_10",
+          "threshold_band_1_10_1_25",
+          "threshold_band_1_25_1_50",
+          "threshold_band_ge_1_50",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "entity_kind_code",
+          "buyer_region_code",
+          "audit_known_outcomes_365d",
+          "audit_positive_outcomes_365d",
+          "audit_laplace_rate_365d",
+          "audit_published_conclusions_365d",
+          "audit_days_since_last_conclusion",
+          "in_salient_band_1pct",
+          "distance_to_salient_threshold",
+          "series_length",
+          "series_sum_crosses_threshold",
+          "buyer_hhi_window",
+          "top_supplier_share_window",
+          "pair_first_time",
+          "pair_prior_count_365d"
+        ]
+      },
+      {
+        "name": "c2_no_enrichment_context",
+        "drop_blocks": [
+          "enrichment_dependent"
+        ],
+        "feature_names": [
+          "log_amount",
+          "threshold_band_lt_0_90",
+          "threshold_band_0_90_1_00",
+          "threshold_band_1_00_1_10",
+          "threshold_band_1_10_1_25",
+          "threshold_band_1_25_1_50",
+          "threshold_band_ge_1_50",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "audit_known_outcomes_365d",
+          "audit_positive_outcomes_365d",
+          "audit_laplace_rate_365d",
+          "audit_published_conclusions_365d",
+          "audit_days_since_last_conclusion",
+          "in_salient_band_1pct",
+          "distance_to_salient_threshold",
+          "series_length",
+          "series_sum_crosses_threshold",
+          "buyer_hhi_window",
+          "top_supplier_share_window",
+          "pair_first_time",
+          "pair_prior_count_365d"
+        ]
+      },
+      {
+        "name": "c3_no_audit_history",
+        "drop_blocks": [
+          "enrichment_dependent",
+          "audit_history"
+        ],
+        "feature_names": [
+          "log_amount",
+          "threshold_band_lt_0_90",
+          "threshold_band_0_90_1_00",
+          "threshold_band_1_00_1_10",
+          "threshold_band_1_10_1_25",
+          "threshold_band_1_25_1_50",
+          "threshold_band_ge_1_50",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "in_salient_band_1pct",
+          "distance_to_salient_threshold",
+          "series_length",
+          "series_sum_crosses_threshold",
+          "buyer_hhi_window",
+          "top_supplier_share_window",
+          "pair_first_time",
+          "pair_prior_count_365d"
+        ]
+      },
+      {
+        "name": "c4_no_subject_indicators",
+        "drop_blocks": [
+          "enrichment_dependent",
+          "subject_indicators"
+        ],
+        "feature_names": [
+          "log_amount",
+          "threshold_band_lt_0_90",
+          "threshold_band_0_90_1_00",
+          "threshold_band_1_00_1_10",
+          "threshold_band_1_10_1_25",
+          "threshold_band_1_25_1_50",
+          "threshold_band_ge_1_50",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "audit_known_outcomes_365d",
+          "audit_positive_outcomes_365d",
+          "audit_laplace_rate_365d",
+          "audit_published_conclusions_365d",
+          "audit_days_since_last_conclusion"
+        ]
+      },
+      {
+        "name": "c5_no_threshold_bands",
+        "drop_blocks": [
+          "enrichment_dependent",
+          "threshold_bands"
+        ],
+        "feature_names": [
+          "log_amount",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "audit_known_outcomes_365d",
+          "audit_positive_outcomes_365d",
+          "audit_laplace_rate_365d",
+          "audit_published_conclusions_365d",
+          "audit_days_since_last_conclusion",
+          "in_salient_band_1pct",
+          "distance_to_salient_threshold",
+          "series_length",
+          "series_sum_crosses_threshold",
+          "buyer_hhi_window",
+          "top_supplier_share_window",
+          "pair_first_time",
+          "pair_prior_count_365d"
+        ]
+      },
+      {
+        "name": "c7_no_plain_size",
+        "drop_blocks": [
+          "plain_size"
+        ],
+        "feature_names": [
+          "threshold_band_lt_0_90",
+          "threshold_band_0_90_1_00",
+          "threshold_band_1_00_1_10",
+          "threshold_band_1_10_1_25",
+          "threshold_band_1_25_1_50",
+          "threshold_band_ge_1_50",
+          "category_code",
+          "cpv2_code",
+          "cpv4_code",
+          "method_code",
+          "entity_kind_code",
+          "buyer_region_code",
+          "audit_known_outcomes_365d",
+          "audit_positive_outcomes_365d",
+          "audit_laplace_rate_365d",
+          "audit_published_conclusions_365d",
+          "audit_days_since_last_conclusion",
+          "in_salient_band_1pct",
+          "distance_to_salient_threshold",
+          "series_length",
+          "series_sum_crosses_threshold",
+          "buyer_hhi_window",
+          "top_supplier_share_window",
+          "pair_first_time",
+          "pair_prior_count_365d"
+        ]
+      }
+    ],
+    "reference": {
+      "name": "c6_frozen_reference",
+      "model_id": "additive_context_audit_history",
+      "feature_set_version": "v3",
+      "feature_names": [
+        "log_amount",
+        "amount_to_threshold_ratio",
+        "category_code",
+        "cpv2_code",
+        "cpv4_code",
+        "method_code",
+        "entity_kind_code",
+        "disclosure_code",
+        "month",
+        "buyer_region_code",
+        "context_not_enriched",
+        "audit_known_outcomes_365d",
+        "audit_positive_outcomes_365d",
+        "audit_laplace_rate_365d",
+        "audit_published_conclusions_365d",
+        "audit_days_since_last_conclusion",
+        "audit_no_prior_audit",
+        "audit_history_365d_censored"
+      ]
+    }
+  },
+  "random_state": 42,
+  "bootstrap_repeats": 2000,
+  "topk_bootstrap_refits": 20,
+  "excluded_cohorts": [
+    "reused_2025"
+  ],
+  "manifest": [
+    {
+      "fold_id": "dev_2024h1",
+      "train_start": "2022-10-19",
+      "train_end": "2023-12-31",
+      "eval_start": "2024-01-01",
+      "eval_end": "2024-06-30",
+      "cohort_status": "development"
+    },
+    {
+      "fold_id": "dev_2024h2",
+      "train_start": "2022-10-19",
+      "train_end": "2024-06-30",
+      "eval_start": "2024-07-01",
+      "eval_end": "2024-12-31",
+      "cohort_status": "development"
+    }
+  ],
+  "n_labeled_rows": 2755,
+  "blocks": [
+    {
+      "block_id": "dev_2024h1",
+      "block_kind": "chronological_fold",
+      "cohort_status": "development",
+      "train_label_cutoff": "2023-12-31T21:59:59.999999+00:00",
+      "train_max_date": "2023-12-06",
+      "evaluation_min_date": "2024-01-01",
+      "support": {
+        "min_value_kop": 9955000,
+        "max_value_kop": 7211039600
+      },
+      "labeled_counts": {
+        "train_labeled": 839,
+        "train_positive": 315,
+        "train_in_support": 799,
+        "train_positive_in_support": 299,
+        "evaluation_labeled": 504,
+        "evaluation_positive": 318,
+        "evaluation_in_support": 478,
+        "evaluation_positive_in_support": 309
+      },
+      "coverage": {
+        "train_window": {
+          "kind": "census",
+          "n_total": 4079228,
+          "n_in_support": 244245,
+          "count_share": 0.059875299934203235,
+          "value_total_uah_kop": 40282176130501,
+          "value_in_support_kop": 20227288253640,
+          "value_share": 0.5021399089292058,
+          "n_by_disclosure": {
+            "mandatory": 494799,
+            "unknown": 413,
+            "voluntary": 3584016
+          }
+        },
+        "evaluation_window": {
+          "kind": "census",
+          "n_total": 1409965,
+          "n_in_support": 85411,
+          "count_share": 0.0605766809814428,
+          "value_total_uah_kop": 37050355932304,
+          "value_in_support_kop": 8832380827768,
+          "value_share": 0.2383885554002761,
+          "n_by_disclosure": {
+            "mandatory": 187739,
+            "unknown": 152,
+            "voluntary": 1222074
+          }
+        }
+      },
+      "n_ranking_population": 85411,
+      "candidates": [
+        {
+          "name": "c1_full",
+          "role": "support",
+          "n_features": 26,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 225,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.7148943911453247,
+          "auc_roc_ci": {
+            "low": 0.6671723114333793,
+            "high": 0.7640269920185915,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8084799726487455,
+          "precision_at_k": {
+            "100": 0.83
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.75,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.283948220064725
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6570842110838147,
+            "high": 0.7738201753246821,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.7148943911453247,
+            "auc_ci": {
+              "low": 0.6671723114333793,
+              "high": 0.7640269920185915,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6626322751322752,
+              "auc_ci": {
+                "low": 0.6079110211532667,
+                "high": 0.7188009346077666,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6611780350438048,
+              "auc_ci": {
+                "low": 0.6069895796037713,
+                "high": 0.7178740846927972,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.0854006709885329,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.16279069767441862
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.17750272712510615,
+              "min_pairwise_jaccard": 0.0045203415369161224,
+              "jaccard_vs_reference": 0.18976799524092802
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5891712868595873,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 13,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c2_no_enrichment_context",
+          "role": "support",
+          "n_features": 24,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 194,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.7198349323069263,
+          "auc_roc_ci": {
+            "low": 0.6727835021660558,
+            "high": 0.7670082009407345,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8196004975410156,
+          "precision_at_k": {
+            "100": 0.85
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.77,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.3148867313915857
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.665144756242953,
+            "high": 0.7777236320295839,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.7198349323069263,
+            "auc_ci": {
+              "low": 0.6727835021660558,
+              "high": 0.7670082009407345,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6693253968253968,
+              "auc_ci": {
+                "low": 0.6149552106785992,
+                "high": 0.7247119862404745,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6680877138089277,
+              "auc_ci": {
+                "low": 0.6129839004979982,
+                "high": 0.723047083062376,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.08844212410075895,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.06951871657754011
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.1701515369991407,
+              "min_pairwise_jaccard": 0.0015022533800701052,
+              "jaccard_vs_reference": 0.12803158488437677
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5716998815943883,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 12,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c3_no_audit_history",
+          "role": "support",
+          "n_features": 19,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 189,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.6910342582485972,
+          "auc_roc_ci": {
+            "low": 0.642086582828291,
+            "high": 0.7397286459209249,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7999867863453944,
+          "precision_at_k": {
+            "100": 0.83
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.75,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.283948220064725
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6269613044422425,
+            "high": 0.7566421247512596,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.6910342582485972,
+            "auc_ci": {
+              "low": 0.642086582828291,
+              "high": 0.7397286459209249,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.654431216931217,
+              "auc_ci": {
+                "low": 0.6010498891748892,
+                "high": 0.7110888421078397,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6524692323738005,
+              "auc_ci": {
+                "low": 0.5979373260678311,
+                "high": 0.7081506443171813,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.10970243166353842,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.04712041884816754
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.1707671452252006,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.13378684807256236
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5840933419137209,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 10,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c4_no_subject_indicators",
+          "role": "support",
+          "n_features": 16,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion"
+          ],
+          "n_design_columns": 186,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.7261733785258804,
+          "auc_roc_ci": {
+            "low": 0.6779893097309311,
+            "high": 0.7745687134752063,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8134392791463775,
+          "precision_at_k": {
+            "100": 0.84
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.75975,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.2994174757281554
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.671446896556031,
+            "high": 0.7830267395984352,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.7261733785258804,
+            "auc_ci": {
+              "low": 0.6779893097309311,
+              "high": 0.7745687134752063,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6881613756613757,
+              "auc_ci": {
+                "low": 0.6336327639324266,
+                "high": 0.7440398422303962,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6879041510221109,
+              "auc_ci": {
+                "low": 0.6318099873070221,
+                "high": 0.7434686617357827,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.14285516083435473,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.11731843575418995
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.2349314275747,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.3386880856760375
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5617788961056215,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 10,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c5_no_threshold_bands",
+          "role": "support",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 188,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.7193370483138967,
+          "auc_roc_ci": {
+            "low": 0.6721303985721367,
+            "high": 0.7661864270540797,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8194853654788797,
+          "precision_at_k": {
+            "100": 0.85
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.77,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.3148867313915857
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6640108797383399,
+            "high": 0.7765481667526442,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.7193370483138967,
+            "auc_ci": {
+              "low": 0.6721303985721367,
+              "high": 0.7661864270540797,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6677380952380954,
+              "auc_ci": {
+                "low": 0.6137306253590787,
+                "high": 0.7228446525565244,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.666601481017939,
+              "auc_ci": {
+                "low": 0.611968984962406,
+                "high": 0.721716686839083,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.0882622233434436,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.0582010582010582
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.16103430082005338,
+              "min_pairwise_jaccard": 0.001001001001001001,
+              "jaccard_vs_reference": 0.10558319513543395
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5715792142680554,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 12,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c7_no_plain_size",
+          "role": "support",
+          "n_features": 25,
+          "feature_names": [
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 224,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.6987801842170774,
+          "auc_roc_ci": {
+            "low": 0.6497695004050013,
+            "high": 0.746130942143266,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7788896318428795,
+          "precision_at_k": {
+            "100": 0.85
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.78,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.3148867313915857
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6365325255089813,
+            "high": 0.7539789824724678,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.6987801842170774,
+            "auc_ci": {
+              "low": 0.6497695004050013,
+              "high": 0.746130942143266,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6242989417989417,
+              "auc_ci": {
+                "low": 0.5641967458438674,
+                "high": 0.6807137532848191,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6224838339591154,
+              "auc_ci": {
+                "low": 0.5633484287859287,
+                "high": 0.677696860704816,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.08532537984161885,
+              "min_pairwise_jaccard": 0.0,
+              "jaccard_vs_reference": 0.0
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.17143942634324158,
+              "min_pairwise_jaccard": 0.0035122930255895636,
+              "jaccard_vs_reference": 0.014713343480466767
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.5657288319513033,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 14,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c6_frozen_reference",
+          "role": "reference",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "amount_to_threshold_ratio",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "disclosure_code",
+            "month",
+            "buyer_region_code",
+            "context_not_enriched",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "audit_no_prior_audit",
+            "audit_history_365d_censored"
+          ],
+          "n_design_columns": 269,
+          "n_labeled": 478,
+          "n_positive": 309,
+          "positive_rate": 0.6464435146443515,
+          "auc_roc": 0.724507382087666,
+          "auc_roc_ci": {
+            "low": 0.6767691237834309,
+            "high": 0.7739227405495009,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8058864715423413,
+          "precision_at_k": {
+            "100": 0.83
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.76,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.283948220064725
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6670985778129892,
+            "high": 0.7844517270743482,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 478,
+            "n_positive": 309,
+            "positive_share": 0.6464435146443515,
+            "positive_share_wilson_95": {
+              "low": 0.6025735217700767,
+              "high": 0.687978479177807
+            },
+            "auc": 0.724507382087666,
+            "auc_ci": {
+              "low": 0.6767691237834309,
+              "high": 0.7739227405495009,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 100,
+              "positive_share": 0.20920502092050208,
+              "positive_share_wilson_95": {
+                "low": 0.17513211044441462,
+                "high": 0.247914630530502
+              },
+              "auc": 0.6676322751322751,
+              "auc_ci": {
+                "low": 0.61304895671719,
+                "high": 0.7234208294428882,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 478,
+              "n_positive": 102,
+              "positive_share": 0.21338912133891214,
+              "positive_share_wilson_95": {
+                "low": 0.17902126770066834,
+                "high": 0.2523269590156164
+              },
+              "auc": 0.6670186691697956,
+              "auc_ci": {
+                "low": 0.6122271688515,
+                "high": 0.7236569069590866,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.1547930748170535,
+              "min_pairwise_jaccard": 0.005025125628140704,
+              "jaccard_vs_reference": 1.0
+            },
+            {
+              "k": 1000,
+              "n_population": 85411,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.27458670620290787,
+              "min_pairwise_jaccard": 0.04712041884816754,
+              "jaccard_vs_reference": 1.0
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6455806311409196,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_train_vocabulary_unseen_to_unknown",
+              "missingness_flags": true
+            },
+            "final_n_iter": 16,
+            "final_converged": true
+          }
+        }
+      ],
+      "paired_deltas": [
+        {
+          "candidate": "c1_full",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.7148943911453247,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": -0.009612990942341249,
+          "delta_auc_ci": {
+            "low": -0.025413319002156487,
+            "high": 0.005968631295760951,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.02842044193231082,
+            "high": 0.009504791838172991,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": 0.002593501106404217,
+          "delta_lift_at_k": {
+            "100": 0.0
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c2_no_enrichment_context",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.7198349323069263,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": -0.0046724497807396626,
+          "delta_auc_ci": {
+            "low": -0.022098881840867016,
+            "high": 0.012125584706825449,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.027760186356309342,
+            "high": 0.01681797035038648,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": 0.013714025998674328,
+          "delta_lift_at_k": {
+            "100": 0.030938511326860763
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c3_no_audit_history",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.6910342582485972,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": -0.03347312383906875,
+          "delta_auc_ci": {
+            "low": -0.056106733414090025,
+            "high": -0.010600583355139397,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.06467394401493089,
+            "high": -0.0013552621299283139,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": -0.005899685196946836,
+          "delta_lift_at_k": {
+            "100": 0.0
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c4_no_subject_indicators",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.7261733785258804,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": 0.0016659964382144121,
+          "delta_auc_ci": {
+            "low": -0.013927403665158874,
+            "high": 0.017251885643821387,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.02432447899372671,
+            "high": 0.0241489265208373,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": 0.007552807604036205,
+          "delta_lift_at_k": {
+            "100": 0.015469255663430381
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c5_no_threshold_bands",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.7193370483138967,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": -0.005170333773769298,
+          "delta_auc_ci": {
+            "low": -0.022818880577341952,
+            "high": 0.011638820672851881,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.02816099148489477,
+            "high": 0.016244598642167395,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": 0.013598893936538459,
+          "delta_lift_at_k": {
+            "100": 0.030938511326860763
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c7_no_plain_size",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 478,
+          "auc_candidate": 0.6987801842170774,
+          "auc_reference": 0.724507382087666,
+          "delta_auc": -0.025727197870588525,
+          "delta_auc_ci": {
+            "low": -0.06635442091968109,
+            "high": 0.012978497596648935,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.08177281665581462,
+            "high": 0.027018669264944572,
+            "n_bootstrap": 2000,
+            "n_clusters": 370
+          },
+          "delta_average_precision": -0.02699683969946176,
+          "delta_lift_at_k": {
+            "100": 0.030938511326860763
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        }
+      ]
+    },
+    {
+      "block_id": "dev_2024h2",
+      "block_kind": "chronological_fold",
+      "cohort_status": "development",
+      "train_label_cutoff": "2024-06-30T20:59:59.999999+00:00",
+      "train_max_date": "2024-06-07",
+      "evaluation_min_date": "2024-07-01",
+      "support": {
+        "min_value_kop": 9955000,
+        "max_value_kop": 8613373440
+      },
+      "labeled_counts": {
+        "train_labeled": 1907,
+        "train_positive": 781,
+        "train_in_support": 1842,
+        "train_positive_in_support": 756,
+        "evaluation_labeled": 666,
+        "evaluation_positive": 419,
+        "evaluation_in_support": 651,
+        "evaluation_positive_in_support": 411
+      },
+      "coverage": {
+        "train_window": {
+          "kind": "census",
+          "n_total": 5489193,
+          "n_in_support": 329762,
+          "count_share": 0.06007476873194293,
+          "value_total_uah_kop": 77332532062805,
+          "value_in_support_kop": 29900240610444,
+          "value_share": 0.38664504850508136,
+          "n_by_disclosure": {
+            "mandatory": 682538,
+            "unknown": 565,
+            "voluntary": 4806090
+          }
+        },
+        "evaluation_window": {
+          "kind": "census",
+          "n_total": 1624906,
+          "n_in_support": 85079,
+          "count_share": 0.052359336478540915,
+          "value_total_uah_kop": 27582695046578,
+          "value_in_support_kop": 6665645434371,
+          "value_share": 0.24166041146867415,
+          "n_by_disclosure": {
+            "mandatory": 188098,
+            "unknown": 187,
+            "voluntary": 1436621
+          }
+        }
+      },
+      "n_ranking_population": 85079,
+      "candidates": [
+        {
+          "name": "c1_full",
+          "role": "support",
+          "n_features": 26,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 345,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.7003548256285481,
+          "auc_roc_ci": {
+            "low": 0.6581469688162529,
+            "high": 0.737749175773484,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8003705847607134,
+          "precision_at_k": {
+            "100": 0.9,
+            "500": 0.696
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.83,
+              "high": 0.95,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.654,
+              "high": 0.736,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.4255474452554744,
+            "500": 1.1024233576642335
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6278557430603534,
+            "high": 0.76287241628463,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.7003548256285481,
+            "auc_ci": {
+              "low": 0.6581469688162529,
+              "high": 0.737749175773484,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.6154967481498094,
+              "auc_ci": {
+                "low": 0.39799174480787336,
+                "high": 0.8425641524105753,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.6568936722954166,
+              "auc_ci": {
+                "low": 0.4745864364703227,
+                "high": 0.8427570201662898,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.15760648812334832,
+              "min_pairwise_jaccard": 0.005025125628140704,
+              "jaccard_vs_reference": 0.010101010101010102
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.2961710336520455,
+              "min_pairwise_jaccard": 0.07411385606874328,
+              "jaccard_vs_reference": 0.0989010989010989
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6366382066614744,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 17,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c2_no_enrichment_context",
+          "role": "support",
+          "n_features": 24,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 314,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.6891321978913221,
+          "auc_roc_ci": {
+            "low": 0.6471290856409904,
+            "high": 0.7278783689741897,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7759402277390458,
+          "precision_at_k": {
+            "100": 0.82,
+            "500": 0.692
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.74,
+              "high": 0.89,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.652,
+              "high": 0.734,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.298832116788321,
+            "500": 1.0960875912408758
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6044328611453317,
+            "high": 0.7590949225167721,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.6891321978913221,
+            "auc_ci": {
+              "low": 0.6471290856409904,
+              "high": 0.7278783689741897,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.5898183449203858,
+              "auc_ci": {
+                "low": 0.3713784067085954,
+                "high": 0.8114363237359836,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.6332343663017257,
+              "auc_ci": {
+                "low": 0.45390534939620925,
+                "high": 0.8170820021181441,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.17847276215685212,
+              "min_pairwise_jaccard": 0.005025125628140704,
+              "jaccard_vs_reference": 0.005025125628140704
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.301989251692792,
+              "min_pairwise_jaccard": 0.05374077976817703,
+              "jaccard_vs_reference": 0.059322033898305086
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6276367554040964,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 17,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c3_no_audit_history",
+          "role": "support",
+          "n_features": 19,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 309,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.6497566909975669,
+          "auc_roc_ci": {
+            "low": 0.6045411722189379,
+            "high": 0.6950964996970297,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7404437231721361,
+          "precision_at_k": {
+            "100": 0.74,
+            "500": 0.692
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.66,
+              "high": 0.83,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.648,
+              "high": 0.734,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.1721167883211678,
+            "500": 1.0960875912408758
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.5675273994626144,
+            "high": 0.7202313485706971,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.6497566909975669,
+            "auc_ci": {
+              "low": 0.6045411722189379,
+              "high": 0.6950964996970297,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.6930926216640503,
+              "auc_ci": {
+                "low": 0.550629973474801,
+                "high": 0.8125175342436894,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.7228613843013546,
+              "auc_ci": {
+                "low": 0.6041561539260807,
+                "high": 0.8238803854241228,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.12145465351235966,
+              "min_pairwise_jaccard": 0.015228426395939087,
+              "jaccard_vs_reference": 0.010101010101010102
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.25727167141548235,
+              "min_pairwise_jaccard": 0.04931794333683106,
+              "jaccard_vs_reference": 0.05097214923804519
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 1.0
+            },
+            "best_in_time_cv_auc_roc": 0.5989364871625937,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 73,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c4_no_subject_indicators",
+          "role": "support",
+          "n_features": 16,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion"
+          ],
+          "n_design_columns": 306,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.6874746553122465,
+          "auc_roc_ci": {
+            "low": 0.6456510931510065,
+            "high": 0.7272249971622711,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7714884917873361,
+          "precision_at_k": {
+            "100": 0.77,
+            "500": 0.686
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.69,
+              "high": 0.86,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.64595,
+              "high": 0.728,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.2196350364963504,
+            "500": 1.0865839416058394
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.5992701774132173,
+            "high": 0.7605945725298605,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.6874746553122465,
+            "auc_ci": {
+              "low": 0.6456510931510065,
+              "high": 0.7272249971622711,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.5919488674590715,
+              "auc_ci": {
+                "low": 0.36970027361935415,
+                "high": 0.8168409736057394,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.631100389682687,
+              "auc_ci": {
+                "low": 0.44765812645163844,
+                "high": 0.816628220659134,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.3772925343696313,
+              "min_pairwise_jaccard": 0.12994350282485875,
+              "jaccard_vs_reference": 0.02564102564102564
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.3577908422717703,
+              "min_pairwise_jaccard": 0.10253583241455347,
+              "jaccard_vs_reference": 0.17233294255568582
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6281104268348978,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 15,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c5_no_threshold_bands",
+          "role": "support",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 308,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.6898215733982157,
+          "auc_roc_ci": {
+            "low": 0.6477158492143175,
+            "high": 0.7284296282525602,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7761045024461471,
+          "precision_at_k": {
+            "100": 0.82,
+            "500": 0.692
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.74,
+              "high": 0.89,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.652,
+              "high": 0.734,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.298832116788321,
+            "500": 1.0960875912408758
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6044336983828879,
+            "high": 0.7597940301830839,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.6898215733982157,
+            "auc_ci": {
+              "low": 0.6477158492143175,
+              "high": 0.7284296282525602,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.587351424086118,
+              "auc_ci": {
+                "low": 0.37227668042452833,
+                "high": 0.8102648090536628,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.6306364817220264,
+              "auc_ci": {
+                "low": 0.45177888651758086,
+                "high": 0.8170499284180386,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.1980008790573433,
+              "min_pairwise_jaccard": 0.005025125628140704,
+              "jaccard_vs_reference": 0.005025125628140704
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.31914955336439105,
+              "min_pairwise_jaccard": 0.05318588730911006,
+              "jaccard_vs_reference": 0.044386422976501305
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6272918194143533,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 16,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c7_no_plain_size",
+          "role": "support",
+          "n_features": 25,
+          "feature_names": [
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 344,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.6746705190592052,
+          "auc_roc_ci": {
+            "low": 0.631545340755021,
+            "high": 0.7159664511245598,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7652746546209257,
+          "precision_at_k": {
+            "100": 0.79,
+            "500": 0.706
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.71,
+              "high": 0.87,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.66195,
+              "high": 0.744,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.2513138686131386,
+            "500": 1.1182627737226276
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6048998206778086,
+            "high": 0.738802604519742,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.6746705190592052,
+            "auc_ci": {
+              "low": 0.631545340755021,
+              "high": 0.7159664511245598,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.6329894595200718,
+              "auc_ci": {
+                "low": 0.4820587421455562,
+                "high": 0.7877995684821862,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.6527185006494711,
+              "auc_ci": {
+                "low": 0.5283248595439359,
+                "high": 0.7885198403937824,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.1420716217843417,
+              "min_pairwise_jaccard": 0.03626943005181347,
+              "jaccard_vs_reference": 0.015228426395939087
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.2987321787675075,
+              "min_pairwise_jaccard": 0.18835412953060013,
+              "jaccard_vs_reference": 0.05042016806722689
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.1
+            },
+            "best_in_time_cv_auc_roc": 0.62524101345427,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 46,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c6_frozen_reference",
+          "role": "reference",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "amount_to_threshold_ratio",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "disclosure_code",
+            "month",
+            "buyer_region_code",
+            "context_not_enriched",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "audit_no_prior_audit",
+            "audit_history_365d_censored"
+          ],
+          "n_design_columns": 390,
+          "n_labeled": 651,
+          "n_positive": 411,
+          "positive_rate": 0.631336405529954,
+          "auc_roc": 0.709235604217356,
+          "auc_roc_ci": {
+            "low": 0.6676279763227762,
+            "high": 0.7465905462057509,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.8019638859018698,
+          "precision_at_k": {
+            "100": 0.88,
+            "500": 0.704
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.8,
+              "high": 0.94,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.666,
+              "high": 0.748,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.3938686131386862,
+            "500": 1.1150948905109488
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6355443877101902,
+            "high": 0.773152419171894,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 651,
+            "n_positive": 411,
+            "positive_share": 0.631336405529954,
+            "positive_share_wilson_95": {
+              "low": 0.5936069779161589,
+              "high": 0.6675249307262084
+            },
+            "auc": 0.709235604217356,
+            "auc_ci": {
+              "low": 0.6676279763227762,
+              "high": 0.7465905462057509,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 14,
+              "positive_share": 0.021505376344086023,
+              "positive_share_wilson_95": {
+                "low": 0.012852770229712382,
+                "high": 0.03577191348844667
+              },
+              "auc": 0.6103386409508859,
+              "auc_ci": {
+                "low": 0.3931008737724087,
+                "high": 0.8329976948791165,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 651,
+              "n_positive": 17,
+              "positive_share": 0.026113671274961597,
+              "positive_share_wilson_95": {
+                "low": 0.016366958956716936,
+                "high": 0.04142024787170061
+              },
+              "auc": 0.6475227314900724,
+              "auc_ci": {
+                "low": 0.46729035639412997,
+                "high": 0.8307401216761984,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [
+            {
+              "k": 100,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.18239787625132703,
+              "min_pairwise_jaccard": 0.015228426395939087,
+              "jaccard_vs_reference": 1.0
+            },
+            {
+              "k": 1000,
+              "n_population": 85079,
+              "n_refits": 20,
+              "mean_pairwise_jaccard": 0.3483160047179741,
+              "min_pairwise_jaccard": 0.10558319513543395,
+              "jaccard_vs_reference": 1.0
+            }
+          ],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6465768671050015,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_train_vocabulary_unseen_to_unknown",
+              "missingness_flags": true
+            },
+            "final_n_iter": 23,
+            "final_converged": true
+          }
+        }
+      ],
+      "paired_deltas": [
+        {
+          "candidate": "c1_full",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.7003548256285481,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.00888077858880787,
+          "delta_auc_ci": {
+            "low": -0.021598170448446034,
+            "high": 0.0035209991490728677,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.022882864943943378,
+            "high": 0.004834277074569111,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.0015933011411564113,
+          "delta_lift_at_k": {
+            "100": 0.031678832116788236,
+            "500": -0.012671532846715294
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c2_no_enrichment_context",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.6891321978913221,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.020103406326033912,
+          "delta_auc_ci": {
+            "low": -0.03550385559389939,
+            "high": -0.00448864282521306,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.038277483881698146,
+            "high": -0.00041205290514445244,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.026023658162824037,
+          "delta_lift_at_k": {
+            "100": -0.09503649635036515,
+            "500": -0.01900729927007294
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c3_no_audit_history",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.6497566909975669,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.05947891321978904,
+          "delta_auc_ci": {
+            "low": -0.09574766081275544,
+            "high": -0.01992273612557052,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.10005476245125389,
+            "high": -0.01459300198069705,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.06152016272973371,
+          "delta_lift_at_k": {
+            "100": -0.22175182481751832,
+            "500": -0.01900729927007294
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c4_no_subject_indicators",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.6874746553122465,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.02176094890510949,
+          "delta_auc_ci": {
+            "low": -0.03699614655197102,
+            "high": -0.006943175356682867,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.04290392311971082,
+            "high": 0.00013645763697639555,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.030475394114533705,
+          "delta_lift_at_k": {
+            "100": -0.17423357664233574,
+            "500": -0.028510948905109412
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c5_no_threshold_bands",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.6898215733982157,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.019414030819140282,
+          "delta_auc_ci": {
+            "low": -0.03447202106586374,
+            "high": -0.0038993698567242664,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.0374974160579131,
+            "high": 0.00038649750723203114,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.025859383455722695,
+          "delta_lift_at_k": {
+            "100": -0.09503649635036515,
+            "500": -0.01900729927007294
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c7_no_plain_size",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 651,
+          "auc_candidate": 0.6746705190592052,
+          "auc_reference": 0.709235604217356,
+          "delta_auc": -0.03456508515815082,
+          "delta_auc_ci": {
+            "low": -0.05767830200419884,
+            "high": -0.012373130239113976,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.06102068029638896,
+            "high": -0.00981588441593085,
+            "n_bootstrap": 2000,
+            "n_clusters": 464
+          },
+          "delta_average_precision": -0.036689231280944146,
+          "delta_lift_at_k": {
+            "100": -0.1425547445255475,
+            "500": 0.0031678832116788236
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        }
+      ]
+    },
+    {
+      "block_id": "dev_buyer_disjoint",
+      "block_kind": "buyer_disjoint",
+      "cohort_status": "development",
+      "train_label_cutoff": "2024-12-31T21:59:59.999999+00:00",
+      "train_max_date": "2024-12-18",
+      "evaluation_min_date": "2022-10-28",
+      "support": {
+        "min_value_kop": 9955000,
+        "max_value_kop": 11936883006
+      },
+      "labeled_counts": {
+        "train_labeled": 1707,
+        "train_positive": 772,
+        "train_in_support": 1654,
+        "train_positive_in_support": 746,
+        "evaluation_labeled": 731,
+        "evaluation_positive": 314,
+        "evaluation_in_support": 706,
+        "evaluation_positive_in_support": 309
+      },
+      "coverage": {},
+      "n_ranking_population": null,
+      "candidates": [
+        {
+          "name": "c1_full",
+          "role": "support",
+          "n_features": 26,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 330,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7424331352457347,
+          "auc_roc_ci": {
+            "low": 0.7031500252031091,
+            "high": 0.7783705117935876,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7011500608552617,
+          "precision_at_k": {
+            "100": 0.86,
+            "500": 0.528
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.76,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.48,
+              "high": 0.568,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.9649190938511325,
+            "500": 1.2063689320388349
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6850697883119982,
+            "high": 0.7905298623114166,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7424331352457347,
+            "auc_ci": {
+              "low": 0.7031500252031091,
+              "high": 0.7783705117935876,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.7010338345864662,
+              "auc_ci": {
+                "low": 0.6360406828232139,
+                "high": 0.764689336364977,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.7102136581469647,
+              "auc_ci": {
+                "low": 0.6460523018345307,
+                "high": 0.7724912342356228,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6407548800954641,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 18,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c2_no_enrichment_context",
+          "role": "support",
+          "n_features": 24,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 299,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7436069876827012,
+          "auc_roc_ci": {
+            "low": 0.7060186414595775,
+            "high": 0.7810712445861572,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7064503237598401,
+          "precision_at_k": {
+            "100": 0.85,
+            "500": 0.524
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.77,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.474,
+              "high": 0.568,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.9420711974110032,
+            "500": 1.1972297734627833
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6908468613273968,
+            "high": 0.7922783594494368,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7436069876827012,
+            "auc_ci": {
+              "low": 0.7060186414595775,
+              "high": 0.7810712445861572,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.6883771929824561,
+              "auc_ci": {
+                "low": 0.6209080087813582,
+                "high": 0.7549044528634684,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.7007288338658146,
+              "auc_ci": {
+                "low": 0.6345553083092892,
+                "high": 0.7641767423393594,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6283120561354139,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 19,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c3_no_audit_history",
+          "role": "support",
+          "n_features": 19,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 294,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7155405019849519,
+          "auc_roc_ci": {
+            "low": 0.6743962948472315,
+            "high": 0.7529762934878186,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.6544133578533463,
+          "precision_at_k": {
+            "100": 0.75,
+            "500": 0.524
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.65,
+              "high": 0.83,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.476,
+              "high": 0.568,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.7135922330097086,
+            "500": 1.1972297734627833
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6545819878990446,
+            "high": 0.768050863554357,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7155405019849519,
+            "auc_ci": {
+              "low": 0.6743962948472315,
+              "high": 0.7529762934878186,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.702391395154553,
+              "auc_ci": {
+                "low": 0.6347532593169026,
+                "high": 0.7649051104853506,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.71127196485623,
+              "auc_ci": {
+                "low": 0.6459187417526598,
+                "high": 0.7708283505866113,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.1
+            },
+            "best_in_time_cv_auc_roc": 0.5995948573702994,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 36,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c4_no_subject_indicators",
+          "role": "support",
+          "n_features": 16,
+          "feature_names": [
+            "log_amount",
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion"
+          ],
+          "n_design_columns": 291,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7512777872881563,
+          "auc_roc_ci": {
+            "low": 0.7149537246333296,
+            "high": 0.7881812735567555,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7212265683684496,
+          "precision_at_k": {
+            "100": 0.84,
+            "500": 0.522
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.76,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.474,
+              "high": 0.566,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.9192233009708737,
+            "500": 1.1926601941747572
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6993217361746145,
+            "high": 0.7975270741438972,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7512777872881563,
+            "auc_ci": {
+              "low": 0.7149537246333296,
+              "high": 0.7881812735567555,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.6895885547201337,
+              "auc_ci": {
+                "low": 0.6183847434074702,
+                "high": 0.7588381885750438,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.7047224440894568,
+              "auc_ci": {
+                "low": 0.6348702313946216,
+                "high": 0.7712725073493385,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6314967062511333,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 14,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c5_no_threshold_bands",
+          "role": "support",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 293,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7423434659623551,
+          "auc_roc_ci": {
+            "low": 0.7047969432631334,
+            "high": 0.7795398450941948,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.7038503174899249,
+          "precision_at_k": {
+            "100": 0.84,
+            "500": 0.524
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.77,
+              "high": 0.91,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.476,
+              "high": 0.5680499999999997,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.9192233009708737,
+            "500": 1.1972297734627833
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6897081302306746,
+            "high": 0.7911358748878311,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7423434659623551,
+            "auc_ci": {
+              "low": 0.7047969432631334,
+              "high": 0.7795398450941948,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.6892335004177109,
+              "auc_ci": {
+                "low": 0.6216551506413811,
+                "high": 0.7554969358339378,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.7014077476038338,
+              "auc_ci": {
+                "low": 0.6354743804480731,
+                "high": 0.7647378733333058,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6280976744401676,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 19,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c7_no_plain_size",
+          "role": "support",
+          "n_features": 25,
+          "feature_names": [
+            "threshold_band_lt_0_90",
+            "threshold_band_0_90_1_00",
+            "threshold_band_1_00_1_10",
+            "threshold_band_1_10_1_25",
+            "threshold_band_1_25_1_50",
+            "threshold_band_ge_1_50",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "buyer_region_code",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "in_salient_band_1pct",
+            "distance_to_salient_threshold",
+            "series_length",
+            "series_sum_crosses_threshold",
+            "buyer_hhi_window",
+            "top_supplier_share_window",
+            "pair_first_time",
+            "pair_prior_count_365d"
+          ],
+          "n_design_columns": 329,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.71660838163247,
+          "auc_roc_ci": {
+            "low": 0.678040306789204,
+            "high": 0.754465237106224,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.666655420036196,
+          "precision_at_k": {
+            "100": 0.86,
+            "500": 0.522
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.75,
+              "high": 0.92,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.474,
+              "high": 0.566,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.9649190938511325,
+            "500": 1.1926601941747572
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6610497217347588,
+            "high": 0.7639141422258897,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.71660838163247,
+            "auc_ci": {
+              "low": 0.678040306789204,
+              "high": 0.754465237106224,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.687750626566416,
+              "auc_ci": {
+                "low": 0.6194347419744161,
+                "high": 0.7551843927279194,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.6857128594249201,
+              "auc_ci": {
+                "low": 0.6173102082537163,
+                "high": 0.7509611323626607,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6348609896061606,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "support": "inner_train_quantiles",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_fitted_levels_unseen_and_reserved_without_column",
+              "missingness_flags": false,
+              "amount": "log_amount_winsorized_to_support"
+            },
+            "final_n_iter": 18,
+            "final_converged": true
+          }
+        },
+        {
+          "name": "c6_frozen_reference",
+          "role": "reference",
+          "n_features": 18,
+          "feature_names": [
+            "log_amount",
+            "amount_to_threshold_ratio",
+            "category_code",
+            "cpv2_code",
+            "cpv4_code",
+            "method_code",
+            "entity_kind_code",
+            "disclosure_code",
+            "month",
+            "buyer_region_code",
+            "context_not_enriched",
+            "audit_known_outcomes_365d",
+            "audit_positive_outcomes_365d",
+            "audit_laplace_rate_365d",
+            "audit_published_conclusions_365d",
+            "audit_days_since_last_conclusion",
+            "audit_no_prior_audit",
+            "audit_history_365d_censored"
+          ],
+          "n_design_columns": 375,
+          "n_labeled": 706,
+          "n_positive": 309,
+          "positive_rate": 0.4376770538243626,
+          "auc_roc": 0.7468024748722213,
+          "auc_roc_ci": {
+            "low": 0.7092718653650832,
+            "high": 0.7827565164955609,
+            "n_bootstrap": 2000
+          },
+          "average_precision": 0.705013449104053,
+          "precision_at_k": {
+            "100": 0.82,
+            "500": 0.526
+          },
+          "precision_at_k_ci": {
+            "100": {
+              "low": 0.74,
+              "high": 0.89,
+              "n_bootstrap": 2000
+            },
+            "500": {
+              "low": 0.48,
+              "high": 0.57,
+              "n_bootstrap": 2000
+            }
+          },
+          "lift_at_k": {
+            "100": 1.8735275080906146,
+            "500": 1.201799352750809
+          },
+          "auc_roc_ci_by_buyer": {
+            "low": 0.6926663942829121,
+            "high": 0.7946038716085269,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "value_stratum": {
+            "min_value_kop": 5000000,
+            "n": 706,
+            "n_positive": 309,
+            "positive_share": 0.4376770538243626,
+            "positive_share_wilson_95": {
+              "low": 0.4015174471060942,
+              "high": 0.4745112084387649
+            },
+            "auc": 0.7468024748722213,
+            "auc_ci": {
+              "low": 0.7092718653650832,
+              "high": 0.7827565164955609,
+              "n_bootstrap": 2000
+            }
+          },
+          "competition_sensitivity": [
+            {
+              "target": "competition_core",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 76,
+              "positive_share": 0.10764872521246459,
+              "positive_share_wilson_95": {
+                "low": 0.08687310576389101,
+                "high": 0.13267093027988092
+              },
+              "auc": 0.716781537176274,
+              "auc_ci": {
+                "low": 0.652386509674606,
+                "high": 0.7795481569874609,
+                "n_bootstrap": 2000
+              }
+            },
+            {
+              "target": "competition_extended",
+              "descriptive_only": true,
+              "n": 706,
+              "n_positive": 80,
+              "positive_share": 0.11331444759206799,
+              "positive_share_wilson_95": {
+                "low": 0.09199517673410132,
+                "high": 0.13881898153286526
+              },
+              "auc": 0.7280650958466455,
+              "auc_ci": {
+                "low": 0.6662212102910112,
+                "high": 0.7878043894621638,
+                "n_bootstrap": 2000
+              }
+            }
+          ],
+          "topk_stability": [],
+          "tuning": {
+            "skipped": false,
+            "reason": null,
+            "selected": {
+              "C": 0.01
+            },
+            "best_in_time_cv_auc_roc": 0.6725620931733143,
+            "n_configurations": 4,
+            "n_folds": 4,
+            "class_weight": "balanced",
+            "preprocessing": {
+              "fit_scope": "inner_train",
+              "numeric": "robust_scaler_train_only",
+              "categorical": "one_hot_train_vocabulary_unseen_to_unknown",
+              "missingness_flags": true
+            },
+            "final_n_iter": 21,
+            "final_converged": true
+          }
+        }
+      ],
+      "paired_deltas": [
+        {
+          "candidate": "c1_full",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.7424331352457347,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": -0.004369339626486557,
+          "delta_auc_ci": {
+            "low": -0.02022409103127827,
+            "high": 0.010595874159140962,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.02294688310294297,
+            "high": 0.014300893971292913,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": -0.0038633882487912885,
+          "delta_lift_at_k": {
+            "100": 0.09139158576051787,
+            "500": 0.004569579288025816
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c2_no_enrichment_context",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.7436069876827012,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": -0.0031954871895201187,
+          "delta_auc_ci": {
+            "low": -0.022430868630565058,
+            "high": 0.014781327948899829,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.025502026126539852,
+            "high": 0.019079022134208652,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": 0.0014368746557871237,
+          "delta_lift_at_k": {
+            "100": 0.06854368932038857,
+            "500": -0.004569579288025816
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c3_no_audit_history",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.7155405019849519,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": -0.031261972887269396,
+          "delta_auc_ci": {
+            "low": -0.060383736897156835,
+            "high": -0.002924706088364666,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.06614241756191547,
+            "high": 0.003375111455172594,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": -0.050600091250706636,
+          "delta_lift_at_k": {
+            "100": -0.159935275080906,
+            "500": -0.004569579288025816
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c4_no_subject_indicators",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.7512777872881563,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": 0.004475312415935018,
+          "delta_auc_ci": {
+            "low": -0.013574970382272875,
+            "high": 0.022316930529831514,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.018767070991582695,
+            "high": 0.03097684681871183,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": 0.016213119264396614,
+          "delta_lift_at_k": {
+            "100": 0.045695792880259045,
+            "500": -0.009139158576051853
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c5_no_threshold_bands",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.7423434659623551,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": -0.004459008909866169,
+          "delta_auc_ci": {
+            "low": -0.023503522320376273,
+            "high": 0.01368430574846859,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.026580663807597636,
+            "high": 0.017893811002717763,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": -0.0011631316141280656,
+          "delta_lift_at_k": {
+            "100": 0.045695792880259045,
+            "500": -0.004569579288025816
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        },
+        {
+          "candidate": "c7_no_plain_size",
+          "reference": "c6_frozen_reference",
+          "n_labeled": 706,
+          "auc_candidate": 0.71660838163247,
+          "auc_reference": 0.7468024748722213,
+          "delta_auc": -0.030194093239751307,
+          "delta_auc_ci": {
+            "low": -0.057134554588827206,
+            "high": -0.003394951110748001,
+            "n_bootstrap": 2000
+          },
+          "delta_auc_ci_by_buyer": {
+            "low": -0.06299076820826882,
+            "high": 0.0007167964334697434,
+            "n_bootstrap": 2000,
+            "n_clusters": 436
+          },
+          "delta_average_precision": -0.0383580290678569,
+          "delta_lift_at_k": {
+            "100": 0.09139158576051787,
+            "500": -0.009139158576051853
+          },
+          "practical_threshold": 0.02,
+          "exceeds_practical_threshold": false
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "name": "c1_full",
+      "n_features": 26,
+      "auc_by_fold": {
+        "dev_2024h1": 0.7148943911453247,
+        "dev_2024h2": 0.7003548256285481
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.02842044193231082,
+        "dev_2024h2": -0.022882864943943378
+      }
+    },
+    {
+      "name": "c2_no_enrichment_context",
+      "n_features": 24,
+      "auc_by_fold": {
+        "dev_2024h1": 0.7198349323069263,
+        "dev_2024h2": 0.6891321978913221
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.027760186356309342,
+        "dev_2024h2": -0.038277483881698146
+      }
+    },
+    {
+      "name": "c3_no_audit_history",
+      "n_features": 19,
+      "auc_by_fold": {
+        "dev_2024h1": 0.6910342582485972,
+        "dev_2024h2": 0.6497566909975669
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.06467394401493089,
+        "dev_2024h2": -0.10005476245125389
+      }
+    },
+    {
+      "name": "c4_no_subject_indicators",
+      "n_features": 16,
+      "auc_by_fold": {
+        "dev_2024h1": 0.7261733785258804,
+        "dev_2024h2": 0.6874746553122465
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.02432447899372671,
+        "dev_2024h2": -0.04290392311971082
+      }
+    },
+    {
+      "name": "c5_no_threshold_bands",
+      "n_features": 18,
+      "auc_by_fold": {
+        "dev_2024h1": 0.7193370483138967,
+        "dev_2024h2": 0.6898215733982157
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.02816099148489477,
+        "dev_2024h2": -0.0374974160579131
+      }
+    },
+    {
+      "name": "c7_no_plain_size",
+      "n_features": 25,
+      "auc_by_fold": {
+        "dev_2024h1": 0.6987801842170774,
+        "dev_2024h2": 0.6746705190592052
+      },
+      "delta_lower_by_fold": {
+        "dev_2024h1": -0.08177281665581462,
+        "dev_2024h2": -0.06102068029638896
+      }
+    }
+  ],
+  "selection": {
+    "status": "selected",
+    "selected": "c1_full",
+    "eligible": [
+      "c1_full"
+    ],
+    "tied": [],
+    "rule": "нижня межа 95 % ДІ (buyer_cluster_bootstrap) ΔAUC проти `c6_frozen_reference` >= -0.030 на кожному з фолдів dev_2024h1, dev_2024h2; серед допустимих - найменше ознак, далі вищий середній AUC; немає допустимих - no_candidate; нерозв'язана рівність - tie_unresolved; row_bootstrap - лише довідково"
+  },
+  "input_sha256": {
+    "silver": "2fba41245a10b649045800c4f4fffc7f752222819779b3cd1e1e628d7be80719",
+    "indicators": "87713f4e479a35de0042864b78e67c43147096b9050aac63998e54e8541ff837",
+    "labels": "8ec48d5c2063f269a97540b3ce34f92f11983b2e2f176ba783d5b0f22486af46",
+    "label_details": "d07fabf2f28c3fef520527fc99c11155e73b7e74f381a45fc6aa489a3a0ddd36",
+    "audit_history_details": "ffed9c6d5b1e09582d56f0a29b07c10679701eda529849ac55eb42736c852af5",
+    "audit_violation_mapping": "9bfdde7cc717485d36c17c6da7dd23555488157a5ad34782e01733fa16432ef3",
+    "competition_mapping": "4a038d3a483a2ad7a8761da2b7acc5ff679cdf3f376c0df1ee6493e156d432cb",
+    "candidates_config": "a93df083fc78b3b18048cfdb85863ccb0288acec01a83678e1b5a2b87983e072",
+    "reference_registry": "70f9ef2dadac2006a81ee3a4c8bbc339c0158bdfc3884f9d6269acc7dc60e77a",
+    "reference_spec": "7face9db3a04b82692947ed9566eaae1021d65bf499b0fe2426f9ed5f20f6c6e"
+  }
+}

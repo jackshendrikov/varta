@@ -2,6 +2,7 @@ import hashlib
 import json
 import tempfile
 from datetime import UTC, date, datetime
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
@@ -11,6 +12,7 @@ from alembic.config import Config
 from pydantic import SecretStr
 
 from varta.cli._common import catch_varta_error
+from varta.cli.score_refresh import app as score_refresh_app
 from varta.core.config import get_settings
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
@@ -46,6 +48,7 @@ from varta.services.analysis.scoring import (
     render_tuning_fingerprint_json,
 )
 from varta.services.etl._product_models import ProductOptions
+from varta.services.etl._product_strata import Stratification
 from varta.services.etl.accepted_snapshot import accept_enrichment, restore_enrichment
 from varta.services.etl.bronze import BronzeReport, build_bronze
 from varta.services.etl.contracts import (
@@ -127,6 +130,7 @@ if TYPE_CHECKING:
     from varta.core.config import Settings
 
 app = typer.Typer(no_args_is_help=True, help="Конвеєр оброблення даних")
+app.add_typer(score_refresh_app)
 
 
 @pipeline_step("bronze")
@@ -466,6 +470,23 @@ def _indicators(
     )
 
 
+def _indicator_report_paths(settings: "Settings", feature_set_version: FeatureSetVersion) -> tuple[Path, Path, Path]:
+    """Шляхи звітів покриття й датування; для v4 вони версійні, щоб не замінити звіти замороженого комплекту v3."""
+    metrics_dir = settings.paths.reports_dir / "metrics"
+    paths = (
+        metrics_dir / "feature_coverage.json",
+        metrics_dir / "dating_sensitivity.json",
+        settings.paths.reports_dir / "tables" / "dating_sensitivity.md",
+    )
+    if feature_set_version is FeatureSetVersion.V4:
+        return (
+            versioned_artifact_path(paths[0], feature_set_version),
+            versioned_artifact_path(paths[1], feature_set_version),
+            versioned_artifact_path(paths[2], feature_set_version),
+        )
+    return paths
+
+
 @app.command()
 def indicators(
     ctx: typer.Context,
@@ -488,9 +509,7 @@ def indicators(
     metrics_path = versioned_artifact_path(
         settings.paths.reports_dir / "metrics" / "indicators.json", feature_set_version
     )
-    coverage_path = settings.paths.reports_dir / "metrics" / "feature_coverage.json"
-    dating_metrics_path = settings.paths.reports_dir / "metrics" / "dating_sensitivity.json"
-    dating_table_path = settings.paths.reports_dir / "tables" / "dating_sensitivity.md"
+    coverage_path, dating_metrics_path, dating_table_path = _indicator_report_paths(settings, feature_set_version)
     if not silver_path.exists():
         typer.echo(f"Не знайдено Parquet silver: {silver_path}", err=True)
         raise typer.Exit(1)
@@ -1180,10 +1199,18 @@ def _alembic_config() -> Config:
 
 
 @pipeline_step("product-views")
-def _product_views(root: Path, manifest: Path, output: Path, memory_limit_mb: int) -> Path:
+def _product_views(
+    root: Path,
+    manifest: Path,
+    output: Path,
+    memory_limit_mb: int,
+    support_amount_min: Decimal | None = None,
+    support_amount_max: Decimal | None = None,
+) -> Path:
     """Збирає версійні продуктові дані з прийнятого наукового комплекту."""
     sources = inventory_product_sources(root, manifest)
-    return build_product_views(sources, output, ProductOptions(memory_limit_mb=memory_limit_mb))
+    strata = Stratification(support_amount_min=support_amount_min, support_amount_max=support_amount_max)
+    return build_product_views(sources, output, ProductOptions(memory_limit_mb=memory_limit_mb, stratification=strata))
 
 
 @pipeline_step("dimensions")
@@ -1215,13 +1242,23 @@ def product_views(
     accepted_manifest: Annotated[Path | None, typer.Option("--accepted-manifest")] = None,
     output_dir: Annotated[Path | None, typer.Option("--output-dir")] = None,
     memory_limit_mb: Annotated[int, typer.Option("--memory-limit-mb", min=128)] = 1024,
+    support_amount_min: Annotated[
+        str | None, typer.Option("--support-amount-min", help="нижня межа суми підтримки моделі, грн")
+    ] = None,
+    support_amount_max: Annotated[
+        str | None, typer.Option("--support-amount-max", help="верхня межа суми підтримки моделі, грн")
+    ] = None,
 ) -> None:
     """Готує продуктові Parquet і manifest окремо від прийнятих артефактів."""
     settings: Settings = ctx.obj
     manifest = accepted_manifest or settings.paths.reports_dir / "metrics" / "final_run_manifest.json"
     output = output_dir or settings.paths.data_dir / "products"
+    try:
+        bounds = [None if value is None else Decimal(value) for value in (support_amount_min, support_amount_max)]
+    except InvalidOperation:
+        raise typer.BadParameter("Межі підтримки мають бути десятковими числами") from None
     with catch_varta_error():
-        result = _product_views(_REPO_ROOT, manifest, output, memory_limit_mb)
+        result = _product_views(_REPO_ROOT, manifest, output, memory_limit_mb, bounds[0], bounds[1])
     typer.echo(f"Продуктові вітрини підготовлено: {result}")
 
 

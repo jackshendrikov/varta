@@ -46,6 +46,7 @@ function buyer(overrides: Record<string, unknown> = {}) {
     n_scored: 20,
     n_top_1pct: 2,
     top_share: 0.1,
+    smoothed_top_share: 0.0312,
     max_score: '0.912345678',
     top_amounts: [],
     total_amounts: [],
@@ -129,6 +130,7 @@ describe('список замовників', () => {
             n_scored: 0,
             n_top_1pct: 0,
             top_share: null,
+            smoothed_top_share: null,
             max_score: null,
           }),
         ]),
@@ -140,7 +142,7 @@ describe('список замовників', () => {
     const second = within(table).getByRole('row', {
       name: /Синтетичний замовник Б/,
     })
-    // Частка і макс. бал порожні в одному рядку, тому чекаємо двох написів.
+    // Обидві частки й сума порожні в одному рядку, тому чекаємо трьох написів.
     expect(within(second).getAllByText('Немає даних')).toHaveLength(3)
     const firstUrl = callUrl(fetchMock.mock.calls[0]?.[0] as RequestInfo | URL)
     expect(firstUrl.searchParams.get('population')).toBe('scored')
@@ -229,6 +231,22 @@ describe('список замовників', () => {
     renderPage()
 
     expect(await screen.findByRole('searchbox')).toHaveAttribute('maxLength', '200')
+  })
+
+  it('головною колонкою робить згладжену частку й пояснює, навіщо вона', async () => {
+    stubBuyers(() => jsonResponse(page([buyer()])))
+    renderPage()
+
+    const table = await screen.findByRole('table', { name: /замовники/i })
+    const headers = within(table)
+      .getAllByRole('columnheader')
+      .map((header) => header.textContent)
+    expect(headers[3]).toBe('Згладжена частка високого пріоритету')
+    expect(headers).not.toContain('Макс. бал')
+    const row = within(table).getByRole('row', { name: /Синтетичний замовник А/ })
+    expect(within(row).getByText('3,12%')).toBeInTheDocument()
+    expect(within(row).getByText('10%')).toBeInTheDocument()
+    expect(screen.getByText(/стримує випадкові викиди/i)).toBeInTheDocument()
   })
 
   it('колонка високого пріоритету пояснює, що це не рейтинг ризику', async () => {

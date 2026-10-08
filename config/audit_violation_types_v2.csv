@@ -1,0 +1,23 @@
+violation_type,procurement_relevant,competition_core,competition_extended,note
+administrativePenalties,false,false,false,адміністративний наслідок поза порушенням стадії закупівлі
+contractsWithoutProcurement,true,true,true,договір укладено без обов'язкової процедури закупівлі
+corruptionAwarded,true,false,true,порушення на стадії визначення переможця
+corruptionBidSecurity,true,false,false,порушення щодо забезпечення пропозиції
+corruptionBiddingDocuments,true,false,true,порушення у тендерній документації
+corruptionCancelled,true,false,false,порушення під час відміни закупівлі; зміст за назвою коду
+corruptionChanges,true,false,false,порушення під час зміни договору
+corruptionConsideration,true,false,false,порушення під час розгляду пропозиції
+corruptionContracting,true,false,false,порушення на стадії укладення договору
+corruptionDescription,true,false,true,порушення в описі закупівлі; неоднозначний: дроблення предмета або помилковий CPV
+corruptionFailureDocuments,true,false,false,відсутність обов'язкових документів
+corruptionProcurementMethodType,true,true,true,неправомірний вид процедури закупівлі; зміст за назвою коду
+corruptionPublicDisclosure,true,false,false,порушення оприлюднення закупівлі
+corruptionUntimely,true,false,false,порушення строків закупівлі
+deadlineForThePublicationDocumentation,true,false,false,порушення строку публікації документації
+documentsForm,false,false,false,потребує звірки з довідником
+inaccuratePersonalData,false,false,false,неточність персональних даних поза ціллю закупівельного ризику
+notComplyDecisionACU,true,false,false,невиконання рішення органу оскарження закупівель
+rejectionOfBidsNotByLaw,true,false,true,неправомірне відхилення пропозиції
+servicesWithoutProcurementProcedure,true,true,true,послуги придбано без обов'язкової процедури
+useProceduresNotByLaw,true,true,true,неправомірний вибір процедури закупівлі
+other,false,false,false,невизначений тип виключено з вузького secondary positive класу

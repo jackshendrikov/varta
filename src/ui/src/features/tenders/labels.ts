@@ -3,6 +3,8 @@ import type { components } from '@/lib/api/schema'
 /** Пояснення, чому процедура не оцінена; спільне для стрічки, шухлядки і картки. */
 export const UNAVAILABLE_REASONS: Record<components['schemas']['ScoreReason'], string> = {
   outside_published_cohort: 'Поза опублікованим набором оцінок',
+  outside_model_support:
+    'Поза областю застосування моделі: інший сегмент, ' + 'розкриття добровільне або сума поза діапазоном навчання',
   insufficient_inputs: 'Недостатньо вхідних даних для оцінки',
   not_in_snapshot: 'Немає в поточних даних',
   unknown: 'Причина відсутності оцінки невідома',

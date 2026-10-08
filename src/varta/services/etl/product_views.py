@@ -3,7 +3,7 @@ import json
 import platform
 import shutil
 import time
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 from varta.core.exceptions import SchemaError
 from varta.core.sql_utils import as_literal
-from varta.db.product_schema import PRODUCT_TABLES
+from varta.db.product_schema import PRODUCT_TABLES, ProductTable
 from varta.domain.scoring.explanation import FeatureContribution, ScoreExplanation, verify_explanation
 from varta.services.etl._product_domain import register_domain_functions
 from varta.services.etl._product_models import (
@@ -27,6 +27,7 @@ from varta.services.etl._product_models import (
     ProductSources,
     SourceArtifact,
 )
+from varta.services.etl._product_strata import Stratification, amount_bands
 from varta.services.etl.accepted_snapshot import file_sha256
 from varta.services.etl.dimensions import DIMENSION_INPUTS, build_dimensions, load_dimension_references
 
@@ -66,12 +67,37 @@ def _build_stage(name: str) -> Iterator[None]:
     log.info("product_views.stage_finish", stage=name, duration_s=time.perf_counter() - started)
 
 
+def _create_parameters(connection: duckdb.DuckDBPyConnection, strata: Stratification) -> None:
+    """Передає межі підтримки, смуги та пороги груп у SQL таблицями, а не підстановкою тексту."""
+    connection.execute(
+        "CREATE TABLE product_params (support_amount_min DECIMAL(18,2), support_amount_max DECIMAL(18,2), "
+        "band_a_edge_bp BIGINT, band_b_edge_bp BIGINT, buyer_smoothing_a DOUBLE, buyer_smoothing_b DOUBLE, "
+        "buyer_min_scored BIGINT)"
+    )
+    connection.execute(
+        "INSERT INTO product_params VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [
+            strata.support_amount_min,
+            strata.support_amount_max,
+            strata.band_a_edge_bp,
+            strata.band_b_edge_bp,
+            strata.buyer_smoothing_a,
+            strata.buyer_smoothing_b,
+            strata.buyer_min_scored,
+        ],
+    )
+    connection.execute(
+        "CREATE TABLE amount_bands (label VARCHAR, lower_bound DECIMAL(18,2), upper_bound DECIMAL(18,2))"
+    )
+    connection.executemany("INSERT INTO amount_bands VALUES (?, ?, ?)", amount_bands())
+
+
 def _execute_product_sql(connection: duckdb.DuckDBPyConnection) -> None:
     """Виконує кожну SQL-проєкцію окремо з діагностикою її етапу."""
     with _build_stage("sql_validation"):
         statements = connection.extract_statements(_SQL.read_text(encoding="utf-8"))
-    for statement in statements:
-        name = statement.query.split()[2].split("(")[0]
+    names = [statement.query.split()[2].split("(")[0] for statement in statements]
+    for statement, name in zip(statements, names, strict=True):
         with _build_stage(f"sql:{name}"):
             connection.execute(statement.query)
 
@@ -82,6 +108,67 @@ def _materialize_concentration(connection: duckdb.DuckDBPyConnection) -> None:
     for (as_of,) in months:
         with _build_stage(f"concentration:{as_of}"):
             connection.execute("INSERT INTO buyer_concentration_monthly SELECT * FROM concentration_month(?)", [as_of])
+
+
+@contextmanager
+def product_workspace(
+    sources: ProductSources, options: ProductOptions, directory: Path
+) -> Iterator[duckdb.DuckDBPyConnection]:
+    """Відкриває робочу БД з параметрами страт, доменними функціями та перевіреними входами."""
+    with duckdb.connect(
+        str(directory / "work.duckdb"),
+        config={
+            "memory_limit": f"{options.memory_limit_mb}MB",
+            "threads": options.threads,
+            "temp_directory": str(directory / "spill"),
+            "preserve_insertion_order": False,
+        },
+    ) as connection:
+        connection.execute("SET TimeZone='Europe/Kyiv'")
+        _create_parameters(connection, options.stratification)
+        with _build_stage("source_preparation"):
+            register_domain_functions(connection, {k: sources.artifacts[k].path for k in _EXTERNAL_INPUTS})
+            _prepare(connection, sources)
+        yield connection
+
+
+def create_tender_features_view(connection: duckdb.DuckDBPyConnection) -> None:
+    """Створює подання tender_features: значення ознак, вихідні поля та внески моделі одним JSON."""
+    columns = connection.execute("DESCRIBE features").fetchall()
+    numeric = {"DOUBLE", "FLOAT", "BIGINT", "INTEGER", "SMALLINT", "TINYINT", "BOOLEAN"}
+    if any(kind not in numeric for name, kind, *_ in columns if name != "tender_id"):
+        raise SchemaError("Ознаки містять непідтримувані або текстові персональні поля")
+    fields = ", ".join(
+        f'"{name.replace(chr(34), chr(34) * 2)}" := f."{name.replace(chr(34), chr(34) * 2)}"'
+        for name, *_ in columns
+        if name != "tender_id"
+    )
+    source_columns = {name for name, *_ in connection.execute("DESCRIBE silver").fetchall()}
+    raw_fields = (
+        "tender_value_kop",
+        "award_value_kop",
+        "regime_date",
+        "category",
+        "cpv2",
+        "cpv4",
+        "cpv5",
+        "procurement_method_type",
+        "procuring_entity_kind",
+        "disclosure",
+        "enriched",
+        "procuring_entity_region",
+        "threshold_applied_kop",
+        "threshold_applicable",
+        "value_source",
+    )
+    context = ", ".join(f"{name} := s.{name}" if name in source_columns else f"{name} := NULL" for name in raw_fields)
+    connection.execute(
+        "CREATE VIEW tender_features AS SELECT f.tender_id, "
+        f"to_json(struct_pack(indicator_values := struct_pack({fields}), "
+        f"source_fields := struct_pack({context}), "
+        "model_values := json_extract(m.indicators, '$.contributions')))::VARCHAR AS features "
+        "FROM features f JOIN silver s ON f.tender_id = s.id JOIN mart m USING (tender_id)"
+    )
 
 
 def inventory_product_sources(root: Path, accepted_manifest: Path) -> ProductSources:
@@ -160,6 +247,7 @@ def _builder_digest() -> str:
         _SQL,
         _ROOT / "src/varta/db/product_schema.py",
         _ROOT / "src/varta/db/_copy_schema.py",
+        Path(__file__).with_name("_product_strata.py"),
         Path(__file__).with_name("external.py"),
         Path(__file__).with_name("dimensions.py"),
         Path(__file__).with_name("contracts.py"),
@@ -267,8 +355,15 @@ def _verify_explanations(
 
 
 def _export(connection: duckdb.DuckDBPyConnection, directory: Path) -> dict[str, ProductFile]:
+    return export_tables(connection, directory, PRODUCT_TABLES)
+
+
+def export_tables(
+    connection: duckdb.DuckDBPyConnection, directory: Path, tables: Iterable[ProductTable]
+) -> dict[str, ProductFile]:
+    """Експортує проєкції в Parquet, відсортовані за ключем, після перевірки унікальності ключа."""
     files: dict[str, ProductFile] = {}
-    for table in PRODUCT_TABLES:
+    for table in tables:
         spec = table.copy
         columns = ", ".join(spec.columns)
         keys = ", ".join(table.key)
@@ -334,12 +429,17 @@ def _dataset_id(sources: dict[str, str], builder: str) -> str:
     return hashlib.sha256(json.dumps({"sources": sources, "builder": builder}, sort_keys=True).encode()).hexdigest()
 
 
+def _product_builder_id(stratification: Stratification) -> str:
+    # Параметри страт входять у ідентичність набору: інші межі дають інші рядки при тих самих джерелах.
+    return hashlib.sha256((_builder_digest() + stratification.model_dump_json()).encode()).hexdigest()
+
+
 def build_product_views(sources: ProductSources, output_root: Path, options: ProductOptions) -> Path:
     """Будує незалежні продуктові проєкції без зміни прийнятих наукових артефактів."""
     with _build_stage("source_validation"):
         _check_sources(sources)
     hashes = {name: artifact.sha256 for name, artifact in sources.artifacts.items()}
-    builder = _builder_digest()
+    builder = _product_builder_id(options.stratification)
     destination = output_root / _dataset_id(hashes, builder)
     if any(destination.resolve().is_relative_to(sources.artifacts[k].path.resolve().parent) for k in _ACCEPTED_INPUTS):
         raise SchemaError("Продуктові файли повинні зберігатися окремо від прийнятих входів")
@@ -354,19 +454,7 @@ def build_product_views(sources: ProductSources, output_root: Path, options: Pro
             stage = Path(temporary)
             bundle = stage / "bundle"
             bundle.mkdir()
-            with duckdb.connect(
-                str(stage / "work.duckdb"),
-                config={
-                    "memory_limit": f"{options.memory_limit_mb}MB",
-                    "threads": options.threads,
-                    "temp_directory": str(stage / "spill"),
-                    "preserve_insertion_order": False,
-                },
-            ) as connection:
-                connection.execute("SET TimeZone='Europe/Kyiv'")
-                with _build_stage("source_preparation"):
-                    register_domain_functions(connection, {k: sources.artifacts[k].path for k in _EXTERNAL_INPUTS})
-                    _prepare(connection, sources)
+            with product_workspace(sources, options, stage) as connection:
                 dimension_dir = stage / "dimensions"
                 with _build_stage("dimensions"):
                     build_dimensions(
@@ -384,43 +472,7 @@ def build_product_views(sources: ProductSources, output_root: Path, options: Pro
                 _execute_product_sql(connection)
                 _materialize_concentration(connection)
                 with _build_stage("tender_features"):
-                    columns = connection.execute("DESCRIBE features").fetchall()
-                    numeric = {"DOUBLE", "FLOAT", "BIGINT", "INTEGER", "SMALLINT", "TINYINT", "BOOLEAN"}
-                    if any(kind not in numeric for name, kind, *_ in columns if name != "tender_id"):
-                        raise SchemaError("Ознаки містять непідтримувані або текстові персональні поля")
-                    fields = ", ".join(
-                        f'"{name.replace(chr(34), chr(34) * 2)}" := f."{name.replace(chr(34), chr(34) * 2)}"'
-                        for name, *_ in columns
-                        if name != "tender_id"
-                    )
-                    source_columns = {name for name, *_ in connection.execute("DESCRIBE silver").fetchall()}
-                    raw_fields = (
-                        "tender_value_kop",
-                        "award_value_kop",
-                        "regime_date",
-                        "category",
-                        "cpv2",
-                        "cpv4",
-                        "cpv5",
-                        "procurement_method_type",
-                        "procuring_entity_kind",
-                        "disclosure",
-                        "enriched",
-                        "procuring_entity_region",
-                        "threshold_applied_kop",
-                        "threshold_applicable",
-                        "value_source",
-                    )
-                    context = ", ".join(
-                        f"{name} := s.{name}" if name in source_columns else f"{name} := NULL" for name in raw_fields
-                    )
-                    connection.execute(
-                        "CREATE VIEW tender_features AS SELECT f.tender_id, "
-                        f"to_json(struct_pack(indicator_values := struct_pack({fields}), "
-                        f"source_fields := struct_pack({context}), "
-                        "model_values := json_extract(m.indicators, '$.contributions')))::VARCHAR AS features "
-                        "FROM features f JOIN silver s ON f.tender_id = s.id JOIN mart m USING (tender_id)"
-                    )
+                    create_tender_features_view(connection)
                 with _build_stage("export"):
                     files = _export(connection, bundle)
                 with _build_stage("coverage"):
@@ -447,6 +499,7 @@ def build_product_views(sources: ProductSources, output_root: Path, options: Pro
                 training_end=model.training_window.end,
                 period_from=period[0],
                 period_to=period[1],
+                stratification=options.stratification,
             )
             (bundle / "manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
             (bundle / "coverage.json").write_text(json.dumps(coverage, indent=2) + "\n", encoding="utf-8")

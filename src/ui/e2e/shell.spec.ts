@@ -54,7 +54,8 @@ test('меню доступне та керується клавіатурою',
     await expect(dialog).toHaveCount(0)
     // Гість із головної потрапляє на вхід, а не на захищений огляд.
     await expect(page).toHaveURL(/\/login\?returnTo=/)
-    await expect(page.getByRole('main')).toBeFocused()
+    await expect(page.getByRole('heading', { name: 'Увійти до Varta' })).toBeVisible()
+    await expect(page.getByRole('navigation')).toHaveCount(0)
   } else {
     const collapse = page.getByRole('button', { name: 'Згорнути меню' })
     await collapse.focus()
@@ -64,7 +65,9 @@ test('меню доступне та керується клавіатурою',
     await expect(page.getByRole('button', { name: 'Розгорнути меню' })).toBeVisible()
     // Інший маршрут змінює адресу, тому фокус переходить на main.
     await page.getByRole('link', { name: 'Замовники', exact: true }).click()
-    await expect(page.getByRole('main')).toBeFocused()
+    await expect(page).toHaveURL(/\/login\?returnTo=/)
+    await expect(page.getByRole('heading', { name: 'Увійти до Varta' })).toBeVisible()
+    await expect(page.getByRole('navigation')).toHaveCount(0)
     await page.screenshot({ path: testInfo.outputPath('collapsed.png') })
   }
 })

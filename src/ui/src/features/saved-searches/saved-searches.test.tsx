@@ -79,10 +79,13 @@ describe('збережені запити', () => {
     renderWith(<SavedSearchesPage />)
 
     expect(await screen.findByText('Пальне, 2024')).toBeInTheDocument()
-    expect(screen.getByText('Оцінені, CPV 09130, період 2024-01-01 – …')).toBeInTheDocument()
+    expect(
+      screen.getByText('Оцінені, CPV 09130, період 2024-01-01 – …, без обмеження на замовника, за внутрішнім балом'),
+    ).toBeInTheDocument()
     const link = screen.getByRole('link', { name: 'Відкрити запит Пальне, 2024 у стрічці' })
     const href = link.getAttribute('href') ?? ''
     expect(new URLSearchParams(href.split('?')[1]).get('cpv')).toBe('09130')
+    expect(new URLSearchParams(href.split('?')[1]).get('sort')).toBe('score_desc')
   })
 
   it('порожній стан пояснює, як зберегти запит', async () => {
@@ -160,7 +163,7 @@ describe('збереження поточних фільтрів', () => {
     await waitFor(() => expect(calls).toHaveLength(1))
     expect(calls[0]?.body).toEqual({
       name: 'Пальне',
-      filters: { population: 'scored', cpv: '09130', enriched: true },
+      filters: { population: 'scored', diversify: 'buyer', per_buyer: '3', cpv: '09130', enriched: true },
     })
     expect(screen.queryByText('Запит збережено на сервері.')).toBeNull()
 

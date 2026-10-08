@@ -1,7 +1,9 @@
 @import 'tailwindcss';
 
 :root {
-  font-family: 'Manrope Variable', 'Segoe UI', Arial, sans-serif;
+  font-family: 'Inter Variable', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  font-synthesis: none;
   font-variant-numeric: tabular-nums;
   color: #202b36;
   background: #f5f6f8;
@@ -12,7 +14,7 @@
   --primary-foreground: #fff;
   --primary-soft: #e5f4f0;
   --muted: #edf1f4;
-  --muted-foreground: #596b79;
+  --muted-foreground: #526579;
   --border: #e2e7ec;
   --sidebar: #17242d;
   --sidebar-foreground: #b9c8d0;
@@ -34,10 +36,78 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-attention: var(--attention);
   --color-attention-soft: var(--attention-soft);
-  --font-sans: 'Manrope Variable', 'Segoe UI', Arial, sans-serif;
+  --font-sans: 'Inter Variable', 'Segoe UI', sans-serif;
+  --font-mono: 'Inter Variable', 'Segoe UI', sans-serif;
 }
 
 @layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  input[type='checkbox'] {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    border: 1.5px solid #9aaaba;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+  }
+  input[type='checkbox']:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='m4 9 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+  }
+  input:disabled,
+  select:disabled,
+  button:disabled {
+    cursor: not-allowed;
+  }
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--card);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.6;
+  }
+  thead {
+    background: #f0f5f7;
+  }
+  th {
+    font-weight: 600;
+  }
+  thead th {
+    color: var(--muted-foreground);
+    font-size: 12px;
+  }
+  tbody tr {
+    transition: background-color 120ms;
+  }
+  tbody tr:nth-child(even) {
+    background: #fafcfd;
+  }
+  tbody tr:hover {
+    background: #f0f7f5;
+  }
+  td,
+  th {
+    border-bottom: 1px solid var(--border);
+  }
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
   body {
     margin: 0;
     min-width: 320px;
@@ -60,7 +130,7 @@
     font-size: clamp(1.65rem, 2.5vw, 2rem);
     font-weight: 700;
     line-height: 1.3;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.035em;
   }
   p {
     overflow-wrap: anywhere;
@@ -71,6 +141,144 @@
 }
 
 @layer components {
+  .app-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--border);
+    padding: 22px 32px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    background: white;
+  }
+  .login-layout {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 40px 20px;
+    background: radial-gradient(ellipse at 15% 5%, #dcefe7, transparent 50%), #f5f7fa;
+  }
+  .table-frame,
+  [role='region']:has(> table) {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: white;
+  }
+  table.data-table :is(th, td) {
+    padding: 14px 18px;
+    vertical-align: top;
+  }
+  table.data-table td:not(:first-child) {
+    font-variant-numeric: tabular-nums;
+  }
+  .analytics-page [role='region']:has(> table) {
+    max-height: 384px;
+    overflow-y: auto;
+  }
+  [role='region']:has(> table[aria-label='Замовники']) {
+    max-height: 70dvh;
+    overflow-y: auto;
+  }
+  .analytics-page thead,
+  table[aria-label='Замовники'] thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  table[aria-label='Замовники'] thead th:not(:first-child) {
+    text-align: right;
+  }
+  table[aria-label='Замовники'] td:first-child {
+    min-width: 280px;
+    max-width: 440px;
+  }
+  .data-table caption {
+    caption-side: top;
+  }
+  .numeric-cell {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .metric-value {
+    font-size: clamp(1.3rem, 1.8vw, 1.85rem);
+    font-weight: 650;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+    overflow-wrap: normal;
+    font-variant-numeric: tabular-nums;
+  }
+  .analytics-page > section:not([aria-label]) {
+    padding: clamp(16px, 2vw, 28px);
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+  .field.select-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+  }
+  .select-trigger > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .select-trigger:disabled {
+    opacity: 0.55;
+    background: var(--muted);
+  }
+  .select-content {
+    z-index: 80;
+    min-width: var(--radix-select-trigger-width);
+    max-width: min(440px, calc(100vw - 32px));
+    max-height: min(320px, var(--radix-select-content-available-height));
+    overflow: hidden;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 12px 36px #17242d24;
+  }
+  .select-option {
+    position: relative;
+    padding: 10px 30px 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    line-height: 1.6;
+    cursor: pointer;
+    outline: none;
+  }
+  .select-option[data-highlighted] {
+    background: var(--primary-soft);
+    color: #065b54;
+  }
+  .select-option[data-state='checked'] {
+    font-weight: 600;
+  }
+  .select-trigger[data-state='open'] {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #08756c12;
+  }
+  .status-positive {
+    background: #e8f5ee;
+    color: #216444;
+  }
+  .status-attention {
+    background: #fff3df;
+    color: #8f5215;
+  }
+  .status-info {
+    background: #e8f1ff;
+    color: #275c9e;
+  }
+  .status-neutral {
+    background: #eef2f6;
+    color: #526579;
+  }
   .app-shell {
     --sidebar-width: 224px;
   }
@@ -174,6 +382,98 @@
     background: var(--card);
     color: var(--foreground);
     font-size: 14px;
+    transition:
+      border-color 120ms,
+      box-shadow 120ms;
+  }
+  .field:hover:not(:disabled) {
+    border-color: #a7b9c6;
+  }
+  select.field {
+    padding-right: 32px;
+  }
+  textarea.field {
+    padding-block: 12px;
+  }
+  .field:disabled {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    opacity: 0.7;
+  }
+  .field[aria-invalid='true'] {
+    border-color: #bb6530;
+  }
+  .field[type='search'] {
+    appearance: none;
+  }
+  .detail-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .detail-facts > div {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+  }
+  .detail-facts dt {
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .detail-facts dd {
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  @media (min-width: 640px) {
+    .detail-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .chart-surface {
+    min-width: 0;
+    width: 100%;
+    height: 320px;
+    padding: 16px 4px 4px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #f7fbfa, #fff);
+  }
+  .recharts-wrapper {
+    font-family: var(--font-sans);
+    font-size: 12px;
+  }
+  .recharts-default-tooltip {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px #17242d1a;
+  }
+  .recharts-tooltip-label {
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .recharts-cartesian-axis-tick-value {
+    fill: var(--muted-foreground);
+    font-size: 11px;
+  }
+  .recharts-legend-item-text {
+    color: var(--muted-foreground) !important;
+    font-size: 12px;
+  }
+  .recharts-legend-wrapper {
+    padding-top: 12px;
+  }
+  h2[id] {
+    scroll-margin-top: 24px;
+  }
+  @media (max-width: 639px) {
+    .metric-value {
+      font-size: 1.2rem;
+    }
+    .app-footer {
+      padding-inline: 16px;
+    }
+    .chart-surface {
+      height: 280px;
+    }
   }
   .field:focus-visible {
     outline: 2px solid var(--primary);

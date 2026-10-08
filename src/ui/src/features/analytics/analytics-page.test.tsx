@@ -316,11 +316,13 @@ describe('аналітика', () => {
     expect(await screen.findByText('Дані ще не опубліковано')).toBeInTheDocument()
   })
 
-  it('дата актуальності джерел окремо від дати побудови, а невідома лишається невідомою', async () => {
+  it('показує дату побудови та джерела, приховує невідомі дати отримання й актуальності', async () => {
     stubApi()
     renderPage()
 
-    expect(await screen.findByText(/Дату актуальності джерел не встановлено/)).toBeInTheDocument()
+    await screen.findByText('Дата побудови знімка')
+    expect(screen.queryByText(/Дату актуальності джерел не встановлено/)).not.toBeInTheDocument()
+    expect(screen.queryByText('Дата невідома')).not.toBeInTheDocument()
     expect(screen.getByText('Дата побудови знімка')).toBeInTheDocument()
     expect(screen.getByText('prozorro_csv')).toBeInTheDocument()
   })

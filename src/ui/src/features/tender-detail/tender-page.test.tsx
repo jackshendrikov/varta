@@ -250,7 +250,7 @@ describe('картка процедури', () => {
 
     expect(within(amountRow).getByText('+0,700')).toBeInTheDocument()
     expect(within(regionRow).getByText('−0,200')).toBeInTheDocument()
-    expect(within(regionRow).getByText('імпутовано')).toBeInTheDocument()
+    expect(within(regionRow).getByText('Підставлено моделлю (імпутовано)')).toBeInTheDocument()
     expect(within(regionRow).getByText('Сире значення не збережено')).toBeInTheDocument()
   })
 
@@ -277,6 +277,80 @@ describe('картка процедури', () => {
       String(input instanceof Request ? input.url : input).includes('/explanation'),
     )
     expect(explanationCalls).toHaveLength(0)
+  })
+
+  it('показує групу, процентиль у страті й сирий бал дрібно та не як ймовірність', async () => {
+    stubApi(
+      detail({
+        stratum: 'A:50k_100k',
+        stratum_n: 1200,
+        stratum_percentile: 0.874,
+        priority_band: 'A',
+        subject_signals: {
+          threshold_band: true,
+          series_sum_crosses_threshold: null,
+          buyer_hhi_window: 0.25,
+          top_supplier_share_window: null,
+          pair_first_time: false,
+        },
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByText('Пріоритет A')).toBeInTheDocument()
+    expect(screen.getByText('87-й із 100')).toBeInTheDocument()
+    const raw = screen.getByText(/Внутрішнє значення моделі/)
+    expect(raw).toHaveTextContent('0,378')
+    expect(raw).toHaveTextContent('не ймовірність')
+    expect(screen.queryByText(/\/ 1$/)).toBeNull()
+    const signals = screen.getByRole('heading', { name: 'Предметні сигнали' }).parentElement as HTMLElement
+    expect(within(signals).getByText('У смузі біля порога')).toBeInTheDocument()
+    expect(within(signals).getByText('0,25')).toBeInTheDocument()
+    // Відсутні сигнали не маскуються під нуль або «Ні».
+    expect(within(signals).getAllByText('Немає даних')).toHaveLength(2)
+  })
+
+  it('для процедури поза областю моделі показує пояснення й лише предметні сигнали', async () => {
+    const fetchMock = stubApi(
+      detail({
+        score: null,
+        score_unavailable_reason: 'outside_model_support',
+        tail_count: null,
+        tail_share: null,
+        top_1pct: null,
+        disclosure: 'voluntary',
+        subject_signals: {
+          threshold_band: false,
+          series_sum_crosses_threshold: true,
+          buyer_hhi_window: null,
+          top_supplier_share_window: 0.6,
+          pair_first_time: null,
+        },
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByText('Поза областю застосування моделі')).toBeInTheDocument()
+    expect(screen.getByText(/Розкриття добровільне або сума поза діапазоном навчання/)).toBeInTheDocument()
+    expect(screen.getByText(/Модельного бала для цієї процедури немає/)).toBeInTheDocument()
+    expect(screen.getByText('Так')).toBeInTheDocument()
+    expect(screen.getByText('60%')).toBeInTheDocument()
+    expect(screen.getByText(/Модель до цієї процедури не застосовується/)).toBeInTheDocument()
+    expect(screen.queryByText(/Процентиль/)).toBeNull()
+    await screen.findByText('Пов’язаних процедур не знайдено.')
+    const explanationCalls = fetchMock.mock.calls.filter(([input]) =>
+      String(input instanceof Request ? input.url : input).includes('/explanation'),
+    )
+    expect(explanationCalls).toHaveLength(0)
+  })
+
+  it('без обʼєкта предметних сигналів і без групи не вигадує значень', async () => {
+    stubApi(detail({ subject_signals: null, priority_band: null, stratum_percentile: null }))
+    renderPage()
+
+    expect(await screen.findByText('Група пріоритету не визначена')).toBeInTheDocument()
+    expect(screen.getByText(/сигналів для цієї процедури в даних немає/)).toBeInTheDocument()
+    expect(screen.queryByText(/Процентиль/)).toBeNull()
   })
 
   it('показує повідомлення, коли процедури немає в поточних даних', async () => {
@@ -399,7 +473,7 @@ describe('висновок експерта в картці', () => {
     // stubViewport після stubApi лишає fetch заглушки, бо stubGlobal замінює лише matchMedia.
     renderPage()
 
-    const aside = await screen.findByRole('complementary', { name: 'Висновок експерта' })
+    const aside = await screen.findByRole('complementary', { name: 'Моя перевірка' })
     expect(await within(aside).findByRole('heading', { name: 'Робочий стан' })).toBeInTheDocument()
   })
 

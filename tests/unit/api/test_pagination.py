@@ -39,6 +39,36 @@ def test_cursor_when_context_or_signature_changes_then_rejected(change):
     assert error.value.status_code == (409 if change == "dataset" else 422)
 
 
+def test_cursor_when_score_revision_changes_then_same_dataset_changed_error():
+    codec = HmacCursorCodec(b"synthetic-secret-for-cursors-32-bytes")
+    filters = TenderQuery().filters()
+    token = codec.encode("dataset-a", "tenders:score", filters, ("0.8", "0.7", "t1"), score_revision="rev-1")
+
+    assert codec.decode(token, "dataset-a", "tenders:score", filters, score_revision="rev-1") == ("0.8", "0.7", "t1")
+    with pytest.raises(ApiError) as error:
+        codec.decode(token, "dataset-a", "tenders:score", filters, score_revision="rev-2")
+    assert (error.value.status_code, error.value.code) == (409, "dataset_changed")
+
+
+@pytest.mark.parametrize(("issued", "current"), [(None, "rev-1"), ("rev-1", None)])
+def test_cursor_when_refresh_appears_or_disappears_then_rejected(issued, current):
+    codec = HmacCursorCodec(b"synthetic-secret-for-cursors-32-bytes")
+    filters = TenderQuery().filters()
+    token = codec.encode("dataset-a", "tenders:score", filters, ("0.5", "id"), score_revision=issued)
+
+    with pytest.raises(ApiError) as error:
+        codec.decode(token, "dataset-a", "tenders:score", filters, score_revision=current)
+    assert error.value.code == "dataset_changed"
+
+
+def test_cursor_when_revision_omitted_both_sides_then_legacy_behaviour_kept():
+    codec = HmacCursorCodec(b"synthetic-secret-for-cursors-32-bytes")
+    filters = TenderQuery().filters()
+    token = codec.encode("dataset-a", "tenders:score", filters, ("0.5", "id"))
+
+    assert codec.decode(token, "dataset-a", "tenders:score", filters) == ("0.5", "id")
+
+
 @pytest.mark.parametrize(
     "options",
     [

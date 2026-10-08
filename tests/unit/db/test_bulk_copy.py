@@ -23,6 +23,11 @@ def test_copy_schemas_match_orm_tables_and_keep_type_order() -> None:
             "top_1pct",
             "score_unavailable_reason",
             "supplier_attribution_known",
+            "stratum",
+            "stratum_n",
+            "stratum_percentile",
+            "priority_band",
+            "buyer_rank",
         }
         assert len(table.columns) == len(set(table.columns))
         assert set(table.type_overrides) <= set(table.columns)

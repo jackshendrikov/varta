@@ -72,6 +72,7 @@ erDiagram
     DATE first_date
     DATE last_date
     BIGINT n_enriched
+    FLOAT priority_rate
   }
   buyer_supplier_amounts {
     TEXT dataset_id PK,FK
@@ -153,6 +154,11 @@ erDiagram
     BOOLEAN top_1pct
     TEXT score_unavailable_reason
     BOOLEAN supplier_attribution_known
+    TEXT stratum
+    BIGINT stratum_n
+    FLOAT stratum_percentile
+    TEXT priority_band
+    BIGINT buyer_rank
     JSONB indicators
     TSVECTOR search_tsv
   }
