@@ -494,8 +494,25 @@ def test_query_plans_when_isolated_publication_then_real_queries_explained(run_r
         assert {"scored_next", "catalog_next", "buyers_next", "scored_buyer"} <= names
         assert report["dataset_id"] == "synthetic-a"
         assert report["analyze"] is analyze
-        assert all("OFFSET" not in item["sql"] and "COUNT(" not in item["sql"].upper() for item in report["plans"])
-        assert all("Plan" in item["plan"][0] for item in report["plans"])
+
+        def plan_nodes(node):
+            yield node
+            for child in node.get("Plans", []):
+                yield from plan_nodes(child)
+
+        for item in report["plans"]:
+            assert "plan" in item and "Plan" in item["plan"][0], item
+            statement = item["sql"].upper()
+            assert "OFFSET" not in statement, item["name"]
+            # The prefix counter may count only the limited candidate set, never the whole catalog.
+            prefix_counter = "COUNT(*) OVER () AS PREFIX_SIZE"
+            assert "COUNT(" not in statement.replace(prefix_counter, "", 1), item["name"]
+            if prefix_counter in statement:
+                windows = [node for node in plan_nodes(item["plan"][0]["Plan"]) if node["Node Type"] == "WindowAgg"]
+                assert windows, item["name"]
+                assert all(any(node["Node Type"] == "Limit" for node in plan_nodes(window)) for window in windows), (
+                    item["name"]
+                )
         if analyze:
             target = Path("reports/metrics/read_query_plans_synthetic.json")
             target.parent.mkdir(parents=True, exist_ok=True)
