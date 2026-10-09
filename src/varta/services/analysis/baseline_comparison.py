@@ -40,7 +40,7 @@ def _format_metric_cell(metrics: Mapping[str, Any], k: str) -> str:
     """Форматує значення precision_at_k з 95% довірчим інтервалом для таблиці Markdown."""
     value = metrics.get("precision_at_k", {}).get(k)
     if not isinstance(value, int | float):
-        return "—"
+        return "-"
     interval = metrics.get("precision_at_k_ci", {}).get(k)
     if interval is None:
         return f"{value:.3f}"
@@ -50,7 +50,7 @@ def _format_metric_cell(metrics: Mapping[str, Any], k: str) -> str:
 def _format_lift_cell(metrics: Mapping[str, Any], k: str) -> str:
     """Форматує значення lift_at_k для таблиці Markdown."""
     value = metrics.get("lift_at_k", {}).get(k)
-    return f"{value:.2f}" if isinstance(value, int | float) else "—"
+    return f"{value:.2f}" if isinstance(value, int | float) else "-"
 
 
 def _render_comparison_row(name: str, metrics: Mapping[str, Any]) -> str:

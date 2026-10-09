@@ -253,7 +253,7 @@ def _go_no_go(
         if blocks and all(_clears(deltas[block].get(name), practical_delta_auc) for block in blocks)
     )
 
-    blocks_str = ", ".join(blocks) if blocks else "—"
+    blocks_str = ", ".join(blocks) if blocks else "-"
     rule_desc = f"ΔAUC ≥ {practical_delta_auc:.3f} над `{reference}` на кожному з фолдів {blocks_str}"
 
     return GoNoGo(

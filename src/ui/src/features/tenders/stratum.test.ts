@@ -3,8 +3,8 @@ import { describeStratum, percentileRank } from './stratum'
 
 describe('підпис групи схожих закупівель', () => {
   it('перекладає код способу закупівлі й смуги суми людською мовою', () => {
-    expect(describeStratum('A:50k_100k')).toBe('закупівлі без відкритого змагання, 50–100 тис. грн')
-    expect(describeStratum('A:200k_1m')).toBe('закупівлі без відкритого змагання, 200 тис.–1 млн грн')
+    expect(describeStratum('A:50k_100k')).toBe('закупівлі без відкритого змагання, 50-100 тис. грн')
+    expect(describeStratum('A:200k_1m')).toBe('закупівлі без відкритого змагання, 200 тис.-1 млн грн')
     expect(describeStratum('A:ge_1m')).toBe('закупівлі без відкритого змагання, від 1 млн грн')
     expect(describeStratum('A:unknown_amount')).toBe('закупівлі без відкритого змагання, сума невідома')
   })
@@ -22,7 +22,7 @@ describe('підпис групи схожих закупівель', () => {
 })
 
 describe('місце в групі схожих закупівель', () => {
-  it('округлює вниз і не виходить за 0–100', () => {
+  it('округлює вниз і не виходить за 0-100', () => {
     expect(percentileRank(0.999)).toBe(99)
     expect(percentileRank(1)).toBe(100)
     expect(percentileRank(0)).toBe(0)

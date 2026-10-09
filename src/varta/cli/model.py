@@ -186,6 +186,6 @@ def support_model_development(
     selection = report.selection
     typer.echo(
         f"Кандидати області підтримки ({time.perf_counter() - started:.1f} с): вибір {selection.status}, "
-        f"обрано {selection.selected or '—'}, допустимі {', '.join(selection.eligible) or '—'}. "
+        f"обрано {selection.selected or '-'}, допустимі {', '.join(selection.eligible) or '-'}. "
         f"Метрики у {outputs.metrics}, таблиці у {outputs.table_md.parent}"
     )

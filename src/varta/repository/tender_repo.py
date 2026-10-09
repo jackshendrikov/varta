@@ -40,7 +40,7 @@ _LIST_COLUMNS = (
     "priority_band",
 )
 # Початковий розмір префікса видачі для рангу замовника, коефіцієнт розширення й стеля
-INITIAL_PREFIX: Final = 2_000
+INITIAL_PREFIX: Final = 200
 PREFIX_GROWTH: Final = 8
 MAX_PREFIX: Final = 1_048_576
 _EQUALITY_FILTERS = (
@@ -99,21 +99,30 @@ def _filters(query: TenderQuery, dataset_id: str) -> tuple[list[sql.Composable],
         )
         params.append(query.monitoring_status)
     if query.indicator is not None:
-        expression = {
-            "observed": "f.features->'indicator_values'->>%s IS NOT NULL",
-            "signal": "f.features->'indicator_values'->%s IN ('1'::jsonb, 'true'::jsonb)",
-            "no_signal": "f.features->'indicator_values'->%s IN ('0'::jsonb, 'false'::jsonb)",
-            "missing": "f.features->'indicator_values'->>%s IS NOT NULL",
-        }[query.indicator_state or "observed"]
         prefix = "NOT EXISTS" if query.indicator_state == "missing" else "EXISTS"
         clauses.append(
-            sql.SQL(
-                "{} (SELECT 1 FROM tender_features f WHERE f.dataset_id = t.dataset_id "
-                "AND f.tender_id = t.tender_id AND {})"
-            ).format(sql.SQL(prefix), sql.SQL(expression))
+            sql.SQL("{} (SELECT 1 FROM indicator_matches f WHERE f.tender_id = t.tender_id)").format(sql.SQL(prefix))
         )
-        params.append(query.indicator)
     return clauses, params
+
+
+def _indicator_matches(query: TenderQuery, dataset_id: str) -> tuple[sql.Composable, list[object]]:
+    """Відбирає вихідні значення через GIN один раз, не читаючи JSON для кожної процедури каталогу."""
+    values = "f.features->'indicator_values'"
+    if query.indicator_state in {"signal", "no_signal"}:
+        number, boolean = ("1", "true") if query.indicator_state == "signal" else ("0", "false")
+        condition = sql.SQL(
+            f"({values} @> jsonb_build_object(%s::text, {number}) OR "
+            f"{values} @> jsonb_build_object(%s::text, {boolean}))"
+        )
+        params: list[object] = [dataset_id, query.indicator, query.indicator]
+    else:
+        condition = sql.SQL(f"{values} ? %s AND {values}->>%s IS NOT NULL")
+        params = [dataset_id, query.indicator, query.indicator]
+    return sql.SQL(
+        "indicator_matches AS MATERIALIZED (SELECT f.tender_id FROM tender_features f "
+        "WHERE f.dataset_id = %s AND {condition})"
+    ).format(condition=condition), params
 
 
 def _position(query: TenderQuery, key: tuple[str | None, ...]) -> list[object]:
@@ -141,6 +150,7 @@ _ORDER_COLUMNS = {
     "percentile": ("stratum_percentile", "score_final", "tender_id"),
     "date": ("regime_date", "tender_id"),
 }
+_SELECTION_COLUMNS = ("tender_id", "buyer_id", "regime_date", "score_final", "stratum_percentile")
 
 
 # Поля, що звужують множину процедур; решта полів керують лише сторінкою й добіркою.
@@ -181,9 +191,12 @@ def tender_statement(
     if ordering == "percentile":
         clauses.append(sql.SQL("t.stratum_percentile IS NOT NULL"))
     order = sql.SQL(", ").join(sql.SQL("{} DESC").format(sql.Identifier("t", name)) for name in columns_order)
-    columns = sql.SQL(", ").join(sql.Identifier("t", name) for name in _LIST_COLUMNS)
-    tail: list[sql.Composable] = []
+    full_columns = sql.SQL(", ").join(sql.Identifier("t", name) for name in _LIST_COLUMNS)
+    # Широкі назви й поля картки читаємо лише після відбору сторінки, щоб фільтри могли працювати з індексу.
     windowed = uses_window(query)
+    deferred = windowed or not _unfiltered(query)
+    columns = sql.SQL(", ").join(sql.Identifier("t", name) for name in _SELECTION_COLUMNS) if deferred else full_columns
+    tail: list[sql.Composable] = []
     if query.diversify == "buyer":
         if windowed:
             # Ранг має бути в межах відфільтрованої множини, тож обмеження стоїть над віконною функцією
@@ -212,9 +225,31 @@ def tender_statement(
         ).format(columns=columns, order=order, inner=sql.SQL(" AND ").join(clauses))
         clauses = []
         columns = sql.SQL("{}, t.prefix_size").format(columns)
-    return sql.SQL("SELECT {columns} FROM {source} WHERE {where} ORDER BY {order} LIMIT %s").format(
+    statement = sql.SQL("SELECT {columns} FROM {source} WHERE {where} ORDER BY {order} LIMIT %s").format(
         columns=columns, source=source, where=sql.SQL(" AND ").join([*clauses, *tail]), order=order
-    ), params
+    )
+    if deferred:
+        params.append(snapshot.dataset_id)
+        matches: sql.Composable = sql.SQL("")
+        if query.indicator is not None:
+            indicator_statement, indicator_params = _indicator_matches(query, snapshot.dataset_id)
+            matches = sql.SQL("{}, ").format(indicator_statement)
+            params = [*indicator_params, *params]
+        statement = sql.SQL(
+            "WITH {matches}page AS MATERIALIZED ({page}) SELECT {columns}{size} FROM page "
+            "JOIN fact_tender t ON t.dataset_id = %s AND t.tender_id = page.tender_id ORDER BY {order}"
+        ).format(
+            page=statement,
+            matches=matches,
+            columns=full_columns,
+            size=sql.SQL(", page.prefix_size") if windowed else sql.SQL(""),
+            order=order,
+        )
+    elif query.indicator is not None:
+        matches, indicator_params = _indicator_matches(query, snapshot.dataset_id)
+        params = [*indicator_params, *params]
+        statement = sql.SQL("WITH {matches} {statement}").format(matches=matches, statement=statement)
+    return statement, params
 
 
 class PostgresTenderRepository:

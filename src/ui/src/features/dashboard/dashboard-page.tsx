@@ -14,6 +14,7 @@ import { ReferenceBadge } from '@/features/tenders/reference-badge'
 import { formatPercent, tenderSubline, tenderTitle } from '@/features/tenders/format'
 import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
 import { isStratified } from '@/features/tenders/ranking'
+import { BuyerName } from '@/features/buyers/buyer-name'
 
 type BuyerSummary = components['schemas']['BuyerSummary']
 type TenderSummary = components['schemas']['TenderSummary']
@@ -101,7 +102,6 @@ export function DashboardPage() {
     <div className="space-y-8">
       <div className="space-y-3">
         <div>
-          <p className="eyebrow">Огляд</p>
           <h1>Огляд закупівель</h1>
           <p className="page-description">
             Почніть із загальної картини й оберіть процедури, які варто переглянути першими.
@@ -297,12 +297,13 @@ function BuyerList({
   return (
     <ul className="divide-y divide-border">
       {items.map((buyer) => (
-        <li key={buyer.id}>
+        <li key={buyer.id} className="px-5 py-4 transition-colors hover:bg-primary-soft/40">
+          <BuyerName name={buyer.name ?? 'Назва не вказана'} id={buyer.id} className="font-semibold" />
           <Link
             to={buyerPageHref(buyer.id)}
-            className="block px-5 py-4 transition-colors hover:bg-primary-soft/40 focus-visible:bg-primary-soft/40"
+            aria-label={`Переглянути закупівлі замовника ${buyer.id}`}
+            className="mt-1 block rounded-md focus-visible:bg-primary-soft/40"
           >
-            <p className="font-semibold break-words">{buyer.name ?? 'Назва не вказана'}</p>
             <p className="text-xs text-muted-foreground">ЄДРПОУ {buyer.id}</p>
             <p className="mt-2 text-sm tabular-nums">
               {formatCount(buyer.n_top_1pct)} з {formatCount(buyer.n_scored)} оцінених закупівель у верхньому 1%

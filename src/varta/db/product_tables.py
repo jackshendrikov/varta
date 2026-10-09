@@ -149,6 +149,12 @@ for specification in PRODUCT_TABLES:
         )
 
 Index(
+    "ix_tender_features_indicator_values",
+    Base.metadata.tables["tender_features"].c.features.op("->")(text("'indicator_values'")),
+    postgresql_using="gin",
+)
+
+Index(
     "ix_buyer_summary_keyset",
     Base.metadata.tables["buyer_summary"].c.dataset_id,
     text("n_top_1pct DESC"),

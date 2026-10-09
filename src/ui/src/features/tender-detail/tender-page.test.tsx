@@ -231,6 +231,28 @@ function renderPage() {
 }
 
 describe('картка процедури', () => {
+  it('додаткові сигнали розшифровують категорії, індекси й неузгоджені дати', async () => {
+    stubApi(
+      detail({
+        regime_date: '2024-12-20',
+        signals: [
+          ['month', 14],
+          ['disclosure_code', 3],
+          ['december_weight', 0.6],
+          ['days_to_award', -2],
+        ].map(([key, value]) => ({ key, value, label: key, state: 'observed', as_of: '2024-12-20', reason: null })),
+      }),
+    )
+    renderPage()
+    expect(await screen.findByText('Грудень', { exact: true })).toBeVisible()
+    expect(screen.getByText('0,6 - індекс перевищення')).toBeVisible()
+    expect(screen.getByText('Неузгоджені дати: договір на 2 дн. раніше процедури')).toBeVisible()
+    const month = screen.getByText('Місяць закупівлі').closest('li')!
+    await userEvent.click(within(month).getByText('Що означає показник'))
+    expect(within(month).getByText('Дата відліку: 20.12.2024.')).toBeVisible()
+    expect(month.querySelector('details > div')).toHaveClass('space-y-2')
+  })
+
   beforeEach(() => {
     vi.unstubAllGlobals()
     ownCases = []

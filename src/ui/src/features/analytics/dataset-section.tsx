@@ -16,7 +16,7 @@ export function DatasetSection({ dataset }: { dataset: DatasetMeta }) {
       <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[max-content_1fr]">
         <dt className="text-muted-foreground">Період процедур</dt>
         <dd>
-          {formatDate(dataset.period.from)} – {formatDate(dataset.period.to)} (за датою процедури, Європа/Київ)
+          {formatDate(dataset.period.from)} - {formatDate(dataset.period.to)} (за датою процедури, Європа/Київ)
         </dd>
         <dt className="text-muted-foreground">Дата побудови знімка</dt>
         <dd>{formatDateTime(dataset.built_at)}</dd>

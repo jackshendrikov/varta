@@ -12,8 +12,8 @@ _STATUS_RANK: dict[str, int] = {"addressed": 5, "completed": 4, "declined": 3, "
 _FRAME_COLUMNS: frozenset[str] = frozenset({"id", "tender_code", "procurement_method_type"})
 
 _YEAR_NOTE = (
-    "вікно disclosure=deferred (28.02–18.10.2022): прямі договори не публікувалися, "
-    "моніторингів на них немає за побудовою - розріз 2022 непорівнюваний з 2023–2025"
+    "вікно disclosure=deferred (28.02-18.10.2022): прямі договори не публікувалися, "
+    "моніторингів на них немає за побудовою - розріз 2022 непорівнюваний з 2023-2025"
 )
 
 

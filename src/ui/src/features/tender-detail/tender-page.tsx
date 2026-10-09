@@ -97,7 +97,7 @@ export function TenderPage() {
               : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
           </p>
           <p className="text-xs text-muted-foreground">
-            Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02–28.06.2022 за законом немає.
+            Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02-28.06.2022 за законом немає.
           </p>
         </CollapsibleCard>
 
@@ -110,7 +110,7 @@ export function TenderPage() {
             Ці сигнали не входять до причин бала. Вони показують контекст процедури. «Не зафіксовано» означає, що ознаку
             не виявлено, а «Немає даних» означає, що значення невідоме.
           </p>
-          <SignalsList signals={tender.signals} />
+          <SignalsList tender={tender} />
         </CollapsibleCard>
 
         <Monitorings tenderId={id} tenderCode={tender.code} datasetId={meta.dataset_id} />

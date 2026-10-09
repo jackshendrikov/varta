@@ -153,7 +153,7 @@ def _aware_utc(value: object) -> datetime | None:
 
 
 def _conclusion_outcome(row: Mapping[str, object]) -> int | None:
-    """Класифікує висновок: 1 — оприлюднене порушення з типом, 0 — оприлюднена відсутність, None — нерозв'язаний."""
+    """Класифікує висновок: 1 - оприлюднене порушення з типом, 0 - оприлюднена відсутність, None - нерозв'язаний."""
     is_published = _aware_utc(row["conclusion_published_at"]) is not None
     if row["violation_occurred"] is True and is_published and bool(row["violation_types"]):
         return 1
@@ -426,7 +426,7 @@ def load_competition_violation_types(path: Path) -> CompetitionViolationTypes:
             in_extended = (row["competition_extended"] or "").strip().lower()
             if not code or code in known or in_core not in _FLAG_VALUES or in_extended not in _FLAG_VALUES:
                 raise SchemaError(f"audit labels: некоректний або дубльований competition mapping code '{code}'")
-            # Розширений набір — рівень чутливості над ядром, тож ядро мусить бути в ньому вкладене.
+            # Розширений набір - рівень чутливості над ядром, тож ядро мусить бути в ньому вкладене.
             if in_core == "true" and in_extended == "false":
                 raise SchemaError(f"audit labels: код '{code}' у ядрі, але поза розширеним набором")
             known.add(code)

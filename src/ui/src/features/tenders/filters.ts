@@ -7,7 +7,7 @@ export type Disclosure = 'mandatory' | 'voluntary' | 'deferred'
 export type IndicatorState = 'observed' | 'missing' | 'signal' | 'no_signal'
 export type PriorityBand = 'A' | 'B' | 'C'
 
-// Кількості, які пропонує перемикач; сервер приймає 1–10, але сторінка не плодить довільних значень.
+// Кількості, які пропонує перемикач; сервер приймає 1-10, але сторінка не плодить довільних значень.
 export const PER_BUYER_OPTIONS = ['1', '2', '3', '5', '10'] as const
 export const DEFAULT_PER_BUYER = '3'
 

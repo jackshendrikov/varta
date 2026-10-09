@@ -19,7 +19,6 @@ export function SavedSearchesPage() {
   return (
     <div className="space-y-7">
       <div>
-        <p className="eyebrow">Робота</p>
         <h1>Збережені запити</h1>
         <p className="page-description">
           Набори фільтрів стрічки процедур. Вони приватні й зберігають лише умови відбору, а не результати: після

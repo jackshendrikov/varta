@@ -1,13 +1,12 @@
-import { useEffect, useId, useState } from 'react'
-import { ChevronDown, ChevronUp, Search } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { ChevronRight, Search } from 'lucide-react'
+import { useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { DatasetStamp } from '@/components/meta'
 import { EmptyState, LoadingState } from '@/components/states'
 import { formatPercent } from '@/features/tenders/format'
-import { buyerPageHref } from '@/features/tenders/links'
 import { formatCount, formatMoney } from '@/lib/format'
-import { cn } from '@/lib/utils'
+import { BuyerName } from './buyer-name'
 import { ListError } from './list-error'
 import { LoadMore } from '@/components/cursor-load-more'
 import { useBuyers, type BuyerListFilters, type BuyerPopulation } from './use-buyers'
@@ -128,9 +127,15 @@ export function BuyersPage() {
                 Замовники впорядковані за часткою закупівель у верхньому 1% з урахуванням обсягу. Це черга для
                 перевірки, а не рейтинг ризику.
               </p>
-              <details>
-                <summary className="min-h-9 cursor-pointer py-1 font-medium text-primary">Як формується черга</summary>
-                <p className="max-w-3xl pb-2">
+              <details className="group">
+                <summary className="relative block min-h-9 cursor-pointer list-none py-1 font-medium text-primary">
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="absolute -left-4 top-2.5 size-3.5 transition-transform group-open:rotate-90"
+                  />
+                  Як формується черга
+                </summary>
+                <p className="pb-2">
                   Вгорі замовники, у яких найбільша частка оцінених закупівель потрапила до верхнього 1% серед схожих за
                   сумою. Якщо закупівель мало, частку наближено до звичайного рівня 1%, щоб кілька випадкових збігів не
                   піднімали замовника нагору; фактична частка показана поруч.
@@ -226,43 +231,6 @@ export function BuyersPage() {
         </>
       )}
     </section>
-  )
-}
-
-function BuyerName({ name, id, compact }: { name: string; id: string; compact: boolean }) {
-  const nameId = useId()
-  const [expanded, setExpanded] = useState(false)
-  const collapsible = compact && name.length > 70
-  const collapsed = collapsible && !expanded
-  return (
-    <div className="space-y-1">
-      <Link
-        id={nameId}
-        to={buyerPageHref(id)}
-        className={cn('block font-medium text-primary underline-offset-4 hover:underline', collapsed && 'line-clamp-2')}
-      >
-        {name}
-      </Link>
-      {collapsible && (
-        <button
-          type="button"
-          aria-expanded={expanded}
-          aria-controls={nameId}
-          className={cn(
-            'inline-flex min-h-11 items-center gap-1 text-xs font-medium md:min-h-9',
-            'text-muted-foreground hover:text-primary',
-          )}
-          onClick={() => setExpanded((current) => !current)}
-        >
-          {expanded ? (
-            <ChevronUp aria-hidden="true" className="size-3.5" />
-          ) : (
-            <ChevronDown aria-hidden="true" className="size-3.5" />
-          )}
-          {expanded ? 'Згорнути назву' : 'Показати повну назву'}
-        </button>
-      )}
-    </div>
   )
 }
 

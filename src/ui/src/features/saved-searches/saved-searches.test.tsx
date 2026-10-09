@@ -80,7 +80,7 @@ describe('збережені запити', () => {
 
     expect(await screen.findByText('Пальне, 2024')).toBeInTheDocument()
     expect(
-      screen.getByText('Оцінені, CPV 09130, період 2024-01-01 – …, без обмеження на замовника, за внутрішнім балом'),
+      screen.getByText('Оцінені, CPV 09130, період 2024-01-01 - …, без обмеження на замовника, за внутрішнім балом'),
     ).toBeInTheDocument()
     const link = screen.getByRole('link', { name: 'Відкрити запит Пальне, 2024 у стрічці' })
     const href = link.getAttribute('href') ?? ''

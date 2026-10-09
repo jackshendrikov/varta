@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
-import { ArrowUpRight, MapPin } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LoadingState } from '@/components/states'
 import { useDictionary } from '@/features/tenders/dictionary'
@@ -69,8 +69,7 @@ export function RegionsSection({ datasetId, comparison }: { datasetId: string; c
   return (
     <section aria-labelledby="regions-title" className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="regions-title" className="flex items-center gap-2 text-lg font-semibold">
-          <MapPin aria-hidden="true" className="size-5 text-primary" />
+        <h2 id="regions-title" className="text-lg font-semibold">
           Закупівлі за регіонами
         </h2>
         <label className="flex items-center gap-2 text-sm">
@@ -136,9 +135,8 @@ export function RegionsSection({ datasetId, comparison }: { datasetId: string; c
                     <path
                       key={shape.id}
                       d={shape.path}
-                      role={shape.id === '30' ? undefined : 'button'}
-                      tabIndex={shape.id === '30' ? undefined : 0}
-                      aria-hidden={shape.id === '30' ? true : undefined}
+                      role="button"
+                      tabIndex={0}
                       aria-label={shape.name}
                       aria-pressed={selected?.id === shape.id}
                       aria-describedby={active?.id === shape.id ? 'region-details' : undefined}
@@ -174,39 +172,6 @@ export function RegionsSection({ datasetId, comparison }: { datasetId: string; c
                     </path>
                   )
                 })}
-                <circle
-                  cx="281"
-                  cy="110"
-                  r="9"
-                  role="button"
-                  tabIndex={0}
-                  aria-label="м. Київ"
-                  aria-pressed={selected?.id === '30'}
-                  aria-describedby={active?.id === '30' ? 'region-details' : undefined}
-                  fill={active?.id === '30' ? '#08756c' : '#fff'}
-                  stroke="#08756c"
-                  strokeWidth="2"
-                  className="cursor-pointer focus:stroke-[#17242d] focus:stroke-[3]"
-                  onMouseEnter={() => setHovered('30')}
-                  onFocus={() => setHovered('30')}
-                  onBlur={() => setHovered(null)}
-                  onClick={() => select('30')}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                      event.preventDefault()
-                      select('30')
-                    }
-                    if (event.key === 'Escape') {
-                      setHovered(null)
-                      select('')
-                    }
-                  }}
-                >
-                  <title>м. Київ</title>
-                </circle>
-                <text x="295" y="114" className="pointer-events-none fill-foreground text-[11px] font-semibold">
-                  Київ
-                </text>
               </svg>
               <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-muted-foreground">
                 <span className="flex items-center gap-2">

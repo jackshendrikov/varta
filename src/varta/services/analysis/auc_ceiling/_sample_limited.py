@@ -126,7 +126,7 @@ def evaluate_sample_limited(
             decided = False
             break
 
-    rule_blocks = ", ".join(blocks) if blocks else "—"
+    rule_blocks = ", ".join(blocks) if blocks else "-"
     return SampleLimitedVerdict(
         sample_limited=decided,
         gain_threshold=gain_threshold,

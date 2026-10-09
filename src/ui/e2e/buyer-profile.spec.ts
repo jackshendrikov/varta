@@ -191,7 +191,11 @@ test('замовник відкривається зі списку і пока�
 
   await expect(page).toHaveURL(new RegExp(`/buyers/${BUYER}$`))
   await expect(page.getByRole('heading', { level: 1, name: 'Синтетичний замовник А' })).toBeVisible()
+  const tabs = page.getByRole('navigation', { name: 'Розділи замовника' })
+  await expect(tabs.getByRole('link', { name: 'Огляд', exact: true })).toHaveAttribute('aria-current', 'page')
   await page.getByRole('link', { name: 'Моніторинги', exact: true }).click()
+  await expect(tabs.getByRole('link', { name: 'Моніторинги', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(tabs.getByRole('link', { name: 'Огляд', exact: true })).not.toHaveAttribute('aria-current', 'page')
   await expect(page).toHaveURL(/tab=monitorings/)
   await expect(page.getByRole('region', { name: /моніторинги замовника/i })).toContainText('Завершено у джерелі')
   await expect(page.getByRole('link', { name: 'Відкрити процедуру' })).toHaveAttribute('href', '/tenders/t-1')

@@ -26,12 +26,6 @@ function Navigation({ collapsed = false, onNavigate }: { collapsed?: boolean; on
           <span className={collapsed ? 'sr-only' : ''}>{label}</span>
         </NavLink>
       ))}
-      {import.meta.env.DEV && (
-        <NavLink to="/dev/components" onClick={onNavigate} className="nav-link text-xs" title="Компоненти · демо">
-          <span aria-hidden="true">◇</span>
-          <span className={collapsed ? 'sr-only' : ''}>Компоненти · демо</span>
-        </NavLink>
-      )}
     </nav>
   )
 }

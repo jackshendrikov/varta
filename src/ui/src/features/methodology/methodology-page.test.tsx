@@ -165,7 +165,7 @@ describe('методика', () => {
     expect(screen.getByText(/p1 і p99 вартості мічених\s+навчальних рядків/)).toBeVisible()
     expect(screen.getByText('0,7149')).toBeVisible()
     expect(screen.getByText('0,7004')).toBeVisible()
-    expect(screen.getByText('0,6927 (95% ДІ 0,657–0,729)')).toBeVisible()
+    expect(screen.getByText('0,6927 (95% ДІ 0,657-0,729)')).toBeVisible()
     expect(screen.getByText(/2\s358\s+мічених рядків/)).toBeVisible()
     expect(screen.getByText(/Страта: неконкурентні процедури/)).toBeVisible()
     expect(screen.getByText('log_amount')).toBeVisible()

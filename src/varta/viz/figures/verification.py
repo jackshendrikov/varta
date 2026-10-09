@@ -188,7 +188,7 @@ def _annotation(bar: _Bar) -> str:
 def _period(years: Sequence[int]) -> str:
     """Період перепису як діапазон років; перепис за один рік подається одним числом."""
     first, last = min(years), max(years)
-    return str(first) if first == last else f"{first}–{last}"
+    return str(first) if first == last else f"{first}-{last}"
 
 
 def _ascending[BarT: (_Bar, _CensusBar)](bars: list[BarT], value: Callable[[BarT], float]) -> list[BarT]:

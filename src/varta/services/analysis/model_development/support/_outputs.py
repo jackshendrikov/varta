@@ -32,7 +32,7 @@ REUSED_STEP: Final[str] = "develop_support_reused_evaluation"
 _DEVELOPMENT_STEM: Final[str] = "support_candidates"
 _REUSED_STEM: Final[str] = "support_reused_2025"
 _PREDICTIONS_SUFFIX: Final[str] = "_predictions.parquet"
-_EMPTY: Final[str] = "—"
+_EMPTY: Final[str] = "-"
 _TABLE_COLUMNS: Final[tuple[str, ...]] = (
     "block",
     "candidate",
@@ -280,7 +280,7 @@ def write_development_outputs(report: SupportDevelopmentReport, paths: SupportOu
         f"Вибір: {selection.status}; обрано: {selection.selected or _EMPTY}; допустимі: "
         f"{', '.join(selection.eligible) or _EMPTY}.",
         f"Правило: {selection.rule}.",
-        "Конкуренція — описова чутливість; на цих мітках моделі не навчалися й не обиралися.",
+        "Конкуренція - описова чутливість; на цих мітках моделі не навчалися й не обиралися.",
     ]
     _write_tables(
         report.blocks, paths.table_md, paths.table_csv, paths.table_tex, "Кандидати області підтримки", footer

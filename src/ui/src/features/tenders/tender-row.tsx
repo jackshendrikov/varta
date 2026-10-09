@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Eye } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDate, formatMoney } from '@/lib/format'
 import type { components } from '@/lib/api/schema'
@@ -76,6 +77,7 @@ export function TenderRow({
           aria-label={`Деталі: ${tender.code}`}
           onClick={(event) => onOpen(tender.id, event.currentTarget)}
         >
+          <Eye aria-hidden="true" />
           Деталі
         </Button>
       </div>

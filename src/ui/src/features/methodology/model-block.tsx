@@ -166,5 +166,5 @@ function describeTraining(period: Record<string, string>): string {
   const from = period.from
   const to = period.to
   if (!from || !to) return 'Не вказано'
-  return `${formatDate(from)} – ${formatDate(to)}`
+  return `${formatDate(from)} - ${formatDate(to)}`
 }

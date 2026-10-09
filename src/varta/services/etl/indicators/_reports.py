@@ -198,7 +198,7 @@ def render_dating_sensitivity_markdown(report: DatingSensitivityReport) -> str:
 def _dating_cell(value: float | int | str | None) -> str:
     """Форматує значення комірки для виводу в таблицю Markdown."""
     if value is None:
-        return "—"
+        return "-"
     if isinstance(value, str):
         return value
     return f"{value:.6f}"

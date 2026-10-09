@@ -23,7 +23,7 @@ def render_markdown(report: PopulationReport) -> str:
         "",
         "Розподіл типів є **переписом** стрічки (правило суцільного перепису типів процедур). "
         "Вибіркові частки наведено лише для звірки. "
-        f"Перепис охоплює {report.census_total} процедур 2022–2025 років, каркас - {design.frame_population} "
+        f"Перепис охоплює {report.census_total} процедур 2022-2025 років, каркас - {design.frame_population} "
         "завершених процедур у гривні, тому вихід перепису за межі інтервалу означає різницю сукупностей, "
         "а не помилку вибірки.",
         "",
@@ -126,7 +126,7 @@ def _render_completeness_table(report: PopulationReport) -> list[str]:
 
 def _interval(estimate: Estimate) -> str:
     """Форматує межі довірчого інтервалу у відсотках із трьома знаками після коми."""
-    return f"{estimate.ci_low * 100:.3f} – {estimate.ci_high * 100:.3f}"
+    return f"{estimate.ci_low * 100:.3f} - {estimate.ci_high * 100:.3f}"
 
 
 def _markdown_table(headers: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:

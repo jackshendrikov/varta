@@ -167,7 +167,7 @@ def test_export_row_when_scored_then_decimal_dot_iso_date_and_human_labels():
     assert cells["Категорія"] == "Товари"
     assert cells["Режим розкриття"] == "Розкриття обов’язкове"
     assert cells["Група пріоритету"] == "B"
-    assert cells["Процентиль у групі схожих закупівель, 0–100"] == "29"
+    assert cells["Процентиль у групі схожих закупівель, 0-100"] == "29"
     assert cells["Причина відсутності оцінки"] == ""
 
 

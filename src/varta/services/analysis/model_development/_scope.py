@@ -88,7 +88,7 @@ def _scope_selection(
         if step.accepted:
             current = challenger
 
-    blocks_str = ", ".join(blocks) if blocks else "—"
+    blocks_str = ", ".join(blocks) if blocks else "-"
     rungs_str = " -> ".join(rungs)
     rule_desc = (
         f"ΔAUC ≥ {practical_delta_auc:.3f} над поточним обраним щаблем на кожному з фолдів "
