@@ -23,6 +23,7 @@ def test_metadata_when_models_imported_then_product_tables_registered() -> None:
         "meta_pipeline_run",
         "dataset_publication",
         "active_dataset",
+        "region_summary",
         "app_user",
         "user_preference",
         "auth_challenge",
