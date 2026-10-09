@@ -608,10 +608,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "ulianadenisuk@gmail.com",
-      "telephone": "+380967368637",
-      "url": "http://tke.org.ua",
-      "name": "Уляна  Денисюк"
+      "email": "contact394@example.invalid",
+      "telephone": "+380000000414",
+      "url": "https://example.invalid/contact/40",
+      "name": "Контактна особа 388"
     },
     "kind": "special"
   },
@@ -781,12 +781,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "proekt_tender@ukr.net",
-            "telephone": "+380674039291",
-            "faxNumber": "+380503750679",
-            "name": "Тимченко Олена Михайлівна"
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact395@example.invalid",
+            "telephone": "+380000000415",
+            "faxNumber": "+380000000416",
+            "name": "Контактна особа 389"
           },
           "scale": "micro"
         }
@@ -1917,12 +1917,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "proekt_tender@ukr.net",
-            "telephone": "+380674039291",
-            "faxNumber": "+380503750679",
-            "name": "Тимченко Олена Михайлівна"
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact395@example.invalid",
+            "telephone": "+380000000415",
+            "faxNumber": "+380000000416",
+            "name": "Контактна особа 389"
           },
           "scale": "micro"
         }
@@ -2025,12 +2025,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Тимченко Олена Михайлівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "proekt_tender@ukr.net",
-            "telephone": "+380674039291",
-            "faxNumber": "+380503750679"
+            "name": "Контактна особа 389",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact395@example.invalid",
+            "telephone": "+380000000415",
+            "faxNumber": "+380000000416"
           }
         }
       ],

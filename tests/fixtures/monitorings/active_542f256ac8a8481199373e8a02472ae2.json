@@ -119,9 +119,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "i.a.valter@dasu.gov.ua",
-        "telephone": "+38 (0 47) 263-16-14",
-        "name": "ПІВНІЧНИЙ ОФІС ДЕРЖАУДИТСЛУЖБИ ( обл.)"
+        "email": "contact1@example.invalid",
+        "telephone": "+380000000001",
+        "name": "Контактна особа 1"
       },
       "roles": [
         "sas"
@@ -142,9 +142,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "n.s.husachenko@dasu.gov.ua",
-        "telephone": "+38 (0 47) 263-16-14",
-        "name": "ПІВНІЧНИЙ ОФІС ДЕРЖАУДИТСЛУЖБИ ( обл.)"
+        "email": "contact2@example.invalid",
+        "telephone": "+380000000001",
+        "name": "Контактна особа 1"
       },
       "roles": [
         "sas"

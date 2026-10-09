@@ -75,9 +75,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Валентина Барашина",
-      "email": "kazna_pltvr@ukr.net",
-      "telephone": "+380661601881"
+      "name": "Контактна особа 392",
+      "email": "contact397@example.invalid",
+      "telephone": "+380000000419"
     },
     "kind": "general"
   },
@@ -107,8 +107,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Кашин Роман Олександрович",
-            "telephone": "+80532510401"
+            "name": "Контактна особа 393",
+            "telephone": "+380000000420"
           },
           "scale": "large"
         }
@@ -143,8 +143,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Кашин Роман Олександрович",
-            "telephone": "+80532510401"
+            "name": "Контактна особа 393",
+            "telephone": "+380000000420"
           },
           "scale": "large"
         }

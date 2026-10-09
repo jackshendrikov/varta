@@ -109,9 +109,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Юлія Слободянюк",
-      "email": "kbo93@ukr.net",
-      "telephone": "+380633962165"
+      "name": "Контактна особа 397",
+      "email": "contact401@example.invalid",
+      "telephone": "+380000000424"
     },
     "kind": "general"
   },
@@ -245,26 +245,26 @@
       ],
       "tenderers": [
         {
-          "name": "ФОП Куц Сергій Анатолійович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2734409717",
-            "legalName": "ФОП Куц Сергій Анатолійович"
+            "id": "9956159514",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ул. Маршака б.14 кв.40",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Кривий Ріг",
             "region": "Дніпропетровська область",
-            "postalCode": "50089",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Куц Сергій Анатолійович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "kutss@i.ua",
-            "telephone": "+380672302821",
-            "faxNumber": "+380564512823"
+            "name": "Контактна особа 398",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact402@example.invalid",
+            "telephone": "+380000000425",
+            "faxNumber": "+380000000426"
           },
           "scale": "micro"
         }
@@ -764,26 +764,26 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Куц Сергій Анатолійович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2734409717",
-            "legalName": "ФОП Куц Сергій Анатолійович"
+            "id": "9956159514",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ул. Маршака б.14 кв.40",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Кривий Ріг",
             "region": "Дніпропетровська область",
-            "postalCode": "50089",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Куц Сергій Анатолійович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "kutss@i.ua",
-            "telephone": "+380672302821",
-            "faxNumber": "+380564512823"
+            "name": "Контактна особа 398",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact402@example.invalid",
+            "telephone": "+380000000425",
+            "faxNumber": "+380000000426"
           },
           "scale": "micro"
         }

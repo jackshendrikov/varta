@@ -531,9 +531,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "a.a.hrebeniuk@dasu.gov.ua",
-        "telephone": "+38 (0 95) 422-82-12",
-        "name": "ПІВНІЧНИЙ ОФІС ДЕРЖАУДИТСЛУЖБИ ( обл.)"
+        "email": "contact6@example.invalid",
+        "telephone": "+380000000004",
+        "name": "Контактна особа 1"
       },
       "roles": [
         "sas"

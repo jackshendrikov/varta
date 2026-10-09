@@ -96,10 +96,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Наталія Тонкова",
-      "email": "nataliatonkova81@gmail.com",
-      "telephone": "+380503077644",
-      "url": "http://lebedynles.com.ua"
+      "name": "Контактна особа 432",
+      "email": "contact432@example.invalid",
+      "telephone": "+380000000464",
+      "url": "https://example.invalid/contact/44"
     },
     "kind": "general"
   },
@@ -131,7 +131,7 @@
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380676167800"
+            "telephone": "+380000000465"
           }
         }
       ],
@@ -249,7 +249,7 @@
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380676167800"
+            "telephone": "+380000000465"
           }
         }
       ]

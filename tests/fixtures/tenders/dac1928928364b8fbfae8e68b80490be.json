@@ -29,9 +29,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "knpcrd@ukr.net",
-      "telephone": "380673902122",
-      "name": "Войцехівська Наталія Володимирівна"
+      "email": "contact416@example.invalid",
+      "telephone": "+380000000441",
+      "name": "Контактна особа 412"
     },
     "kind": "general"
   },
@@ -90,9 +90,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "energoresursplus@ukr.net",
-            "telephone": "+380675124707",
-            "name": "Андрущенко Ірина Леонідівна"
+            "email": "contact417@example.invalid",
+            "telephone": "+380000000442",
+            "name": "Контактна особа 413"
           }
         }
       ],
@@ -184,9 +184,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "energoresursplus@ukr.net",
-            "telephone": "+380675124707",
-            "name": "Андрущенко Ірина Леонідівна"
+            "email": "contact417@example.invalid",
+            "telephone": "+380000000442",
+            "name": "Контактна особа 413"
           }
         }
       ]

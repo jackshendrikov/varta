@@ -100,9 +100,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Лагода Юлія Валентинівна",
-      "email": "uo.centr1@gmail.com",
-      "telephone": "+380536758425",
+      "name": "Контактна особа 12",
+      "email": "contact22@example.invalid",
+      "telephone": "+380000000016",
       "faxNumber": ""
     },
     "kind": "general"
@@ -119,23 +119,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Черкаський В.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3139812037",
-            "legalName": "ФОП Черкаський В.В."
+            "id": "9943321819",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "квартал 287, буд. 23, кв. 31",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Кременчук",
             "region": "Полтавська область",
-            "postalCode": "39600",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Черкаський Віталій Вікторович",
-            "email": "panviknyar@gmail.com",
-            "telephone": "+380974715076",
+            "name": "Контактна особа 13",
+            "email": "contact23@example.invalid",
+            "telephone": "+380000000017",
             "faxNumber": ""
           },
           "scale": "sme"
@@ -170,23 +170,23 @@
       "dateSigned": "2022-02-08T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Черкаський В.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3139812037",
-            "legalName": "ФОП Черкаський В.В."
+            "id": "9943321819",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "квартал 287, буд. 23, кв. 31",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Кременчук",
             "region": "Полтавська область",
-            "postalCode": "39600",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Черкаський Віталій Вікторович",
-            "email": "panviknyar@gmail.com",
-            "telephone": "+380974715076",
+            "name": "Контактна особа 13",
+            "email": "contact23@example.invalid",
+            "telephone": "+380000000017",
             "faxNumber": ""
           },
           "scale": "sme"

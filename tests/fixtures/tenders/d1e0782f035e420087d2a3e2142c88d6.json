@@ -866,23 +866,23 @@
       ],
       "tenderers": [
         {
-          "name": "ФОП \"ПРИЙМЕНКО МИКОЛА ПАВЛОВИЧ\"",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2471203653",
-            "legalName": "ФОП \"ПРИЙМЕНКО МИКОЛА ПАВЛОВИЧ\""
+            "id": "9965648236",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ СОБОРНА будинок 19 квартира 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Суми",
             "region": "Сумська область",
-            "postalCode": "40000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Микола Прийменко",
-            "email": "priymenko1967@gmail.com",
-            "telephone": "+380509823381"
+            "name": "Контактна особа 403",
+            "email": "contact407@example.invalid",
+            "telephone": "+380000000431"
           },
           "scale": "mid"
         }
@@ -1711,23 +1711,23 @@
       ],
       "tenderers": [
         {
-          "name": "ФОП \"КЛЯХІН СТАНІСЛАВ ФЕДОРОВИЧ\"",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3143402771",
-            "legalName": "ФОП \"КЛЯХІН СТАНІСЛАВ ФЕДОРОВИЧ\""
+            "id": "9999468044",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Малиновського маршала, будинок 34, квартира 164",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Дніпро",
             "region": "Дніпропетровська область",
-            "postalCode": "49098",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Станіслав Кляхін",
-            "email": "klyakhin@gmail.com",
-            "telephone": "+380967621480"
+            "name": "Контактна особа 404",
+            "email": "contact408@example.invalid",
+            "telephone": "+380000000432"
           },
           "scale": "mid"
         }
@@ -2216,9 +2216,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Руслан Момот",
-            "email": "sfe.import@gmail.com",
-            "telephone": "+380672300512"
+            "name": "Контактна особа 405",
+            "email": "contact409@example.invalid",
+            "telephone": "+380000000433"
           },
           "scale": "mid"
         }
@@ -3010,9 +3010,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Макаренко Людмила",
-            "email": "makarenko.luda2016@ukr.net",
-            "telephone": "380679183404"
+            "name": "Контактна особа 406",
+            "email": "contact410@example.invalid",
+            "telephone": "+380000000434"
           },
           "scale": "micro"
         }
@@ -3579,10 +3579,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Оксана Кладко",
-      "email": "oksana.kladko@port-yuzhny.com.ua",
-      "telephone": "+380487507623",
-      "url": "http://www.port-yuzhny.com.ua"
+      "name": "Контактна особа 407",
+      "email": "contact411@example.invalid",
+      "telephone": "+380000000435",
+      "url": "https://example.invalid/contact/41"
     },
     "kind": "special"
   },
@@ -3806,9 +3806,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Макаренко Людмила",
-            "email": "makarenko.luda2016@ukr.net",
-            "telephone": "380679183404"
+            "name": "Контактна особа 406",
+            "email": "contact410@example.invalid",
+            "telephone": "+380000000434"
           },
           "scale": "micro"
         }
@@ -3897,9 +3897,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Руслан Момот",
-            "email": "sfe.import@gmail.com",
-            "telephone": "+380672300512"
+            "name": "Контактна особа 405",
+            "email": "contact409@example.invalid",
+            "telephone": "+380000000433"
           },
           "scale": "mid"
         }
@@ -3974,23 +3974,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП \"ПРИЙМЕНКО МИКОЛА ПАВЛОВИЧ\"",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2471203653",
-            "legalName": "ФОП \"ПРИЙМЕНКО МИКОЛА ПАВЛОВИЧ\""
+            "id": "9965648236",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ СОБОРНА будинок 19 квартира 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Суми",
             "region": "Сумська область",
-            "postalCode": "40000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Микола Прийменко",
-            "email": "priymenko1967@gmail.com",
-            "telephone": "+380509823381"
+            "name": "Контактна особа 403",
+            "email": "contact407@example.invalid",
+            "telephone": "+380000000431"
           },
           "scale": "mid"
         }

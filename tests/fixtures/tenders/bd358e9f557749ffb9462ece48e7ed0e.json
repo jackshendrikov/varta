@@ -57,9 +57,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "qaz525@ukr.net",
-      "telephone": "+380968562765",
-      "name": "Наталія Буряк"
+      "email": "contact400@example.invalid",
+      "telephone": "+380000000423",
+      "name": "Контактна особа 396"
     },
     "kind": "general"
   },
@@ -101,17 +101,17 @@
       "date": "2023-06-27T12:16:48.692368+03:00",
       "suppliers": [
         {
-          "name": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3103920578",
-            "legalName": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ"
+            "id": "9969340608",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Валківський р-н село Піски ВУЛИЦЯ ПЕРЕМОГИ будинок 1",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "",
             "region": "Харківська область",
-            "postalCode": "63033",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme"
@@ -189,17 +189,17 @@
       "dateSigned": "2023-06-27T11:53:00+03:00",
       "suppliers": [
         {
-          "name": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3103920578",
-            "legalName": "ХАЛЯВКА ОЛЕКСІЙ ВОЛОДИМИРОВИЧ"
+            "id": "9969340608",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Валківський р-н село Піски ВУЛИЦЯ ПЕРЕМОГИ будинок 1",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "",
             "region": "Харківська область",
-            "postalCode": "63033",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme"

@@ -539,26 +539,26 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Стехнович О.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2556300061",
-            "legalName": "ФОП Стехнович О.В."
+            "id": "9936763201",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Івано-Франківськ",
             "region": "Івано-Франківська область",
-            "postalCode": "76019",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Стехнович Олександра Василівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "rostyk0509@ukr.net",
-            "telephone": "+380342710819",
-            "faxNumber": "+380342710819"
+            "name": "Контактна особа 435",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact435@example.invalid",
+            "telephone": "+380000000468",
+            "faxNumber": "+380000000468"
           },
           "scale": "micro"
         }
@@ -735,9 +735,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Данилик Віталія Омелянівна",
-      "email": "buh-dcrl@ukr.net",
-      "telephone": "380501030571"
+      "name": "Контактна особа 436",
+      "email": "contact436@example.invalid",
+      "telephone": "+380000000469"
     },
     "kind": "general"
   },
@@ -753,26 +753,26 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Стехнович О.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2556300061",
-            "legalName": "ФОП Стехнович О.В."
+            "id": "9936763201",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Івано-Франківськ",
             "region": "Івано-Франківська область",
-            "postalCode": "76019",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Стехнович Олександра Василівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "rostyk0509@ukr.net",
-            "telephone": "+380342710819",
-            "faxNumber": "+380342710819"
+            "name": "Контактна особа 435",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact435@example.invalid",
+            "telephone": "+380000000468",
+            "faxNumber": "+380000000468"
           },
           "scale": "micro"
         }
@@ -823,26 +823,26 @@
       "dateSigned": "2022-03-11T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Стехнович О.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2556300061",
-            "legalName": "ФОП Стехнович О.В."
+            "id": "9936763201",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул.І.Пулюя 9, кв.32",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Івано-Франківськ",
             "region": "Івано-Франківська область",
-            "postalCode": "76019",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Стехнович Олександра Василівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "rostyk0509@ukr.net",
-            "telephone": "+380342710819",
-            "faxNumber": "+380342710819"
+            "name": "Контактна особа 435",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact435@example.invalid",
+            "telephone": "+380000000468",
+            "faxNumber": "+380000000468"
           },
           "scale": "micro"
         }

@@ -88,9 +88,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Григоренко Ольга Миколаївна",
-      "email": "gnizdechko@gmail.com",
-      "telephone": "380432439101"
+      "name": "Контактна особа 360",
+      "email": "contact369@example.invalid",
+      "telephone": "+380000000384"
     },
     "kind": "general"
   },
@@ -108,23 +108,23 @@
       },
       "suppliers": [
         {
-          "name": "Матущак Р. В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3107623280",
-            "legalName": "Матущак Р. В."
+            "id": "9921607337",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "пров. Карєрний",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Жмеринка",
             "region": "Вінницька область",
-            "postalCode": "21000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Матущак Р. В.",
-            "email": "3@ukr.net",
-            "faxNumber": "+0962851984"
+            "name": "Контактна особа 361",
+            "email": "contact370@example.invalid",
+            "faxNumber": "+380000000385"
           },
           "scale": "micro"
         }
@@ -158,23 +158,23 @@
       "dateSigned": "2022-01-28T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "Матущак Р. В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3107623280",
-            "legalName": "Матущак Р. В."
+            "id": "9921607337",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "пров. Карєрний",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Жмеринка",
             "region": "Вінницька область",
-            "postalCode": "21000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Матущак Р. В.",
-            "email": "3@ukr.net",
-            "faxNumber": "+0962851984"
+            "name": "Контактна особа 361",
+            "email": "contact370@example.invalid",
+            "faxNumber": "+380000000385"
           },
           "scale": "micro"
         }

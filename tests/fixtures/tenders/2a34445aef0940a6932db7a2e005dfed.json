@@ -164,11 +164,11 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "ostap.yasnytsky@gmail.com",
-      "telephone": "+380975431648",
-      "name": "Ясницький Остап Стефанович"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact59@example.invalid",
+      "telephone": "+380000000057",
+      "name": "Контактна особа 52"
     },
     "kind": "general"
   },
@@ -200,9 +200,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "info@leocomp.com.ua",
-            "telephone": "+380981070013",
-            "name": "Фігун Віктор"
+            "email": "contact60@example.invalid",
+            "telephone": "+380000000058",
+            "name": "Контактна особа 53"
           },
           "scale": "mid"
         }
@@ -531,9 +531,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "info@leocomp.com.ua",
-            "telephone": "+380981070013",
-            "name": "Фігун Віктор"
+            "email": "contact60@example.invalid",
+            "telephone": "+380000000058",
+            "name": "Контактна особа 53"
           },
           "scale": "mid"
         }
@@ -673,9 +673,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "info@leocomp.com.ua",
-            "telephone": "+380981070013",
-            "name": "Фігун Віктор"
+            "email": "contact60@example.invalid",
+            "telephone": "+380000000058",
+            "name": "Контактна особа 53"
           },
           "scale": "mid"
         }

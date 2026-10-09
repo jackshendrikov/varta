@@ -27,12 +27,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "tovsterkl@ukr.net",
-      "telephone": "+380355435134",
-      "faxNumber": "+380355435138",
-      "name": "Гавринюк Наталія Миколаївна"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact379@example.invalid",
+      "telephone": "+380000000394",
+      "faxNumber": "+380000000395",
+      "name": "Контактна особа 370"
     },
     "kind": "general"
   },
@@ -102,22 +102,22 @@
       "date": "2023-10-11T10:27:58.641859+03:00",
       "suppliers": [
         {
-          "name": "ФОП Левинський В.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2765719955"
+            "id": "9933036541"
           },
           "address": {
-            "streetAddress": "вул. Героїв Майдану, 103 Б, кв. 68",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Чернівці",
             "region": "Чернівецька область",
-            "postalCode": "58013",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "mid",
           "contactPoint": {
-            "telephone": "0990222668",
-            "name": "Левинський Віталій Васильович"
+            "telephone": "+380000000396",
+            "name": "Контактна особа 371"
           }
         }
       ],
@@ -202,22 +202,22 @@
       "dateSigned": "2023-10-11T00:00:00+03:00",
       "suppliers": [
         {
-          "name": "ФОП Левинський В.В.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2765719955"
+            "id": "9933036541"
           },
           "address": {
-            "streetAddress": "вул. Героїв Майдану, 103 Б, кв. 68",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Чернівці",
             "region": "Чернівецька область",
-            "postalCode": "58013",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "mid",
           "contactPoint": {
-            "telephone": "0990222668",
-            "name": "Левинський Віталій Васильович"
+            "telephone": "+380000000396",
+            "name": "Контактна особа 371"
           }
         }
       ]

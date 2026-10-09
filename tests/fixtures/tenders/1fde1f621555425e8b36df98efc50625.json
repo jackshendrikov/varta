@@ -87,9 +87,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Хижняк Олена ",
-      "email": "elenkah567@gmail.com",
-      "telephone": "380676850895"
+      "name": "Контактна особа 41",
+      "email": "contact49@example.invalid",
+      "telephone": "+380000000045"
     },
     "kind": "authority"
   },
@@ -119,10 +119,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Правиленко Ірина Борисівна",
-            "email": "teploset@mariupolrada.gov.ua",
-            "telephone": "+380629528592",
-            "url": "http://teploset.com.ua"
+            "name": "Контактна особа 42",
+            "email": "contact50@example.invalid",
+            "telephone": "+380000000046",
+            "url": "https://example.invalid/contact/5"
           },
           "scale": "mid"
         }
@@ -169,10 +169,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Правиленко Ірина Борисівна",
-            "email": "teploset@mariupolrada.gov.ua",
-            "telephone": "+380629528592",
-            "url": "http://teploset.com.ua"
+            "name": "Контактна особа 42",
+            "email": "contact50@example.invalid",
+            "telephone": "+380000000046",
+            "url": "https://example.invalid/contact/5"
           },
           "scale": "mid"
         }

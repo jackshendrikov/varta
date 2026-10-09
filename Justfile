@@ -45,7 +45,13 @@ test-int:
 cov-domain:
     uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
 
-check: lint test cov-domain
+public-check:
+    uv run python -m tools.check_public_export
+
+sanitize-fixtures:
+    uv run python -m tools.fixture_privacy
+
+check: lint test cov-domain public-check
 
 # ── База даних ──────────────────────────────────────────────────────────────
 migrate:
@@ -69,13 +75,13 @@ provenance:
     python tools/provenance.py
 
 samples:
-    python tools/samples.py --rows 50000
+    uv run python -m tools.samples --rows 50000
 
 external:
     uv run varta data check-external
 
 fixtures:
-    uv run python tools/fixtures.py
+    uv run python -m tools.fixtures
 
 # ── Збір із API ─────────────────────────────────────────────────────────────
 sampling:

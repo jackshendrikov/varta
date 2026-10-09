@@ -43,9 +43,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "upravleniegkh@ukr.net",
-      "telephone": "+380523572616",
-      "name": "Євгенія Садчикова"
+      "email": "contact351@example.invalid",
+      "telephone": "+380000000363",
+      "name": "Контактна особа 343"
     },
     "kind": "general"
   },
@@ -109,7 +109,7 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "+380958073538",
+            "telephone": "+380000000364",
             "name": ""
           }
         }
@@ -179,7 +179,7 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "+380958073538",
+            "telephone": "+380000000364",
             "name": ""
           }
         }

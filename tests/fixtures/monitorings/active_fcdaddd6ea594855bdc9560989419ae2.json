@@ -236,9 +236,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "m.v.savchuk@dasu.gov.ua",
-        "telephone": "+38 (0 44) 298-56-60",
-        "name": "ДЕРЖАВНА АУДИТОРСЬКА СЛУЖБА УКРАЇНИ ( обл.)"
+        "email": "contact3@example.invalid",
+        "telephone": "+380000000002",
+        "name": "Контактна особа 2"
       },
       "roles": [
         "sas"

@@ -92,9 +92,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Мороз Юрій Андрійович",
-      "email": "lrfpkldc@gmail.com",
-      "telephone": "380322368989"
+      "name": "Контактна особа 433",
+      "email": "contact433@example.invalid",
+      "telephone": "+380000000466"
     },
     "kind": "general"
   },
@@ -125,9 +125,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Гром Ярослав Романович",
-            "email": "gromjarko@yahoo.com",
-            "telephone": "+380504306783"
+            "name": "Контактна особа 434",
+            "email": "contact434@example.invalid",
+            "telephone": "+380000000467"
           }
         }
       ],
@@ -243,9 +243,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Гром Ярослав Романович",
-            "email": "gromjarko@yahoo.com",
-            "telephone": "+380504306783"
+            "name": "Контактна особа 434",
+            "email": "contact434@example.invalid",
+            "telephone": "+380000000467"
           }
         }
       ]

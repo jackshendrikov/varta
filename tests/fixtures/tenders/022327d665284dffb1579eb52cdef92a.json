@@ -148,9 +148,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "parkcurort@gmail.com",
-      "telephone": "380672661468",
-      "name": "Андроник Богдан Богданович"
+      "email": "contact20@example.invalid",
+      "telephone": "+380000000014",
+      "name": "Контактна особа 10"
     },
     "kind": "general"
   },
@@ -182,9 +182,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "ukrpetrolcentr.tender@gmail.com",
-            "telephone": "380944401884",
-            "name": "Олег"
+            "email": "contact21@example.invalid",
+            "telephone": "+380000000015",
+            "name": "Контактна особа 11"
           },
           "scale": "micro"
         }
@@ -1072,9 +1072,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "ukrpetrolcentr.tender@gmail.com",
-            "telephone": "380944401884",
-            "name": "Олег"
+            "email": "contact21@example.invalid",
+            "telephone": "+380000000015",
+            "name": "Контактна особа 11"
           },
           "scale": "micro"
         }
@@ -1196,9 +1196,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "ukrpetrolcentr.tender@gmail.com",
-            "telephone": "380944401884",
-            "name": "Олег"
+            "email": "contact21@example.invalid",
+            "telephone": "+380000000015",
+            "name": "Контактна особа 11"
           },
           "scale": "micro"
         }

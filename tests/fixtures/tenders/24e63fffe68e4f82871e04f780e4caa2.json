@@ -666,10 +666,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "puhachevska.oleksandra@khnpp.atom.gov.ua",
-      "telephone": "380384263830",
-      "url": "http://www.xaec.org.ua/",
-      "name": "Пугачевська Олександра Андріївна"
+      "email": "contact53@example.invalid",
+      "telephone": "+380000000049",
+      "url": "https://example.invalid/contact/6",
+      "name": "Контактна особа 45"
     },
     "kind": "special"
   },
@@ -838,10 +838,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "DOC@IT-INTEGRATOR.UA",
-            "telephone": "380445380069",
-            "url": "http://it-integrator.ua/",
-            "name": "doc@it-integrator.ua"
+            "email": "contact54@example.invalid",
+            "telephone": "+380000000050",
+            "url": "https://example.invalid/contact/7",
+            "name": "Контактна особа 46"
           },
           "scale": "mid"
         }
@@ -1781,10 +1781,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "DOC@IT-INTEGRATOR.UA",
-            "telephone": "380445380069",
-            "url": "http://it-integrator.ua/",
-            "name": "doc@it-integrator.ua"
+            "email": "contact54@example.invalid",
+            "telephone": "+380000000050",
+            "url": "https://example.invalid/contact/7",
+            "name": "Контактна особа 46"
           },
           "scale": "mid"
         }
@@ -1879,10 +1879,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "DOC@IT-INTEGRATOR.UA",
-            "telephone": "380445380069",
-            "url": "http://it-integrator.ua/",
-            "name": "doc@it-integrator.ua"
+            "email": "contact54@example.invalid",
+            "telephone": "+380000000050",
+            "url": "https://example.invalid/contact/7",
+            "name": "Контактна особа 46"
           },
           "scale": "mid"
         }

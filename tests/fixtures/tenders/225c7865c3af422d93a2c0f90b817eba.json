@@ -125,25 +125,25 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Петренко Андрій Миколайович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2893707678",
-            "legalName": "ФОП Петренко Андрій Миколайович"
+            "id": "9992832764",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Київ",
             "region": "Київська область",
-            "postalCode": "02232",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петренко Андрій Миколайович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "spd.pan@ukr.net",
-            "telephone": "+380445359089"
+            "name": "Контактна особа 43",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact51@example.invalid",
+            "telephone": "+380000000047"
           },
           "scale": "sme"
         }
@@ -214,9 +214,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Бакалець Людмила Володимирівна",
-      "email": "tender49840@ukr.net",
-      "telephone": "380445202834"
+      "name": "Контактна особа 44",
+      "email": "contact52@example.invalid",
+      "telephone": "+380000000048"
     },
     "kind": "general"
   },
@@ -232,25 +232,25 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Петренко Андрій Миколайович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2893707678",
-            "legalName": "ФОП Петренко Андрій Миколайович"
+            "id": "9992832764",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Київ",
             "region": "Київська область",
-            "postalCode": "02232",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петренко Андрій Миколайович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "spd.pan@ukr.net",
-            "telephone": "+380445359089"
+            "name": "Контактна особа 43",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact51@example.invalid",
+            "telephone": "+380000000047"
           },
           "scale": "sme"
         }
@@ -290,25 +290,25 @@
       "dateSigned": "2022-02-02T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Петренко Андрій Миколайович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2893707678",
-            "legalName": "ФОП Петренко Андрій Миколайович"
+            "id": "9992832764",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Милославська, 17-А, кв. 73",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Київ",
             "region": "Київська область",
-            "postalCode": "02232",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петренко Андрій Миколайович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "spd.pan@ukr.net",
-            "telephone": "+380445359089"
+            "name": "Контактна особа 43",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact51@example.invalid",
+            "telephone": "+380000000047"
           },
           "scale": "sme"
         }

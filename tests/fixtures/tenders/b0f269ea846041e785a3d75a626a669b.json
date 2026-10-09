@@ -75,9 +75,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Алла Тарасова",
-      "email": "pryshyb_osvita.byh@ukr.net",
-      "telephone": "+380972168889"
+      "name": "Контактна особа 386",
+      "email": "contact393@example.invalid",
+      "telephone": "+380000000412"
     },
     "kind": "authority"
   },
@@ -134,8 +134,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Крачко О.Г.",
-            "telephone": "+380532697070"
+            "name": "Контактна особа 387",
+            "telephone": "+380000000413"
           },
           "scale": "sme"
         }
@@ -199,8 +199,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Крачко О.Г.",
-            "telephone": "+380532697070"
+            "name": "Контактна особа 387",
+            "telephone": "+380000000413"
           },
           "scale": "sme"
         }

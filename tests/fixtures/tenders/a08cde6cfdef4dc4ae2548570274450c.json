@@ -29,10 +29,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "rvk05384710@ukr.net",
-      "telephone": "+380990415261",
+      "email": "contact385@example.invalid",
+      "telephone": "+380000000404",
       "faxNumber": "",
-      "name": "Порціян Тетяна Сергіївна"
+      "name": "Контактна особа 378"
     },
     "kind": "general"
   },
@@ -94,25 +94,25 @@
       },
       "suppliers": [
         {
-          "name": "Фізична особа - підприємець Хрипко Яна Всеволодівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3287320861",
-            "legalName": "Фізична особа - підприємець Хрипко Яна Всеволодівна"
+            "id": "9986850142",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "пров. Рибальський, буд. 22, кв. 90",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Полтава",
             "region": "Полтавська область",
-            "postalCode": "36022",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "gtanya_poltava@ukr.net",
-            "telephone": "+38(067) 717-25-54",
+            "email": "contact386@example.invalid",
+            "telephone": "+380000000405",
             "faxNumber": "",
-            "name": "Хрипко Я.В."
+            "name": "Контактна особа 379"
           }
         }
       ],
@@ -192,25 +192,25 @@
       "dateSigned": "2022-08-25T00:00:00+03:00",
       "suppliers": [
         {
-          "name": "Фізична особа - підприємець Хрипко Яна Всеволодівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3287320861",
-            "legalName": "Фізична особа - підприємець Хрипко Яна Всеволодівна"
+            "id": "9986850142",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "пров. Рибальський, буд. 22, кв. 90",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Полтава",
             "region": "Полтавська область",
-            "postalCode": "36022",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "gtanya_poltava@ukr.net",
-            "telephone": "+38(067) 717-25-54",
+            "email": "contact386@example.invalid",
+            "telephone": "+380000000405",
             "faxNumber": "",
-            "name": "Хрипко Я.В."
+            "name": "Контактна особа 379"
           }
         }
       ]

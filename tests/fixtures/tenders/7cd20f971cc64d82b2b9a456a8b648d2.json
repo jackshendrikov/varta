@@ -147,9 +147,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Екатерина Бурая",
-            "email": "ekaterina8648@gmail.com",
-            "telephone": "+380673340305"
+            "name": "Контактна особа 351",
+            "email": "contact360@example.invalid",
+            "telephone": "+380000000374"
           },
           "scale": "not specified"
         }
@@ -166,23 +166,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2521101011",
-            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+            "id": "9901640052",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Роздільнянський район, місто Роздільна",
             "region": "Одеська область",
-            "postalCode": "67400",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Андрей Водопьянов",
-            "email": "vodopyanovandre@i.ua",
-            "telephone": "+380674840199"
+            "name": "Контактна особа 352",
+            "email": "contact361@example.invalid",
+            "telephone": "+380000000375"
           },
           "scale": "mid"
         }
@@ -553,23 +553,23 @@
     {
       "tenderers": [
         {
-          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2853323304",
-            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+            "id": "9978680112",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Щосейна 26",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Захарівка",
             "region": "Одеська область",
-            "postalCode": "66700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Аджалова Арзу Афлатун-кизи",
-            "email": "adjalovaarzu@gmail.com",
-            "telephone": "+380631232486"
+            "name": "Контактна особа 353",
+            "email": "contact362@example.invalid",
+            "telephone": "+380000000376"
           },
           "scale": "micro"
         }
@@ -798,23 +798,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3135502951",
-            "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+            "id": "9959826204",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Білгород-Дністровський",
             "region": "Одеська область",
-            "postalCode": "67700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Павлюк Олег Васильевич",
-            "email": "pavlyuk.o@i.ua",
-            "telephone": "+380678988779"
+            "name": "Контактна особа 354",
+            "email": "contact363@example.invalid",
+            "telephone": "+380000000377"
           },
           "scale": "micro"
         }
@@ -1089,9 +1089,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Тетяна Гоцелюк",
-      "email": "npnbi@i.ua",
-      "telephone": "+380635426665"
+      "name": "Контактна особа 355",
+      "email": "contact364@example.invalid",
+      "telephone": "+380000000378"
     },
     "kind": "general"
   },
@@ -1107,23 +1107,23 @@
       },
       "suppliers": [
         {
-          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2853323304",
-            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+            "id": "9978680112",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Щосейна 26",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Захарівка",
             "region": "Одеська область",
-            "postalCode": "66700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Аджалова Арзу Афлатун-кизи",
-            "email": "adjalovaarzu@gmail.com",
-            "telephone": "+380631232486"
+            "name": "Контактна особа 353",
+            "email": "contact362@example.invalid",
+            "telephone": "+380000000376"
           },
           "scale": "micro"
         }
@@ -1187,23 +1187,23 @@
           ],
           "type": "claim",
           "author": {
-            "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+            "name": "Фізична особа-підприємець",
             "identifier": {
               "scheme": "UA-EDR",
-              "id": "2521101011",
-              "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+              "id": "9901640052",
+              "legalName": "Фізична особа-підприємець"
             },
             "address": {
-              "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+              "streetAddress": "вул. Синтетична, 1",
               "locality": "Роздільнянський район, місто Роздільна",
               "region": "Одеська область",
-              "postalCode": "67400",
+              "postalCode": "00000",
               "countryName": "Україна"
             },
             "contactPoint": {
-              "name": "Андрей Водопьянов",
-              "email": "rkcvk@i.ua",
-              "telephone": "+380674840199"
+              "name": "Контактна особа 352",
+              "email": "contact365@example.invalid",
+              "telephone": "+380000000375"
             }
           },
           "title": "Не відповідність тендерним вимогам",
@@ -1243,23 +1243,23 @@
           ],
           "type": "claim",
           "author": {
-            "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+            "name": "Фізична особа-підприємець",
             "identifier": {
               "scheme": "UA-EDR",
-              "id": "2521101011",
-              "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+              "id": "9901640052",
+              "legalName": "Фізична особа-підприємець"
             },
             "address": {
-              "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+              "streetAddress": "вул. Синтетична, 1",
               "locality": "Роздільнянський район, місто Роздільна",
               "region": "Одеська область",
-              "postalCode": "67400",
+              "postalCode": "00000",
               "countryName": "Україна"
             },
             "contactPoint": {
-              "name": "Андрей Водопьянов",
-              "email": "rkcvk@i.ua",
-              "telephone": "+380674840199"
+              "name": "Контактна особа 352",
+              "email": "contact365@example.invalid",
+              "telephone": "+380000000375"
             }
           },
           "title": "не відповідає вимогам тендерної  документації",
@@ -1291,23 +1291,23 @@
       },
       "suppliers": [
         {
-          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2853323304",
-            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+            "id": "9978680112",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Щосейна 26",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Захарівка",
             "region": "Одеська область",
-            "postalCode": "66700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Аджалова Арзу Афлатун-кизи",
-            "email": "adjalovaarzu@gmail.com",
-            "telephone": "+380631232486"
+            "name": "Контактна особа 353",
+            "email": "contact362@example.invalid",
+            "telephone": "+380000000376"
           },
           "scale": "micro"
         }
@@ -1358,23 +1358,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3135502951",
-            "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+            "id": "9959826204",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Білгород-Дністровський",
             "region": "Одеська область",
-            "postalCode": "67700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Павлюк Олег Васильевич",
-            "email": "pavlyuk.o@i.ua",
-            "telephone": "+380678988779"
+            "name": "Контактна особа 354",
+            "email": "contact363@example.invalid",
+            "telephone": "+380000000377"
           },
           "scale": "micro"
         }
@@ -1423,23 +1423,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2521101011",
-            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+            "id": "9901640052",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Роздільнянський район, місто Роздільна",
             "region": "Одеська область",
-            "postalCode": "67400",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Андрей Водопьянов",
-            "email": "vodopyanovandre@i.ua",
-            "telephone": "+380674840199"
+            "name": "Контактна особа 352",
+            "email": "contact361@example.invalid",
+            "telephone": "+380000000375"
           },
           "scale": "mid"
         }
@@ -1479,23 +1479,23 @@
           "status": "declined",
           "type": "claim",
           "author": {
-            "name": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ",
+            "name": "Фізична особа-підприємець",
             "identifier": {
               "scheme": "UA-EDR",
-              "id": "3135502951",
-              "legalName": "ФОП ПАВЛЮК ОЛЕГ ВАСИЛЬОВИЧ"
+              "id": "9959826204",
+              "legalName": "Фізична особа-підприємець"
             },
             "address": {
-              "streetAddress": "ВУЛИЦЯ ПЕРЕМОГИ буд. 28 кв. 92",
+              "streetAddress": "вул. Синтетична, 1",
               "locality": "місто Білгород-Дністровський",
               "region": "Одеська область",
-              "postalCode": "67700",
+              "postalCode": "00000",
               "countryName": "Україна"
             },
             "contactPoint": {
-              "name": "Павлюк Олег Васильевич",
-              "email": "pavlyuk.o@i.ua",
-              "telephone": "+380678988779"
+              "name": "Контактна особа 354",
+              "email": "contact363@example.invalid",
+              "telephone": "+380000000377"
             }
           },
           "title": "Вимога",
@@ -1520,23 +1520,23 @@
       "status": "cancelled",
       "suppliers": [
         {
-          "name": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2853323304",
-            "legalName": "АДЖАЛОВА АРУЗУ  АФЛАТУН КИЗИ"
+            "id": "9978680112",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Щосейна 26",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Захарівка",
             "region": "Одеська область",
-            "postalCode": "66700",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Аджалова Арзу Афлатун-кизи",
-            "email": "adjalovaarzu@gmail.com",
-            "telephone": "+380631232486"
+            "name": "Контактна особа 353",
+            "email": "contact362@example.invalid",
+            "telephone": "+380000000376"
           },
           "scale": "micro"
         }
@@ -1589,23 +1589,23 @@
       "dateSigned": "2022-02-11T09:15:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2521101011",
-            "legalName": "ФОП ВОДОП'ЯНОВ АНДРІЙ МИКОЛАЙОВИЧ"
+            "id": "9901640052",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ БУДЬОННОГО, будинок 76 А",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Роздільнянський район, місто Роздільна",
             "region": "Одеська область",
-            "postalCode": "67400",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Андрей Водопьянов",
-            "email": "vodopyanovandre@i.ua",
-            "telephone": "+380674840199"
+            "name": "Контактна особа 352",
+            "email": "contact361@example.invalid",
+            "telephone": "+380000000375"
           },
           "scale": "mid"
         }

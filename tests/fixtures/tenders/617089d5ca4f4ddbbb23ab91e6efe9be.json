@@ -62,9 +62,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Бабич Альона",
-      "email": "economist_xokl@ukr.net",
-      "telephone": "+0552423670"
+      "name": "Контактна особа 333",
+      "email": "contact341@example.invalid",
+      "telephone": "+380000000350"
     },
     "kind": "general"
   },
@@ -129,7 +129,7 @@
           "scale": "mid",
           "contactPoint": {
             "name": "",
-            "telephone": "+308504946495"
+            "telephone": "+380000000351"
           }
         }
       ],

@@ -172,10 +172,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Обертюх Тетяна Степанівна",
-            "email": "INFO@VIN.ENERA.UA",
-            "telephone": "380952869110",
-            "url": "http://vin.enera.ua"
+            "name": "Контактна особа 430",
+            "email": "contact430@example.invalid",
+            "telephone": "+380000000462",
+            "url": "https://example.invalid/contact/43"
           },
           "scale": "mid"
         }
@@ -1317,9 +1317,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Тетяна Рублевська",
-      "email": "dnz-028@ukr.net",
-      "telephone": "+380432595300, +380432274856"
+      "name": "Контактна особа 431",
+      "email": "contact431@example.invalid",
+      "telephone": "+380000000463"
     },
     "kind": "general"
   },
@@ -1349,10 +1349,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Обертюх Тетяна Степанівна",
-            "email": "INFO@VIN.ENERA.UA",
-            "telephone": "380952869110",
-            "url": "http://vin.enera.ua"
+            "name": "Контактна особа 430",
+            "email": "contact430@example.invalid",
+            "telephone": "+380000000462",
+            "url": "https://example.invalid/contact/43"
           },
           "scale": "mid"
         }
@@ -1417,10 +1417,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Обертюх Тетяна Степанівна",
-            "email": "INFO@VIN.ENERA.UA",
-            "telephone": "380952869110",
-            "url": "http://vin.enera.ua"
+            "name": "Контактна особа 430",
+            "email": "contact430@example.invalid",
+            "telephone": "+380000000462",
+            "url": "https://example.invalid/contact/43"
           },
           "scale": "mid"
         }

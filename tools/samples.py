@@ -6,6 +6,8 @@ import sys
 from pathlib import Path
 from typing import Final
 
+from tools.fixture_privacy import FixtureSanitizer
+
 csv.field_size_limit(10_000_000)
 
 DEFAULT_ROWS: Final[int] = 50_000
@@ -58,8 +60,15 @@ def find_source_files(directory: Path) -> list[Path]:
     )
 
 
-def process_file(source_path: Path, samples_dir: Path, fixtures_dir: Path, sample_rows: int, fixture_rows: int) -> None:
-    """Обробляє один файл: створює зріз для розробки і, за потреби, для тестів."""
+def process_file(
+    source_path: Path,
+    samples_dir: Path,
+    fixtures_dir: Path,
+    sample_rows: int,
+    fixture_rows: int,
+    sanitizer: FixtureSanitizer,
+) -> None:
+    """Обробляє один файл: зріз для розробки (сирий, не в git) і знеособлений зріз для tracked-тестів."""
     sample_rows_count = slice_csv_file(source_path, samples_dir / source_path.name, sample_rows)
     print(f"{source_path.name:<24} -> data/samples/{source_path.name}  {sample_rows_count:,} рядків")
 
@@ -68,6 +77,7 @@ def process_file(source_path: Path, samples_dir: Path, fixtures_dir: Path, sampl
 
     fixture_path = fixtures_dir / f"{FIXTURE_PREFIX}{source_path.name}"
     fixture_rows_count = slice_csv_file(source_path, fixture_path, fixture_rows)
+    sanitizer.sanitize_csv_file(fixture_path)
     print(f"{'':<24} -> tests/fixtures/{fixture_path.name}  {fixture_rows_count:,} рядків")
 
 
@@ -91,8 +101,9 @@ def main() -> int:
         print(f"У {KAGGLE_DIR} немає файлів {SAMPLED_PREFIXES}.", file=sys.stderr)
         return 1
 
+    sanitizer = FixtureSanitizer()
     for source_file in source_files:
-        process_file(source_file, samples_dir, fixtures_dir, args.rows, args.fixture_rows)
+        process_file(source_file, samples_dir, fixtures_dir, args.rows, args.fixture_rows, sanitizer)
 
     return 0
 

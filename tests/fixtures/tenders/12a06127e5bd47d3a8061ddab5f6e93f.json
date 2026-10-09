@@ -121,10 +121,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "sene4ka190912@gmail.com",
-      "telephone": "380953959825",
-      "url": "http://kvk.pl.ua/",
-      "name": "Синяговський Богдан Сергійович"
+      "email": "contact28@example.invalid",
+      "telephone": "+380000000023",
+      "url": "https://example.invalid/contact/1",
+      "name": "Контактна особа 19"
     },
     "kind": "special"
   },
@@ -155,9 +155,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "alexzander@imest.com.ua",
-            "telephone": "+380445251541, +380672086251",
-            "name": "Александр Харченко"
+            "email": "contact29@example.invalid",
+            "telephone": "+380000000024",
+            "name": "Контактна особа 20"
           },
           "scale": "mid"
         }
@@ -496,9 +496,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "alexzander@imest.com.ua",
-            "telephone": "+380445251541, +380672086251",
-            "name": "Александр Харченко"
+            "email": "contact29@example.invalid",
+            "telephone": "+380000000024",
+            "name": "Контактна особа 20"
           },
           "scale": "mid"
         }
@@ -594,9 +594,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "alexzander@imest.com.ua",
-            "telephone": "+380445251541, +380672086251",
-            "name": "Александр Харченко"
+            "email": "contact29@example.invalid",
+            "telephone": "+380000000024",
+            "name": "Контактна особа 20"
           },
           "scale": "mid"
         }

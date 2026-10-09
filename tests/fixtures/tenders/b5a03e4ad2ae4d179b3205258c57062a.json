@@ -119,23 +119,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Гейсман В.Є.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "1826431177",
-            "legalName": "ФОП Гейсман В.Є."
+            "id": "9901965569",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Одеса",
             "region": "Одеська область",
-            "postalCode": "65091",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Гейсман Василь Євгенович",
-            "email": "gejsmanv@gmail.com",
-            "telephone": "+380674804980"
+            "name": "Контактна особа 394",
+            "email": "contact398@example.invalid",
+            "telephone": "+380000000421"
           },
           "scale": "sme"
         }
@@ -232,9 +232,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Терещенко Тетяна Костянтинівна",
-      "email": "stpanteleymon@dpsp.omr.gov.ua",
-      "telephone": "0487661750"
+      "name": "Контактна особа 395",
+      "email": "contact399@example.invalid",
+      "telephone": "+380000000422"
     },
     "kind": "general"
   },
@@ -250,23 +250,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Гейсман В.Є.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "1826431177",
-            "legalName": "ФОП Гейсман В.Є."
+            "id": "9901965569",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Одеса",
             "region": "Одеська область",
-            "postalCode": "65091",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Гейсман Василь Євгенович",
-            "email": "gejsmanv@gmail.com",
-            "telephone": "+380674804980"
+            "name": "Контактна особа 394",
+            "email": "contact398@example.invalid",
+            "telephone": "+380000000421"
           },
           "scale": "sme"
         }
@@ -318,23 +318,23 @@
       "dateSigned": "2022-02-18T09:00:59+02:00",
       "suppliers": [
         {
-          "name": "ФОП Гейсман В.Є.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "1826431177",
-            "legalName": "ФОП Гейсман В.Є."
+            "id": "9901965569",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Комітетська 7/9, кв.35",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Одеса",
             "region": "Одеська область",
-            "postalCode": "65091",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Гейсман Василь Євгенович",
-            "email": "gejsmanv@gmail.com",
-            "telephone": "+380674804980"
+            "name": "Контактна особа 394",
+            "email": "contact398@example.invalid",
+            "telephone": "+380000000421"
           },
           "scale": "sme"
         }

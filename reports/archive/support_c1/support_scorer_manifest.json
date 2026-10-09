@@ -1,5 +1,5 @@
 {
-  "artifact_path": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\models\\scorer_additive_context_support_v2.json",
+  "artifact_path": "models/scorer_additive_context_support_v2.json",
   "artifact_sha256": "670ef0354101c97d6dc8a225b805ef08152daf1c1456306f0b3a4763c1ad0073",
   "artifact_version": "v1",
   "bootstrap": {
@@ -8,7 +8,7 @@
     "seed": 42,
     "skipped_draws": []
   },
-  "bootstrap_path": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\models\\scorer_additive_context_support_v2_bootstrap.json",
+  "bootstrap_path": "models/scorer_additive_context_support_v2_bootstrap.json",
   "bootstrap_sha256": "bcfdedfd94ed4c88c1bf3384183100e7cf67789394f6506ef8204cbb7f86db47",
   "candidate": "c1_full",
   "category_vocabulary_sha256": "578fc7565202b706d691bb25b65611bb1b26fd65565f190126042f4ac641ebd7",

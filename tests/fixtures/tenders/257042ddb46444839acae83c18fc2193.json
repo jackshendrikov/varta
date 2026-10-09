@@ -846,9 +846,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Лілія Денисенко",
-      "email": "sad724@ukr.net",
-      "telephone": "+380979783555"
+      "name": "Контактна особа 47",
+      "email": "contact55@example.invalid",
+      "telephone": "+380000000051"
     },
     "kind": "general"
   },
@@ -895,12 +895,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Пронюк Тетяна Сергіївна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "neoplanvvv@gmail.com",
-            "telephone": "+380624441584",
-            "faxNumber": "+380624441584"
+            "name": "Контактна особа 48",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact56@example.invalid",
+            "telephone": "+380000000052",
+            "faxNumber": "+380000000052"
           },
           "scale": "large"
         }
@@ -1273,9 +1273,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Сергей Хомуха",
-            "email": "mariupolavtochao@gmail.com",
-            "telephone": "+380660117797"
+            "name": "Контактна особа 49",
+            "email": "contact57@example.invalid",
+            "telephone": "+380000000053"
           },
           "scale": "mid"
         }
@@ -1932,9 +1932,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Сергей Хомуха",
-            "email": "mariupolavtochao@gmail.com",
-            "telephone": "+380660117797"
+            "name": "Контактна особа 49",
+            "email": "contact57@example.invalid",
+            "telephone": "+380000000053"
           },
           "scale": "mid"
         }
@@ -2050,9 +2050,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Сергей Хомуха",
-            "email": "mariupolavtochao@gmail.com",
-            "telephone": "+380660117797"
+            "name": "Контактна особа 49",
+            "email": "contact57@example.invalid",
+            "telephone": "+380000000053"
           },
           "scale": "mid"
         }

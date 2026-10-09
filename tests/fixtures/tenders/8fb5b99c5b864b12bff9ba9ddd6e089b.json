@@ -707,9 +707,9 @@
           "countryName": "Україна"
         },
         "contactPoint": {
-          "name": "Ігор Олійник",
-          "email": "golevalara85@gmail.com",
-          "telephone": "+380505809262"
+          "name": "Контактна особа 362",
+          "email": "contact371@example.invalid",
+          "telephone": "+380000000386"
         }
       },
       "title": "Щодо вимог тендерної документації стосовно рейтигу та акредитації в банках. ",
@@ -792,10 +792,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Ольга Краніна",
-      "email": "upovnovagena.osoba@gmail.com",
-      "telephone": "+380577041422",
-      "url": "http://www.gorsvet.kh.ua"
+      "name": "Контактна особа 363",
+      "email": "contact372@example.invalid",
+      "telephone": "+380000000387",
+      "url": "https://example.invalid/contact/39"
     },
     "kind": "general"
   },
@@ -969,10 +969,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Калініченко Ростислав Володимирович",
-            "name_en": "kalinichenko",
-            "email": "kalinichenko.r@vuso.ua",
-            "telephone": "380994811146"
+            "name": "Контактна особа 364",
+            "name_en": "Contact person 11",
+            "email": "contact373@example.invalid",
+            "telephone": "+380000000388"
           },
           "scale": "mid"
         }
@@ -2965,10 +2965,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Калініченко Ростислав Володимирович",
-            "name_en": "kalinichenko",
-            "email": "kalinichenko.r@vuso.ua",
-            "telephone": "380994811146"
+            "name": "Контактна особа 364",
+            "name_en": "Contact person 11",
+            "email": "contact373@example.invalid",
+            "telephone": "+380000000388"
           },
           "scale": "mid"
         }
@@ -3081,10 +3081,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Калініченко Ростислав Володимирович",
-            "name_en": "kalinichenko",
-            "email": "kalinichenko.r@vuso.ua",
-            "telephone": "380994811146"
+            "name": "Контактна особа 364",
+            "name_en": "Contact person 11",
+            "email": "contact373@example.invalid",
+            "telephone": "+380000000388"
           },
           "scale": "mid"
         }

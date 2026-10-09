@@ -677,9 +677,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Людмила Лебеденко",
-      "email": "krdnz03@ukr.net",
-      "telephone": "+380960994856"
+      "name": "Контактна особа 424",
+      "email": "contact425@example.invalid",
+      "telephone": "+380000000456"
     },
     "kind": "general"
   },
@@ -712,25 +712,25 @@
     {
       "tenderers": [
         {
-          "name": "Фізична особа-підприємець Охріменко Марія Леонідівна",
-          "name_en": "Fizichna osoba-pidpriyemec Ohrimenko Mariya Leonidivna",
+          "name": "Фізична особа-підприємець",
+          "name_en": "Individual entrepreneur",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2927708909",
-            "legalName": "Фізична особа-підприємець Охріменко Марія Леонідівна",
-            "legalName_en": "Fizichna osoba-pidpriyemec Ohrimenko Mariya Leonidivna"
+            "id": "9920037917",
+            "legalName": "Фізична особа-підприємець",
+            "legalName_en": "Individual entrepreneur"
           },
           "address": {
-            "streetAddress": "вул.Соборності, будинок 40 В, квартира 29",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Полтава",
             "region": "Полтавська область",
-            "postalCode": "36000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Охріменко Марія",
-            "email": "mariaohrimenko56@gmail.com",
-            "telephone": "380662491352"
+            "name": "Контактна особа 425",
+            "email": "contact426@example.invalid",
+            "telephone": "+380000000457"
           },
           "scale": "micro"
         }
@@ -1129,11 +1129,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Ворожцова Наталія Вікторівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "fudmix@gmail.com",
-            "telephone": "+380633063892"
+            "name": "Контактна особа 426",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact427@example.invalid",
+            "telephone": "+380000000458"
           },
           "scale": "micro"
         }
@@ -2602,11 +2602,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Ворожцова Наталія Вікторівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "fudmix@gmail.com",
-            "telephone": "+380633063892"
+            "name": "Контактна особа 426",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact427@example.invalid",
+            "telephone": "+380000000458"
           },
           "scale": "micro"
         }
@@ -2708,11 +2708,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Ворожцова Наталія Вікторівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "fudmix@gmail.com",
-            "telephone": "+380633063892"
+            "name": "Контактна особа 426",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact427@example.invalid",
+            "telephone": "+380000000458"
           },
           "scale": "micro"
         }

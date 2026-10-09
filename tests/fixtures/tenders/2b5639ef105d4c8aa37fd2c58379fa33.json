@@ -46,9 +46,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Анастасія  Ярошенко",
-      "email": "anastasiiayar141123@gmail.com",
-      "telephone": "+380990934481"
+      "name": "Контактна особа 55",
+      "email": "contact62@example.invalid",
+      "telephone": "+380000000061"
     },
     "kind": "general"
   },
@@ -114,7 +114,7 @@
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380501885055"
+            "telephone": "+380000000062"
           }
         }
       ],

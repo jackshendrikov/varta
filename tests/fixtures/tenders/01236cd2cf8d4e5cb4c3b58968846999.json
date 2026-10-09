@@ -132,9 +132,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Сирих",
-            "email": "compleks707@gmail.com",
-            "telephone": "+380962330101"
+            "name": "Контактна особа 7",
+            "email": "contact17@example.invalid",
+            "telephone": "+380000000011"
           },
           "scale": "mid"
         }
@@ -670,9 +670,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Віктор Мурзін",
-            "email": "sale1@firegroup.com.ua",
-            "telephone": "+380502566647"
+            "name": "Контактна особа 8",
+            "email": "contact18@example.invalid",
+            "telephone": "+380000000012"
           },
           "scale": "mid"
         }
@@ -915,12 +915,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Жукова Тетяна Миколаївна",
-      "name_en": "Sergeeva Polina ",
-      "name_ru": "  ",
-      "email": "vosvita_tender@ukr.net",
-      "telephone": "+380623922762",
-      "faxNumber": "+380623922762"
+      "name": "Контактна особа 9",
+      "name_en": "Contact person 1",
+      "name_ru": "Контактна особа 1",
+      "email": "contact19@example.invalid",
+      "telephone": "+380000000013",
+      "faxNumber": "+380000000013"
     },
     "kind": "general"
   },
@@ -951,9 +951,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Сирих",
-            "email": "compleks707@gmail.com",
-            "telephone": "+380962330101"
+            "name": "Контактна особа 7",
+            "email": "contact17@example.invalid",
+            "telephone": "+380000000011"
           },
           "scale": "mid"
         }
@@ -1027,9 +1027,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Сирих",
-            "email": "compleks707@gmail.com",
-            "telephone": "+380962330101"
+            "name": "Контактна особа 7",
+            "email": "contact17@example.invalid",
+            "telephone": "+380000000011"
           },
           "scale": "mid"
         }
@@ -1110,9 +1110,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Віктор Мурзін",
-            "email": "sale1@firegroup.com.ua",
-            "telephone": "+380502566647"
+            "name": "Контактна особа 8",
+            "email": "contact18@example.invalid",
+            "telephone": "+380000000012"
           },
           "scale": "mid"
         }
@@ -1177,9 +1177,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Сирих",
-            "email": "compleks707@gmail.com",
-            "telephone": "+380962330101"
+            "name": "Контактна особа 7",
+            "email": "contact17@example.invalid",
+            "telephone": "+380000000011"
           },
           "scale": "mid"
         }
@@ -1245,9 +1245,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Віктор Мурзін",
-            "email": "sale1@firegroup.com.ua",
-            "telephone": "+380502566647"
+            "name": "Контактна особа 8",
+            "email": "contact18@example.invalid",
+            "telephone": "+380000000012"
           },
           "scale": "mid"
         }

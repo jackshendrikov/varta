@@ -74,9 +74,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Аліна Шуліцька",
-      "email": "alina_shulickaya@ukr.net",
-      "telephone": "+380564947211"
+      "name": "Контактна особа 422",
+      "email": "contact424@example.invalid",
+      "telephone": "+380000000454"
     },
     "kind": "general"
   },
@@ -106,8 +106,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Шахматов Аркадій Олександрович",
-            "telephone": "+380979012077"
+            "name": "Контактна особа 423",
+            "telephone": "+380000000455"
           },
           "scale": "mid"
         }
@@ -142,8 +142,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Шахматов Аркадій Олександрович",
-            "telephone": "+380979012077"
+            "name": "Контактна особа 423",
+            "telephone": "+380000000455"
           },
           "scale": "mid"
         }

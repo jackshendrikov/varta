@@ -30,12 +30,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Шевчук Людмила Григорівна",
-      "name_en": "Shevchuk Lyudmyla ",
-      "name_ru": "  ",
-      "email": "tnmz1975@ukr.net",
-      "telephone": "+380457131203",
-      "faxNumber": "+380457131903"
+      "name": "Контактна особа 418",
+      "name_en": "Contact person 15",
+      "name_ru": "Контактна особа 1",
+      "email": "contact422@example.invalid",
+      "telephone": "+380000000448",
+      "faxNumber": "+380000000449"
     },
     "kind": "general"
   },
@@ -129,8 +129,8 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Тріфонов Денис Геннадійович",
-            "telephone": "0739847755"
+            "name": "Контактна особа 419",
+            "telephone": "+380000000450"
           }
         }
       ],

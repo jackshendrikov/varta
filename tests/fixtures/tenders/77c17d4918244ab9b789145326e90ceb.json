@@ -910,9 +910,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Тетяна Василівна",
-      "email": "tatyana_zmdl5@ukr.net",
-      "telephone": "+380612224370"
+      "name": "Контактна особа 347",
+      "email": "contact356@example.invalid",
+      "telephone": "+380000000370"
     },
     "kind": "general"
   },
@@ -1157,10 +1157,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Лукіна",
-            "email": "tenderhelsi@gmail.com",
-            "telephone": "380935043386",
-            "url": "https://helsi.me/"
+            "name": "Контактна особа 348",
+            "email": "contact357@example.invalid",
+            "telephone": "+380000000371",
+            "url": "https://example.invalid/contact/37"
           },
           "scale": "sme"
         }
@@ -1892,10 +1892,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Анастасія Лукіна",
-            "email": "tenderhelsi@gmail.com",
-            "telephone": "380935043386",
-            "url": "https://helsi.me/"
+            "name": "Контактна особа 348",
+            "email": "contact357@example.invalid",
+            "telephone": "+380000000371",
+            "url": "https://example.invalid/contact/37"
           },
           "scale": "sme"
         }

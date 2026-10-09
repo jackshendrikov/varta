@@ -28,12 +28,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Дем’янчук Юрій Вікторович",
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "gpkoledg@ukr.net",
-      "telephone": "+380509461100",
-      "faxNumber": "+380456390577"
+      "name": "Контактна особа 420",
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact423@example.invalid",
+      "telephone": "+380000000451",
+      "faxNumber": "+380000000452"
     },
     "kind": "general"
   },
@@ -91,8 +91,8 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Тосенко Наталія Миколаївна",
-            "telephone": "0672199393"
+            "name": "Контактна особа 421",
+            "telephone": "+380000000453"
           }
         }
       ],

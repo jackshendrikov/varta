@@ -29,9 +29,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "dnz4_vognuk@ukr.net",
-      "telephone": "380384290428",
-      "name": "Грабоус Тетяна "
+      "email": "contact332@example.invalid",
+      "telephone": "+380000000340",
+      "name": "Контактна особа 323"
     },
     "kind": "general"
   },
@@ -75,24 +75,24 @@
       "date": "2023-05-23T09:38:53.424646+03:00",
       "suppliers": [
         {
-          "name": "Фізична особа-підприємець Шатковська Людмила Олександрівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2563814589",
-            "legalName": "Фізична особа-підприємець Шатковська Людмила Олександрівна"
+            "id": "9991699854",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Миру, буд.2, кв.14",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Нетішин",
             "region": "Хмельницька область",
-            "postalCode": "30100",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "ludmila1@i.ua",
-            "telephone": "+0673626708",
-            "name": "Шатковська Людмила Олександрівна"
+            "email": "contact333@example.invalid",
+            "telephone": "+380000000341",
+            "name": "Контактна особа 324"
           }
         }
       ],
@@ -163,24 +163,24 @@
       "dateSigned": "2023-05-23T08:00:00+03:00",
       "suppliers": [
         {
-          "name": "Фізична особа-підприємець Шатковська Людмила Олександрівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2563814589",
-            "legalName": "Фізична особа-підприємець Шатковська Людмила Олександрівна"
+            "id": "9991699854",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Миру, буд.2, кв.14",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Нетішин",
             "region": "Хмельницька область",
-            "postalCode": "30100",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "ludmila1@i.ua",
-            "telephone": "+0673626708",
-            "name": "Шатковська Людмила Олександрівна"
+            "email": "contact333@example.invalid",
+            "telephone": "+380000000341",
+            "name": "Контактна особа 324"
           }
         }
       ]

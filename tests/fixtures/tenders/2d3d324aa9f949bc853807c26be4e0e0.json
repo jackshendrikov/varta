@@ -76,9 +76,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Владимир Кравченко",
-        "email": "protech@ukr.net",
-        "telephone": "+380503470960,+380951158070,+380626442212,+380626441717"
+        "name": "Контактна особа 58",
+        "email": "contact65@example.invalid",
+        "telephone": "+380000000065"
       },
       "scale": "not specified"
     },
@@ -97,9 +97,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Николай Хараберюш",
-        "email": "ssystems.tenders@gmail.com",
-        "telephone": "+380955450554"
+        "name": "Контактна особа 59",
+        "email": "contact66@example.invalid",
+        "telephone": "+380000000066"
       },
       "scale": "not specified"
     },
@@ -118,9 +118,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергей Степанович Щербань",
-        "email": "tovsigmus@gmail.com",
-        "telephone": "+380544761037"
+        "name": "Контактна особа 60",
+        "email": "contact67@example.invalid",
+        "telephone": "+380000000067"
       },
       "scale": "not specified"
     },
@@ -139,9 +139,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Недериця Володимир Миколайович",
-        "email": "GRAD2005@UKR.NET",
-        "telephone": "380679309139"
+        "name": "Контактна особа 61",
+        "email": "contact68@example.invalid",
+        "telephone": "+380000000068"
       },
       "scale": "mid"
     },
@@ -160,10 +160,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Рящина Людмила Миколаївна",
-        "email": "RJ070774@UKR.NET",
-        "telephone": "380668668616",
-        "url": "http://www.kvorum.mk.ua/"
+        "name": "Контактна особа 62",
+        "email": "contact69@example.invalid",
+        "telephone": "+380000000069",
+        "url": "https://example.invalid/contact/8"
       },
       "scale": "mid"
     },
@@ -182,9 +182,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Володимир Юрійович Черашев",
-        "email": "zogretail@gmail.com",
-        "telephone": "+380505608051"
+        "name": "Контактна особа 63",
+        "email": "contact70@example.invalid",
+        "telephone": "+380000000070"
       },
       "scale": "not specified"
     },
@@ -203,9 +203,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ємець Андрій Вікторович",
-        "email": "DNIPRONEFT@GMAIL.COM",
-        "telephone": "380965137350"
+        "name": "Контактна особа 64",
+        "email": "contact71@example.invalid",
+        "telephone": "+380000000071"
       },
       "scale": "sme"
     },
@@ -224,10 +224,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Павло Дробович",
-        "email": "P.DROBOVICH@SOCAR.UA",
-        "telephone": "(067) 690-58-11",
-        "url": "http://scard.ua/"
+        "name": "Контактна особа 65",
+        "email": "contact72@example.invalid",
+        "telephone": "+380000000072",
+        "url": "https://example.invalid/contact/9"
       },
       "scale": "sme"
     },
@@ -246,9 +246,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "АУРЕЛІЯ МАЛІКОВА",
-        "email": "global.sale.global@gmail.com",
-        "telephone": "+380444943111"
+        "name": "Контактна особа 66",
+        "email": "contact73@example.invalid",
+        "telephone": "+380000000073"
       },
       "scale": "not specified"
     },
@@ -267,9 +267,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Габриел Варданян",
-        "email": "tender.resursenergo@gmail.com",
-        "telephone": "+380674321656"
+        "name": "Контактна особа 67",
+        "email": "contact74@example.invalid",
+        "telephone": "+380000000074"
       },
       "scale": "not specified"
     },
@@ -288,10 +288,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ткаченко Антон",
-        "email": "e.fomenko@sunoil.org",
-        "telephone": "+380958779033",
-        "url": "http://sunoil.org/"
+        "name": "Контактна особа 68",
+        "email": "contact75@example.invalid",
+        "telephone": "+380000000075",
+        "url": "https://example.invalid/contact/10"
       },
       "scale": "not specified"
     },
@@ -311,9 +311,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Грисюк Ольга ",
-        "email": "1Olga.Grisyuk@wog.ua",
-        "telephone": "380673326606"
+        "name": "Контактна особа 69",
+        "email": "contact76@example.invalid",
+        "telephone": "+380000000076"
       },
       "scale": "sme"
     },
@@ -332,9 +332,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Роман Бабенко",
-        "email": "hozsfepa@ukr.net",
-        "telephone": "+380503022078"
+        "name": "Контактна особа 70",
+        "email": "contact77@example.invalid",
+        "telephone": "+380000000077"
       },
       "scale": "not specified"
     },
@@ -354,11 +354,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гуленко Іван Васильович",
+        "name": "Контактна особа 71",
         "name_en": "",
-        "email": "tinikoil@gmail.com",
-        "telephone": "380674330262",
-        "faxNumber": "043267-01-75"
+        "email": "contact78@example.invalid",
+        "telephone": "+380000000078",
+        "faxNumber": "+380000000079"
       },
       "scale": "sme"
     },
@@ -377,9 +377,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Таисия Загребельная",
-        "email": "tvzagrebelnaya@unimex.com.ua",
-        "telephone": "+380664798096"
+        "name": "Контактна особа 72",
+        "email": "contact79@example.invalid",
+        "telephone": "+380000000080"
       },
       "scale": "not specified"
     },
@@ -398,9 +398,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сігляк Наталя Василівна",
-        "email": "gorizontv@ukr.net",
-        "telephone": "+38 096 402-19-37"
+        "name": "Контактна особа 73",
+        "email": "contact80@example.invalid",
+        "telephone": "+380000000081"
       },
       "scale": "micro"
     },
@@ -419,10 +419,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "СВЕТЛАНА САВИНА",
-        "email": "ssavina@amicenergy.com.ua",
-        "telephone": "+380504121955",
-        "url": "https://amicenergy.com.ua"
+        "name": "Контактна особа 74",
+        "email": "contact81@example.invalid",
+        "telephone": "+380000000082",
+        "url": "https://example.invalid/contact/11"
       },
       "scale": "not specified"
     },
@@ -442,9 +442,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Прохоров Геннадій Володимирович",
-        "email": "azk-avia@ukr.net",
-        "telephone": "380503475161"
+        "name": "Контактна особа 75",
+        "email": "contact82@example.invalid",
+        "telephone": "+380000000083"
       },
       "scale": "sme"
     },
@@ -463,9 +463,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ростислав Бугель",
-        "email": "rbuhel@gng.com.ua",
-        "telephone": "+380932926720"
+        "name": "Контактна особа 76",
+        "email": "contact83@example.invalid",
+        "telephone": "+380000000084"
       },
       "scale": "not specified"
     },
@@ -484,51 +484,51 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Котович Ірина Євгеніївна",
-        "email": "biko_grup@ukr.net",
-        "telephone": "380939377083"
+        "name": "Контактна особа 77",
+        "email": "contact84@example.invalid",
+        "telephone": "+380000000085"
       },
       "scale": "sme"
     },
     {
-      "name": "ВЕТУШНЯК НАДІЯ АНАТОЛІЇВНА",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2064524204",
-        "legalName": "ФЛП \"ВЕТУШНЯК НАДІЯ АНАТОЛІЇВНА\""
+        "id": "9984969653",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ВУЛИЦЯ КОРАБЕЛЬНА, будинок 25, квартира 64",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "місто Первомайськ",
         "region": "Миколаївська область",
-        "postalCode": "55200",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Чорний",
-        "email": "fop_vetushnyak@ukr.net",
-        "telephone": "+380672036161"
+        "name": "Контактна особа 78",
+        "email": "contact85@example.invalid",
+        "telephone": "+380000000086"
       },
       "scale": "not specified"
     },
     {
-      "name": "ШАХОВА ЛЮДМИЛА ВОЛОДИМИРІВНА",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2252421304",
-        "legalName": "ФЛП \"ШАХОВА ЛЮДМИЛА ВОЛОДИМИРІВНА\""
+        "id": "9971012269",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ВУЛИЦЯ СУВОРОВА, будинок 42",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Кремінський район, місто Кремінн",
         "region": "Луганська область",
-        "postalCode": "92900",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Людмила Шахова",
-        "email": "shahov1004@ukr.net",
-        "telephone": "+380958087384"
+        "name": "Контактна особа 79",
+        "email": "contact86@example.invalid",
+        "telephone": "+380000000087"
       },
       "scale": "not specified"
     },
@@ -547,9 +547,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Юрійович Корольов",
-        "email": "lena.luxonn@gmail.com",
-        "telephone": "+380577623405"
+        "name": "Контактна особа 80",
+        "email": "contact87@example.invalid",
+        "telephone": "+380000000088"
       },
       "scale": "not specified"
     },
@@ -568,10 +568,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександра Василівна Гришко",
-        "email": "tender@aopnp.com",
-        "telephone": "+380532610128",
-        "url": "http://www.azs.tatneft.ru/azsukr/"
+        "name": "Контактна особа 81",
+        "email": "contact88@example.invalid",
+        "telephone": "+380000000089",
+        "url": "https://example.invalid/contact/12"
       },
       "scale": "not specified"
     },
@@ -590,12 +590,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Комісаров Дмитро Миколайович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "diskomukraine@gmail.com",
-        "telephone": "+380552321242",
-        "faxNumber": "+380552321242"
+        "name": "Контактна особа 82",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact89@example.invalid",
+        "telephone": "+380000000090",
+        "faxNumber": "+380000000090"
       },
       "scale": "sme"
     },
@@ -614,9 +614,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Менеджер Третій",
-        "email": "mtcmanagerthree@gmail.com",
-        "telephone": "+380678171010"
+        "name": "Контактна особа 83",
+        "email": "contact90@example.invalid",
+        "telephone": "+380000000091"
       },
       "scale": "not specified"
     },
@@ -635,9 +635,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ратнікова Оксана Сергіївна",
-        "email": "Finvalst@gmail.com",
-        "telephone": "+380505108194"
+        "name": "Контактна особа 84",
+        "email": "contact91@example.invalid",
+        "telephone": "+380000000092"
       },
       "scale": "sme"
     },
@@ -656,9 +656,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Александр Чорный",
-        "email": "chornuu.al@ukr.net",
-        "telephone": "+380672036161"
+        "name": "Контактна особа 85",
+        "email": "contact92@example.invalid",
+        "telephone": "+380000000086"
       },
       "scale": "not specified"
     },
@@ -677,12 +677,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Чмих Сергій Михайлович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "lanes@uch.net",
-        "telephone": "+380472638430",
-        "faxNumber": "+380472540483"
+        "name": "Контактна особа 86",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact93@example.invalid",
+        "telephone": "+380000000093",
+        "faxNumber": "+380000000094"
       },
       "scale": "sme"
     },
@@ -701,10 +701,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ТОВ \"ЛІВАЙН ТОРГ\"",
-        "email": "LT32@AVIAS.UA",
-        "telephone": "380507596044",
-        "url": "http://www.avias.ua"
+        "name": "Контактна особа 87",
+        "email": "contact94@example.invalid",
+        "telephone": "+380000000095",
+        "url": "https://example.invalid/contact/13"
       },
       "scale": "mid"
     },
@@ -723,9 +723,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "NEFTEK CITY",
-        "email": "zukua@i.ua",
-        "telephone": "+380567700152"
+        "name": "Контактна особа 88",
+        "email": "contact95@example.invalid",
+        "telephone": "+380000000096"
       },
       "scale": "not specified"
     },
@@ -744,10 +744,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Савченко Аліна",
-        "email": "ALINANSAVCHENKO@GMAIL.COM",
-        "telephone": "380661421875",
-        "url": "https://avtotransoil.com/"
+        "name": "Контактна особа 89",
+        "email": "contact96@example.invalid",
+        "telephone": "+380000000097",
+        "url": "https://example.invalid/contact/14"
       },
       "scale": "mid"
     },
@@ -763,10 +763,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Чижевська Тетяна",
-        "email": "sebek1000@ukr.net",
-        "telephone": "380663911244",
-        "url": "http://avetra.com.ua"
+        "name": "Контактна особа 90",
+        "email": "contact97@example.invalid",
+        "telephone": "+380000000098",
+        "url": "https://example.invalid/contact/15"
       },
       "scale": "mid"
     },
@@ -785,9 +785,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Драч",
-        "email": "tatoil.od@gmail.com",
-        "telephone": "380674888995"
+        "name": "Контактна особа 91",
+        "email": "contact98@example.invalid",
+        "telephone": "+380000000099"
       },
       "scale": "micro"
     },
@@ -807,9 +807,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Іванова Олена Сергіївна",
-        "email": "osivanova@rurgroup.com",
-        "telephone": "380675213938"
+        "name": "Контактна особа 92",
+        "email": "contact99@example.invalid",
+        "telephone": "+380000000100"
       },
       "scale": "large"
     },
@@ -828,9 +828,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Петро Кузик",
-        "email": "investenergo.office@gmail.com",
-        "telephone": "+380635460567"
+        "name": "Контактна особа 93",
+        "email": "contact100@example.invalid",
+        "telephone": "+380000000101"
       },
       "scale": "not specified"
     },
@@ -849,9 +849,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Радіонова Тетяна Степанівна",
-        "email": "za_pravovy_dopomogy@ukr.net",
-        "telephone": "+38 067 423-52-58"
+        "name": "Контактна особа 94",
+        "email": "contact101@example.invalid",
+        "telephone": "+380000000102"
       },
       "scale": "sme"
     },
@@ -870,9 +870,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Александр Иванович",
-        "email": "katral@te.net.ua",
-        "telephone": "+380487318383"
+        "name": "Контактна особа 95",
+        "email": "contact102@example.invalid",
+        "telephone": "+380000000103"
       },
       "scale": "not specified"
     },
@@ -891,9 +891,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Жанна Бородіна",
-        "email": "tender@iggroup.com.ua",
-        "telephone": "+380996390423"
+        "name": "Контактна особа 96",
+        "email": "contact103@example.invalid",
+        "telephone": "+380000000104"
       },
       "scale": "not specified"
     },
@@ -912,13 +912,13 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Максим Максим Максим",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "marketoil2012@ukr.net",
-        "telephone": "+380685802311",
-        "faxNumber": "+380574642391",
-        "url": "http://www.marshal.ua"
+        "name": "Контактна особа 97",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact104@example.invalid",
+        "telephone": "+380000000105",
+        "faxNumber": "+380000000106",
+        "url": "https://example.invalid/contact/16"
       },
       "scale": "mid"
     },
@@ -938,10 +938,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Купа Ілля Олегович",
-        "name_en": "KUPA ILLYA",
-        "email": "dionaaktiv@gmail.com",
-        "telephone": "380935458103"
+        "name": "Контактна особа 98",
+        "name_en": "Contact person 3",
+        "email": "contact105@example.invalid",
+        "telephone": "+380000000107"
       },
       "scale": "micro"
     },
@@ -960,9 +960,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Лябах",
-        "email": "tender_grandas2020@ukr.net",
-        "telephone": "+380952855572"
+        "name": "Контактна особа 99",
+        "email": "contact106@example.invalid",
+        "telephone": "+380000000108"
       },
       "scale": "not specified"
     },
@@ -981,11 +981,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Федорович Ярослав Любомирович",
-        "email": "f.yaroslav.krem@gmail.com",
-        "telephone": "380673505400",
+        "name": "Контактна особа 100",
+        "email": "contact107@example.invalid",
+        "telephone": "+380000000109",
         "faxNumber": "",
-        "url": "http://www.e-tender.biz"
+        "url": "https://example.invalid/contact/17"
       },
       "scale": "sme"
     },
@@ -1004,9 +1004,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Руслан Еганян",
-        "email": "office.riacar@gmail.com",
-        "telephone": "+380509300033"
+        "name": "Контактна особа 101",
+        "email": "contact108@example.invalid",
+        "telephone": "+380000000110"
       },
       "scale": "not specified"
     },
@@ -1025,12 +1025,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Веснянко Олександр Миколайович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "bioturbo@ukr.net",
-        "telephone": "+380675305807",
-        "faxNumber": "+380675305807"
+        "name": "Контактна особа 102",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact109@example.invalid",
+        "telephone": "+380000000111",
+        "faxNumber": "+380000000111"
       },
       "scale": "sme"
     },
@@ -1049,9 +1049,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Юлія Березняк",
-        "email": "yulia1983@ukr.net",
-        "telephone": "+380673633980"
+        "name": "Контактна особа 103",
+        "email": "contact110@example.invalid",
+        "telephone": "+380000000112"
       },
       "scale": "not specified"
     },
@@ -1070,30 +1070,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Овчаренко Олексій Іванович",
-        "email": "OIL.TENDER@BRSM-NAFTA.COM.UA",
-        "telephone": "380678178533"
+        "name": "Контактна особа 104",
+        "email": "contact111@example.invalid",
+        "telephone": "+380000000113"
       },
       "scale": "sme"
     },
     {
-      "name": "ФОП Сухіна Денис Олегович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "3233414071",
-        "legalName": "ФОП Сухіна Денис Олегович"
+        "id": "9969784801",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "Осипенка 22",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Подільськ",
         "region": "Одеська область",
-        "postalCode": "66300",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сухіна Денис Олегович",
-        "email": "denissuhina@ukr.net",
-        "telephone": "+380966209134"
+        "name": "Контактна особа 105",
+        "email": "contact112@example.invalid",
+        "telephone": "+380000000114"
       },
       "scale": "micro"
     },
@@ -1112,9 +1112,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Антоніна Антоніна",
-        "email": "resursparus@gmail.com",
-        "telephone": "+380999774210"
+        "name": "Контактна особа 106",
+        "email": "contact113@example.invalid",
+        "telephone": "+380000000115"
       },
       "scale": "not specified"
     },
@@ -1133,10 +1133,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергей Михайлович",
-        "email": "sergej.guschuk@glusco.swiss",
-        "telephone": "+380503823586",
-        "url": "https://corporate.glusco.swiss"
+        "name": "Контактна особа 107",
+        "email": "contact114@example.invalid",
+        "telephone": "+380000000116",
+        "url": "https://example.invalid/contact/18"
       },
       "scale": "not specified"
     },
@@ -1155,10 +1155,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ганночка Ігор",
-        "email": "pokablond@ukr.net",
-        "telephone": "+380954110232",
-        "url": "http://route20.ua"
+        "name": "Контактна особа 108",
+        "email": "contact115@example.invalid",
+        "telephone": "+380000000117",
+        "url": "https://example.invalid/contact/19"
       },
       "scale": "not specified"
     },
@@ -1177,12 +1177,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ріпко Олександр Анатолійович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "bom-bush@ukr.net",
-        "telephone": "+380462723534",
-        "faxNumber": "+380462728598"
+        "name": "Контактна особа 109",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact116@example.invalid",
+        "telephone": "+380000000118",
+        "faxNumber": "+380000000119"
       },
       "scale": "mid"
     },
@@ -1201,12 +1201,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Коваль Жанна Валеріївна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "zhanna-tehno@ukr.net",
-        "telephone": "+380975139994",
-        "faxNumber": "+380372585611"
+        "name": "Контактна особа 110",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact117@example.invalid",
+        "telephone": "+380000000120",
+        "faxNumber": "+380000000121"
       },
       "scale": "mid"
     },
@@ -1226,9 +1226,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Зайчук Дмитро Олександрович",
-        "email": "dima@ats.te.ua",
-        "telephone": "380674712707",
+        "name": "Контактна особа 111",
+        "email": "contact118@example.invalid",
+        "telephone": "+380000000122",
         "faxNumber": ""
       },
       "scale": "mid"
@@ -1248,33 +1248,33 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анастасія",
-        "email": "vostokgaz.dnepr@gmail.com",
-        "telephone": "+38 066 601-62-00"
+        "name": "Контактна особа 112",
+        "email": "contact119@example.invalid",
+        "telephone": "+380000000123"
       },
       "scale": "mid"
     },
     {
-      "name": "ФОП Бондарчук Сергій Антонович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2345100077",
-        "legalName": "ФОП Бондарчук Сергій Антонович"
+        "id": "9951462704",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "Залізнична,3",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Смига",
         "region": "Рівненська область",
-        "postalCode": "35680",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дідик Наталія Степанівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "Antonovuch@ukr.net",
-        "telephone": "+380981282852",
-        "faxNumber": "+380354624735"
+        "name": "Контактна особа 113",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact120@example.invalid",
+        "telephone": "+380000000124",
+        "faxNumber": "+380000000125"
       },
       "scale": "micro"
     },
@@ -1293,30 +1293,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Володимир Маланчій",
-        "email": "azssatanov@ukr.net",
-        "telephone": "+380980712026"
+        "name": "Контактна особа 114",
+        "email": "contact121@example.invalid",
+        "telephone": "+380000000126"
       },
       "scale": "not specified"
     },
     {
-      "name": "Маланчій Володимир Йосипович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "1963513232",
-        "legalName": "ФЛП \"Маланчій Володимир Йосипович\""
+        "id": "9981489325",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "вул. Шкільна, 8",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Чемеровецький район, с. Юрківці",
         "region": "Хмельницька область",
-        "postalCode": "31609",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Володимир Маланчій",
-        "email": "vmalanchsy@ukr.net",
-        "telephone": "+380977563713"
+        "name": "Контактна особа 114",
+        "email": "contact122@example.invalid",
+        "telephone": "+380000000127"
       },
       "scale": "not specified"
     },
@@ -1335,9 +1335,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Пашковська Мирослава ",
-        "email": "1243berezne@ukr.net",
-        "telephone": "380964774444"
+        "name": "Контактна особа 115",
+        "email": "contact123@example.invalid",
+        "telephone": "+380000000128"
       },
       "scale": "sme"
     },
@@ -1356,9 +1356,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Образков Валентин Євгенович",
-        "email": "first.ltd@i.ua",
-        "telephone": "380504252592"
+        "name": "Контактна особа 116",
+        "email": "contact124@example.invalid",
+        "telephone": "+380000000129"
       },
       "scale": "sme"
     },
@@ -1377,9 +1377,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Юрій Іванов",
-        "email": "tender.pitlane@gmail.com",
-        "telephone": "+380674146312"
+        "name": "Контактна особа 117",
+        "email": "contact125@example.invalid",
+        "telephone": "+380000000130"
       },
       "scale": "not specified"
     },
@@ -1398,9 +1398,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Яна Пилипенко",
-        "email": "yanapilipenko90@gmail.com",
-        "telephone": "+380504012671"
+        "name": "Контактна особа 118",
+        "email": "contact126@example.invalid",
+        "telephone": "+380000000131"
       },
       "scale": "not specified"
     },
@@ -1419,9 +1419,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Галина Петрівна",
-        "email": "sjayvo2016@gmail.com",
-        "telephone": "+380977986589"
+        "name": "Контактна особа 119",
+        "email": "contact127@example.invalid",
+        "telephone": "+380000000132"
       },
       "scale": "not specified"
     },
@@ -1440,9 +1440,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "123 Алексей",
-        "email": "trustoil-ua@ukr.net",
-        "telephone": "380675761990"
+        "name": "Контактна особа 120",
+        "email": "contact128@example.invalid",
+        "telephone": "+380000000133"
       },
       "scale": "sme"
     },
@@ -1461,11 +1461,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Васильцов Максим Володимирович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "forceoil@ukr.net",
-        "telephone": "+380665215610"
+        "name": "Контактна особа 121",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact129@example.invalid",
+        "telephone": "+380000000134"
       },
       "scale": "sme"
     },
@@ -1484,12 +1484,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дворниченко Андрій Віталійович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "naftatorg2000@gmail.com",
-        "telephone": "+380563200650",
-        "faxNumber": "+380563200650"
+        "name": "Контактна особа 122",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact130@example.invalid",
+        "telephone": "+380000000135",
+        "faxNumber": "+380000000135"
       },
       "scale": "sme"
     },
@@ -1508,9 +1508,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анастасія Нєчаєвська",
-        "email": "idealoilugledar@gmail.com",
-        "telephone": "+380664314321"
+        "name": "Контактна особа 123",
+        "email": "contact131@example.invalid",
+        "telephone": "+380000000136"
       },
       "scale": "not specified"
     },
@@ -1530,9 +1530,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Аллахвердиева Зарине Илгаровна",
-        "email": "a.zarina@parallel.ua",
-        "telephone": "380937268638"
+        "name": "Контактна особа 124",
+        "email": "contact132@example.invalid",
+        "telephone": "+380000000137"
       },
       "scale": "large"
     },
@@ -1551,9 +1551,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Вадим Іванович",
-        "email": "bv@evrogaz.com.ua",
-        "telephone": "+380974707970"
+        "name": "Контактна особа 125",
+        "email": "contact133@example.invalid",
+        "telephone": "+380000000138"
       },
       "scale": "micro"
     },
@@ -1572,9 +1572,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олег",
-        "email": "ukrpetrolcentr.tender@gmail.com",
-        "telephone": "380944401884"
+        "name": "Контактна особа 11",
+        "email": "contact21@example.invalid",
+        "telephone": "+380000000015"
       },
       "scale": "micro"
     },
@@ -1594,9 +1594,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Корецький Юрій Павлович",
-        "email": "ug2000@ukr.net",
-        "telephone": "380676596887"
+        "name": "Контактна особа 126",
+        "email": "contact134@example.invalid",
+        "telephone": "+380000000139"
       },
       "scale": "sme"
     },
@@ -1615,9 +1615,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Бібік Ольга Антонівна",
-        "email": "OABibik@sarmontgroup.com",
-        "telephone": "380675558869"
+        "name": "Контактна особа 127",
+        "email": "contact135@example.invalid",
+        "telephone": "+380000000140"
       },
       "scale": "sme"
     },
@@ -1636,30 +1636,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій  Фінченко 3",
-        "email": "a7mtradeee@gmail.com",
-        "telephone": "+380676107337"
+        "name": "Контактна особа 128",
+        "email": "contact136@example.invalid",
+        "telephone": "+380000000141"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП Демченко О.М.",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "1966016154",
-        "legalName": "ФОП Демченко О.М."
+        "id": "9980957015",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "61010, Харківська обл., місто Харків, ВУЛИЦЯ ВЕРНАДСЬКОГО, будинок 1, квартира 21",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Харків",
         "region": "Харківська область",
-        "postalCode": "61010",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Демченко Олександр М",
-        "email": "UBA197512@GMAIL.COM",
-        "telephone": "380675764227"
+        "name": "Контактна особа 129",
+        "email": "contact137@example.invalid",
+        "telephone": "+380000000142"
       },
       "scale": "mid"
     },
@@ -1678,9 +1678,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Попов Анатолій",
-        "email": "PRIVAT.OIL5@GMAIL.COM",
-        "telephone": "380509439288"
+        "name": "Контактна особа 130",
+        "email": "contact138@example.invalid",
+        "telephone": "+380000000143"
       },
       "scale": "micro"
     },
@@ -1699,30 +1699,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Михайло Балабан",
-        "email": "absolut_tc@ukr.net",
-        "telephone": "+380967029616"
+        "name": "Контактна особа 131",
+        "email": "contact139@example.invalid",
+        "telephone": "+380000000144"
       },
       "scale": "not specified"
     },
     {
-      "name": "Фізична особа-підприємець Мацялко Володимир Васильович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2040200217",
-        "legalName": "Фізична особа-підприємець Мацялко Володимир Васильович"
+        "id": "9903911718",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "вулиця Миру буд. 10 кв. 5",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Кам'янка-Бузька",
         "region": "Львівська область",
-        "postalCode": "80400",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Бусько Ігор Олексійович",
-        "email": "igor.busko@gmail.com",
-        "telephone": "380973834693"
+        "name": "Контактна особа 132",
+        "email": "contact140@example.invalid",
+        "telephone": "+380000000145"
       },
       "scale": "sme"
     },
@@ -1741,9 +1741,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Осташ Віктор",
-        "email": "LIOSCOMPANY@GMAIL.COM",
-        "telephone": "380989648563"
+        "name": "Контактна особа 133",
+        "email": "contact141@example.invalid",
+        "telephone": "+380000000146"
       },
       "scale": "micro"
     },
@@ -1763,11 +1763,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Павличенко Андрій Вікторович",
-        "name_en": "Pavlychenko Andriy",
-        "email": "adoraslav@gmail.com",
-        "telephone": "380626667187",
-        "url": "http://adora.net.ua/"
+        "name": "Контактна особа 134",
+        "name_en": "Contact person 4",
+        "email": "contact142@example.invalid",
+        "telephone": "+380000000147",
+        "url": "https://example.invalid/contact/20"
       },
       "scale": "mid"
     },
@@ -1786,9 +1786,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр  Прокуда 29",
-        "email": "prokudagostender@gmail.com",
-        "telephone": "+380672486858"
+        "name": "Контактна особа 135",
+        "email": "contact143@example.invalid",
+        "telephone": "+380000000148"
       },
       "scale": "not specified"
     },
@@ -1808,9 +1808,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кітіцин Юрій ",
-        "email": "Bv2005@Ukr.Net",
-        "telephone": "380674309475"
+        "name": "Контактна особа 136",
+        "email": "contact144@example.invalid",
+        "telephone": "+380000000149"
       },
       "scale": "sme"
     },
@@ -1829,9 +1829,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "КМ ЕНЕРДЖІ ТОВ",
-        "email": "43252113@mail.gov.ua",
-        "telephone": "+380978826442"
+        "name": "Контактна особа 137",
+        "email": "contact145@example.invalid",
+        "telephone": "+380000000150"
       },
       "scale": "not specified"
     },
@@ -1850,9 +1850,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Метляков Андрій Миколайович",
-        "email": "LIT2214@UKR.NET",
-        "telephone": "380679472507"
+        "name": "Контактна особа 138",
+        "email": "contact146@example.invalid",
+        "telephone": "+380000000151"
       },
       "scale": "sme"
     },
@@ -1871,9 +1871,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ростислав Бугель",
-        "email": "rbuhel@gng.com.ua",
-        "telephone": "+380932926720"
+        "name": "Контактна особа 76",
+        "email": "contact83@example.invalid",
+        "telephone": "+380000000084"
       },
       "scale": "not specified"
     },
@@ -1892,10 +1892,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Однорог Роман",
-        "email": "R.ODNOROG@GMAIL.COM",
-        "telephone": "380674092013",
-        "url": "http://luxwen.com.ua"
+        "name": "Контактна особа 139",
+        "email": "contact147@example.invalid",
+        "telephone": "+380000000152",
+        "url": "https://example.invalid/contact/21"
       },
       "scale": "mid"
     },
@@ -1914,12 +1914,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Вінідіктов Сергій Григорович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "nazaretoil2000@gmail.com",
-        "telephone": "+380433822757",
-        "faxNumber": "+380433822029"
+        "name": "Контактна особа 140",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact148@example.invalid",
+        "telephone": "+380000000153",
+        "faxNumber": "+380000000154"
       },
       "scale": "sme"
     },
@@ -1938,9 +1938,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Бураков Максим",
-        "email": "burakovmotto@ukr.net",
-        "telephone": "380505976742"
+        "name": "Контактна особа 141",
+        "email": "contact149@example.invalid",
+        "telephone": "+380000000155"
       },
       "scale": "sme"
     },
@@ -1959,12 +1959,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дарманюк Андрій Григорович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "kolyabedevlya@gmail.com",
-        "telephone": "+380312613574",
-        "faxNumber": "+380312613574"
+        "name": "Контактна особа 142",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact150@example.invalid",
+        "telephone": "+380000000156",
+        "faxNumber": "+380000000156"
       },
       "scale": "sme"
     },
@@ -1983,9 +1983,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Головань ",
-        "email": "petroleumplus.ua@gmail.com",
-        "telephone": "380675425409"
+        "name": "Контактна особа 143",
+        "email": "contact151@example.invalid",
+        "telephone": "+380000000157"
       },
       "scale": "mid"
     },
@@ -2004,11 +2004,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Лінинський Тарас Володимирович",
-        "name_en": "Taras Linynskyi",
-        "email": "tendersinfo.eurocommerceltd@gmail.com",
-        "telephone": "380675528401",
-        "url": "http://eurocommerce.com.ua/"
+        "name": "Контактна особа 144",
+        "name_en": "Contact person 5",
+        "email": "contact152@example.invalid",
+        "telephone": "+380000000158",
+        "url": "https://example.invalid/contact/22"
       },
       "scale": "mid"
     },
@@ -2027,9 +2027,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ніколайчук Наталія Василівна",
-        "email": "shumsktrans@ukr.net",
-        "telephone": "380989267817"
+        "name": "Контактна особа 145",
+        "email": "contact153@example.invalid",
+        "telephone": "+380000000159"
       },
       "scale": "sme"
     },
@@ -2048,9 +2048,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гуль Вікторія ",
-        "email": "artiks2023@gmail.com",
-        "telephone": "380959300696"
+        "name": "Контактна особа 146",
+        "email": "contact154@example.invalid",
+        "telephone": "+380000000160"
       },
       "scale": "sme"
     },
@@ -2069,9 +2069,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Суворов",
-        "email": "ii7@avias.ua",
-        "telephone": "380800501788"
+        "name": "Контактна особа 147",
+        "email": "contact155@example.invalid",
+        "telephone": "+380000000161"
       },
       "scale": "mid"
     },
@@ -2090,9 +2090,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Голубок Світлана",
-        "email": "TENDER-GOG@UKR.NET",
-        "telephone": "380442778557"
+        "name": "Контактна особа 148",
+        "email": "contact156@example.invalid",
+        "telephone": "+380000000162"
       },
       "scale": "micro"
     },
@@ -2111,30 +2111,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Поліна Карачковська",
-        "email": "polinakarachkovskaya43@gmail.com",
-        "telephone": "+380504229182"
+        "name": "Контактна особа 149",
+        "email": "contact157@example.invalid",
+        "telephone": "+380000000163"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП \"Решотка Сергій Павлович\"",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2401706373",
-        "legalName": "ФОП \"Решотка Сергій Павлович\""
+        "id": "9978248963",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ПРОВУЛОК ШВЕРНИКА, будинок 21",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "місто Кривий Ріг",
         "region": "Дніпропетровська область",
-        "postalCode": "50083",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Віталій Старкін",
-        "email": "v.starkin@rls.ua",
-        "telephone": "+380981871497"
+        "name": "Контактна особа 150",
+        "email": "contact158@example.invalid",
+        "telephone": "+380000000164"
       },
       "scale": "not specified"
     },
@@ -2153,10 +2153,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Нецкар Юрій ",
-        "email": "bendgen.opt@gmail.com",
-        "telephone": "380962775317",
-        "url": "https://www.bendgenopt.com/"
+        "name": "Контактна особа 151",
+        "email": "contact159@example.invalid",
+        "telephone": "+380000000165",
+        "url": "https://example.invalid/contact/23"
       },
       "scale": "large"
     },
@@ -2175,9 +2175,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Петро Коваль",
-        "email": "sheepland@ukr.net",
-        "telephone": "380686216312"
+        "name": "Контактна особа 152",
+        "email": "contact160@example.invalid",
+        "telephone": "+380000000166"
       },
       "scale": "sme"
     },
@@ -2196,9 +2196,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гусак Анатолій Миколайович",
-        "email": "intergaz_5000@ukr.net",
-        "telephone": "+380976306797"
+        "name": "Контактна особа 153",
+        "email": "contact161@example.invalid",
+        "telephone": "+380000000167"
       },
       "scale": "sme"
     },
@@ -2217,9 +2217,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Ганжа",
-        "email": "neftek@i.ua",
-        "telephone": "+380562318570"
+        "name": "Контактна особа 154",
+        "email": "contact162@example.invalid",
+        "telephone": "+380000000168"
       },
       "scale": "not specified"
     },
@@ -2238,9 +2238,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ільєнко Ростислава ",
-        "email": "avushka@ukr.net",
-        "telephone": "380503131330"
+        "name": "Контактна особа 155",
+        "email": "contact163@example.invalid",
+        "telephone": "+380000000169"
       },
       "scale": "sme"
     },
@@ -2259,12 +2259,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Загіченко Тетяна Ігорівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "bilhyk@gmail.com",
-        "telephone": "+380965251908",
-        "faxNumber": "+380486321930"
+        "name": "Контактна особа 156",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact164@example.invalid",
+        "telephone": "+380000000170",
+        "faxNumber": "+380000000171"
       },
       "scale": "sme"
     },
@@ -2283,9 +2283,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Барчедіпонфут Лариса Володимирівна",
-        "email": "trader77@ukr.net",
-        "telephone": "380989898874"
+        "name": "Контактна особа 157",
+        "email": "contact165@example.invalid",
+        "telephone": "+380000000172"
       },
       "scale": "sme"
     },
@@ -2304,9 +2304,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Лисенко Інна ",
-        "email": "a.boyko@mclaut.com",
-        "telephone": "380734746400"
+        "name": "Контактна особа 158",
+        "email": "contact166@example.invalid",
+        "telephone": "+380000000173"
       },
       "scale": "sme"
     },
@@ -2325,9 +2325,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Білик",
-        "email": "b_andrey_77@ukr.net",
-        "telephone": "380969308576"
+        "name": "Контактна особа 159",
+        "email": "contact167@example.invalid",
+        "telephone": "+380000000174"
       },
       "scale": "mid"
     },
@@ -2346,11 +2346,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кучма Лілія Олександрівна",
-        "name_en": "LAKuchma",
-        "email": "lakuchma@vesta-oil.com",
-        "telephone": "380503390168",
-        "url": "http://www.vst-oil.com"
+        "name": "Контактна особа 160",
+        "name_en": "Contact person 6",
+        "email": "contact168@example.invalid",
+        "telephone": "+380000000175",
+        "url": "https://example.invalid/contact/24"
       },
       "scale": "mid"
     },
@@ -2369,9 +2369,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Альга Алишкевич",
-        "email": "algaalewkevich@gmail.com",
-        "telephone": "+380503220712"
+        "name": "Контактна особа 161",
+        "email": "contact169@example.invalid",
+        "telephone": "+380000000176"
       },
       "scale": "not specified"
     },
@@ -2390,9 +2390,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Фількін Олег Сергійович",
-        "email": "o.filkin@aet.in.ua",
-        "telephone": "380683030233"
+        "name": "Контактна особа 162",
+        "email": "contact170@example.invalid",
+        "telephone": "+380000000177"
       },
       "scale": "large"
     },
@@ -2411,9 +2411,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Костирко Олег Григорович",
-        "email": "skyseer10@gmail.com",
-        "telephone": "380958779033"
+        "name": "Контактна особа 163",
+        "email": "contact171@example.invalid",
+        "telephone": "+380000000178"
       },
       "scale": "sme"
     },
@@ -2432,9 +2432,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "КАЯНО Товариство з обмеженою відповідальністю",
-        "email": "KAYANO@UKR.NET",
-        "telephone": "380972792396"
+        "name": "Контактна особа 164",
+        "email": "contact172@example.invalid",
+        "telephone": "+380000000179"
       },
       "scale": "mid"
     },
@@ -2453,9 +2453,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Габриел Варданян",
-        "email": "buh.evendor@gmail.com",
-        "telephone": "+380674321656"
+        "name": "Контактна особа 67",
+        "email": "contact173@example.invalid",
+        "telephone": "+380000000074"
       },
       "scale": "not specified"
     },
@@ -2474,9 +2474,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олексій Стеценко ",
-        "email": "zaircom@ukr.net",
-        "telephone": "380673482008"
+        "name": "Контактна особа 165",
+        "email": "contact174@example.invalid",
+        "telephone": "+380000000180"
       },
       "scale": "micro"
     },
@@ -2495,12 +2495,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гливка Тетяна Петрівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "dyk_lv@i.ua",
-        "telephone": "+380322704588",
-        "faxNumber": "+380322704588"
+        "name": "Контактна особа 166",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact175@example.invalid",
+        "telephone": "+380000000181",
+        "faxNumber": "+380000000181"
       },
       "scale": "sme"
     },
@@ -2519,12 +2519,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Козак Володимир Володимирович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "almaksauto@gmail.com",
-        "telephone": "+380532509078",
-        "faxNumber": "+380532509078"
+        "name": "Контактна особа 167",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact176@example.invalid",
+        "telephone": "+380000000182",
+        "faxNumber": "+380000000182"
       },
       "scale": "sme"
     },
@@ -2543,13 +2543,13 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Врублевський Едуард Анатолійович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "verest.juryst@gmail.com",
-        "telephone": "+380987361363",
-        "faxNumber": "+380385831645",
-        "url": "http://verest.com.ua"
+        "name": "Контактна особа 168",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact177@example.invalid",
+        "telephone": "+380000000183",
+        "faxNumber": "+380000000184",
+        "url": "https://example.invalid/contact/25"
       },
       "scale": "mid"
     },
@@ -2568,9 +2568,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Роман Косько",
-        "email": "roman.kosko@postach.ukrnafta.com",
-        "telephone": "+380986930126"
+        "name": "Контактна особа 169",
+        "email": "contact178@example.invalid",
+        "telephone": "+380000000185"
       },
       "scale": "not specified"
     },
@@ -2589,9 +2589,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "МИЩЕНКО Олена ",
-        "email": "lenami082008@ukr.net",
-        "telephone": "380675713520"
+        "name": "Контактна особа 170",
+        "email": "contact179@example.invalid",
+        "telephone": "+380000000186"
       },
       "scale": "sme"
     },
@@ -2610,9 +2610,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Лободіна Юлія ",
-        "email": "sanstrimsistems@gmail.com",
-        "telephone": "380676114420"
+        "name": "Контактна особа 171",
+        "email": "contact180@example.invalid",
+        "telephone": "+380000000187"
       },
       "scale": "mid"
     },
@@ -2631,9 +2631,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ілля Купа ",
-        "email": "senttimegroup@gmail.com",
-        "telephone": "380935458103"
+        "name": "Контактна особа 172",
+        "email": "contact181@example.invalid",
+        "telephone": "+380000000107"
       },
       "scale": "mid"
     },
@@ -2652,9 +2652,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Людмила Смашнюк",
-        "email": "pns.lsmashnyuk@gmail.com",
-        "telephone": "+380674310915"
+        "name": "Контактна особа 173",
+        "email": "contact182@example.invalid",
+        "telephone": "+380000000188"
       },
       "scale": "not specified"
     },
@@ -2673,9 +2673,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Калінчук Юрій",
-        "email": "vbc.nafta@ukr.net",
-        "telephone": "+380677833593"
+        "name": "Контактна особа 174",
+        "email": "contact183@example.invalid",
+        "telephone": "+380000000189"
       },
       "scale": "not specified"
     },
@@ -2694,9 +2694,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Євгеній Гнатюк",
-        "email": "st-guta@ukr.net",
-        "telephone": "+380977196144"
+        "name": "Контактна особа 175",
+        "email": "contact184@example.invalid",
+        "telephone": "+380000000190"
       },
       "scale": "not specified"
     },
@@ -2715,9 +2715,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Белошицький Анатолій Аркадійович",
-        "email": "office_lux@online.ua",
-        "telephone": "380979077706"
+        "name": "Контактна особа 176",
+        "email": "contact185@example.invalid",
+        "telephone": "+380000000191"
       },
       "scale": "sme"
     },
@@ -2736,12 +2736,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Копаниця Володимир Григорович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "mobiltrans-zt@ukr.net",
-        "telephone": "+380932807452",
-        "faxNumber": "+380412341579"
+        "name": "Контактна особа 177",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact186@example.invalid",
+        "telephone": "+380000000192",
+        "faxNumber": "+380000000193"
       },
       "scale": "sme"
     },
@@ -2760,12 +2760,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Джумага Олег Михайлович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "mpmagistr@ukr.net",
-        "telephone": "+380505369223",
-        "faxNumber": "+380505369223"
+        "name": "Контактна особа 178",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact187@example.invalid",
+        "telephone": "+380000000194",
+        "faxNumber": "+380000000194"
       },
       "scale": "mid"
     },
@@ -2784,9 +2784,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Палько Андрій Васильович",
-        "email": "enterprise.if.ua@gmail.com",
-        "telephone": "380506748081"
+        "name": "Контактна особа 179",
+        "email": "contact188@example.invalid",
+        "telephone": "+380000000195"
       },
       "scale": "sme"
     },
@@ -2805,9 +2805,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ребренюк олена Сергіївна",
-        "email": "helen.rebreniuk@gmail.com",
-        "telephone": "380673525202"
+        "name": "Контактна особа 180",
+        "email": "contact189@example.invalid",
+        "telephone": "+380000000196"
       },
       "scale": "mid"
     },
@@ -2826,12 +2826,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ковпан Сергій Анатолійович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "Sergiy.Kovpan@oiltrading.com.ua",
-        "telephone": "+380443540267",
-        "url": "http://cards.oiltrading.com.ua"
+        "name": "Контактна особа 181",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact190@example.invalid",
+        "telephone": "+380000000197",
+        "url": "https://example.invalid/contact/26"
       },
       "scale": "micro"
     },
@@ -2850,9 +2850,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Щавій Людмила Володимирівна",
-        "email": "1lyuda.schaviy@wog.ua",
-        "telephone": "380673342942"
+        "name": "Контактна особа 182",
+        "email": "contact191@example.invalid",
+        "telephone": "+380000000198"
       },
       "scale": "mid"
     },
@@ -2872,9 +2872,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дорош Юрій Володимирович",
-        "email": "powereco.bc@gmail.com",
-        "telephone": "380992020001"
+        "name": "Контактна особа 183",
+        "email": "contact192@example.invalid",
+        "telephone": "+380000000199"
       },
       "scale": "sme"
     },
@@ -2893,11 +2893,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Бондаренко Тетяна Вікторівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "42820830@ukr.net",
-        "telephone": "+380985103697"
+        "name": "Контактна особа 184",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact193@example.invalid",
+        "telephone": "+380000000200"
       },
       "scale": "sme"
     },
@@ -2916,9 +2916,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Герещук Микола Богданович",
-        "email": "zahid.oil.service@gmail.com",
-        "telephone": "380502217788"
+        "name": "Контактна особа 185",
+        "email": "contact194@example.invalid",
+        "telephone": "+380000000201"
       },
       "scale": "sme"
     },
@@ -2937,10 +2937,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кухарський Влад ",
-        "name_en": "Kukharskyi Vlad",
-        "email": "p.trans_nafta@ukr.net",
-        "telephone": "380683266223"
+        "name": "Контактна особа 186",
+        "name_en": "Contact person 7",
+        "email": "contact195@example.invalid",
+        "telephone": "+380000000202"
       },
       "scale": "micro"
     },
@@ -2959,9 +2959,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Юлія Годнюк",
-        "email": "valvik5000@ukr.net",
-        "telephone": "+380660568506"
+        "name": "Контактна особа 187",
+        "email": "contact196@example.invalid",
+        "telephone": "+380000000203"
       },
       "scale": "not specified"
     },
@@ -2980,9 +2980,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сефер Олена ",
-        "email": "nkfans@ukr.net",
-        "telephone": "380505818975"
+        "name": "Контактна особа 188",
+        "email": "contact197@example.invalid",
+        "telephone": "+380000000204"
       },
       "scale": "micro"
     },
@@ -3001,9 +3001,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Морозов Сергій Олегович",
-        "email": "integral-2021@ukr.net",
-        "telephone": "+380631803125"
+        "name": "Контактна особа 189",
+        "email": "contact198@example.invalid",
+        "telephone": "+380000000205"
       },
       "scale": "sme"
     },
@@ -3022,9 +3022,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Огниста Алла Василівна",
-        "email": "nafta_expres@ukr.net",
-        "telephone": "380970826704"
+        "name": "Контактна особа 190",
+        "email": "contact199@example.invalid",
+        "telephone": "+380000000206"
       },
       "scale": "sme"
     },
@@ -3043,32 +3043,32 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Наталя Ігнатенко",
-        "email": "rutakiliya@gmail.com",
-        "telephone": "+380963683507"
+        "name": "Контактна особа 191",
+        "email": "contact200@example.invalid",
+        "telephone": "+380000000207"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП Янчук Іван Васильович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2817606550",
-        "legalName": "ФОП Янчук Іван Васильович"
+        "id": "9946578713",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "вул.Театральна буд 13",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Погребище",
         "region": "Вінницька область",
-        "postalCode": "22200",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Янчук Іван Васильович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "2817606550@ukr.net",
-        "telephone": "+380674302181"
+        "name": "Контактна особа 192",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact201@example.invalid",
+        "telephone": "+380000000208"
       },
       "scale": "sme"
     },
@@ -3087,9 +3087,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дмитро Волкотруб",
-        "email": "enerdzhigaz@gmail.com",
-        "telephone": "380673419086"
+        "name": "Контактна особа 193",
+        "email": "contact202@example.invalid",
+        "telephone": "+380000000209"
       },
       "scale": "mid"
     },
@@ -3108,12 +3108,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Пащенко Сергій Олександрович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "agroptr@gmail.com",
-        "telephone": "+380565831888",
-        "faxNumber": "+380565860041"
+        "name": "Контактна особа 194",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact203@example.invalid",
+        "telephone": "+380000000210",
+        "faxNumber": "+380000000211"
       },
       "scale": "sme"
     },
@@ -3132,9 +3132,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр ЛУК'ЯНЕЦЬ",
-        "email": "turbo-palivo@ukr.net",
-        "telephone": "+380977409083"
+        "name": "Контактна особа 195",
+        "email": "contact204@example.invalid",
+        "telephone": "+380000000212"
       },
       "scale": "not specified"
     },
@@ -3153,9 +3153,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Реваз Маглакелідзе",
-        "email": "zahidsc2020@ukr.net",
-        "telephone": "380685499701"
+        "name": "Контактна особа 196",
+        "email": "contact205@example.invalid",
+        "telephone": "+380000000213"
       },
       "scale": "micro"
     },
@@ -3174,9 +3174,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Коломієць Сергій",
-        "email": "TOVSPESL@GMAIL.COM",
-        "telephone": "380990212700"
+        "name": "Контактна особа 197",
+        "email": "contact206@example.invalid",
+        "telephone": "+380000000214"
       },
       "scale": "micro"
     },
@@ -3195,33 +3195,33 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Зінченко Валентина Борисівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "income-m@ukr.net",
-        "telephone": "+380459464162",
-        "faxNumber": "+380459464162"
+        "name": "Контактна особа 198",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact207@example.invalid",
+        "telephone": "+380000000215",
+        "faxNumber": "+380000000215"
       },
       "scale": "micro"
     },
     {
-      "name": "ФОП \"КОКОВІН АНАТОЛІЙ ВАСИЛЬОВИЧ\"",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2631301770",
-        "legalName": "ФОП \"КОКОВІН АНАТОЛІЙ ВАСИЛЬОВИЧ\""
+        "id": "9950983930",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ВУЛИЦЯ СУМГАЇТСЬКА, будинок 28, квартира 87",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "місто Черкаси",
         "region": "Черкаська область",
-        "postalCode": "18024",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анатолій Коковін",
-        "email": "kokovinck@gmail.com",
-        "telephone": "+380676834592"
+        "name": "Контактна особа 199",
+        "email": "contact208@example.invalid",
+        "telephone": "+380000000216"
       },
       "scale": "not specified"
     },
@@ -3240,9 +3240,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ростислава Ільєнко ",
-        "email": "slavaprorok286@gmail.com",
-        "telephone": "380973472013"
+        "name": "Контактна особа 200",
+        "email": "contact209@example.invalid",
+        "telephone": "+380000000217"
       },
       "scale": "sme"
     },
@@ -3261,10 +3261,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Рудник Антон",
-        "email": "info@yunex.com.ua",
-        "telephone": "380950993943",
-        "url": "https://yunex.com.ua"
+        "name": "Контактна особа 201",
+        "email": "contact210@example.invalid",
+        "telephone": "+380000000218",
+        "url": "https://example.invalid/contact/27"
       },
       "scale": "mid"
     },
@@ -3284,31 +3284,31 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Мойсеєв Петро Васильович",
-        "email": "dimapov@i.ua",
-        "telephone": "380509776361"
+        "name": "Контактна особа 202",
+        "email": "contact211@example.invalid",
+        "telephone": "+380000000219"
       },
       "scale": "sme"
     },
     {
-      "name": "ФОП Теслюк Василь Петрович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2627303454",
-        "legalName": "ФОП Теслюк Василь Петрович"
+        "id": "9931051834",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "м.Чортків, вул.Незалежності 68Б",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Чортків",
         "region": "Тернопільська область",
-        "postalCode": "48501",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Теслюк Василь Петрович",
-        "email": "tesluyk@ukr.net",
-        "telephone": "+380355751264",
-        "faxNumber": "+380355751264"
+        "name": "Контактна особа 203",
+        "email": "contact212@example.invalid",
+        "telephone": "+380000000220",
+        "faxNumber": "+380000000220"
       },
       "scale": "sme"
     },
@@ -3327,9 +3327,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Красовський Олександр ",
-        "email": "petrolizpetroliz@gmail.com",
-        "telephone": "380990456751"
+        "name": "Контактна особа 204",
+        "email": "contact213@example.invalid",
+        "telephone": "+380000000221"
       },
       "scale": "sme"
     },
@@ -3348,9 +3348,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Генераленко Олександр Миколайович",
-        "email": "cota1@ukr.net",
-        "telephone": "+380986615100"
+        "name": "Контактна особа 205",
+        "email": "contact214@example.invalid",
+        "telephone": "+380000000222"
       },
       "scale": "sme"
     },
@@ -3369,9 +3369,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ОІЛ КАРТ СЕРВИС ТОВ",
-        "email": "oilcartservice@gmail.com",
-        "telephone": "380674345107, 380956283532"
+        "name": "Контактна особа 206",
+        "email": "contact215@example.invalid",
+        "telephone": "+380000000223"
       },
       "scale": "sme"
     },
@@ -3390,10 +3390,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Латинін Сергій Аркадієвич",
-        "email": "bom-bush@ukr.net",
-        "telephone": "+380969812971",
-        "faxNumber": "+380462662366"
+        "name": "Контактна особа 207",
+        "email": "contact116@example.invalid",
+        "telephone": "+380000000224",
+        "faxNumber": "+380000000225"
       },
       "scale": "mid"
     },
@@ -3412,9 +3412,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Власов Денис",
-        "email": "Z.STANDARTMAX@UKR.NET",
-        "telephone": "380993288830"
+        "name": "Контактна особа 208",
+        "email": "contact216@example.invalid",
+        "telephone": "+380000000226"
       },
       "scale": "sme"
     },
@@ -3433,10 +3433,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Шлангоф Олександр",
-        "email": "zhitomirpromspecstroy.oil@gmail.com",
-        "telephone": "+380673615182, +380674107014",
-        "url": "https://oil-x.com.ua"
+        "name": "Контактна особа 209",
+        "email": "contact217@example.invalid",
+        "telephone": "+380000000227",
+        "url": "https://example.invalid/contact/28"
       },
       "scale": "not specified"
     },
@@ -3455,11 +3455,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Берестова Наталія Степанівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "valentina2k@i.ua",
-        "telephone": "+380960172202"
+        "name": "Контактна особа 210",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact218@example.invalid",
+        "telephone": "+380000000228"
       },
       "scale": "sme"
     },
@@ -3479,10 +3479,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кондратюк Юрій Григорович",
-        "name_en": "Kondratjuk Jurij Ghryghorovjch",
-        "email": "azseskon@ukr.net",
-        "telephone": "380672554918"
+        "name": "Контактна особа 211",
+        "name_en": "Contact person 8",
+        "email": "contact219@example.invalid",
+        "telephone": "+380000000229"
       },
       "scale": "sme"
     },
@@ -3501,9 +3501,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Михайло Кардіян",
-        "email": "M.KARDIYAN.TTZ@GMAIL.COM",
-        "telephone": "380505743744"
+        "name": "Контактна особа 212",
+        "email": "contact220@example.invalid",
+        "telephone": "+380000000230"
       },
       "scale": "mid"
     },
@@ -3522,9 +3522,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Варшані Дмитро Степанович",
-        "email": "trade@avantage7.com",
-        "telephone": "+380444590600"
+        "name": "Контактна особа 213",
+        "email": "contact221@example.invalid",
+        "telephone": "+380000000231"
       },
       "scale": "sme"
     },
@@ -3543,9 +3543,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергій Гичун",
-        "email": "sgbelntreid@gmail.com",
-        "telephone": "+380982113239"
+        "name": "Контактна особа 214",
+        "email": "contact222@example.invalid",
+        "telephone": "+380000000232"
       },
       "scale": "not specified"
     },
@@ -3564,9 +3564,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Шевченко",
-        "email": "sinergiyasistem@gmail.com",
-        "telephone": "+380671298652"
+        "name": "Контактна особа 215",
+        "email": "contact223@example.invalid",
+        "telephone": "+380000000233"
       },
       "scale": "micro"
     },
@@ -3585,9 +3585,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Руденко Анна Олександрівна",
-        "email": "a.rudenko@ltr.com.ua",
-        "telephone": "380968079495"
+        "name": "Контактна особа 216",
+        "email": "contact224@example.invalid",
+        "telephone": "+380000000234"
       },
       "scale": "sme"
     },
@@ -3606,11 +3606,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Васерук Максим Олександрович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "nvestgazvaseruk2018@gmail.com",
-        "telephone": "+380973718845"
+        "name": "Контактна особа 217",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact225@example.invalid",
+        "telephone": "+380000000235"
       },
       "scale": "mid"
     },
@@ -3629,9 +3629,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Артур Саргсян",
-        "email": "td.intergal@gmail.com",
-        "telephone": "+380503570344"
+        "name": "Контактна особа 218",
+        "email": "contact226@example.invalid",
+        "telephone": "+380000000236"
       },
       "scale": "not specified"
     },
@@ -3650,9 +3650,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Вадим Петізін",
-        "email": "tpgalfa17@gmail.com",
-        "telephone": "+380994512919"
+        "name": "Контактна особа 219",
+        "email": "contact227@example.invalid",
+        "telephone": "+380000000237"
       },
       "scale": "not specified"
     },
@@ -3671,9 +3671,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Баліцька Ірина ",
-        "email": "irarovno@ukr.net",
-        "telephone": "380672352064"
+        "name": "Контактна особа 220",
+        "email": "contact228@example.invalid",
+        "telephone": "+380000000238"
       },
       "scale": "mid"
     },
@@ -3692,9 +3692,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Моружко Олена Павлівна",
-        "email": "ukroilstandard@gmail.com",
-        "telephone": "380955005577"
+        "name": "Контактна особа 221",
+        "email": "contact229@example.invalid",
+        "telephone": "+380000000239"
       },
       "scale": "sme"
     },
@@ -3714,9 +3714,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Токарчук Олена Володимирівна",
-        "email": "njrfh@ukr.net",
-        "telephone": "380972792396"
+        "name": "Контактна особа 222",
+        "email": "contact230@example.invalid",
+        "telephone": "+380000000179"
       },
       "scale": "sme"
     },
@@ -3736,9 +3736,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ольховський Ігор Віталійович",
-        "email": "naftoteh11@ukr.net",
-        "telephone": "380674702141"
+        "name": "Контактна особа 223",
+        "email": "contact231@example.invalid",
+        "telephone": "+380000000240"
       },
       "scale": "sme"
     },
@@ -3757,9 +3757,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Чудновська Марина Олександрівна",
-        "email": "brooksmarina13@gmail.com",
-        "telephone": "380966563522"
+        "name": "Контактна особа 224",
+        "email": "contact232@example.invalid",
+        "telephone": "+380000000241"
       },
       "scale": "sme"
     },
@@ -3778,9 +3778,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Василь Плантус",
-        "email": "oillpartner@gmail.com",
-        "telephone": "+380672307283"
+        "name": "Контактна особа 225",
+        "email": "contact233@example.invalid",
+        "telephone": "+380000000242"
       },
       "scale": "not specified"
     },
@@ -3799,9 +3799,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Лубів Галина Іванівна",
-        "email": "sg0963589123@gmail.com",
-        "telephone": "380963589123"
+        "name": "Контактна особа 226",
+        "email": "contact234@example.invalid",
+        "telephone": "+380000000243"
       },
       "scale": "mid"
     },
@@ -3820,30 +3820,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Павло Северін",
-        "email": "kontinent.21@ukr.net",
-        "telephone": "380997602326"
+        "name": "Контактна особа 227",
+        "email": "contact235@example.invalid",
+        "telephone": "+380000000244"
       },
       "scale": "sme"
     },
     {
-      "name": "Фізична особа-підприємець Банас Генадій Володимирович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2374263995",
-        "legalName": "Фізична особа-підприємець Банас Генадій Володимирович"
+        "id": "9982997376",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "вул. Терешкової, буд. 9, кв. 38",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Городок",
         "region": "Хмельницька область",
-        "postalCode": "32000",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Банас Геннадій Володимирович",
-        "email": "banas-2@mail.ru",
-        "telephone": "380984036330"
+        "name": "Контактна особа 228",
+        "email": "contact236@example.invalid",
+        "telephone": "+380000000245"
       },
       "scale": "micro"
     },
@@ -3862,9 +3862,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Варварчук Володимир Андрійович",
-        "email": "azs.tov.vva27@gmail.com",
-        "telephone": "380675587544"
+        "name": "Контактна особа 229",
+        "email": "contact237@example.invalid",
+        "telephone": "+380000000246"
       },
       "scale": "sme"
     },
@@ -3883,9 +3883,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ігор Григор`єв",
-        "email": "office@planetaoil.com.ua",
-        "telephone": "380503733502"
+        "name": "Контактна особа 230",
+        "email": "contact238@example.invalid",
+        "telephone": "+380000000247"
       },
       "scale": "sme"
     },
@@ -3904,9 +3904,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Омельяненко Ігор ",
-        "email": "fdl.oil@ukr.net",
-        "telephone": "380506212927"
+        "name": "Контактна особа 231",
+        "email": "contact239@example.invalid",
+        "telephone": "+380000000248"
       },
       "scale": "sme"
     },
@@ -3925,9 +3925,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "«ПЕТРОЛЬ ПРО» Товариство з обмеженою відповідальністю ",
-        "email": "petrolpro@ukr.net",
-        "telephone": "380506783859"
+        "name": "Контактна особа 232",
+        "email": "contact240@example.invalid",
+        "telephone": "+380000000249"
       },
       "scale": "sme"
     },
@@ -3946,9 +3946,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Микитин Роман ",
-        "email": "chernovairuna@gmail.com",
-        "telephone": "380502470402"
+        "name": "Контактна особа 233",
+        "email": "contact241@example.invalid",
+        "telephone": "+380000000250"
       },
       "scale": "sme"
     },
@@ -3967,9 +3967,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ІРИНА РЯСНА",
-        "email": "djakoil2017@gmail.com",
-        "telephone": "+380663013600"
+        "name": "Контактна особа 234",
+        "email": "contact242@example.invalid",
+        "telephone": "+380000000251"
       },
       "scale": "not specified"
     },
@@ -3988,9 +3988,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Рудь Марія Геннадіївна",
-        "email": "nakbud@ukr.net",
-        "telephone": "380978590420"
+        "name": "Контактна особа 235",
+        "email": "contact243@example.invalid",
+        "telephone": "+380000000252"
       },
       "scale": "sme"
     },
@@ -4009,9 +4009,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Тетяна Радіонова",
-        "email": "radionovats@ukr.net",
-        "telephone": "380506565463"
+        "name": "Контактна особа 236",
+        "email": "contact244@example.invalid",
+        "telephone": "+380000000253"
       },
       "scale": "sme"
     },
@@ -4030,9 +4030,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Денис Озеров",
-        "email": "partner2000@ukr.net",
-        "telephone": "+380503080600"
+        "name": "Контактна особа 237",
+        "email": "contact245@example.invalid",
+        "telephone": "+380000000254"
       },
       "scale": "not specified"
     },
@@ -4051,9 +4051,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Самозвон Анна ",
-        "email": "naftogaz.s@ukr.net",
-        "telephone": "380502154202"
+        "name": "Контактна особа 238",
+        "email": "contact246@example.invalid",
+        "telephone": "+380000000255"
       },
       "scale": "sme"
     },
@@ -4072,11 +4072,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Радочина Наталія Євгеніївна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "natalya.radochina@novistrade.com.ua",
-        "telephone": "+380977354114"
+        "name": "Контактна особа 239",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact247@example.invalid",
+        "telephone": "+380000000256"
       },
       "scale": "mid"
     },
@@ -4095,30 +4095,30 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Мелінхович",
-        "email": "privat_biznes@ukr.net",
-        "telephone": "+380952426416"
+        "name": "Контактна особа 240",
+        "email": "contact248@example.invalid",
+        "telephone": "+380000000257"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП \"ІЛЬЧЕНКО АНАТОЛІЙ ЛЕОНІДОВИЧ\"",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2254609058",
-        "legalName": "ФОП \"ІЛЬЧЕНКО АНАТОЛІЙ ЛЕОНІДОВИЧ\""
+        "id": "9916566701",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ВУЛ. КІРОВА , будинок 16, квартира 22",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "місто Тульчин, ",
         "region": "Вінницька область",
-        "postalCode": "23660",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анатолий Дерун",
-        "email": "ilchenko-al@meta.ua",
-        "telephone": "+380674960492"
+        "name": "Контактна особа 241",
+        "email": "contact249@example.invalid",
+        "telephone": "+380000000258"
       },
       "scale": "not specified"
     },
@@ -4137,11 +4137,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Нестеренко Наталія Володимирівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "proluxazs@ukr.net",
-        "telephone": "+380676939698"
+        "name": "Контактна особа 242",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact250@example.invalid",
+        "telephone": "+380000000259"
       },
       "scale": "mid"
     },
@@ -4160,9 +4160,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Василь Кокоша",
-        "email": "artartp@i.ua",
-        "telephone": "+380675083569"
+        "name": "Контактна особа 243",
+        "email": "contact251@example.invalid",
+        "telephone": "+380000000260"
       },
       "scale": "not specified"
     },
@@ -4181,9 +4181,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Яна Грилюк",
-        "email": "vlm-tender@ukr.net",
-        "telephone": "+380931597860"
+        "name": "Контактна особа 244",
+        "email": "contact252@example.invalid",
+        "telephone": "+380000000261"
       },
       "scale": "not specified"
     },
@@ -4202,11 +4202,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Позик Олександр Вікторович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "dneproilgroup@gmail.com",
-        "telephone": "+380501810022"
+        "name": "Контактна особа 245",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact253@example.invalid",
+        "telephone": "+380000000262"
       },
       "scale": "sme"
     },
@@ -4225,9 +4225,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Слюсаренко Сергій",
-        "email": "energygateua@gmail.com",
-        "telephone": "380684729436"
+        "name": "Контактна особа 246",
+        "email": "contact254@example.invalid",
+        "telephone": "+380000000263"
       },
       "scale": "micro"
     },
@@ -4246,9 +4246,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Зленко Олександр",
-        "email": "ventus.resurs@gmail.com",
-        "telephone": "+380444943111"
+        "name": "Контактна особа 247",
+        "email": "contact255@example.invalid",
+        "telephone": "+380000000073"
       },
       "scale": "not specified"
     },
@@ -4267,9 +4267,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кейван Віталій Ігорович",
-        "email": "tzovpetrol@gmail.com",
-        "telephone": "+380975300207"
+        "name": "Контактна особа 248",
+        "email": "contact256@example.invalid",
+        "telephone": "+380000000264"
       },
       "scale": "mid"
     },
@@ -4288,10 +4288,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Васильцов Максим Володимирович",
-        "email": "marshalcard@ukr.net",
-        "telephone": "+380985891411",
-        "url": "http://marshal.ua"
+        "name": "Контактна особа 121",
+        "email": "contact257@example.invalid",
+        "telephone": "+380000000265",
+        "url": "https://example.invalid/contact/29"
       },
       "scale": "mid"
     },
@@ -4310,9 +4310,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Роман Кучура",
-        "email": "rkuchera@ukr.net",
-        "telephone": "+380673844928"
+        "name": "Контактна особа 249",
+        "email": "contact258@example.invalid",
+        "telephone": "+380000000266"
       },
       "scale": "not specified"
     },
@@ -4331,9 +4331,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анастасія Кравчук",
-        "email": "fuelfusion01@gmail.com",
-        "telephone": "380679879100"
+        "name": "Контактна особа 250",
+        "email": "contact259@example.invalid",
+        "telephone": "+380000000267"
       },
       "scale": "micro"
     },
@@ -4352,9 +4352,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ростислав Бугель",
-        "email": "rbuhel@gng.com.ua",
-        "telephone": "+380932926720"
+        "name": "Контактна особа 76",
+        "email": "contact83@example.invalid",
+        "telephone": "+380000000084"
       },
       "scale": "not specified"
     },
@@ -4373,9 +4373,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ТОВ \"ТРЕЙДНАФТА\"",
-        "email": "traidenafta@gmail.com",
-        "telephone": "0974889150"
+        "name": "Контактна особа 251",
+        "email": "contact260@example.invalid",
+        "telephone": "+380000000268"
       },
       "scale": "micro"
     },
@@ -4394,9 +4394,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Бессмертна Оксана Віталіївна",
-        "email": "prometej.kh@gmail.com",
-        "telephone": "+380505356340"
+        "name": "Контактна особа 252",
+        "email": "contact261@example.invalid",
+        "telephone": "+380000000269"
       },
       "scale": "mid"
     },
@@ -4415,9 +4415,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Суворов",
-        "email": "if@avias.ua",
-        "telephone": "380563769940"
+        "name": "Контактна особа 147",
+        "email": "contact262@example.invalid",
+        "telephone": "+380000000270"
       },
       "scale": "sme"
     },
@@ -4436,9 +4436,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ясін Куш",
-        "email": "lawforce.ua@gmail.com",
-        "telephone": "+380675381970"
+        "name": "Контактна особа 253",
+        "email": "contact263@example.invalid",
+        "telephone": "+380000000271"
       },
       "scale": "not specified"
     },
@@ -4457,32 +4457,32 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Алла Розборська",
-        "email": "aerozborskaya@unimex.com.ua",
-        "telephone": "+380634064607"
+        "name": "Контактна особа 254",
+        "email": "contact264@example.invalid",
+        "telephone": "+380000000272"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП Камінський Олександр Антонович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2951900570",
-        "legalName": "ФОП Камінський Олександр Антонович"
+        "id": "9951333872",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "Вулиця Івана Мазепи 20",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Завалля",
         "region": "Кіровоградська область",
-        "postalCode": "26334",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Камінський Олександр Антонович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "sanja77710@meta.ua",
-        "telephone": "+380679270039"
+        "name": "Контактна особа 255",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact265@example.invalid",
+        "telephone": "+380000000273"
       },
       "scale": "micro"
     },
@@ -4501,9 +4501,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Інна Колодка",
-        "email": "forvardpivden@ukr.net",
-        "telephone": "380993145833"
+        "name": "Контактна особа 256",
+        "email": "contact266@example.invalid",
+        "telephone": "+380000000274"
       },
       "scale": "sme"
     },
@@ -4522,9 +4522,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Тенегія ТОВ",
-        "email": "tenegiya@gmail.com",
-        "telephone": "380442376910"
+        "name": "Контактна особа 257",
+        "email": "contact267@example.invalid",
+        "telephone": "+380000000275"
       },
       "scale": "mid"
     },
@@ -4543,12 +4543,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Шкарбань Микола Петрович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "ametistltd_zakupivli@ukr.net",
-        "telephone": "+380536170728",
-        "faxNumber": "+380536170728"
+        "name": "Контактна особа 258",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact268@example.invalid",
+        "telephone": "+380000000276",
+        "faxNumber": "+380000000276"
       },
       "scale": "sme"
     },
@@ -4567,9 +4567,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Поліщук Надія",
-        "email": "UKRGAZENERGO.INVEST@GMAIL.COM",
-        "telephone": "380936531293"
+        "name": "Контактна особа 259",
+        "email": "contact269@example.invalid",
+        "telephone": "+380000000277"
       },
       "scale": "sme"
     },
@@ -4588,9 +4588,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Світлана Бугера",
-        "email": "tenderupstart@gmail.com",
-        "telephone": "380938740105"
+        "name": "Контактна особа 260",
+        "email": "contact270@example.invalid",
+        "telephone": "+380000000278"
       },
       "scale": "mid"
     },
@@ -4610,9 +4610,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сивко Юрій ",
-        "email": "ecometangas@gmail.com",
-        "telephone": "380673419086"
+        "name": "Контактна особа 261",
+        "email": "contact271@example.invalid",
+        "telephone": "+380000000209"
       },
       "scale": "sme"
     },
@@ -4631,9 +4631,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Денис Чермошенцев",
-        "email": "llsmagicden@gmail.com",
-        "telephone": "+380668531516"
+        "name": "Контактна особа 262",
+        "email": "contact272@example.invalid",
+        "telephone": "+380000000279"
       },
       "scale": "not specified"
     },
@@ -4652,11 +4652,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Фещенко Роман Дмитрович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "luksgaz@ukr.net",
-        "telephone": "+380976212818"
+        "name": "Контактна особа 263",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact273@example.invalid",
+        "telephone": "+380000000280"
       },
       "scale": "mid"
     },
@@ -4675,9 +4675,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Людмила Перебзяк",
-        "email": "volyn-np@ukr.net",
-        "telephone": "380503721102"
+        "name": "Контактна особа 264",
+        "email": "contact274@example.invalid",
+        "telephone": "+380000000281"
       },
       "scale": "sme"
     },
@@ -4696,9 +4696,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Кирилюк Світлана",
-        "email": "44618933@ukr.net",
-        "telephone": "380970154650"
+        "name": "Контактна особа 265",
+        "email": "contact275@example.invalid",
+        "telephone": "+380000000282"
       },
       "scale": "mid"
     },
@@ -4717,10 +4717,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Буюклі Олександр Петрович",
-        "email": "m.voronova@uacooperative.com",
-        "telephone": "380985325229",
-        "url": "http://uacooperative.com"
+        "name": "Контактна особа 266",
+        "email": "contact276@example.invalid",
+        "telephone": "+380000000283",
+        "url": "https://example.invalid/contact/30"
       },
       "scale": "large"
     },
@@ -4739,9 +4739,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Оксана Степаненко",
-        "email": "pts_300@meta.ua",
-        "telephone": "+380677863365"
+        "name": "Контактна особа 267",
+        "email": "contact277@example.invalid",
+        "telephone": "+380000000284"
       },
       "scale": "not specified"
     },
@@ -4760,9 +4760,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сандуляк Ірина Аенатоліївна",
-        "email": "umas.oil777@gmail.com",
-        "telephone": "380974607041"
+        "name": "Контактна особа 268",
+        "email": "contact278@example.invalid",
+        "telephone": "+380000000285"
       },
       "scale": "sme"
     },
@@ -4781,9 +4781,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Суворов",
-        "email": "L6@avias.ua",
-        "telephone": "380507696044"
+        "name": "Контактна особа 147",
+        "email": "contact279@example.invalid",
+        "telephone": "+380000000286"
       },
       "scale": "sme"
     },
@@ -4802,9 +4802,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Світлана Вікторівна Лукавенко",
-        "email": "tender.brentoil-98@ukr.net",
-        "telephone": "+380972020403"
+        "name": "Контактна особа 269",
+        "email": "contact280@example.invalid",
+        "telephone": "+380000000287"
       },
       "scale": "not specified"
     },
@@ -4823,12 +4823,12 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сідько Василь Петрович",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "siddob@ukr.net",
-        "telephone": "+380473133850",
-        "faxNumber": "+380473130911"
+        "name": "Контактна особа 270",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact281@example.invalid",
+        "telephone": "+380000000288",
+        "faxNumber": "+380000000289"
       },
       "scale": "sme"
     },
@@ -4847,9 +4847,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Володимир Солопов ",
-        "email": "avantage_vin@ukr.net",
-        "telephone": "380676094134"
+        "name": "Контактна особа 271",
+        "email": "contact282@example.invalid",
+        "telephone": "+380000000290"
       },
       "scale": "sme"
     },
@@ -4868,9 +4868,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Рудий Олександр Олександрович",
-        "email": "moduleinvest@ukr.net",
-        "telephone": "+380970406931"
+        "name": "Контактна особа 272",
+        "email": "contact283@example.invalid",
+        "telephone": "+380000000291"
       },
       "scale": "micro"
     },
@@ -4889,9 +4889,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергій Григорович Ганчев",
-        "email": "42478443@ukr.net",
-        "telephone": "+380503903579"
+        "name": "Контактна особа 273",
+        "email": "contact284@example.invalid",
+        "telephone": "+380000000292"
       },
       "scale": "not specified"
     },
@@ -4910,9 +4910,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Віталій Олександрович Лаут",
-        "email": "sales.oil@mclaut.com",
-        "telephone": "+380932203131"
+        "name": "Контактна особа 274",
+        "email": "contact285@example.invalid",
+        "telephone": "+380000000293"
       },
       "scale": "not specified"
     },
@@ -4931,9 +4931,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дмитро Зінченко",
-        "email": "katerynashev07@gmail.com",
-        "telephone": "+380975807649"
+        "name": "Контактна особа 275",
+        "email": "contact286@example.invalid",
+        "telephone": "+380000000294"
       },
       "scale": "micro"
     },
@@ -4952,9 +4952,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Констянтин Півницький",
-        "email": "azsbt602@gmail.com",
-        "telephone": "+380661872295"
+        "name": "Контактна особа 276",
+        "email": "contact287@example.invalid",
+        "telephone": "+380000000295"
       },
       "scale": "not specified"
     },
@@ -4973,9 +4973,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Олександр Павлов",
-        "email": "ukrintreidpolissya@gmail.com",
-        "telephone": "+380674107999"
+        "name": "Контактна особа 277",
+        "email": "contact288@example.invalid",
+        "telephone": "+380000000296"
       },
       "scale": "not specified"
     },
@@ -4994,9 +4994,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Довгоп'ят Вадим Григорович",
-        "email": "vitalii.oleksiuk.zakupivli@wog.ua",
-        "telephone": "380673325066"
+        "name": "Контактна особа 278",
+        "email": "contact289@example.invalid",
+        "telephone": "+380000000297"
       },
       "scale": "micro"
     },
@@ -5016,9 +5016,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Тарасюк Ірина Володимирівна",
-        "email": "fenixenergy2020@gmail.com",
-        "telephone": "380675175553"
+        "name": "Контактна особа 279",
+        "email": "contact290@example.invalid",
+        "telephone": "+380000000298"
       },
       "scale": "sme"
     },
@@ -5038,9 +5038,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Дмитро Зінченко",
-        "email": "rahunkikomfort@ukr.net",
-        "telephone": "0975807649"
+        "name": "Контактна особа 275",
+        "email": "contact291@example.invalid",
+        "telephone": "+380000000299"
       },
       "scale": "micro"
     },
@@ -5059,9 +5059,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гуменюк Тетяна",
-        "email": "PODILTEOF@GMAIL.COM",
-        "telephone": "380673112696"
+        "name": "Контактна особа 280",
+        "email": "contact292@example.invalid",
+        "telephone": "+380000000300"
       },
       "scale": "sme"
     },
@@ -5080,9 +5080,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ТОВ АСТРА",
-        "email": "vika-astra@meta.ua",
-        "telephone": "+380465423191"
+        "name": "Контактна особа 281",
+        "email": "contact293@example.invalid",
+        "telephone": "+380000000301"
       },
       "scale": "not specified"
     },
@@ -5101,9 +5101,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ТОВ \"ФУЕЛПОСТАЧ\"",
-        "email": "fuelpostach@gmail.com",
-        "telephone": "0992225920"
+        "name": "Контактна особа 282",
+        "email": "contact294@example.invalid",
+        "telephone": "+380000000302"
       },
       "scale": "micro"
     },
@@ -5122,9 +5122,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Анатолій Барановский",
-        "email": "a_baranovskiy@ukr.net",
-        "telephone": "+380977733483"
+        "name": "Контактна особа 283",
+        "email": "contact295@example.invalid",
+        "telephone": "+380000000303"
       },
       "scale": "not specified"
     },
@@ -5143,9 +5143,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Михайло Білань",
-        "email": "mikebilan88@gmail.com",
-        "telephone": "380976609202"
+        "name": "Контактна особа 284",
+        "email": "contact296@example.invalid",
+        "telephone": "+380000000304"
       },
       "scale": "sme"
     },
@@ -5164,11 +5164,11 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "ГАНЄЄВА СВІТЛАНА ОЛЕКСАНДРІВНА",
-        "email": "gavrulenko.lc.barrister@gmail.com",
-        "telephone": "+380733056776",
-        "faxNumber": "+380733056776",
-        "url": "http://ESKO.UA"
+        "name": "Контактна особа 285",
+        "email": "contact297@example.invalid",
+        "telephone": "+380000000305",
+        "faxNumber": "+380000000305",
+        "url": "https://example.invalid/contact/31"
       },
       "scale": "large"
     },
@@ -5188,10 +5188,10 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Логунов Володимир Олександрович",
-        "name_en": "Lohunov Volodimir Oleksandrovich",
-        "email": "tovvaloil@gmail.com",
-        "telephone": "380504001340"
+        "name": "Контактна особа 286",
+        "name_en": "Contact person 9",
+        "email": "contact298@example.invalid",
+        "telephone": "+380000000306"
       },
       "scale": "sme"
     },
@@ -5210,33 +5210,33 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Постіженко Валентина Василівна",
-        "email": "postvalya@ukr.net",
-        "telephone": "+380969463228"
+        "name": "Контактна особа 287",
+        "email": "contact299@example.invalid",
+        "telephone": "+380000000307"
       },
       "scale": "sme"
     },
     {
-      "name": "ФОП Яцкова Інна Петрівна",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2429415348",
-        "legalName": "ФОП Яцкова Інна Петрівна"
+        "id": "9947317810",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "вулиця Низова 18",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Ізяслав",
         "region": "Хмельницька область",
-        "postalCode": "30300",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Яцкова Інна Петрівна",
-        "name_en": "  ",
-        "name_ru": "  ",
-        "email": "fop.yackova@ukr.net",
-        "telephone": "+380385243070",
-        "faxNumber": "+380385243070"
+        "name": "Контактна особа 288",
+        "name_en": "Contact person 2",
+        "name_ru": "Контактна особа 1",
+        "email": "contact300@example.invalid",
+        "telephone": "+380000000308",
+        "faxNumber": "+380000000308"
       },
       "scale": "sme"
     },
@@ -5255,9 +5255,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій",
-        "email": "interferencsistem@gmail.com",
-        "telephone": "0979679211"
+        "name": "Контактна особа 289",
+        "email": "contact301@example.invalid",
+        "telephone": "+380000000309"
       },
       "scale": "micro"
     },
@@ -5276,9 +5276,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Петро Костевич",
-        "email": "energyresource.trans@gmail.com",
-        "telephone": "+380993307875"
+        "name": "Контактна особа 290",
+        "email": "contact302@example.invalid",
+        "telephone": "+380000000310"
       },
       "scale": "not specified"
     },
@@ -5297,51 +5297,51 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Дуган",
-        "email": "westautogas@ukr.net",
-        "telephone": "+380675594870"
+        "name": "Контактна особа 291",
+        "email": "contact303@example.invalid",
+        "telephone": "+380000000311"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП Приставка Валентин Миколайович",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "2509302314",
-        "legalName": "ФОП Приставка Валентин Миколайович"
+        "id": "9913267736",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "ВУЛ.КОСМОНАВТІВ, будинок 44, квартира 13",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "місто Житомир",
         "region": "Житомирська область",
-        "postalCode": "10009",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Haдія  Миколаївна Ковальчук",
-        "email": "2509302314@mail.gov.ua",
-        "telephone": "+380972374595"
+        "name": "Контактна особа 292",
+        "email": "contact304@example.invalid",
+        "telephone": "+380000000312"
       },
       "scale": "not specified"
     },
     {
-      "name": "ФОП ПАНАСЮК СВІТЛАНА ОЛЕКСАНДРІВНА",
+      "name": "Фізична особа-підприємець",
       "identifier": {
         "scheme": "UA-EDR",
-        "id": "3023602906",
-        "legalName": "ФОП ПАНАСЮК СВІТЛАНА ОЛЕКСАНДРІВНА"
+        "id": "9960647468",
+        "legalName": "Фізична особа-підприємець"
       },
       "address": {
-        "streetAddress": "Україна, 32000, Хмельницька обл., Городоцький р-н, місто Городок, ВУЛИЦЯ ЧКАЛОВА, будинок 32, квартира 55",
+        "streetAddress": "вул. Синтетична, 1",
         "locality": "Городок",
         "region": "Хмельницька область",
-        "postalCode": "32000",
+        "postalCode": "00000",
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Світлана Панасюк",
-        "email": "azszvit@ukr.net",
-        "telephone": "380963774009"
+        "name": "Контактна особа 293",
+        "email": "contact305@example.invalid",
+        "telephone": "+380000000313"
       },
       "scale": "sme"
     },
@@ -5360,9 +5360,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Ігор Турчиняк",
-        "email": "t.igor.sofia@gmail.com",
-        "telephone": "380501532523"
+        "name": "Контактна особа 294",
+        "email": "contact306@example.invalid",
+        "telephone": "+380000000314"
       },
       "scale": "mid"
     },
@@ -5381,9 +5381,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергій Ярьоменко",
-        "email": "optnafta_kh@ukr.net",
-        "telephone": "+380950501371"
+        "name": "Контактна особа 295",
+        "email": "contact307@example.invalid",
+        "telephone": "+380000000315"
       },
       "scale": "not specified"
     },
@@ -5402,9 +5402,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Максим Шульга",
-        "email": "longocompany@gmail.com",
-        "telephone": "+380993062198"
+        "name": "Контактна особа 296",
+        "email": "contact308@example.invalid",
+        "telephone": "+380000000316"
       },
       "scale": "not specified"
     },
@@ -5423,9 +5423,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сігляк Євген Михайлович",
-        "email": "germes-2018@ukr.net",
-        "telephone": "+380968162807",
+        "name": "Контактна особа 297",
+        "email": "contact309@example.invalid",
+        "telephone": "+380000000317",
         "faxNumber": ""
       },
       "scale": "sme"
@@ -5445,9 +5445,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Гаргой Павло Ярославович",
-        "email": "buciksofia824@gmail.com",
-        "telephone": "+380664069423"
+        "name": "Контактна особа 298",
+        "email": "contact310@example.invalid",
+        "telephone": "+380000000318"
       },
       "scale": "sme"
     },
@@ -5466,9 +5466,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Сергій Назаренко",
-        "email": "tender@vnt-group.com.ua",
-        "telephone": "+380952711530"
+        "name": "Контактна особа 299",
+        "email": "contact311@example.invalid",
+        "telephone": "+380000000319"
       },
       "scale": "not specified"
     },
@@ -5487,9 +5487,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Разумовський",
-        "email": "zutk.lutsk@gmail.com",
-        "telephone": "380938320985"
+        "name": "Контактна особа 300",
+        "email": "contact312@example.invalid",
+        "telephone": "+380000000320"
       },
       "scale": "sme"
     },
@@ -5508,9 +5508,9 @@
         "countryName": "Україна"
       },
       "contactPoint": {
-        "name": "Андрій Іванов",
-        "email": "polonia2022@ukr.net",
-        "telephone": "380676145858"
+        "name": "Контактна особа 301",
+        "email": "contact313@example.invalid",
+        "telephone": "+380000000321"
       },
       "scale": "micro"
     }
@@ -5539,9 +5539,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Гутарова Анастасія ",
-      "email": "gutarovaan@gmail.com",
-      "telephone": "380965222667"
+      "name": "Контактна особа 302",
+      "email": "contact314@example.invalid",
+      "telephone": "+380000000322"
     },
     "kind": "general"
   },
@@ -5799,9 +5799,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Лободіна Юлія",
-            "email": "sanstrimsistems@gmail.com",
-            "telephone": "380676114420"
+            "name": "Контактна особа 303",
+            "email": "contact180@example.invalid",
+            "telephone": "+380000000187"
           },
           "scale": "mid"
         }
@@ -5991,9 +5991,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Зленко Олександр",
-            "email": "ventus.resurs@gmail.com",
-            "telephone": "+380444943111"
+            "name": "Контактна особа 247",
+            "email": "contact255@example.invalid",
+            "telephone": "+380000000073"
           }
         }
       ],
@@ -6150,9 +6150,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Лободіна Юлія",
-            "email": "sanstrimsistems@gmail.com",
-            "telephone": "380676114420"
+            "name": "Контактна особа 303",
+            "email": "contact180@example.invalid",
+            "telephone": "+380000000187"
           }
         }
       ],

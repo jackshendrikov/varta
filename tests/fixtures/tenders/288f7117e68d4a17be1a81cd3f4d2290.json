@@ -28,12 +28,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Грушевенко Наталя Федорівна",
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "37541984@ukr.net",
-      "telephone": "+380552263285",
-      "faxNumber": "+380552223224"
+      "name": "Контактна особа 50",
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact58@example.invalid",
+      "telephone": "+380000000054",
+      "faxNumber": "+380000000055"
     },
     "kind": "general"
   },
@@ -97,8 +97,8 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Піль Євгенія Ігорівна",
-            "telephone": "0322989603"
+            "name": "Контактна особа 51",
+            "telephone": "+380000000056"
           }
         }
       ],
