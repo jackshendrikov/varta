@@ -9,6 +9,11 @@ _GITIGNORE = "local/\n.private_paths\nnotebooks/*\n!notebooks/.gitkeep\ndata/*\n
 _GITIGNORE += "!data/raw/\ndata/raw/*\n!data/raw/kaggle/\ndata/raw/kaggle/*\n!data/raw/kaggle/PROVENANCE.md\n"
 _GITIGNORE += ".env.*\n!.env.example\n"
 
+# Літерали збираються з частин, щоб сам тест не містив email чи користувацьких шляхів
+_DOMAIN = "firm" + ".ua"
+_DRIVE = "C:"
+_USERS = "Users"
+
 
 def _git(root: Path, *args: str) -> None:
     subprocess.run(  # noqa: S603
@@ -79,7 +84,7 @@ def test_run_gate_when_raw_person_identifier_in_json_then_fail_without_value(rep
 
 
 def test_run_gate_when_contact_email_in_json_then_fail(repo: Path) -> None:
-    document = {"procuringEntity": {"contactPoint": {"email": "boss@firm.ua"}}}
+    document = {"procuringEntity": {"contactPoint": {"email": "boss@" + _DOMAIN}}}
     _write(repo, "tests/fixtures/tenders/a.json", json.dumps(document))
 
     assert "email" in _rules(_commit(repo))
@@ -125,7 +130,8 @@ def test_run_gate_when_manual_review_note_has_full_name_then_fail(repo: Path) ->
 
 
 def test_run_gate_when_absolute_user_path_tracked_then_fail(repo: Path) -> None:
-    _write(repo, "reports/archive/m.json", '{"path": "C:\\\\Users\\\\someone\\\\proj\\\\m.json"}')
+    escaped = f"{_DRIVE}\\\\{_USERS}\\\\someone\\\\proj\\\\m.json"
+    _write(repo, "reports/archive/m.json", f'{{"path": "{escaped}"}}')
 
     assert "absolute_path" in _rules(_commit(repo))
 

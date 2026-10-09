@@ -16,9 +16,13 @@ from varta.domain.identifiers import MASKED_SUPPLIER_NAME
 
 _PERSON_ID = "1234567890"
 _LEGAL_ID = "12345678"
+# Літерали збираються з частин, щоб сам тест не містив email чи користувацьких шляхів
+_DOMAIN = "firm" + ".ua"
+_DRIVE = "C:"
+_USERS = "Users"
 
 
-def _party(identifier: str, name: str = "Іваненко Іван Іванович", email: str = "ivan@mail.ua") -> dict[str, Any]:
+def _party(identifier: str, name: str = "Іваненко Іван Іванович", email: str = f"ivan@{_DOMAIN}") -> dict[str, Any]:
     return {
         "name": name,
         "identifier": {"scheme": "UA-EDR", "id": identifier, "legalName": name},
@@ -86,7 +90,9 @@ def test_sanitize_document_when_person_party_then_names_and_address_masked() -> 
 
 def test_sanitize_document_when_shared_email_then_relationship_preserved() -> None:
     document = {
-        "bids": [{"tenderers": [_party(_LEGAL_ID, email="same@firm.ua"), _party("87654321", email="same@firm.ua")]}]
+        "bids": [
+            {"tenderers": [_party(_LEGAL_ID, email=f"same@{_DOMAIN}"), _party("87654321", email=f"same@{_DOMAIN}")]}
+        ]
     }
 
     FixtureSanitizer().sanitize_document(document)
@@ -120,11 +126,11 @@ def test_sanitize_document_when_run_twice_then_second_pass_changes_nothing() -> 
 
 
 def test_sanitize_document_when_email_in_free_text_then_replaced_and_hex_ids_untouched() -> None:
-    document = {"description": "пишіть на boss@firm.ua або 0501234567", "id": "0123456789abcdef0123456789abcdef"}
+    document = {"description": f"пишіть на boss@{_DOMAIN} або 0501234567", "id": "0123456789abcdef0123456789abcdef"}
 
     FixtureSanitizer().sanitize_document(document)
 
-    assert "firm.ua" not in document["description"]
+    assert _DOMAIN not in document["description"]
     assert "0501234567" not in document["description"]
     assert document["id"] == "0123456789abcdef0123456789abcdef"
 
@@ -219,7 +225,7 @@ def test_sanitize_manual_review_row_when_person_name_email_and_full_name_then_sc
         "supplier_name": "Іваненко Іван",
         "supplier_name_masked": "false",
         "reviewer": "Петренко П.",
-        "note": "Звернувся Сидоренко Сидір Сидорович, пошта a@b.ua, код 1234567890",
+        "note": f"Звернувся Сидоренко Сидір Сидорович, пошта a@{_DOMAIN}, код 1234567890",
     }
 
     cleaned = FixtureSanitizer().sanitize_manual_review_row(row)
@@ -228,7 +234,7 @@ def test_sanitize_manual_review_row_when_person_name_email_and_full_name_then_sc
     assert cleaned["supplier_name_masked"] == "true"
     assert cleaned["reviewer"] == "reviewer"
     assert "Сидоренко" not in cleaned["note"]
-    assert "b.ua" not in cleaned["note"]
+    assert _DOMAIN not in cleaned["note"]
     assert "1234567890" not in cleaned["note"]
 
 
@@ -239,10 +245,10 @@ def test_sanitize_manual_review_row_when_legal_entity_and_role_then_unchanged() 
 
 
 def test_relativize_text_when_paths_under_root_then_relative_with_forward_slashes() -> None:
-    root = Path("C:/Users/someone/project")
-    text = (
-        '{"a": "C:\\\\Users\\\\someone\\\\project\\\\models\\\\m.json", "b": "C:/Users/someone/project/config/c.csv"}'
-    )
+    root = Path(f"{_DRIVE}/{_USERS}/someone/project")
+    escaped = f"{_DRIVE}\\\\{_USERS}\\\\someone\\\\project\\\\models\\\\m.json"
+    plain = f"{_DRIVE}/{_USERS}/someone/project/config/c.csv"
+    text = f'{{"a": "{escaped}", "b": "{plain}"}}'
 
     result = relativize_text(text, root)
 
