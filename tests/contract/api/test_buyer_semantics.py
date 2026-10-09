@@ -7,7 +7,7 @@ from varta.api.buyer_presenters import activity_data, concentration_data, next_m
 from varta.api.routes.buyers import chart_range
 from varta.core.exceptions import ApiError
 from varta.models.api.common import Period
-from varta.models.api.queries import BuyerChartParams, BuyerParams
+from varta.models.api.queries import BuyerChartParams, BuyerParams, BuyerSeriesParams
 
 
 @pytest.mark.parametrize(
@@ -92,3 +92,25 @@ def test_chart_when_long_dataset_then_default_48_and_explicit_oversized_rejected
 def test_buyer_query_when_incompatible_then_rejected(values):
     with pytest.raises(ValidationError):
         BuyerParams.model_validate(values).query()
+
+
+@pytest.mark.parametrize("raw", ["30", "90", "365"])
+def test_series_view_days_when_query_string_then_parsed_as_allowed_window(raw):
+    # Arrange: HTTP-параметр завжди приходить рядком, а дозволені вікна задано цілими.
+    values = {"view_days": raw}
+
+    # Act
+    params = BuyerSeriesParams.model_validate(values)
+
+    # Assert
+    assert params.view_days == int(raw)
+
+
+@pytest.mark.parametrize("raw", ["31", "abc", "-30"])
+def test_series_view_days_when_not_allowed_window_then_rejected(raw):
+    # Arrange
+    values = {"view_days": raw}
+
+    # Act / Assert
+    with pytest.raises(ValidationError):
+        BuyerSeriesParams.model_validate(values)

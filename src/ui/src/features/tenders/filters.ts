@@ -38,14 +38,14 @@ export type TenderFilters = {
   scoreMin: string
   // Типово увімкнено для оцінених, як на сервері; вимкнення передається явно.
   diversify: boolean
-  // "" — типова кількість процедур від одного замовника
+  // "" - типова кількість процедур від одного замовника
   perBuyer: string
-  // "" — за процентилем у страті, "score_desc" — за внутрішнім балом моделі
+  // "" - за позицією серед схожих за сумою, "score_desc" - за внутрішнім балом моделі
   sort: string
-  // "" — будь-яка група пріоритету
+  // "" - будь-яка група пріоритету
   priorityBand: string
   procurementMethodType: string
-  // "" — без обмеження, "true"/"false" — відповідає полю enriched
+  // "" - без обмеження, "true"/"false" - відповідає полю enriched
   enriched: string
   monitoringStatus: string
   indicator: string
@@ -177,7 +177,7 @@ export function applyTenderFilters(current: URLSearchParams, filters: TenderFilt
 
 /**
  * Збирає запит до API; курсор додається окремо, тому зміна фільтрів його скидає.
- * Без страт у публікації порядок за процентилем і групи пріоритету недоступні, тож не надсилаються.
+ * Без груп схожих закупівель у публікації порядок за позицією і групи пріоритету недоступні, тож не надсилаються.
  */
 export function toTenderQuery(
   filters: TenderFilters,
@@ -229,16 +229,16 @@ export function validateTenderFilters(filters: TenderFilters): Partial<Record<ke
     errors.dateTo = 'Кінцева дата не може бути раніше початкової.'
   }
   if (filters.amountMin && !AMOUNT_PATTERN.test(filters.amountMin)) {
-    errors.amountMin = 'Сума — число з не більш як двома десятковими знаками.'
+    errors.amountMin = 'Сума: число з не більш як двома десятковими знаками.'
   }
   if (filters.amountMax && !AMOUNT_PATTERN.test(filters.amountMax)) {
-    errors.amountMax = 'Сума — число з не більш як двома десятковими знаками.'
+    errors.amountMax = 'Сума: число з не більш як двома десятковими знаками.'
   }
   if (filters.amountMin && filters.amountMax && compareDecimal(filters.amountMin, filters.amountMax) > 0) {
     errors.amountMax = 'Максимум не може бути меншим за мінімум.'
   }
   if (filters.scoreMin && !isUnitInterval(filters.scoreMin)) {
-    errors.scoreMin = 'Поріг бала — число від 0 до 1.'
+    errors.scoreMin = 'Поріг бала: число від 0 до 1.'
   }
   if (filters.indicatorState && !filters.indicator) {
     errors.indicator = 'Оберіть індикатор, для якого перевіряється стан.'

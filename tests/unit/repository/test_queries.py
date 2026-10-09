@@ -9,7 +9,7 @@ from varta.models.api.queries import TenderParams
 from varta.repository.buyer_repo import buyer_statement
 from varta.repository.models import BuyerQuery, DatasetSnapshot, StatsQuery, TenderQuery
 from varta.repository.stats_repo import stats_statement
-from varta.repository.tender_repo import SELECTION_FIELDS, tender_statement
+from varta.repository.tender_repo import INITIAL_PREFIX, SELECTION_FIELDS, tender_statement
 
 _SNAPSHOT = DatasetSnapshot("synthetic", {}, {}, {})
 _CODEC = HmacCursorCodec(b"synthetic-secret-for-cursors-32-bytes")
@@ -117,13 +117,30 @@ def test_diversify_when_currency_not_uah_then_window_path_and_explicit_filter_ke
     rendered = statement.as_string()
 
     assert "buyer_rank" not in rendered and "row_number" in rendered
-    assert params == ["synthetic", "EUR", 3, 51]
+    assert params == ["synthetic", "EUR", INITIAL_PREFIX, 3, 51]
 
 
 def test_diversify_when_score_sort_then_window_even_without_filters() -> None:
     statement, _ = tender_statement(TenderQuery(), _SNAPSHOT, _CODEC)
 
     assert "buyer_rank" not in statement.as_string() and "row_number" in statement.as_string()
+
+
+def test_diversify_when_window_then_ranking_runs_over_ordered_bounded_prefix_not_the_whole_set() -> None:
+    statement, params = tender_statement(TenderQuery(category="goods"), _SNAPSHOT, _CODEC, prefix=500)
+    rendered = statement.as_string()
+
+    prefix_end = rendered.index('ORDER BY "t"."score_final" DESC, "t"."tender_id" DESC LIMIT %s) t) t')
+    assert rendered.index("FROM fact_tender t WHERE") < prefix_end < rendered.index("buyer_pos <= %s")
+    assert "count(*) OVER () AS prefix_size" in rendered and rendered.count("t.prefix_size") == 1
+    assert params == ["synthetic", "goods", 500, 3, 51]
+
+
+def test_diversify_when_no_window_then_no_prefix_bound_or_size_column() -> None:
+    for query in (TenderQuery(diversify="none"), TenderQuery(sort="percentile")):
+        statement, _ = tender_statement(query, _SNAPSHOT, _CODEC)
+
+        assert "prefix_size" not in statement.as_string()
 
 
 @pytest.mark.parametrize(
@@ -170,7 +187,7 @@ def test_diversify_when_filtered_with_cursor_then_keyset_applies_outside_the_ran
     rendered = statement.as_string()
 
     assert rendered.index("row_number()") < rendered.index('("t"."score_final", "t"."tender_id") < (%s, %s)')
-    assert params == ["synthetic", "22222", 3, Decimal("0.5"), "id-1", 51]
+    assert params == ["synthetic", "22222", INITIAL_PREFIX, 3, Decimal("0.5"), "id-1", 51]
 
 
 def test_diversify_when_buyer_filter_then_default_is_none_and_explicit_buyer_is_kept() -> None:
@@ -223,7 +240,7 @@ def test_diversify_when_explicitly_none_then_no_buyer_limit() -> None:
 def test_diversify_when_custom_limit_then_bound_parameter_and_cursor_context_differ() -> None:
     _, params = tender_statement(TenderQuery(per_buyer=5), _SNAPSHOT, _CODEC)
 
-    assert params == ["synthetic", 5, 51]
+    assert params == ["synthetic", INITIAL_PREFIX, 5, 51]
     assert TenderQuery(per_buyer=5).filters() != TenderQuery().filters()
 
 

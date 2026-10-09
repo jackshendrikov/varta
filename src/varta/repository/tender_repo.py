@@ -39,6 +39,10 @@ _LIST_COLUMNS = (
     "stratum_percentile",
     "priority_band",
 )
+# Початковий розмір префікса видачі для рангу замовника, коефіцієнт розширення й стеля
+INITIAL_PREFIX: Final = 2_000
+PREFIX_GROWTH: Final = 8
+MAX_PREFIX: Final = 1_048_576
 _EQUALITY_FILTERS = (
     "buyer_id",
     "region",
@@ -161,8 +165,13 @@ def _unfiltered(query: TenderQuery) -> bool:
     )
 
 
+def uses_window(query: TenderQuery) -> bool:
+    """Ранг замовника рахується віконною функцією, коли готового рангу в порядку видачі немає."""
+    return query.diversify == "buyer" and not (query.ordering == "percentile" and _unfiltered(query))
+
+
 def tender_statement(
-    query: TenderQuery, snapshot: DatasetSnapshot, codec: CursorCodec
+    query: TenderQuery, snapshot: DatasetSnapshot, codec: CursorCodec, prefix: int = INITIAL_PREFIX
 ) -> tuple[sql.Composed, list[object]]:
     """Будує параметризований запит; ліміт на замовника рахується після фільтрів у порядку сторінки."""
     ordering = query.ordering
@@ -174,15 +183,15 @@ def tender_statement(
     order = sql.SQL(", ").join(sql.SQL("{} DESC").format(sql.Identifier("t", name)) for name in columns_order)
     columns = sql.SQL(", ").join(sql.Identifier("t", name) for name in _LIST_COLUMNS)
     tail: list[sql.Composable] = []
-    windowed = False
+    windowed = uses_window(query)
     if query.diversify == "buyer":
-        if ordering == "percentile" and _unfiltered(query):
+        if windowed:
+            # Ранг має бути в межах відфільтрованої множини, тож обмеження стоїть над віконною функцією
+            tail.append(sql.SQL("(t.buyer_id IS NULL OR t.buyer_pos <= %s)"))
+            params.append(prefix)
+        else:
             # Готовий ранг пораховано в порядку percentile-видачі, тож без відбору він збігається з рангом у видачі
             tail.append(sql.SQL("(t.buyer_rank IS NULL OR t.buyer_rank <= %s)"))
-        else:
-            # Ранг має бути в межах відфільтрованої множини, тож обмеження стоїть над віконною функцією
-            windowed = True
-            tail.append(sql.SQL("(t.buyer_id IS NULL OR t.buyer_pos <= %s)"))
         params.append(query.per_buyer)
     if key is not None:
         tail.append(
@@ -195,11 +204,14 @@ def tender_statement(
     params.append(query.limit + 1)
     source: sql.Composable = sql.SQL("fact_tender t")
     if windowed:
+        # Вищі за позицією рядки вже в префіксі, тож ранг у ньому збігається з рангом у повній множині
         source = sql.SQL(
-            "(SELECT {columns}, row_number() OVER (PARTITION BY t.buyer_id ORDER BY {order}) AS buyer_pos "
-            "FROM fact_tender t WHERE {inner}) t"
+            "(SELECT {columns}, row_number() OVER (PARTITION BY t.buyer_id ORDER BY {order}) AS buyer_pos, "
+            "count(*) OVER () AS prefix_size "
+            "FROM (SELECT {columns} FROM fact_tender t WHERE {inner} ORDER BY {order} LIMIT %s) t) t"
         ).format(columns=columns, order=order, inner=sql.SQL(" AND ").join(clauses))
         clauses = []
+        columns = sql.SQL("{}, t.prefix_size").format(columns)
     return sql.SQL("SELECT {columns} FROM {source} WHERE {where} ORDER BY {order} LIMIT %s").format(
         columns=columns, source=source, where=sql.SQL(" AND ").join([*clauses, *tail]), order=order
     ), params
@@ -211,10 +223,11 @@ class PostgresTenderRepository:
     def __init__(self, connection: ReadConnection, snapshot: DatasetSnapshot, codec: CursorCodec) -> None:
         self._connection, self._snapshot, self._codec = connection, snapshot, codec
 
-    async def list(self, query: TenderQuery) -> ReadPage:
-        statement, params = tender_statement(query, self._snapshot, self._codec)
-        rows = await fetch_records(self._connection, statement, params)
-        await self._attach_signals(rows)
+    async def list(self, query: TenderQuery, *, signals: bool = True) -> ReadPage:
+        rows = await self._select(query)
+        # Предметні сигнали потрібні лише екрану; вивантаження їх не віддає, а добірка дорожча за сам відбір
+        if signals:
+            await self._attach_signals(rows)
 
         def key(row: Record) -> tuple[str, ...]:
             tender_id = str(row["tender_id"])
@@ -225,6 +238,23 @@ class PostgresTenderRepository:
             return str(row["score_final"]), tender_id
 
         return make_page(rows, query, self._snapshot, self._codec, f"tenders:{query.ordering}", key)
+
+    async def _select(self, query: TenderQuery) -> list_type[Record]:
+        """Для рангу замовника розширює префікс видачі, доки сторінка не наповниться або множина не вичерпається."""
+        if not uses_window(query):
+            statement, params = tender_statement(query, self._snapshot, self._codec)
+            return await fetch_records(self._connection, statement, params)
+        prefix = INITIAL_PREFIX
+        while True:
+            statement, params = tender_statement(query, self._snapshot, self._codec, prefix)
+            rows = await fetch_records(self._connection, statement, params)
+            # Без курсора порожня відповідь означає порожній префікс: непорожній завжди дає хоч один рядок
+            exhausted = int(str(rows[0]["prefix_size"])) < prefix if rows else query.cursor is None
+            for row in rows:
+                row.pop("prefix_size")
+            if len(rows) > query.limit or exhausted or prefix >= MAX_PREFIX:
+                return rows
+            prefix = min(prefix * PREFIX_GROWTH, MAX_PREFIX)
 
     async def _attach_signals(self, rows: list_type[Record]) -> None:
         """Додає до рядків уже збережені значення предметних ознак однією індексованою вибіркою."""

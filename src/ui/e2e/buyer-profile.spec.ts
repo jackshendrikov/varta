@@ -257,11 +257,12 @@ test('лінії концентрації розриваються в цензу
   )
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(`/buyers/${BUYER}`)
-  const chart = page.getByRole('img', { name: /HHI і частка/i })
+  const chart = page.getByRole('img', { name: /індекс концентрації \(HHI\) і частка/i })
   await expect(chart.locator('.recharts-line-curve')).toHaveCount(2)
   const paths = await chart
     .locator('.recharts-line-curve')
     .evaluateAll((curves) => curves.map((curve) => curve.getAttribute('d')))
   expect(paths.map((path) => path?.match(/M/g)?.length)).toEqual([2, 2])
+  await page.getByRole('button', { name: /Показати таблицю.*концентрація/ }).click()
   await expect(page.getByRole('table', { name: /концентрація/i }).getByText('Немає даних')).toHaveCount(2)
 })

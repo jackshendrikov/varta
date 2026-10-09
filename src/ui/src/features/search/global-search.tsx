@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api/client'
 import { ApiFailure, unwrap } from '@/lib/api/errors'
 import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
+import { useDictionary } from '@/features/tenders/dictionary'
+import { tenderSubline, tenderTitle } from '@/features/tenders/format'
 
 const MIN_QUERY_LENGTH = 2
 const DEBOUNCE_MS = 250
@@ -59,6 +61,7 @@ function SearchBody({ onNavigate }: { onNavigate: () => void }) {
   const navigate = useNavigate()
   const [text, setText] = useState('')
   const [query, setQuery] = useState('')
+  const dictionary = useDictionary()
 
   useEffect(() => {
     const id = window.setTimeout(() => setQuery(text.trim()), DEBOUNCE_MS)
@@ -139,9 +142,9 @@ function SearchBody({ onNavigate }: { onNavigate: () => void }) {
                   onClick={onNavigate}
                   className="flex min-h-11 flex-col rounded-lg px-3 py-2 hover:bg-muted"
                 >
-                  <span className="font-semibold">{tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}</span>
+                  <span className="font-semibold">{tenderTitle(tender)}</span>
                   <span className="font-mono text-xs text-muted-foreground">
-                    {tender.code} · {tender.buyer?.name ?? 'Замовник невідомий'}
+                    {[...tenderSubline(tender, dictionary), tender.buyer?.name ?? 'Замовник невідомий'].join(' · ')}
                   </span>
                 </Link>
               </li>

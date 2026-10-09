@@ -1,4 +1,5 @@
 import { useEffect, type FormEvent } from 'react'
+import { Save } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Field } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
@@ -84,11 +85,15 @@ function Controls({ caseItem, caseRefreshing, userId }: { caseItem: Case; caseRe
         <Field
           id="case-note"
           label="Приватна нотатка"
-          hint="Звичайний текст, видимий лише вам. Не вставляйте сюди персональні дані."
+          hint={
+            'Робочі записи для себе: що перевірити, які документи запитати. ' +
+            'Зберігаються окремо від висновку й видимі лише вам. Не вставляйте персональні дані.'
+          }
         >
           <textarea
             id="case-note"
             className="field min-h-28 py-2"
+            placeholder="Наприклад: запитати договір і перевірити додатки"
             maxLength={NOTE_MAX_LENGTH}
             value={value.note}
             onChange={(event) => change({ note: event.target.value })}
@@ -113,6 +118,7 @@ function Controls({ caseItem, caseRefreshing, userId }: { caseItem: Case; caseRe
           </p>
         )}
         <Button type="submit" variant="outline" disabled={update.isPending || caseRefreshing || !changed}>
+          <Save aria-hidden="true" />
           {update.isPending ? 'Зберігаємо…' : 'Зберегти стан і нотатку'}
         </Button>
       </fieldset>

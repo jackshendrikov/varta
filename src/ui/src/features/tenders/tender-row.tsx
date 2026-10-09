@@ -5,6 +5,8 @@ import type { components } from '@/lib/api/schema'
 import { ReferenceBadge } from './reference-badge'
 import { CATEGORY_LABELS, DISCLOSURE_LABELS } from './labels'
 import { tenderPageHref } from './links'
+import { tenderSubline, tenderTitle } from './format'
+import { useDictionary } from './dictionary'
 
 export type TenderSummary = components['schemas']['TenderSummary']
 
@@ -18,7 +20,12 @@ export function TenderRow({
   onOpen: (id: string, trigger: HTMLButtonElement) => void
   stratified?: boolean
 }) {
-  const title = tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`
+  const dictionary = useDictionary()
+  const title = tenderTitle(tender)
+  const subline = tenderSubline(tender, dictionary)
+  // Код CPV окремо лише тоді, коли в підрядку стоїть його назва, а не сам код.
+  const cpvNamed = dictionary.cpvName(tender.cpv) !== null
+  const region = dictionary.regionName(tender.region)
   const category = tender.category ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша') : 'Категорія не вказана'
 
   return (
@@ -29,9 +36,7 @@ export function TenderRow({
       }
     >
       <div className="min-w-0 space-y-1.5">
-        <p className="text-xs text-muted-foreground">
-          <span className="font-mono">{tender.code}</span> · {formatDate(tender.regime_date)}
-        </p>
+        <p className="text-xs text-muted-foreground">{[...subline, formatDate(tender.regime_date)].join(' · ')}</p>
         <h3 className="break-words text-base font-semibold leading-snug">
           <Link to={tenderPageHref(tender.id)} className="hover:underline">
             {title}
@@ -48,8 +53,16 @@ export function TenderRow({
           )}
         </p>
         <p className="text-xs text-muted-foreground">
+          {region && <>{region} · </>}
           {category}
-          {tender.cpv ? ` · CPV ${tender.cpv}` : ''} · {DISCLOSURE_LABELS[tender.disclosure]}
+          {tender.cpv && cpvNamed && (
+            <>
+              {' · CPV '}
+              <code className="font-mono">{tender.cpv}</code>
+            </>
+          )}
+          {' · '}
+          {DISCLOSURE_LABELS[tender.disclosure]}
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:items-end sm:text-right">
@@ -60,7 +73,7 @@ export function TenderRow({
         <Button
           variant="outline"
           className="min-h-11 self-start sm:self-end"
-          aria-label={`Деталі: ${title}`}
+          aria-label={`Деталі: ${tender.code}`}
           onClick={(event) => onOpen(tender.id, event.currentTarget)}
         >
           Деталі

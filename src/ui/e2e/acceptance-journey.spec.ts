@@ -13,7 +13,8 @@ test('від входу до збереженого вердикту й пове
   await expect(page.getByText('Завершені процедури').first()).toBeVisible()
 
   await page.getByRole('link', { name: 'Процедури', exact: true }).first().click()
-  await page.getByRole('link', { name: 'Синтетична закупівля' }).first().click()
+  await expect(page).toHaveURL(/\/tenders$/)
+  await page.getByRole('button', { name: 'Деталі: SYNTH-1', exact: true }).click()
   const drawer = page.getByRole('dialog', { name: 'Деталі процедури' })
   await expect(drawer).toBeVisible()
   await drawer.getByRole('link', { name: 'Відкрити повну картку' }).click()

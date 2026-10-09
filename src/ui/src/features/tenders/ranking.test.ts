@@ -14,10 +14,10 @@ describe('ознаки ранжування публікації', () => {
 
   it('форматує частку без бала як доповнення до частки оцінених з однією цифрою після коми', () => {
     expect(formatUnscoredShare({ ranking: { stratified: true, score_revision: null, scored_share: 0.7 } })).toBe(
-      '30,0 %',
+      '30,0%',
     )
     expect(formatUnscoredShare({ ranking: { stratified: true, score_revision: null, scored_share: 0.1234 } })).toBe(
-      '87,7 %',
+      '87,7%',
     )
   })
 

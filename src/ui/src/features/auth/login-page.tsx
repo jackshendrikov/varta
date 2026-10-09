@@ -77,7 +77,7 @@ export function LoginPage() {
       <div className="w-full max-w-md space-y-7">
         <Link
           to="/methodology"
-          aria-label="Varta — про сервіс"
+          aria-label="Varta: про сервіс"
           className="flex items-center gap-3 text-2xl font-semibold tracking-tight"
         >
           <img src="/varta-mark.svg" width="44" height="44" alt="" /> Varta

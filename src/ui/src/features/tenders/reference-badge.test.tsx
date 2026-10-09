@@ -35,11 +35,11 @@ describe('позначка пріоритету', () => {
     expect(screen.queryByText(/Бал пріоритету/)).not.toBeInTheDocument()
   })
 
-  it('показує групу й процентиль у страті замість бала «X / 1»', () => {
+  it('показує групу й місце серед схожих за сумою замість бала «X / 1»', () => {
     render(<ReferenceBadge tender={base} />)
     expect(screen.getByText('Пріоритет B')).toBeVisible()
     expect(screen.getByText('87-й із 100')).toBeVisible()
-    expect(screen.getByText(/сегмент A · 50–100 тис\. грн, 1\s200 процедур/)).toBeVisible()
+    expect(screen.getByText(/закупівлі без відкритого змагання, 50–100 тис\. грн \(1\s200 процедур\)/)).toBeVisible()
     expect(screen.queryByText(/\/ 1/)).not.toBeInTheDocument()
     expect(screen.queryByText('0,500')).not.toBeInTheDocument()
   })
@@ -51,6 +51,22 @@ describe('позначка пріоритету', () => {
     expect(screen.getByText('Пріоритет C')).toBeVisible()
   })
 
+  it('кожній групі відповідає власний рівень кольору, а найвищі 1% позначені червоним', () => {
+    const { rerender } = render(<ReferenceBadge tender={{ ...base, priority_band: 'A' }} />)
+    expect(screen.getByText('Пріоритет A')).toHaveClass('risk-high')
+    rerender(<ReferenceBadge tender={{ ...base, priority_band: 'B' }} />)
+    expect(screen.getByText('Пріоритет B')).toHaveClass('risk-medium')
+    rerender(<ReferenceBadge tender={{ ...base, priority_band: 'C' }} />)
+    expect(screen.getByText('Пріоритет C')).toHaveClass('risk-low')
+    rerender(<ReferenceBadge tender={{ ...base, top_1pct: true }} />)
+    expect(screen.getByText('Верхній 1% серед схожих за сумою')).toHaveClass('risk-critical')
+  })
+
+  it('не вживає службових слів у підписах позначки', () => {
+    render(<ReferenceBadge tender={{ ...base, top_1pct: true }} detailed />)
+    expect(screen.queryByText(/страт|процентиль/i)).not.toBeInTheDocument()
+  })
+
   it('на кордонах процентиля не виходить за 0 і 100', () => {
     const { rerender } = render(<ReferenceBadge tender={{ ...base, stratum_percentile: 1 }} />)
     expect(screen.getByText('100-й із 100')).toBeVisible()
@@ -60,7 +76,10 @@ describe('позначка пріоритету', () => {
 
   it('підказка процентиля називає страту в читабельній формі', () => {
     render(<ReferenceBadge tender={base} />)
-    expect(screen.getByText(/Процентиль у страті/)).toHaveAttribute('title', 'сегмент A · 50–100 тис. грн')
+    expect(screen.getByText(/Місце серед схожих за сумою процедур/)).toHaveAttribute(
+      'title',
+      'закупівлі без відкритого змагання, 50–100 тис. грн',
+    )
   })
 
   it('без групи не вигадує її, а процентиль показує', () => {
@@ -105,21 +124,21 @@ describe('позначка пріоритету', () => {
       />,
     )
     expect(screen.queryByText('Група пріоритету не визначена')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Процентиль у страті/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Місце серед схожих за сумою/)).not.toBeInTheDocument()
     expect(screen.getByText('Верхні 25%')).toBeVisible()
   })
 
   it('позначає верхній 1% у страті', () => {
     render(<ReferenceBadge tender={{ ...base, top_1pct: true }} />)
-    expect(screen.getByText('Верхній 1% у страті')).toBeVisible()
+    expect(screen.getByText('Верхній 1% серед схожих за сумою')).toBeVisible()
   })
 
   it('сирий бал лише в деталях і з поясненням, що це не ймовірність', () => {
     const { rerender } = render(<ReferenceBadge tender={base} />)
-    expect(screen.queryByText(/Внутрішнє значення моделі/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Бал моделі/)).not.toBeInTheDocument()
     rerender(<ReferenceBadge tender={base} detailed />)
-    expect(screen.getByText(/Внутрішнє значення моделі/)).toHaveTextContent('0,500')
-    expect(screen.getByText(/Внутрішнє значення моделі/)).toHaveTextContent('не ймовірність')
+    expect(screen.getByText(/Бал моделі/)).toHaveTextContent('0,500')
+    expect(screen.getByText(/Бал моделі/)).toHaveTextContent('не ймовірність порушення')
   })
 
   it('пояснює стан поза областю моделі окремим блоком, а не порожнім полем', () => {
@@ -140,7 +159,9 @@ describe('позначка пріоритету', () => {
       />,
     )
     expect(screen.getByText('Поза областю застосування моделі')).toBeVisible()
-    expect(screen.getByText(/Розкриття добровільне або сума поза діапазоном навчання/)).toBeVisible()
+    expect(
+      screen.getByText(/обов’язковим розкриттям у гривні із сумою приблизно від 99,5 тис. до 105 млн грн/),
+    ).toBeVisible()
     expect(screen.getByText(/лише предметні сигнали/)).toBeVisible()
     expect(screen.queryByText('Не оцінено')).not.toBeInTheDocument()
     expect(screen.queryByText(/Процентиль/)).not.toBeInTheDocument()

@@ -6,7 +6,7 @@ import { dropDraftsOfOthers } from '@/features/cases/draft-store'
 import { ApiFailure } from '@/lib/api/errors'
 import { currentUserQuery } from './session'
 
-/** Пускає лише підтверджену сесію; без входу — на /login, без онбордингу — на /onboarding. */
+/** Пускає лише підтверджену сесію; без входу веде на /login, без онбордингу на /onboarding. */
 export function RequireSession() {
   const location = useLocation()
   const me = useQuery(currentUserQuery)

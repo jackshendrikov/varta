@@ -80,6 +80,37 @@ def review_payload(**changes):
     }
 
 
+def test_case_deletion_removes_history_checks_owner_revision_and_csrf(workspace_api):
+    async def scenario(first, second, pool, dataset):
+        case = await create_case(first, dataset)
+        path = f"/api/v1/cases/{case['id']}"
+        protection = await headers(first)
+        first_review = await first.post(
+            path + "/reviews", json=review_payload(), headers={**protection, "Idempotency-Key": "delete-review-1"}
+        )
+        assert first_review.status_code == 201
+        correction = await first.post(
+            path + "/reviews",
+            json=review_payload(supersedes_id=first_review.json()["id"], expected_revision=1),
+            headers={**protection, "Idempotency-Key": "delete-review-2"},
+        )
+        assert correction.status_code == 201
+        assert (await first.delete(path, headers={"If-Match": '"2"'})).status_code == 403
+        assert (await first.delete(path, headers={**protection, "If-Match": '"0"'})).status_code == 409
+        assert (await second.delete(path, headers={**await headers(second), "If-Match": '"2"'})).status_code == 404
+        assert (await first.delete(path, headers={**protection, "If-Match": '"2"'})).status_code == 204
+        assert (await first.get(path)).status_code == 404
+        assert (await first.get(path + "/reviews")).status_code == 404
+        async with pool.connection() as connection:
+            cursor = await connection.execute("SELECT count(*) FROM review_revision WHERE case_id=%s", (case["id"],))
+            assert await cursor.fetchone() == (0,)
+        # Deleting the stored replay allows a fresh case for the same procedure.
+        recreated = await create_case(first, dataset)
+        assert recreated["id"] != case["id"]
+
+    workspace_api(scenario)
+
+
 def test_workspace_when_two_real_sessions_then_owner_isolation_and_csrf_enforced(workspace_api):
     async def scenario(first, second, pool, dataset):
         case = await create_case(first, dataset)

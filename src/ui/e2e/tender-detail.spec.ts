@@ -188,7 +188,7 @@ test('картка відкривається з рядка стрічки, по
   await expect(page).toHaveURL(new RegExp(`/tenders/${TENDER}$`))
   await expect(page.getByRole('heading', { level: 1, name: 'Синтетична закупівля' })).toBeVisible()
   const table = page.getByRole('table', { name: /внески/i })
-  await expect(table.getByRole('row', { name: /Регіон/ })).toContainText('імпутовано')
+  await expect(table.getByRole('row', { name: /Регіон/ })).toContainText('підставила типове')
   await expect(table.getByRole('row', { name: /Сума процедури/ })).toContainText('+0,700')
 
   await page.getByRole('button', { name: 'Назад' }).click()

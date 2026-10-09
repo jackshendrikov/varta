@@ -9,6 +9,7 @@ from psycopg.types.json import Jsonb
 from varta.core.exceptions import PipelineError, SchemaError
 from varta.db._copy_schema import CopyTable
 from varta.db.product_schema import PRODUCT_TABLES, ProductTable
+from varta.db.region_summary import refresh_region_summary
 from varta.services.etl._product_models import ProductManifest
 from varta.services.etl.product_views import verify_product_bundle
 
@@ -131,6 +132,7 @@ def publish_product_views(conninfo: str, directory: Path, *, batch_size: int = 1
                         (manifest.dataset_id,),
                     )
                     connection.execute(sql.SQL("ANALYZE {}").format(name))
+                refresh_region_summary(connection, manifest.dataset_id)
             connection.execute(
                 "INSERT INTO active_dataset (singleton, dataset_id) VALUES (true, %s) "
                 "ON CONFLICT (singleton) DO UPDATE SET dataset_id = EXCLUDED.dataset_id",

@@ -24,7 +24,7 @@ test('аналітика: ключові числа, місяці з розри�
   const cpv = page.getByRole('table', { name: 'Розділи CPV' })
   await expect(cpv.getByRole('row')).toHaveCount(3)
   await expect(cpv.getByRole('row').nth(1)).toContainText('33')
-  await expect(page.getByText(/спільний знаменник/)).toBeVisible()
+  await expect(page.getByText(/частки не складаються в підсумок/)).toBeVisible()
 
   await expect(page.getByRole('table', { name: 'Режими розкриття' })).toContainText('Відкладено законом')
   await expect(page.getByText('Дата побудови знімка')).toBeVisible()
@@ -33,7 +33,9 @@ test('аналітика: ключові числа, місяці з розри�
   // Режим «усі» додає цензурований місяць відкладеного розкриття.
   await page.getByRole('button', { name: 'Усі режими розкриття' }).click()
   await expect(page).toHaveURL(/mode=all/)
-  await expect(page.getByRole('table', { name: 'Процедури по місяцях' }).getByText('Цензуровано').first()).toBeVisible()
+  await expect(
+    page.getByRole('table', { name: 'Процедури по місяцях' }).getByText('Неповні дані').first(),
+  ).toBeVisible()
 })
 
 test('аналітика керується клавіатурою: Tab доходить до перемикача й таблиць, Enter перемикає сукупність', async ({
@@ -119,7 +121,7 @@ test('методика для гостя не просить закритих д
   await installServer(context, null)
   await page.goto('/methodology')
 
-  await expect(page.getByRole('heading', { name: 'Модель і її межі' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Чого Varta не робить і як читати групи' })).toBeVisible()
   await expect(page.getByText(/показуються після входу/)).toBeVisible()
   await expect(page.getByText('Відбиток артефакта')).toHaveCount(0)
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze()

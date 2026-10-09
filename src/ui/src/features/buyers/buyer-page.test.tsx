@@ -311,6 +311,13 @@ async function waitForCall(
   return find() as URL
 }
 
+/** Таблиці огляду типово згорнуті: розгортає потрібну й повертає її. */
+async function openTable(name: RegExp): Promise<HTMLElement> {
+  const source = name.source
+  await userEvent.click(await screen.findByRole('button', { name: new RegExp(`Показати таблицю: ${source}`, 'i') }))
+  return screen.getByRole('table', { name })
+}
+
 describe('профіль замовника', () => {
   it('показує текстові причини пропуску й цензурування з реального контракту', async () => {
     const missingReason = 'Спостереження за цей місяць у вибраному режимі відсутні'
@@ -376,7 +383,7 @@ describe('профіль замовника', () => {
     stubApi()
     renderPage()
 
-    const table = await screen.findByRole('table', { name: /активність/i })
+    const table = await openTable(/активність/i)
     const february = within(table).getByRole('row', { name: /лютий 2024/i })
     // Стан, кількість і сума: усі три клітинки без нуля.
     const cells = within(february).getAllByRole('cell')
@@ -386,7 +393,7 @@ describe('профіль замовника', () => {
     expect(cells[2]).toHaveTextContent(/^Немає даних$/)
   })
 
-  it('малює графік місячної активності поруч із таблицею', async () => {
+  it('малює графік місячної активності, а таблицю з тими самими даними ховає під кнопкою', async () => {
     stubApi()
     renderPage()
 
@@ -395,7 +402,17 @@ describe('профіль замовника', () => {
         name: /кількість процедур по місяцях/i,
       }),
     ).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: /активність/i })).toBeNull()
+    const toggle = screen.getByRole('button', { name: /Показати таблицю: активність/i })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+
+    await userEvent.click(toggle)
+
     expect(screen.getByRole('table', { name: /активність/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Сховати таблицю: активність/i })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
   })
 
   it('малює графік концентрації без з’єднання цензурованих точок', async () => {
@@ -404,11 +421,11 @@ describe('профіль замовника', () => {
 
     expect(
       await screen.findByRole('img', {
-        name: /HHI і частка топ-постачальника/i,
+        name: /індекс концентрації \(HHI\) і частка найбільшого постачальника/i,
       }),
     ).toBeInTheDocument()
-    const table = screen.getByRole('table', { name: /концентрація/i })
-    expect(within(table).getByText('Цензуровано')).toBeInTheDocument()
+    const table = await openTable(/концентрація/i)
+    expect(within(table).getByText('Неповні дані')).toBeInTheDocument()
   })
 
   it('застосовує період і CPV до запиту профілю', async () => {
@@ -443,20 +460,20 @@ describe('профіль замовника', () => {
     expect(seriesCall.searchParams.has('date_to')).toBe(false)
   })
 
-  it('розгортає члени серії й показує їх посиланням на картку процедури', async () => {
+  it('розгортає закупівлі серії й показує їх посиланням на картку процедури', async () => {
     stubApi()
     renderPage(`/buyers/${BUYER_ID}?tab=series`)
 
-    await userEvent.click(await screen.findByRole('button', { name: /члени серії/i }))
+    await userEvent.click(await screen.findByRole('button', { name: /закупівлі серії/i }))
 
-    const members = await screen.findByRole('table', { name: /члени серії/i })
+    const members = await screen.findByRole('table', { name: /закупівлі серії/i })
     expect(within(members).getByRole('link', { name: 'Синтетична закупівля члена' })).toHaveAttribute(
       'href',
       '/tenders/member-1',
     )
   })
 
-  it('показує частку постачальника і окремо невизначену атрибуцію', async () => {
+  it('показує частку постачальника і окремо закупівлі без визначеного постачальника', async () => {
     stubApi()
     renderPage(`/buyers/${BUYER_ID}?tab=suppliers`)
 
@@ -464,7 +481,7 @@ describe('профіль замовника', () => {
     const row = within(table).getByRole('row', { name: /Назва не вказана/ })
     expect(within(row).getByText('Назва не вказана')).toBeInTheDocument()
     const unattributed = screen.getByRole('region', {
-      name: /невизначена атрибуція/i,
+      name: /без визначеного постачальника/i,
     })
     expect(within(unattributed).getByText(/100\D?000,00/)).toBeInTheDocument()
   })
@@ -643,10 +660,11 @@ describe('профіль замовника', () => {
     const summary = await screen.findByRole('list', {
       name: 'Агрегати профілю',
     })
-    expect(within(summary).getByText('Скорованих')).toBeInTheDocument()
+    expect(within(summary).getByText('Оцінено моделлю')).toBeInTheDocument()
     expect(within(summary).getByText('10%')).toBeInTheDocument()
     expect(within(summary).getByText('3,12%')).toBeInTheDocument()
-    expect(within(summary).getByText('Згладжена частка високого пріоритету')).toBeInTheDocument()
+    expect(within(summary).getByText('Частка з урахуванням обсягу')).toBeInTheDocument()
+    expect(within(summary).queryByText(/поправк|скоров|портфел/i)).not.toBeInTheDocument()
     expect(within(summary).getByText('CPV 09130')).toBeInTheDocument()
     expect(within(summary).getByText(formatDate('2024-01-01'))).toBeInTheDocument()
   })
@@ -715,7 +733,7 @@ describe('профіль замовника', () => {
     })
     expect(within(exclusions).getByText(/Відкладене розкриття/)).toBeInTheDocument()
     expect(within(exclusions).getByText(/120/)).toBeInTheDocument()
-    expect(screen.getByText(/лише обов’язкове розкриття/i)).toBeInTheDocument()
+    expect(screen.getByText(/лише закупівлі з обов’язковим розкриттям/i)).toBeInTheDocument()
   })
 
   it('помилка концентрації не ховає активність', async () => {
@@ -733,20 +751,21 @@ describe('профіль замовника', () => {
     })
     renderPage()
 
-    expect(await screen.findByRole('table', { name: /активність/i })).toBeInTheDocument()
+    expect(await openTable(/активність/i)).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Концентрація постачальників' })).toBeInTheDocument()
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0)
   })
 
-  it('концентрація показує спостереження, покриття і причину цензурування', async () => {
+  it('концентрація показує кількість договорів, охоплення і причину неповного вікна людською мовою', async () => {
     stubApi()
     renderPage()
 
-    const table = await screen.findByRole('table', { name: /концентрація/i })
-    expect(within(table).getByRole('columnheader', { name: /спостережень/i })).toBeInTheDocument()
-    expect(within(table).getByRole('columnheader', { name: /покриття/i })).toBeInTheDocument()
-    expect(within(table).getByText(/Цензуровано: ліва межа даних/)).toBeInTheDocument()
-    expect(screen.getByText(/сумою договору/i)).toBeInTheDocument()
+    const table = await openTable(/концентрація/i)
+    expect(within(table).getByRole('columnheader', { name: /договорів у вікні/i })).toBeInTheDocument()
+    expect(within(table).getByRole('columnheader', { name: /охоплено даними/i })).toBeInTheDocument()
+    expect(within(table).getByText(/вікно починається раніше, ніж наявні дані/)).toBeInTheDocument()
+    expect(within(table).queryByText(/цензур|left_censored/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/суми договорів/i)).toBeInTheDocument()
   })
 
   it('позначає серію з невизначеною атрибуцією і пояснює вікна', async () => {
@@ -764,9 +783,9 @@ describe('профіль замовника', () => {
     })
     renderPage(`/buyers/${BUYER_ID}?tab=series`)
 
-    expect(await screen.findByText('Атрибуцію не визначено')).toBeInTheDocument()
-    expect(screen.getByText(/фокусні дати до/i)).toBeInTheDocument()
-    expect(screen.getByText(/сума серії не означає порушення/i)).toBeInTheDocument()
+    expect(await screen.findByText('Постачальника не визначено')).toBeInTheDocument()
+    expect(screen.getByText(/з датою за останні 365 днів до/i)).toBeInTheDocument()
+    expect(screen.getByText(/сума серії сама по собі не означає порушення/i)).toBeInTheDocument()
   })
 
   it('моніторинг веде до своєї процедури і показує дату фокусу', async () => {
@@ -776,6 +795,22 @@ describe('профіль замовника', () => {
     const link = await screen.findByRole('link', { name: 'Відкрити процедуру' })
     expect(link).toHaveAttribute('href', '/tenders/t-1')
     expect(screen.getByText(formatDate('2024-03-01'))).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /Моніторинг на Prozorro/ })).toBeNull()
+  })
+
+  it('з публічним кодом закупівлі показує його й веде на моніторинг на Prozorro', async () => {
+    const key = 'a'.repeat(32)
+    stubApi({
+      [`${base}/monitorings`]: () =>
+        jsonResponse(pageOf([{ ...monitoring, id: key, tender_code: 'UA-2024-03-01-000001-a' }])),
+    })
+    renderPage(`/buyers/${BUYER_ID}?tab=monitorings`)
+
+    expect(await screen.findByRole('link', { name: 'UA-2024-03-01-000001-a' })).toHaveAttribute('href', '/tenders/t-1')
+    expect(screen.getByRole('link', { name: /Моніторинг на Prozorro/ })).toHaveAttribute(
+      'href',
+      `https://prozorro.gov.ua/uk/tender/UA-2024-03-01-000001-a/monitorings#monitoring-${key}`,
+    )
   })
 
   it('процедури замовника без скорованих ведуть до каталогу з тим самим зрізом', async () => {
@@ -809,7 +844,7 @@ describe('профіль замовника', () => {
     renderPage(`/buyers/${BUYER_ID}?tab=suppliers`)
 
     const table = await screen.findByRole('table', { name: /постачальники/i })
-    expect(within(table).getByText('Частково атрибутовано')).toBeInTheDocument()
+    expect(within(table).getByText('Визначено частково')).toBeInTheDocument()
     expect(within(table).getByText('hash-9')).toBeInTheDocument()
     expect(screen.getByText(/від суми 500\D?000,00/)).toBeInTheDocument()
   })

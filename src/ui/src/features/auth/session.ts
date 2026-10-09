@@ -7,7 +7,7 @@ export type UserProfile = components['schemas']['UserProfile']
 
 export const currentUserQuery = queryOptions({
   queryKey: ['me'],
-  // Гостьова сесія — штатний стан, а не помилка: повертаємо null.
+  // Гостьова сесія: штатний стан, а не помилка: повертаємо null.
   queryFn: async (): Promise<UserProfile | null> => {
     try {
       return unwrap(await api.GET('/api/v1/me'))

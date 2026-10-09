@@ -15,6 +15,7 @@ from varta.core.exceptions import PipelineError, SchemaError
 from varta.db import orm_models  # noqa: F401 - реєструє метадані індексів fact_tender.
 from varta.db.base import Base
 from varta.db.product_load import copy_parquet_rows
+from varta.db.region_summary import refresh_region_summary
 from varta.db.score_refresh_schema import AGGREGATE_TABLES, REFRESH_TABLES, ROW_TABLES, RefreshTable, compile_ddl
 from varta.services.etl._score_refresh_models import RefreshManifest
 from varta.services.etl.score_refresh import verify_refresh_bundle
@@ -486,6 +487,7 @@ class _Refresh:
 
     def _finalize(self) -> None:
         """Оновлює публікацію: модель, ознаки, покриття й підсумок; dataset_id та active_dataset лишаються."""
+        refresh_region_summary(self._connection, self._dataset_id)
         stored = _stored_manifest(self._connection, self._dataset_id)
         delta = self._manifest.model_dump(mode="json")
         previous = self._journal.state["previous"]

@@ -41,7 +41,7 @@ export function DatasetSection({ dataset }: { dataset: DatasetMeta }) {
             Джерела знімка ({formatCount(dataset.sources.length)})
           </summary>
           <p className="pb-2 text-xs leading-6 text-muted-foreground">
-            Технічні ідентифікатори наборів, з яких побудовано знімок. Опис джерел — у розділі «Як працює Varta».
+            Технічні ідентифікатори наборів, з яких побудовано знімок. Опис джерел дивіться у розділі «Як працює Varta».
           </p>
           <ul aria-label="Джерела знімка" className="columns-1 gap-6 font-mono text-xs sm:columns-2">
             {dataset.sources.map((source) => (

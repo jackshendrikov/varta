@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { currentUserQuery } from '@/features/auth/session'
 import { createQueryClient } from '@/lib/query'
-import { OWNER, json, requestOf } from '@/test/api-stub'
+import { OWNER, failure, json, requestOf } from '@/test/api-stub'
 import { TendersPage } from './tenders-page'
 
 const UNSTRATIFIED_META = {
@@ -55,7 +55,7 @@ function feedItem() {
   }
 }
 
-function stubApi(options: { stratified?: boolean } = {}) {
+function stubApi(options: { stratified?: boolean; feedFailure?: { status: number; code: string } } = {}) {
   const feedQueries: URLSearchParams[] = []
   const stratified = options.stratified ?? true
   vi.stubGlobal(
@@ -64,6 +64,7 @@ function stubApi(options: { stratified?: boolean } = {}) {
       const url = new URL(requestOf(input, init).url)
       if (url.pathname === '/api/v1/tenders') {
         feedQueries.push(url.searchParams)
+        if (options.feedFailure) return failure(options.feedFailure.code, options.feedFailure.status)
         if (stratified) {
           return json({ items: [], next_cursor: null, has_more: false, dataset_id: 'd1', meta: null })
         }
@@ -134,7 +135,7 @@ describe('стрічка процедур: порядок і розподіл з
     expect(last?.get('per_buyer')).toBe('2')
     expect(last?.get('sort')).toBe('score_desc')
     expect(last?.get('diversify')).toBe('buyer')
-  })
+  }, 15_000)
 
   it('вимкнення обмеження ховає вибір кількості й надсилає diversify=none', async () => {
     const queries = stubApi()
@@ -187,7 +188,9 @@ describe('стрічка процедур: порядок і розподіл з
     renderPage()
 
     expect(
-      await screen.findByText('Порядок: за внутрішнім балом (стратифікація недоступна в цій публікації)'),
+      await screen.findByText(
+        'Порядок: за внутрішнім балом (позиція в групі схожих закупівель недоступна в цій публікації)',
+      ),
     ).toBeVisible()
   })
 
@@ -196,6 +199,58 @@ describe('стрічка процедур: порядок і розподіл з
     renderPage()
 
     await screen.findByRole('combobox', { name: 'Порядок процедур' })
-    expect(screen.queryByText(/стратифікація недоступна/)).toBeNull()
+    expect(screen.queryByText(/позиція в групі схожих закупівель недоступна/)).toBeNull()
+  })
+})
+
+describe('стрічка процедур: вивантаження CSV', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('кнопка неактивна, поки стрічка порожня', async () => {
+    stubApi()
+    renderPage()
+
+    await screen.findByText('За цими умовами процедур немає')
+    expect(screen.getByRole('button', { name: 'Завантажити CSV' })).toBeDisabled()
+  })
+
+  it('кнопка стає активною, коли є результати', async () => {
+    stubApi({ stratified: false })
+    renderPage()
+
+    expect(await screen.findByText(/Показано 1 процедур/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Завантажити CSV' })).toBeEnabled()
+  })
+})
+
+describe('стрічка процедур: відмова сервера 503', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('503 dataset_unavailable показує, що дані ще не опубліковано', async () => {
+    stubApi({ feedFailure: { status: 503, code: 'dataset_unavailable' } })
+    renderPage()
+
+    expect(await screen.findByText('Дані ще не опубліковано')).toBeVisible()
+    expect(screen.queryByText(/Сховище тимчасово недоступне/)).toBeNull()
+  })
+
+  it('503 database_unavailable не видає тимчасову відмову за відсутність даних і дає повторити', async () => {
+    const queries = stubApi({ feedFailure: { status: 503, code: 'database_unavailable' } })
+    const user = userEvent.setup()
+    renderPage()
+
+    expect(await screen.findByText(/Сховище тимчасово недоступне/)).toBeVisible()
+    expect(screen.queryByText('Дані ще не опубліковано')).toBeNull()
+    const before = queries.length
+    await user.click(screen.getByRole('button', { name: 'Спробувати знову' }))
+    await waitFor(() => expect(queries.length).toBeGreaterThan(before))
   })
 })

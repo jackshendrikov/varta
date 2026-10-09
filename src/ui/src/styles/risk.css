@@ -1,0 +1,87 @@
+/* Палітра рівнів пріоритету: фон, текст, рамка й суцільний колір для смуг; контраст тексту не нижче 7:1.
+   Темної теми застосунок не має, тож світлі токени діють і за темних налаштувань системи. */
+:root {
+  --risk-low-bg: #e3f4ea;
+  --risk-low-fg: #14532d;
+  --risk-low-border: #86c9a1;
+  --risk-low-solid: #2f8f5b;
+  --risk-medium-bg: #fff4c2;
+  --risk-medium-fg: #5c4300;
+  --risk-medium-border: #e3c04a;
+  --risk-medium-solid: #b58a00;
+  --risk-high-bg: #ffe6cc;
+  --risk-high-fg: #7a3300;
+  --risk-high-border: #f0a35e;
+  --risk-high-solid: #c2570c;
+  --risk-critical-bg: #fde2e0;
+  --risk-critical-fg: #8a1c1c;
+  --risk-critical-border: #ee8f8a;
+  --risk-critical-solid: #c0392b;
+  --risk-neutral-bg: #eef2f6;
+  --risk-neutral-fg: #526579;
+  --risk-neutral-border: #cfd8e1;
+  --risk-info-bg: #e8f1ff;
+  --risk-info-fg: #1e4f8f;
+  --risk-info-border: #a9c5ef;
+}
+
+.risk-low,
+.risk-medium,
+.risk-high,
+.risk-critical,
+.risk-neutral,
+.risk-info {
+  border: 1px solid transparent;
+}
+
+.risk-low {
+  background: var(--risk-low-bg);
+  color: var(--risk-low-fg);
+  border-color: var(--risk-low-border);
+}
+
+.risk-medium {
+  background: var(--risk-medium-bg);
+  color: var(--risk-medium-fg);
+  border-color: var(--risk-medium-border);
+}
+
+.risk-high {
+  background: var(--risk-high-bg);
+  color: var(--risk-high-fg);
+  border-color: var(--risk-high-border);
+}
+
+.risk-critical {
+  background: var(--risk-critical-bg);
+  color: var(--risk-critical-fg);
+  border-color: var(--risk-critical-border);
+}
+
+.risk-neutral {
+  background: var(--risk-neutral-bg);
+  color: var(--risk-neutral-fg);
+  border-color: var(--risk-neutral-border);
+}
+
+.risk-info {
+  background: var(--risk-info-bg);
+  color: var(--risk-info-fg);
+  border-color: var(--risk-info-border);
+}
+
+.risk-text-up {
+  color: var(--risk-high-fg);
+}
+
+.risk-text-down {
+  color: var(--risk-low-fg);
+}
+
+.risk-bar-up {
+  background: var(--risk-high-solid);
+}
+
+.risk-bar-down {
+  background: var(--risk-low-solid);
+}

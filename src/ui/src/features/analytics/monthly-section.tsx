@@ -13,7 +13,7 @@ const monthFormat = new Intl.DateTimeFormat('uk-UA', { month: 'long', year: 'num
 
 const CELL_LABELS: Record<string, string> = {
   observed: MONTHLY_STATE_LABELS.observed ?? 'Спостережено',
-  censored: MONTHLY_STATE_LABELS.censored ?? 'Цензуровано',
+  censored: MONTHLY_STATE_LABELS.censored ?? 'Неповні дані',
   unobserved: MONTHLY_STATE_LABELS.unobserved ?? 'Немає даних',
   missing: 'Немає запису',
   pending: 'Ще не завантажено',
@@ -44,8 +44,8 @@ export function MonthlySection({
         {comparison === 'comparable'
           ? 'Лише обов’язкове розкриття: порівнянна сукупність.'
           : 'Усі режими розкриття окремими стовпчиками; вони не складаються в один підсумок.'}{' '}
-        Місяць без запису або з цензурованими даними не має стовпчика й не дорівнює нулю. Суми — очікувана вартість як
-        опубліковано, а не сума договорів.
+        Місяць без запису або з неповними даними не має стовпчика, і це не нуль. Суми показано як очікувану вартість за
+        даними публікації, а не як суми договорів.
       </p>
       <LoadStatus stats={monthly} noun="місяці" />
       {months.length > 0 && monthly.points.length > 0 && (

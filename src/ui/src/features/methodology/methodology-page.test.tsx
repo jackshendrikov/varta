@@ -63,12 +63,12 @@ function stubApi(options: { modelHash?: string; unpublished?: boolean; scoredSha
   return paths
 }
 
-function renderPage(signedIn: boolean) {
+function renderPage(signedIn: boolean, entry = '/methodology') {
   const client = createQueryClient()
   client.setQueryData(currentUserQuery.queryKey, signedIn ? OWNER : null)
   render(
     <QueryClientProvider client={client}>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={[entry]}>
         <MethodologyPage />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -81,21 +81,136 @@ afterEach(() => {
 })
 
 describe('методика', () => {
-  it('називає джерело CSV і показує формулу лише в розкривних деталях', () => {
+  it('основна частина пояснює мету, джерело даних і принцип простими словами', () => {
     stubApi()
     renderPage(false)
 
-    expect(screen.getByText(/опублікованого на Kaggle/)).toBeInTheDocument()
-    const details = screen.getByText(/Як обчислюється бал/).closest('details')
+    expect(screen.getByRole('heading', { name: 'Що таке Varta і як вона працює' })).toBeVisible()
+    expect(screen.getByText(/Дані беруться з відкритої системи Prozorro/)).toBeVisible()
+    expect(screen.getByText(/наскільки процедура схожа на ті, де аудитори Держаудитслужби/)).toBeVisible()
+    expect(screen.getByText(/не вирок і не ймовірність порушення/)).toBeVisible()
+    expect(screen.getByText(/скасованих і тих, що не відбулися, немає/)).toBeVisible()
+  })
+
+  it('основна частина не містить жаргону, довгих тире й пробілу перед відсотком', () => {
+    stubApi({ scoredShare: 0.1234 })
+    renderPage(false)
+
+    const sections = [/Що таке Varta і як вона працює/, /Чого Varta не робить/].map(
+      (name) => screen.getByRole('heading', { name }).parentElement,
+    )
+    for (const section of sections) {
+      const text = section?.textContent ?? ''
+      expect(text.length).toBeGreaterThan(200)
+      expect(text).not.toMatch(/страт|процентил|згладжен|навчальн|логарифм|сегмент/i)
+      expect(text).not.toContain('\u2014')
+      expect(text).not.toMatch(/\d\s%/)
+    }
+  })
+
+  it('пояснює, чого Varta не робить: не доводить, не оцінює дрібні суми, залежить від суми', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.getByText('Не доводить порушення.')).toBeVisible()
+    expect(screen.getByText('Не оцінює закупівлі до 99,5 тис. грн.')).toBeVisible()
+    expect(screen.getByText(/окремого списку зараз немає/)).toBeVisible()
+    expect(screen.getByText('Залежить від суми.')).toBeVisible()
+    expect(screen.getByText(/До 50 тис\. грн оприлюднення добровільне/)).toBeVisible()
+  })
+
+  it('пояснює групи A, B і C як порядкові, а не як відсоток ризику', () => {
+    stubApi()
+    renderPage(false)
+
+    expect(screen.getByText('Група A')).toBeVisible()
+    expect(screen.getByText(/верхній 1% своєї групи схожих закупівель/)).toBeVisible()
+    expect(screen.getByText(/ще 4%, разом із групою A до верхніх 5%/)).toBeVisible()
+    expect(screen.getByText('Група C')).toBeVisible()
+    expect(screen.getByText(/Вони не є відсотком ризику/)).toBeVisible()
+  })
+
+  it('технічний блок за замовчуванням згорнутий, має якір і відкривається з клавіатури', async () => {
+    stubApi()
+    const user = userEvent.setup()
+    renderPage(false)
+
+    const heading = screen.getByRole('heading', { name: 'Архітектура оцінки та алгоритми' })
+    const details = heading.closest('details') as HTMLElement
+    expect(details).toHaveAttribute('id', 'architecture')
     expect(details).not.toHaveAttribute('open')
-    expect(details).toHaveTextContent('sigmoid')
+    expect(screen.getByRole('link', { name: 'Архітектура оцінки та алгоритми' })).toHaveAttribute(
+      'href',
+      '/methodology#architecture',
+    )
+    await user.click(heading)
+    expect(details).toHaveAttribute('open')
+  })
+
+  it('відкриває технічний блок, якщо в адресі є якір', () => {
+    stubApi()
+    renderPage(false, '/methodology#architecture')
+
+    const details = screen.getByRole('heading', { name: 'Архітектура оцінки та алгоритми' }).closest('details')
+    expect(details).toHaveAttribute('open')
+  })
+
+  it('технічний блок наводить точні параметри моделі, підтримку, метрики й обмеження', () => {
+    stubApi()
+    renderPage(false, '/methodology#architecture')
+
+    expect(screen.getByText(/L2-регуляризована логістична регресія \(параметр C = 0,01/)).toBeVisible()
+    expect(screen.getByText(/на 26 ознаках набору\s+v4/)).toBeVisible()
+    expect(screen.getByText(/\[99\s550; 104\s904\s000\] грн/)).toBeVisible()
+    expect(screen.getByText(/p1 і p99 вартості мічених\s+навчальних рядків/)).toBeVisible()
+    expect(screen.getByText('0,7149')).toBeVisible()
+    expect(screen.getByText('0,7004')).toBeVisible()
+    expect(screen.getByText('0,6927 (95% ДІ 0,657–0,729)')).toBeVisible()
+    expect(screen.getByText(/2\s358\s+мічених рядків/)).toBeVisible()
+    expect(screen.getByText(/Страта: неконкурентні процедури/)).toBeVisible()
+    expect(screen.getByText('log_amount')).toBeVisible()
+    expect(screen.getByText('−0,447')).toBeVisible()
+    expect(screen.getByText(/Топ нестабільний при бутстреп-перенавчанні/)).toBeVisible()
+    expect(screen.getByText(/Блокуючі критерії приймання не пройдено/)).toBeVisible()
+  })
+
+  it('технічний блок називає джерело CSV, мітку навчання і обрізані справа мітки 2025 року', () => {
+    stubApi()
+    renderPage(false, '/methodology#architecture')
+
+    expect(screen.getByText(/опублікованого на Kaggle/)).toBeVisible()
+    expect(screen.getByText(/а не неконкурентність як така/)).toBeVisible()
+    expect(screen.getByText(/частково відтворює відбір ДАСУ/)).toBeVisible()
+    expect(screen.getByText(/Мітки 2025 року обрізані справа/)).toBeVisible()
+    expect(screen.getByText(/не можна\s+вважати незалежно підтвердженою/)).toBeVisible()
+  })
+
+  it('технічний блок розкриває режими розкриття, формулу й межі інтерпретації', () => {
+    stubApi()
+    renderPage(false, '/methodology#architecture')
+
+    expect(screen.getByText(/нижню оцінку/)).toBeVisible()
+    expect(screen.getByText(/постановою № 169/)).toBeVisible()
+    expect(screen.getByText(/не до\s+кожного внеску/)).toBeVisible()
+    expect(screen.getByText(/не незалежна\s+перевірка моделі/)).toBeVisible()
+  })
+
+  it('таблиці технічного блоку лежать у контейнері з горизонтальним прокручуванням', () => {
+    stubApi()
+    renderPage(false, '/methodology#architecture')
+
+    const tables = screen.getAllByRole('table')
+    expect(tables.length).toBeGreaterThan(0)
+    for (const table of tables) {
+      expect(table.parentElement).toHaveClass('overflow-x-auto')
+    }
   })
 
   it('гостю показує статичний текст і не звертається до закритих ендпоінтів', async () => {
     const paths = stubApi()
     renderPage(false)
 
-    expect(screen.getByRole('heading', { name: 'Модель і її межі' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Чого Varta не робить і як читати групи' })).toBeInTheDocument()
     expect(screen.getByText(/показуються після входу/)).toBeInTheDocument()
     // Запит пішов би асинхронно (middleware клієнта), тож перед перевіркою даємо черзі спрацювати.
     await new Promise((resolve) => setTimeout(resolve, 50))
@@ -118,67 +233,13 @@ describe('методика', () => {
     expect(within(details).getByText('audit_laplace_rate_365d')).toBeInTheDocument()
   })
 
-  it('не містить заглушок майбутнього часу й заборонених формулювань', () => {
+  it('не містить заглушок майбутнього часу й не обіцяє ймовірності', () => {
     stubApi()
     renderPage(false)
 
     expect(screen.queryByText(/Після підключення даних/)).toBeNull()
     expect(screen.queryByText(/86,9/)).toBeNull()
     expect(screen.queryByText(/ще недоступн/)).toBeNull()
-    expect(screen.getByText(/не незалежна перевірка моделі/)).toBeInTheDocument()
-  })
-
-  it('режими розкриття пояснені з нижньою оцінкою для 50 тис. і відкладеним розкриттям', () => {
-    stubApi()
-    renderPage(false)
-
-    expect(screen.getByText(/нижню оцінку/)).toBeInTheDocument()
-    expect(screen.getByText(/постановою № 169/)).toBeInTheDocument()
-  })
-
-  it('чесно називає мітку навчання: порушення за моніторингом ДАСУ, а не неконкурентність', () => {
-    stubApi()
-    renderPage(false)
-
-    expect(
-      screen.getByText(/підтверджене порушення за моніторингом Держаудитслужби, а не неконкурентність/),
-    ).toBeVisible()
-    expect(screen.getByText(/частково відображає відбір Держаудитслужби/)).toBeVisible()
-  })
-
-  it('описує область застосування, страти та порядкову природу процентиля й груп', () => {
-    stubApi()
-    renderPage(false)
-
-    expect(screen.getByText(/обов’язковим розкриттям і сумою в діапазоні навчання/)).toBeVisible()
-    expect(screen.queryByText(/≈\s?87|87\s%/)).toBeNull()
-    expect(screen.getByText(/сегмент A · 50–100 тис\. грн/)).toBeVisible()
-    expect(screen.getByText(/між стратами їх порівнювати не можна/)).toBeVisible()
-    expect(screen.getAllByText(/Модель розрізняє групи, а не окремі процедури/).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Це порядкові ознаки, не ймовірність/)).toBeVisible()
-  })
-
-  it('називає обрізані справа мітки 2025 року й відсутність незалежної оцінки', () => {
-    stubApi()
-    renderPage(false)
-
-    expect(screen.getByText(/Мітки 2025 року обрізані справа/)).toBeVisible()
-    expect(screen.getByText(/не можна вважати незалежно підтвердженою/)).toBeVisible()
-  })
-
-  it('розкриває залежність бала від суми та відсутність валідації дроблення', () => {
-    stubApi()
-    renderPage(false)
-
-    expect(screen.getByText(/Бал залежить від суми закупівлі/)).toBeVisible()
-    expect(screen.getByText(/Модель не є детектором дроблення/)).toBeVisible()
-    expect(screen.getByText(/сигнали серій потребують окремої перевірки/)).toBeVisible()
-  })
-
-  it('не описує бал як шкалу від 0 до 1 і не обіцяє ймовірності', () => {
-    stubApi()
-    renderPage(false)
-
     expect(screen.queryByText(/Бал від 0 до 1/)).toBeNull()
     expect(screen.queryByText(/80% імовірності/)).toBeNull()
   })
@@ -199,7 +260,7 @@ describe('методика', () => {
     expect(screen.queryByText('Відбиток артефакта')).toBeNull()
   })
 
-  it('порожня база в методиці — «ще не опубліковано», а не аварія', async () => {
+  it('порожня база в методиці: «ще не опубліковано», а не аварія', async () => {
     stubApi({ unpublished: true })
     renderPage(true)
 
@@ -207,13 +268,13 @@ describe('методика', () => {
     expect(screen.queryByText(/зверніться до адміністратора/)).toBeNull()
   })
 
-  it('після входу показує виміряну частку без бала й пояснює знаменник', async () => {
+  it('після входу показує виміряну частку без бала без пробілу перед відсотком', async () => {
     stubApi({ scoredShare: 0.1234 })
     renderPage(true)
 
-    const text = await screen.findByText(/87,7 % завершених процедур каталогу в гривнях/)
-    expect(text).toHaveTextContent('не має модельного бала')
-    expect(screen.queryByText(/значна частина сукупності/i)).toBeNull()
+    const text = await screen.findByText(/87,7% завершених закупівель у гривнях/)
+    expect(text).toHaveTextContent('не має оцінки')
+    expect(screen.queryByText(/значна частина закупівель/i)).toBeNull()
   })
 
   it('без виміряної частки не називає числа', async () => {
@@ -221,15 +282,15 @@ describe('методика', () => {
     renderPage(true)
 
     await screen.findByText('a'.repeat(64))
-    expect(screen.getByText(/Значна частина сукупності не має модельного бала/)).toBeVisible()
-    expect(screen.queryByText(/\d[\d,]* %\s+завершених/)).toBeNull()
+    expect(screen.getByText(/Значна частина закупівель не має оцінки/)).toBeVisible()
+    expect(screen.queryByText(/\d[\d,]*%\s+завершених/)).toBeNull()
   })
 
   it('гостю не називає числа, бо покриття стосується конкретної публікації', () => {
     stubApi({ scoredShare: 0.1234 })
     renderPage(false)
 
-    expect(screen.getByText(/Значна частина сукупності не має модельного бала/)).toBeVisible()
+    expect(screen.getByText(/Значна частина закупівель не має оцінки/)).toBeVisible()
     expect(screen.queryByText(/87,7/)).toBeNull()
   })
 })

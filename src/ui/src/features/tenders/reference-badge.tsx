@@ -4,6 +4,7 @@ import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { formatPercent, formatScore } from './format'
 import { UNAVAILABLE_REASONS } from './labels'
+import { riskToneClass, type RiskTone } from './risk-tone'
 import { describeStratum, percentileRank } from './stratum'
 
 type Tender = Pick<
@@ -23,20 +24,20 @@ type Tender = Pick<
 type Band = components['schemas']['PriorityBand']
 
 // Колір лише доповнює літеру групи, тому значок читається й без нього.
-const BAND_TONES: Record<Band, string> = {
-  A: 'status-attention',
-  B: 'status-info',
-  C: 'status-neutral',
+const BAND_TONES: Record<Band, RiskTone> = {
+  A: 'high',
+  B: 'medium',
+  C: 'low',
 }
 
 const BAND_HINTS: Record<Band, string> = {
-  A: 'Група A з трьох: найвищий пріоритет у своїй страті',
-  B: 'Група B з трьох: середній пріоритет у своїй страті',
-  C: 'Група C з трьох: найнижчий пріоритет у своїй страті',
+  A: 'Група A з трьох: серед процедур близької суми ця найбільше нагадує випадки, де аудитори знаходили порушення',
+  B: 'Група B з трьох: серед процедур близької суми нагадує такі випадки помірно',
+  C: 'Група C з трьох: серед процедур близької суми нагадує такі випадки найменше',
 }
 
 /**
- * Порядкова позначка пріоритету: група A–C і місце в страті; це не ймовірність порушення.
+ * Порядкова позначка пріоритету: група A-C і місце серед процедур близької суми; це не ймовірність порушення.
  * Сирий бал показується лише з `detailed`, дрібно й з поясненням.
  */
 export function ReferenceBadge({
@@ -46,7 +47,7 @@ export function ReferenceBadge({
 }: {
   tender: Tender
   detailed?: boolean
-  // Без страт групи не існують, тож «не визначена» було б шумом у кожному рядку.
+  // Без груп схожих закупівель групи пріоритету не існують, тож «не визначена» було б шумом у кожному рядку.
   stratified?: boolean
 }) {
   if (tender.score === null) {
@@ -54,7 +55,7 @@ export function ReferenceBadge({
     const reason = tender.score_unavailable_reason
     return (
       <div className="space-y-1">
-        <Badge>Не оцінено</Badge>
+        <Badge className={riskToneClass('neutral')}>Не оцінено</Badge>
         <p className="text-xs text-muted-foreground">
           {reason ? UNAVAILABLE_REASONS[reason] : UNAVAILABLE_REASONS.unknown}
         </p>
@@ -70,42 +71,49 @@ export function ReferenceBadge({
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-2">
         {band ? (
-          <Badge className={cn('text-sm', BAND_TONES[band])} title={BAND_HINTS[band]}>
+          <Badge className={cn('text-sm', riskToneClass(BAND_TONES[band]))} title={BAND_HINTS[band]}>
             Пріоритет {band}
           </Badge>
         ) : (
-          stratified && <Badge>Група пріоритету не визначена</Badge>
+          stratified && <Badge className={riskToneClass('neutral')}>Група пріоритету не визначена</Badge>
         )}
         {tender.top_1pct && (
-          <Badge className="bg-attention-soft text-attention">
-            {stratumLabel ? 'Верхній 1% у страті' : 'Верхній 1%'}
+          <Badge className={riskToneClass('critical')}>
+            {tender.stratum ? 'Верхній 1% серед схожих за сумою' : 'Верхній 1%'}
           </Badge>
         )}
       </div>
       {percentile !== null ? (
         <p className="text-sm" title={stratumLabel ?? undefined}>
-          Процентиль у страті: <span className="font-semibold tabular-nums">{percentileRank(percentile)}-й із 100</span>
+          Місце серед схожих за сумою процедур:{' '}
+          <span className="font-semibold whitespace-nowrap tabular-nums">{percentileRank(percentile)}-й із 100</span>
         </p>
       ) : (
         <LegacyRank tender={tender} />
       )}
-      {stratumLabel && (
+      {tender.stratum && (
         <p className="text-xs text-muted-foreground">
-          Страта: {stratumLabel}
-          {tender.stratum_n != null ? `, ${formatCount(tender.stratum_n)} процедур` : ''}
+          Група порівняння:{' '}
+          {stratumLabel ?? (
+            <code className="code-chip" title="Код групи в даних Varta">
+              {tender.stratum}
+            </code>
+          )}
+          {tender.stratum_n != null ? ` (${formatCount(tender.stratum_n)} процедур)` : ''}
         </p>
       )}
       {detailed && (
         <p className="text-xs text-muted-foreground">
-          Внутрішнє значення моделі: <span className="tabular-nums">{formatScore(tender.score)}</span>. Це не
-          ймовірність і не порівнюється між стратами.
+          Бал моделі: <span className="tabular-nums">{formatScore(tender.score)}</span>. Це не ймовірність порушення, а
+          міра схожості на випадки, де аудитори знаходили порушення; порівнювати його можна лише для процедур близької
+          суми.
         </p>
       )}
     </div>
   )
 }
 
-/** Позиція в усій референтній сукупності для даних без страт; нова шкала її не потребує. */
+/** Позиція серед усіх оцінених процедур для даних без груп схожих закупівель; нова шкала її не потребує. */
 function LegacyRank({ tender }: { tender: Tender }) {
   if (tender.tail_share === null) return null
   return (
@@ -124,10 +132,10 @@ function LegacyRank({ tender }: { tender: Tender }) {
 function OutsideModelSupport() {
   return (
     <div className="space-y-1.5 rounded-lg border border-border bg-muted/40 p-3">
-      <Badge className="status-neutral">Поза областю застосування моделі</Badge>
+      <Badge className={riskToneClass('neutral')}>Поза областю застосування моделі</Badge>
       <p className="text-xs leading-5 text-muted-foreground">
-        Розкриття добровільне або сума поза діапазоном навчання моделі. Модельного бала немає — у картці показано лише
-        предметні сигнали.
+        Модель оцінює лише процедури з обов’язковим розкриттям у гривні із сумою приблизно від 99,5 тис. до 105 млн грн.
+        Ця процедура під ці умови не підпадає, тож бала немає, а в картці показано лише предметні сигнали.
       </p>
     </div>
   )

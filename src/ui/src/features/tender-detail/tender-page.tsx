@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { ArrowLeft, ExternalLink } from 'lucide-react'
+import { CollapsibleCard } from '@/components/collapsible-card'
 import { ExplanationChart } from '@/components/explanation/explanation-chart'
+import { ScoreVerdict } from '@/components/explanation/score-verdict'
 import { MonitoringGroups, RelatedList, SignalsList } from '@/components/evidence/evidence-sections'
 import { CoverageNotice, DatasetStamp } from '@/components/meta'
 import { ErrorState, LoadingState } from '@/components/states'
@@ -18,6 +20,7 @@ import {
   UNAVAILABLE_REASONS,
 } from '@/features/tenders/labels'
 import { buyerPageHref } from '@/features/tenders/links'
+import { METHOD_LABELS } from '@/features/tenders/codes'
 import { ApiFailure } from '@/lib/api/errors'
 import type { components } from '@/lib/api/schema'
 import { formatDate, formatMoney } from '@/lib/format'
@@ -29,6 +32,8 @@ import {
   useTenderRelated,
   type Section,
 } from './use-tender-detail'
+import { tenderSubline, tenderTitle } from '@/features/tenders/format'
+import { useDictionary } from '@/features/tenders/dictionary'
 
 type TenderDetail = components['schemas']['TenderDetail']
 
@@ -36,6 +41,7 @@ type TenderDetail = components['schemas']['TenderDetail']
 export function TenderPage() {
   const { id = '' } = useParams()
   const detail = useTenderDetail(id)
+  const dictionary = useDictionary()
   // Бічна панель лише на широкому екрані; на вузькому повна форма відкривається окремою сторінкою.
   const wide = useMediaQuery('(min-width: 1280px)')
 
@@ -43,6 +49,7 @@ export function TenderPage() {
   if (detail.isError) return <DetailError error={detail.error} onRetry={() => void detail.refetch()} />
 
   const { data: tender, meta } = detail.data
+  const region = dictionary.regionName(tender.region)
   return (
     <div className="space-y-8 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-6 xl:space-y-0">
       <div className="min-w-0 space-y-8">
@@ -50,37 +57,40 @@ export function TenderPage() {
           <BackLink />
           <div>
             <p className="eyebrow">Картка процедури</p>
-            <h1 className="break-words">{tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}</h1>
-            <p className="page-description font-mono text-sm">{tender.code}</p>
+            <h1 className="break-words">{tenderTitle(tender)}</h1>
+            <p className="page-description text-sm">
+              {[...tenderSubline(tender, dictionary), region].filter(Boolean).join(' · ')}
+            </p>
           </div>
           <DatasetStamp meta={meta} />
         </div>
 
         <CoverageNotice coverage={tender.coverage} />
 
-        <Card className="space-y-4 border-primary/20 bg-primary-soft/30">
-          <h2 className="font-semibold">Пріоритет перевірки</h2>
+        <CollapsibleCard
+          storageKey="tender.priority"
+          title="Пріоритет перевірки"
+          className="border-primary/20 bg-primary-soft/30"
+        >
+          <ScoreVerdict tender={tender} tenderId={id} datasetId={meta.dataset_id} />
           <ReferenceBadge tender={tender} detailed />
           {tender.score !== null && (
             <p className="text-xs leading-6 text-muted-foreground">
-              Група пріоритету й процентиль впорядковують процедури лише в межах їхньої страти. Модель розрізняє групи,
-              а не окремі процедури; це не ймовірність порушення.
+              Групу й місце визначено серед процедур близької суми, тож процедури різних сум за ними не порівнюють.
+              Модель розрізняє саме групи, а не окремі процедури.
             </p>
           )}
-        </Card>
+        </CollapsibleCard>
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Предметні сигнали</h2>
+        <CollapsibleCard storageKey="tender.subject" title="Предметні сигнали">
           <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
-        </Card>
+        </CollapsibleCard>
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Реквізити</h2>
-          <Facts tender={tender} />
-        </Card>
+        <CollapsibleCard storageKey="tender.facts" title="Реквізити">
+          <Facts tender={tender} subject={dictionary.cpvName(tender.cpv)} region={region} />
+        </CollapsibleCard>
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Поріг</h2>
+        <CollapsibleCard storageKey="tender.threshold" title="Поріг">
           <p className="text-sm">
             {tender.threshold.value
               ? formatMoney(tender.threshold.value)
@@ -89,46 +99,41 @@ export function TenderPage() {
           <p className="text-xs text-muted-foreground">
             Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02–28.06.2022 за законом немає.
           </p>
-        </Card>
+        </CollapsibleCard>
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Пояснення бала</h2>
+        <CollapsibleCard storageKey="tender.explanation" title="Пояснення бала">
           <Explanation tender={tender} datasetId={meta.dataset_id} tenderId={id} />
-        </Card>
+        </CollapsibleCard>
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Додаткові сигнали</h2>
+        <CollapsibleCard storageKey="tender.signals" title="Додаткові сигнали">
           <p className="text-xs leading-6 text-muted-foreground">
-            Ці сигнали не входять до причин бала. Вони показують контекст процедури.
+            Ці сигнали не входять до причин бала. Вони показують контекст процедури. «Не зафіксовано» означає, що ознаку
+            не виявлено, а «Немає даних» означає, що значення невідоме.
           </p>
           <SignalsList signals={tender.signals} />
-        </Card>
+        </CollapsibleCard>
 
-        <Monitorings tenderId={id} datasetId={meta.dataset_id} />
+        <Monitorings tenderId={id} tenderCode={tender.code} datasetId={meta.dataset_id} />
 
-        <Card className="space-y-4">
-          <h2 className="font-semibold">Пов’язані процедури</h2>
+        <CollapsibleCard storageKey="tender.related" title="Пов’язані процедури">
           <Related tenderId={id} datasetId={meta.dataset_id} />
-        </Card>
+        </CollapsibleCard>
       </div>
 
-      <aside aria-labelledby="expert-title">
-        <Card className="space-y-4">
-          <h2 id="expert-title" className="font-semibold">
-            Моя перевірка
-          </h2>
+      <aside aria-labelledby="expert-title" className="review-sidebar">
+        <CollapsibleCard storageKey="tender.workspace" title="Моя перевірка" headingId="expert-title">
           {wide ? (
             <TenderWorkspace tenderId={id} datasetId={meta.dataset_id} />
           ) : (
             <TenderWorkspaceEntry tenderId={id} datasetId={meta.dataset_id} />
           )}
-        </Card>
+        </CollapsibleCard>
       </aside>
     </div>
   )
 }
 
-/** Назад через історію лише тоді, коли в ній є попередня сторінки; інакше — до стрічки. */
+/** Назад через історію лише тоді, коли в ній є попередня сторінка; інакше до стрічки. */
 function BackLink() {
   const navigate = useNavigate()
   // useLocation перевіряє історію при кожній навігації; прямий вхід не має попередньої сторінки.
@@ -150,7 +155,7 @@ function BackLink() {
   )
 }
 
-function Facts({ tender }: { tender: TenderDetail }) {
+function Facts({ tender, subject, region }: { tender: TenderDetail; subject: string | null; region: string | null }) {
   // Посилання лише на https: адреса з API не має стати javascript: або іншою схемою.
   const prozorro = tender.prozorro_url?.startsWith('https://') ? tender.prozorro_url : null
   return (
@@ -171,7 +176,7 @@ function Facts({ tender }: { tender: TenderDetail }) {
         </dd>
       </div>
       <div>
-        <dt className="text-muted-foreground">Розкриття</dt>
+        <dt className="text-muted-foreground">Режим оприлюднення</dt>
         <dd>{DISCLOSURE_LABELS[tender.disclosure]}</dd>
       </div>
       <div>
@@ -179,12 +184,27 @@ function Facts({ tender }: { tender: TenderDetail }) {
         <dd>{tender.category ? (CATEGORY_LABELS[tender.category] ?? 'Категорія інша') : 'Не вказано'}</dd>
       </div>
       <div>
-        <dt className="text-muted-foreground">CPV</dt>
-        <dd className="font-mono">{tender.cpv ?? 'Не вказано'}</dd>
+        <dt className="text-muted-foreground">Код предмета закупівлі (CPV)</dt>
+        <dd>
+          {tender.cpv ? (
+            <>
+              <code className="code-chip">{tender.cpv}</code>
+              {subject && <span className="ml-2">{subject}</span>}
+            </>
+          ) : (
+            'Не вказано'
+          )}
+        </dd>
       </div>
       <div>
         <dt className="text-muted-foreground">Спосіб закупівлі</dt>
-        <dd className="break-words font-mono">{tender.procurement_method_type}</dd>
+        <dd className="break-words">
+          {METHOD_LABELS[tender.procurement_method_type] ?? (
+            <code className="code-chip" title="Код способу закупівлі в Prozorro">
+              {tender.procurement_method_type}
+            </code>
+          )}
+        </dd>
       </div>
       <div>
         <dt className="text-muted-foreground">Замовник</dt>
@@ -198,6 +218,12 @@ function Facts({ tender }: { tender: TenderDetail }) {
           )}
         </dd>
       </div>
+      {region && (
+        <div>
+          <dt className="text-muted-foreground">Регіон замовника</dt>
+          <dd>{region}</dd>
+        </div>
+      )}
       <div>
         <dt className="text-muted-foreground">Додаткові відомості Prozorro</dt>
         <dd>{tender.enriched ? 'Є додаткові дані' : 'Не зібрано'}</dd>
@@ -277,11 +303,10 @@ function SectionError({ error, onRetry }: { error: Error | null; onRetry: () => 
   return <ErrorState onRetry={onRetry} correlationId={error instanceof ApiFailure ? error.correlationId : null} />
 }
 
-function Monitorings({ tenderId, datasetId }: { tenderId: string; datasetId: string }) {
+function Monitorings({ tenderId, tenderCode, datasetId }: { tenderId: string; tenderCode: string; datasetId: string }) {
   const monitorings = useTenderMonitorings(tenderId, datasetId)
   return (
-    <Card className="space-y-4">
-      <h2 className="font-semibold">Моніторинги</h2>
+    <CollapsibleCard storageKey="tender.monitorings" title="Моніторинги">
       <p className="text-xs leading-6 text-muted-foreground">
         Статуси наведено за зібраними відомостями. Перевірте актуальні документи на Prozorro перед висновком.
       </p>
@@ -290,11 +315,11 @@ function Monitorings({ tenderId, datasetId }: { tenderId: string; datasetId: str
           items.length === 0 ? (
             <p className="text-sm text-muted-foreground">Моніторингів немає в поточних даних.</p>
           ) : (
-            <MonitoringGroups items={items} />
+            <MonitoringGroups items={items} tenderId={tenderId} tenderCode={tenderCode} />
           )
         }
       </SectionBody>
-    </Card>
+    </CollapsibleCard>
   )
 }
 
@@ -316,7 +341,6 @@ function SectionBody<T>({ section, children }: { section: Section<T>; children: 
           busy={section.isFetchingNextPage}
           count={section.items.length}
           onClick={section.fetchNextPage}
-          endMessage={section.isError ? 'Усі доступні записи показано. Частина даних недоступна.' : undefined}
         />
       )}
     </>

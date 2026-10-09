@@ -69,7 +69,10 @@ function group(key: string, disclosure: string, count: number, denominator = 200
 
 type Calls = { path: string; query: URLSearchParams }[]
 type Handlers = Partial<
-  Record<'overview' | 'monthly' | 'cpv' | 'disclosure' | 'dataset', (url: URL) => Response | Promise<Response>>
+  Record<
+    'overview' | 'monthly' | 'cpv' | 'disclosure' | 'regions' | 'dataset',
+    (url: URL) => Response | Promise<Response>
+  >
 >
 
 function stubApi(handlers: Handlers = {}) {
@@ -117,6 +120,7 @@ function stubApi(handlers: Handlers = {}) {
           has_more: !second,
         })
       }
+      if (path === '/stats/regions') return handlers.regions ? handlers.regions(url) : envelope([])
       if (path === '/stats/disclosure') {
         if (handlers.disclosure) return handlers.disclosure(url)
         return envelope({
@@ -154,7 +158,43 @@ afterEach(() => {
 })
 
 describe('аналітика', () => {
-  it('за замовчуванням бере порівнянну сукупність і один dataset; розподіл розкриття — усі режими', async () => {
+  it('покриття карти враховує пропущені й нерозпізнані регіони та не змінюється разом із кольором', async () => {
+    const user = userEvent.setup()
+    const region = (name: string | null, count: number) => ({
+      region: name,
+      n_catalog: count,
+      n_scored: count / 2,
+      n_top_1pct: 1,
+      amounts: [],
+      money_coverage: { ...complete, observed: 0, eligible: count, status: 'unknown' },
+      exclusions: [],
+    })
+    stubApi({
+      regions: () =>
+        json({
+          data: [region('м. Київ', 60), region(null, 30), region('Нерозпізнаний регіон', 10)],
+          meta: metaFor('dataset-1'),
+        }),
+    })
+    renderPage()
+
+    const meter = await screen.findByRole('meter', { name: 'Покриття карти' })
+    expect(meter).toHaveAttribute('aria-valuenow', '60')
+    expect(meter).toHaveAttribute('aria-valuetext', '60 із 100 процедур')
+    expect(screen.getByText(/Ще 40 не нанесено/)).toBeVisible()
+    await user.selectOptions(screen.getByLabelText('Колір карти'), 'n_top_1pct')
+    expect(meter).toHaveAttribute('aria-valuenow', '60')
+    expect(screen.getByText(/абсолютну кількість/)).toBeVisible()
+  })
+
+  it('порожня географічна сукупність не показує вигаданий відсоток покриття', async () => {
+    stubApi()
+    renderPage()
+    expect(await screen.findByText('Немає процедур у вибраній сукупності')).toBeVisible()
+    expect(screen.queryByRole('meter', { name: 'Покриття карти' })).toBeNull()
+  })
+
+  it('за замовчуванням бере порівнянну сукупність і один dataset; розподіл розкриття: усі режими', async () => {
     const calls = stubApi()
     renderPage()
 
@@ -220,7 +260,7 @@ describe('аналітика', () => {
     // Заголовок + чотири місяці періоду 2024-01..2024-04.
     expect(rows).toHaveLength(5)
     expect(within(rows[2] as HTMLElement).getByText('Немає запису')).toBeInTheDocument()
-    expect(within(rows[3] as HTMLElement).getByText('Цензуровано')).toBeInTheDocument()
+    expect(within(rows[3] as HTMLElement).getByText('Неповні дані')).toBeInTheDocument()
     expect(within(table).queryByText('0')).toBeNull()
   })
 
@@ -234,7 +274,7 @@ describe('аналітика', () => {
       expect(first).toHaveTextContent('33')
     })
     expect(within(table).getAllByRole('row')).toHaveLength(3)
-    expect(screen.getByText(/спільний знаменник/)).toHaveTextContent('200')
+    expect(screen.getByText(/частки не складаються в підсумок/)).toHaveTextContent('200')
     expect(screen.getByRole('table', { name: 'Процедури по місяцях' })).toBeInTheDocument()
     await waitFor(() => expect(screen.getAllByText('Немає запису').length).toBeGreaterThan(0))
   })
@@ -314,6 +354,14 @@ describe('аналітика', () => {
     renderPage()
 
     expect(await screen.findByText('Дані ще не опубліковано')).toBeInTheDocument()
+  })
+
+  it('503 без dataset_unavailable не видає недоступність сховища за відсутність даних', async () => {
+    stubApi({ dataset: () => failure('database_unavailable', 503) })
+    renderPage()
+
+    expect(await screen.findByText('Сховище тимчасово недоступне')).toBeInTheDocument()
+    expect(screen.queryByText('Дані ще не опубліковано')).not.toBeInTheDocument()
   })
 
   it('показує дату побудови та джерела, приховує невідомі дати отримання й актуальності', async () => {

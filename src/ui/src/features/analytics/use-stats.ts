@@ -8,7 +8,7 @@ export type StatsComparison = 'comparable' | 'all'
 export type StatsDimension = 'monthly' | 'cpv' | 'disclosure'
 type Exclusion = components['schemas']['Exclusion']
 
-// Усі запити аналітики — під одним префіксом і одним dataset, тож перечитуються разом.
+// Усі запити аналітики йдуть під одним префіксом і одним dataset, тож перечитуються разом.
 const ROOT = ['analytics'] as const
 const CURRENCY = 'UAH'
 const PAGE_SIZE = 100

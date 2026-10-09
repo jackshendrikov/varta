@@ -26,6 +26,21 @@ type ProductColumnType = (
     Text | String | BigInteger | Float[float] | Boolean | Date | Numeric[Decimal] | JSONB | TIMESTAMP
 )
 
+Table(
+    "region_summary",
+    Base.metadata,
+    Column("dataset_id", Text, primary_key=True),
+    Column("region", Text, primary_key=True),
+    Column("currency", Text, primary_key=True),
+    Column("disclosure", Text, primary_key=True),
+    Column("n_catalog", BigInteger, nullable=False),
+    Column("n_scored", BigInteger, nullable=False),
+    Column("n_top_1pct", BigInteger, nullable=False),
+    Column("n_amount", BigInteger, nullable=False),
+    Column("total_value", Numeric, nullable=True),
+    ForeignKeyConstraint(["dataset_id"], ["dataset_publication.dataset_id"], ondelete="CASCADE"),
+)
+
 _TYPES: dict[str, ProductColumnType] = {
     "text": Text(),
     "varchar": String(32),

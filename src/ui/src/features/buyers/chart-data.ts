@@ -29,7 +29,7 @@ export function concentrationChartRows(points: ConcentrationPoint[]): Concentrat
   return points.map((point) => {
     const observed = point.state === 'observed'
     return {
-      label: point.as_of,
+      label: shortMonth.format(new Date(point.as_of)),
       hhi: observed ? point.hhi : null,
       topShare: observed ? point.top_supplier_share : null,
     }

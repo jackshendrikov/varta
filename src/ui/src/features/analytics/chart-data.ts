@@ -53,7 +53,7 @@ export function partitionsFor(points: MonthlyPoint[], comparison: StatsCompariso
   return [...DISCLOSURES, ...extra.sort()]
 }
 
-// pending — сторінку з цим місяцем ще не завантажено; missing — перелік повний, а запису немає.
+// pending: сторінку з цим місяцем ще не завантажено; missing: перелік повний, а запису немає.
 export type MonthlyCellState = 'observed' | 'censored' | 'unobserved' | 'missing' | 'pending'
 export type MonthlyTableRow = {
   month: string
@@ -66,7 +66,7 @@ export type MonthlyTableRow = {
 }
 
 /**
- * Рядки таблиці: кожен місяць періоду × кожна партиція. Відсутній запис — `missing`, цензурований —
+ * Рядки таблиці: кожен місяць періоду × кожна партиція. Відсутній запис позначено `missing`, цензурований -
  * `censored`; жоден із них не перетворюється на нуль.
  */
 export function monthlyTableRows(
@@ -138,12 +138,14 @@ export function describeExclusion(reason: string, labels: Record<string, string>
   const separator = reason.indexOf(': ')
   if (separator < 0) return reason
   const code = reason.slice(0, separator)
-  return `${labels[code] ?? code}${reason.slice(separator)}`
+  const tail = reason.slice(separator)
+  // Заголовок списку вже каже «виключено з порівняння», тож типовий хвіст сервера не повторюємо.
+  return `${labels[code] ?? code}${tail === ': виключено з порівнянної сукупності' ? '' : tail}`
 }
 
-/** Підпис розділу CPV; невідомий розділ (немає коду предмета) не показується англійським «unknown». */
-export function cpvLabel(key: string): string {
-  return key === 'unknown' ? 'Розділ невідомий' : key
+export function cpvLabel(key: string, name?: string | null): string {
+  if (key === 'unknown') return 'Розділ невідомий'
+  return name ? `${key} · ${name}` : key
 }
 
 /** Чи суми цього рядка відомі не для всіх процедур; тоді поруч показується покриття. */

@@ -93,7 +93,7 @@ export function ProfileFilters({
 function validate(dateFrom: string, dateTo: string, cpv: string): string | null {
   if (dateFrom && !isRealDate(dateFrom)) return 'Дата «Від» не існує.'
   if (dateTo && !isRealDate(dateTo)) return 'Дата «До» не існує.'
-  if (cpv && !isCpv(cpv)) return 'Код CPV — рівно 5 цифр.'
+  if (cpv && !isCpv(cpv)) return 'Код CPV: рівно 5 цифр.'
   if (dateFrom && dateTo && dateFrom > dateTo) return 'Початок періоду пізніший за кінець.'
   return null
 }

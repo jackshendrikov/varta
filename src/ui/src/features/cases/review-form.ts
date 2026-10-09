@@ -93,7 +93,7 @@ export function validateDraft(draft: ReviewDraft): ReviewErrors | null {
   if (draft.category === '') errors.category = 'Оберіть тему перевірки.'
   if (draft.reason.trim() === '') errors.reason = 'Додайте обґрунтування.'
   else if (draft.reason.length > REASON_MAX_LENGTH) {
-    errors.reason = `Обґрунтування — не більш як ${REASON_MAX_LENGTH} символів.`
+    errors.reason = `Обґрунтування: не більш як ${REASON_MAX_LENGTH} символів.`
   }
   if (draft.verdict === 'risk_confirmed' && draft.evidence.length === 0) {
     errors.evidence = 'Для підтвердженого ризику потрібен хоча б один доказ.'

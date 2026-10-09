@@ -16,7 +16,64 @@ env:
   UV_FROZEN: "1"
 
 jobs:
-  quality:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Check formatting
+        run: uv run ruff format --check src tests tools
+
+      - name: Run linter
+        run: uv run ruff check --output-format=github src tests tools
+
+      - name: Run type checker
+        run: uv run mypy src
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install 3.13
+
+      - name: Install dependencies
+        run: uv sync --all-groups
+
+      - name: Run unit tests with coverage
+        run: uv run pytest tests/unit --cov=src/varta --cov-report= -q
+
+      - name: Enforce domain coverage gate (90%)
+        run: uv run coverage report --include='*/varta/domain/*' --fail-under=90 -m
+
+      - name: Run architecture and contract tests with appended coverage
+        run: uv run pytest tests/architecture tests/contract --cov=src/varta --cov-append --cov-report= -q
+
+      - name: Enforce project coverage gate (75%)
+        run: uv run coverage report --fail-under=75 -m
+
+  integration:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -45,40 +102,10 @@ jobs:
       - name: Install dependencies
         run: uv sync --all-groups
 
-      - name: Check formatting
-        run: uv run ruff format --check src tests tools
-
-      - name: Run linter
-        run: uv run ruff check --output-format=github src tests tools
-
-      - name: Run type checker
-        run: uv run mypy src
-
-      - name: Detect available tests
-        id: have
-        run: |
-          unit=$(find tests/unit -name 'test_*.py' | head -1)
-          integration=$(find tests/integration -name 'test_*.py' | head -1)
-          [ -n "$unit" ] && echo "unit=yes" >> "$GITHUB_OUTPUT" || echo "unit=no" >> "$GITHUB_OUTPUT"
-          [ -n "$integration" ] && echo "int=yes" >> "$GITHUB_OUTPUT" || echo "int=no" >> "$GITHUB_OUTPUT"
-
-      - name: Run unit and architecture tests
-        if: steps.have.outputs.unit == 'yes'
-        run: uv run pytest tests/unit tests/architecture -q
-
-      - name: Enforce domain coverage gate (90%)
-        if: steps.have.outputs.unit == 'yes'
-        run: uv run pytest tests/unit --cov=src/varta/domain --cov-report=term-missing --cov-fail-under=90 -q
-
-      - name: Enforce project coverage gate (75%)
-        if: steps.have.outputs.unit == 'yes'
-        run: uv run pytest tests/unit tests/architecture --cov=src/varta --cov-report=term-missing --cov-fail-under=75 -q
-
       - name: Create .env from example
         run: cp .env.example .env
 
       - name: Run integration tests
-        if: steps.have.outputs.int == 'yes'
         env:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: "5432"
@@ -86,3 +113,19 @@ jobs:
           POSTGRES_PASSWORD: varta
           POSTGRES_DB: varta_test
         run: uv run pytest tests/integration -q -m integration
+
+  quality:
+    needs: [lint, tests, integration]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Require all Python gates to pass
+        env:
+          LINT_RESULT: ${{ needs.lint.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          INTEGRATION_RESULT: ${{ needs.integration.result }}
+        run: |
+          test "$LINT_RESULT" = success
+          test "$TESTS_RESULT" = success
+          test "$INTEGRATION_RESULT" = success

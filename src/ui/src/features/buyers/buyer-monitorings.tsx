@@ -1,5 +1,7 @@
+import { ExternalLink } from 'lucide-react'
 import { StatusBadge } from '@/components/ui/status-badge'
 import { Link } from 'react-router'
+import { monitoringHref } from '@/components/evidence/monitoring-href'
 import { EmptyState, LoadingState } from '@/components/states'
 import { MONITORING_STATUSES } from '@/features/tenders/labels'
 import { tenderPageHref } from '@/features/tenders/links'
@@ -64,26 +66,46 @@ export function BuyerMonitorings({ buyerId, datasetId }: { buyerId: string; data
               </tr>
             </thead>
             <tbody>
-              {list.items.map((monitoring) => (
-                <tr key={`${monitoring.tender_id}-${monitoring.id}`} className="border-t">
-                  <td className="py-2 pr-4">
-                    <Link
-                      to={tenderPageHref(monitoring.tender_id)}
-                      className="text-primary underline-offset-4 hover:underline"
-                    >
-                      Відкрити процедуру
-                    </Link>
-                  </td>
-                  <td className="py-2 pr-4">{formatDate(monitoring.focal_date)}</td>
-                  <td className="py-2 pr-4">{TEMPORAL_LABELS[monitoring.temporal_relation]}</td>
-                  <td className="py-2 pr-4">
-                    <StatusBadge state={monitoring.status}>{MONITORING_STATUSES[monitoring.status]}</StatusBadge>
-                    {monitoring.raw_status && (
-                      <span className="block text-xs text-muted-foreground">у джерелі: {monitoring.raw_status}</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {list.items.map((monitoring) => {
+                const prozorro = monitoringHref(monitoring.tender_code, monitoring.id)
+                return (
+                  <tr key={`${monitoring.tender_id}-${monitoring.id}`} className="border-t">
+                    <td className="py-2 pr-4">
+                      <Link
+                        to={tenderPageHref(monitoring.tender_id)}
+                        className="text-primary underline-offset-4 hover:underline"
+                      >
+                        {monitoring.tender_code ? (
+                          <span className="font-mono">{monitoring.tender_code}</span>
+                        ) : (
+                          'Відкрити процедуру'
+                        )}
+                      </Link>
+                      {prozorro && (
+                        <a
+                          href={prozorro}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 flex items-center gap-1 text-xs font-semibold text-primary"
+                        >
+                          Моніторинг на Prozorro <ExternalLink aria-hidden="true" className="size-3.5" />
+                          <span className="sr-only"> (відкриється в новій вкладці)</span>
+                        </a>
+                      )}
+                    </td>
+                    <td className="py-2 pr-4">{formatDate(monitoring.focal_date)}</td>
+                    <td className="py-2 pr-4">{TEMPORAL_LABELS[monitoring.temporal_relation]}</td>
+                    <td className="py-2 pr-4">
+                      <StatusBadge state={monitoring.status}>{MONITORING_STATUSES[monitoring.status]}</StatusBadge>
+                      {monitoring.raw_status && monitoring.raw_status !== monitoring.status && (
+                        <span className="block font-mono text-xs text-muted-foreground" title="Статус у даних ДАСУ">
+                          у джерелі: {monitoring.raw_status}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

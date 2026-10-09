@@ -921,6 +921,27 @@
         "title": "DataResponse[TenderDetail]",
         "type": "object"
       },
+      "DataResponse_list_RegionStats__": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RegionStats"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "DataResponse[list[RegionStats]]",
+        "type": "object"
+      },
       "DatasetMeta": {
         "additionalProperties": false,
         "description": "Уточнює джерела й область застосування опублікованого набору.",
@@ -1668,6 +1689,17 @@
             "title": "Temporal Relation",
             "type": "string"
           },
+          "tender_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tender Code"
+          },
           "tender_id": {
             "title": "Tender Id",
             "type": "string"
@@ -2185,6 +2217,60 @@
         "maximum": 1,
         "minimum": 0,
         "type": "number"
+      },
+      "RegionStats": {
+        "additionalProperties": false,
+        "description": "Регіон замовника; невідомий регіон зберігається окремо від географічних областей.",
+        "properties": {
+          "amounts": {
+            "items": {
+              "$ref": "#/components/schemas/Money"
+            },
+            "title": "Amounts",
+            "type": "array"
+          },
+          "exclusions": {
+            "items": {
+              "$ref": "#/components/schemas/Exclusion"
+            },
+            "title": "Exclusions",
+            "type": "array"
+          },
+          "money_coverage": {
+            "$ref": "#/components/schemas/Coverage"
+          },
+          "n_catalog": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "n_scored": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "n_top_1pct": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          }
+        },
+        "required": [
+          "n_catalog",
+          "n_scored",
+          "n_top_1pct",
+          "amounts",
+          "money_coverage",
+          "exclusions",
+          "region"
+        ],
+        "title": "RegionStats",
+        "type": "object"
       },
       "RelatedTender": {
         "additionalProperties": false,
@@ -4695,7 +4781,7 @@
     },
     "/api/v1/buyers/{id}": {
       "get": {
-        "description": "Профіль за обраним періодом/CPV5/валютою. Без фільтрів — весь каталог; суми розділено за валютами.",
+        "description": "Профіль за обраним періодом/CPV5/валютою. Без фільтрів: весь каталог; суми розділено за валютами.",
         "operationId": "get_buyer_api_v1_buyers__id__get",
         "parameters": [
           {
@@ -4909,7 +4995,7 @@
     },
     "/api/v1/buyers/{id}/activity": {
       "get": {
-        "description": "Місячні партиції без CPV-зрізу; default — останні 48 місяців. Фактичні межі — у data.",
+        "description": "Місячні партиції без CPV-зрізу; default: останні 48 місяців. Фактичні межі повертаються в data.",
         "operationId": "get_activity_api_v1_buyers__id__activity_get",
         "parameters": [
           {
@@ -5114,7 +5200,7 @@
     },
     "/api/v1/buyers/{id}/concentration": {
       "get": {
-        "description": "Готовий UAH-портфель [as_of−365 днів, as_of), без CPV-зрізу та валютної конвертації; максимум 48 точок, включно з початком місяця після кінця каталогу. Default — останні 48 точок.",
+        "description": "Готовий UAH-портфель [as_of−365 днів, as_of), без CPV-зрізу та валютної конвертації; максимум 48 точок, включно з початком місяця після кінця каталогу. Default: останні 48 точок.",
         "operationId": "get_concentration_api_v1_buyers__id__concentration_get",
         "parameters": [
           {
@@ -6227,6 +6313,135 @@
       }
     },
     "/api/v1/cases/{id}": {
+      "delete": {
+        "description": "Видаляє власну перевірку разом із нотаткою, знімком та історією висновків.",
+        "operationId": "delete_case_api_v1_cases__id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "if-match",
+            "required": true,
+            "schema": {
+              "maxLength": 18,
+              "pattern": "^\"[0-9]+\"$",
+              "title": "If-Match",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Delete Case",
+        "tags": [
+          "Workspace"
+        ]
+      },
       "get": {
         "description": "Віддає власний історичний запис без звернення до нового набору даних.",
         "operationId": "get_case_api_v1_cases__id__get",
@@ -8353,7 +8568,7 @@
     },
     "/api/v1/stats/cpv": {
       "get": {
-        "description": "Опубліковані CPV2-дивізіони. Знаменник — усі процедури відібраної валюти/disclosure, незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.",
+        "description": "Опубліковані CPV2-дивізіони. Знаменник: усі процедури відібраної валюти/disclosure, незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.",
         "operationId": "cpv_api_v1_stats_cpv_get",
         "parameters": [
           {
@@ -9195,6 +9410,195 @@
         ]
       }
     },
+    "/api/v1/stats/regions": {
+      "get": {
+        "description": "Підсумовує процедури за регіоном замовника в поточному знімку та обраній валюті.",
+        "operationId": "regions_api_v1_stats_regions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "UAH",
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "disclosure",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mandatory",
+                    "voluntary",
+                    "deferred"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Disclosure"
+            }
+          },
+          {
+            "description": "Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо",
+            "in": "query",
+            "name": "comparison",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "all",
+                    "comparable"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо",
+              "title": "Comparison"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_RegionStats__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Regions",
+        "tags": [
+          "Statistics"
+        ]
+      }
+    },
     "/api/v1/tenders": {
       "get": {
         "description": "Відбирає оцінені процедури або каталог зі стабільним підписаним курсором.",
@@ -9216,6 +9620,436 @@
                 }
               ],
               "title": "Dataset Id"
+            }
+          },
+          {
+            "description": "Оцінена когорта або весь каталог завершених процедур",
+            "in": "query",
+            "name": "population",
+            "required": false,
+            "schema": {
+              "default": "scored",
+              "description": "Оцінена когорта або весь каталог завершених процедур",
+              "enum": [
+                "scored",
+                "catalog"
+              ],
+              "title": "Population",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Для оцінених: бал або процентиль у страті; для каталогу: дата",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "score_desc",
+                    "percentile_desc",
+                    "date_desc"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Для оцінених: бал або процентиль у страті; для каталогу: дата",
+              "title": "Sort"
+            }
+          },
+          {
+            "description": "Типово buyer для оцінених процедур і none для каталогу",
+            "in": "query",
+            "name": "diversify",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "none",
+                    "buyer"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Типово buyer для оцінених процедур і none для каталогу",
+              "title": "Diversify"
+            }
+          },
+          {
+            "description": "Найбільше процедур одного замовника при buyer",
+            "in": "query",
+            "name": "per_buyer",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "Найбільше процедур одного замовника при buyer",
+              "maximum": 10,
+              "minimum": 1,
+              "title": "Per Buyer",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "buyer_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Buyer Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "description": "Включна початкова дата regime_date за Europe/Kyiv",
+            "in": "query",
+            "name": "date_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Включна початкова дата regime_date за Europe/Kyiv",
+              "title": "Date From"
+            }
+          },
+          {
+            "description": "Включна кінцева дата regime_date за Europe/Kyiv",
+            "in": "query",
+            "name": "date_to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Включна кінцева дата regime_date за Europe/Kyiv",
+              "title": "Date To"
+            }
+          },
+          {
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Region"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cpv",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{5}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cpv"
+            }
+          },
+          {
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "goods",
+                    "services",
+                    "works"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "segment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Segment"
+            }
+          },
+          {
+            "in": "query",
+            "name": "procurement_method_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Procurement Method Type"
+            }
+          },
+          {
+            "description": "Валюта вартості процедури; конвертація не виконується",
+            "in": "query",
+            "name": "currency",
+            "required": false,
+            "schema": {
+              "default": "UAH",
+              "description": "Валюта вартості процедури; конвертація не виконується",
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amount_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QueryAmount"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Amount Min"
+            }
+          },
+          {
+            "in": "query",
+            "name": "amount_max",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QueryAmount"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Amount Max"
+            }
+          },
+          {
+            "in": "query",
+            "name": "disclosure",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "mandatory",
+                    "voluntary",
+                    "deferred"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Disclosure"
+            }
+          },
+          {
+            "in": "query",
+            "name": "enriched",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Enriched"
+            }
+          },
+          {
+            "in": "query",
+            "name": "score_min",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Probability"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Score Min"
+            }
+          },
+          {
+            "description": "Верхній 1 % у межах страти",
+            "in": "query",
+            "name": "top_1pct",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Верхній 1 % у межах страти",
+              "title": "Top 1Pct"
+            }
+          },
+          {
+            "description": "Група пріоритету в межах страти; не є ймовірністю",
+            "in": "query",
+            "name": "priority_band",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Група пріоритету в межах страти; не є ймовірністю",
+              "title": "Priority Band"
+            }
+          },
+          {
+            "in": "query",
+            "name": "monitoring_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Monitoring Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "indicator",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Indicator"
+            }
+          },
+          {
+            "in": "query",
+            "name": "indicator_state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "observed",
+                    "missing",
+                    "signal",
+                    "no_signal"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Indicator State"
             }
           },
           {
@@ -9246,6 +10080,141 @@
                 }
               ],
               "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenderPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "List Tenders",
+        "tags": [
+          "Procedures"
+        ]
+      }
+    },
+    "/api/v1/tenders/export": {
+      "get": {
+        "description": "Вивантажує відбір у CSV потоком: сторінки за курсором, ліміт рядків, до двох вивантажень одночасно.",
+        "operationId": "export_tenders_api_v1_tenders_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
             }
           },
           {
@@ -9682,13 +10651,21 @@
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "text/csv": {
                 "schema": {
-                  "$ref": "#/components/schemas/TenderPage"
+                  "type": "string"
                 }
               }
             },
-            "description": "Successful Response"
+            "description": "CSV з UTF-8 BOM: заголовки українською, суми десятковими рядками, дати ISO",
+            "headers": {
+              "X-Export-Per-Buyer-Dropped": {
+                "description": "true, якщо обмеження за замовником не застосовано через вартість запиту",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "401": {
             "content": {
@@ -9784,7 +10761,7 @@
             "SessionCookie": []
           }
         ],
-        "summary": "List Tenders",
+        "summary": "Export Tenders",
         "tags": [
           "Procedures"
         ]

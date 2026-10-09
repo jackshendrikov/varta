@@ -15,7 +15,7 @@ type Series = components['schemas']['Series']
 const VIEW_DAYS: SeriesViewDays[] = [30, 90, 365]
 
 /**
- * Серії замовника; вікно перегляду — у URL. Фокусні дати рахуються до кінця
+ * Серії замовника; вікно перегляду зберігається в URL. Фокусні дати рахуються до кінця
  * опублікованого періоду, а не до сьогодні, тож його названо в тексті.
  */
 export function BuyerSeries({
@@ -51,10 +51,11 @@ export function BuyerSeries({
         Серії
       </h2>
       <p className="text-sm text-muted-foreground">
-        Фокусні дати до {formatDate(periodTo)}. Вікно {viewDays} днів обмежує перегляд, а не визначення серії. Сума
-        серії не означає порушення.
+        Серія це кілька закупівель замовника в одного постачальника за тим самим кодом CPV за короткий час. Показано
+        серії з датою за останні {viewDays} днів до {formatDate(periodTo)}; вибір періоду змінює лише перелік, а не
+        склад серій. Велика сума серії сама по собі не означає порушення.
       </p>
-      <div role="group" aria-label="Вікно перегляду серій" className="flex gap-2">
+      <div role="group" aria-label="Період перегляду серій" className="flex gap-2">
         {SERIES_WINDOW_OPTIONS.map((option) => (
           <Button
             key={option.value}
@@ -105,7 +106,7 @@ export function BuyerSeries({
                     CPV
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Вікно
+                    Період серії
                   </th>
                   <th scope="col" className="py-2 pr-4">
                     Процедур
@@ -114,7 +115,7 @@ export function BuyerSeries({
                     Сума
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Поріг
+                    Сума проти порога
                   </th>
                   <th scope="col" className="py-2 pr-4">
                     Склад
@@ -168,7 +169,7 @@ function SeriesRow({
         </th>
         <td className="py-2 pr-4">
           <span className="font-mono text-xs">{item.supplier_id_hash.slice(0, 8)}</span>
-          {!attributed && <span className="block text-xs text-muted-foreground">Атрибуцію не визначено</span>}
+          {!attributed && <span className="block text-xs text-muted-foreground">Постачальника не визначено</span>}
         </td>
         <td className="py-2 pr-4">{item.cpv}</td>
         <td className="py-2 pr-4">
@@ -177,17 +178,17 @@ function SeriesRow({
         <td className="py-2 pr-4">{formatCount(item.n_members)}</td>
         <td className="py-2 pr-4">{formatMoney(item.amount)}</td>
         <td className="py-2 pr-4">
-          {item.crosses_threshold === null ? 'Невідомо' : item.crosses_threshold ? 'Перетинає' : 'Не перетинає'}
+          {item.crosses_threshold === null ? 'Невідомо' : item.crosses_threshold ? 'Перевищує поріг' : 'Не перевищує'}
         </td>
         <td className="py-2 pr-4">
           <button
             type="button"
             aria-expanded={open}
-            aria-label={`Члени серії ${item.cpv}, фокусна дата ${formatDate(item.focal_date)}`}
+            aria-label={`Закупівлі серії ${item.cpv}, дата серії ${formatDate(item.focal_date)}`}
             onClick={onToggle}
             className="text-primary underline-offset-4 hover:underline"
           >
-            Члени серії
+            Закупівлі серії
           </button>
         </td>
       </tr>

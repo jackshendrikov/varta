@@ -6,7 +6,9 @@ import {
   type Disclosure,
   type TenderFilters,
 } from '@/features/tenders/filters'
-import { CATEGORY_LABELS, DISCLOSURE_LABELS } from '@/features/tenders/labels'
+import { INDICATOR_LABELS } from '@/features/tenders/indicator-labels'
+import { CATEGORY_LABELS, DISCLOSURE_LABELS, MONITORING_STATUSES } from '@/features/tenders/labels'
+import { METHOD_LABELS } from '@/features/tenders/codes'
 
 /** Обмеження назви збігається з контрактом API. */
 export const SEARCH_NAME_MAX_LENGTH = 120
@@ -19,6 +21,13 @@ export type SavedFilters = Record<string, string | boolean>
  * сервер приймає лише параметри стрічки, тож окремого поля версії немає, а нове значення відрізняється
  * від старого саме явністю `diversify` (і `per_buyer` при `buyer`).
  */
+// Стани сигналу так само, як у формі фільтрів; невідомий стан не показується.
+const INDICATOR_STATE_LABELS: Record<string, string> = {
+  missing: 'значення невідоме',
+  signal: 'спрацював',
+  no_signal: 'не спрацював',
+}
+
 export function filtersToSaved(filters: TenderFilters): SavedFilters {
   const saved: SavedFilters = { population: filters.population }
   for (const [key, value] of applyTenderFilters(new URLSearchParams(), filters)) {
@@ -83,11 +92,19 @@ export function describeSaved(saved: SavedFilters): string {
   if (filters.region) parts.push(`регіон ${filters.region}`)
   if (filters.category) parts.push(CATEGORY_LABELS[filters.category] ?? 'інша категорія')
   if (filters.disclosure) parts.push(DISCLOSURE_LABELS[filters.disclosure as Disclosure] ?? 'інше розкриття')
-  if (filters.enriched) parts.push(filters.enriched === 'true' ? 'із збагаченням' : 'без збагачення')
-  if (filters.procurementMethodType) parts.push(`тип ${filters.procurementMethodType}`)
-  if (filters.monitoringStatus) parts.push(`моніторинг: ${filters.monitoringStatus}`)
+  if (filters.enriched) {
+    parts.push(filters.enriched === 'true' ? 'з додатковими даними Prozorro' : 'без додаткових даних Prozorro')
+  }
+  if (filters.procurementMethodType) {
+    parts.push(METHOD_LABELS[filters.procurementMethodType] ?? `спосіб ${filters.procurementMethodType}`)
+  }
+  if (filters.monitoringStatus) {
+    const status = MONITORING_STATUSES[filters.monitoringStatus as keyof typeof MONITORING_STATUSES]
+    parts.push(`моніторинг: ${status ? status.toLowerCase() : filters.monitoringStatus}`)
+  }
   if (filters.indicator) {
-    parts.push(`індикатор ${filters.indicator}${filters.indicatorState ? ` (${filters.indicatorState})` : ''}`)
+    const state = filters.indicatorState ? INDICATOR_STATE_LABELS[filters.indicatorState] : undefined
+    parts.push(`сигнал «${INDICATOR_LABELS[filters.indicator] ?? filters.indicator}»${state ? ` (${state})` : ''}`)
   }
   return parts.join(', ')
 }

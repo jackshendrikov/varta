@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { createQueryClient } from '@/lib/query'
+import { filtersQuery } from './dictionary'
 import { TenderRow, type TenderSummary } from './tender-row'
 
 function tender(overrides: Partial<TenderSummary> = {}): TenderSummary {
@@ -33,11 +36,27 @@ function tender(overrides: Partial<TenderSummary> = {}): TenderSummary {
   }
 }
 
+const coverage = { observed: 1, eligible: 1, unit: 'dictionary_entries', status: 'complete', reason: null }
+
 function renderRow(value: TenderSummary) {
+  const client = createQueryClient()
+  // Довідник уже в кеші, як після першого відкриття стрічки.
+  client.setQueryData(filtersQuery.queryKey, {
+    data: {
+      dimensions: [
+        { id: 'cpv', label: 'CPV', values: [{ value: '09130', label: 'Нафта і дистиляти', coverage }] },
+        { id: 'region', label: 'Регіон', values: [{ value: 'Одеська область', label: 'Одеська область', coverage }] },
+      ],
+      supported_filters: {},
+      supported_sorts: {},
+    },
+  })
   return render(
-    <MemoryRouter>
-      <TenderRow tender={value} onOpen={vi.fn()} />
-    </MemoryRouter>,
+    <QueryClientProvider client={client}>
+      <MemoryRouter>
+        <TenderRow tender={value} onOpen={vi.fn()} />
+      </MemoryRouter>
+    </QueryClientProvider>,
   )
 }
 
@@ -69,5 +88,22 @@ describe('рядок стрічки', () => {
 
     expect(screen.getByText('Поза областю застосування моделі')).toBeVisible()
     expect(screen.queryByText(/Процентиль/)).toBeNull()
+  })
+
+  it('без назви в даних заголовком є код закупівлі, а назва CPV і регіон стоять під ним', () => {
+    renderRow(tender({ title: null, region: 'Одеська область' }))
+
+    expect(screen.getByRole('link', { name: 'SYNTH-1' })).toBeVisible()
+    expect(screen.getByText('Нафта і дистиляти · 01.03.2025')).toBeVisible()
+    expect(screen.getByText(/Одеська область/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Деталі: SYNTH-1' })).toBeVisible()
+  })
+
+  it('без назви коду в словнику підрядок показує сам код CPV, а службовий регіон не виводить', () => {
+    renderRow(tender({ title: null, cpv: '99999', region: '0000000' }))
+
+    expect(screen.getByRole('link', { name: 'SYNTH-1' })).toBeVisible()
+    expect(screen.getByText('CPV 99999 · 01.03.2025')).toBeVisible()
+    expect(screen.queryByText(/0000000/)).toBeNull()
   })
 })

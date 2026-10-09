@@ -11,6 +11,8 @@ import { ReferenceBadge } from './reference-badge'
 import { SubjectSignals } from './subject-signals'
 import { buyerPageHref, tenderPageHref } from './links'
 import { useTenderDetail } from '@/features/tender-detail/use-tender-detail'
+import { tenderTitle } from './format'
+import { useDictionary } from './dictionary'
 
 type TenderDetail = components['schemas']['TenderDetail']
 
@@ -74,14 +76,36 @@ export function TenderDrawer({
 }
 
 function TenderFacts({ tender }: { tender: TenderDetail }) {
-  const title = tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`
+  const dictionary = useDictionary()
+  const region = dictionary.regionName(tender.region)
+  const subject = dictionary.cpvName(tender.cpv)
   return (
     <div className="space-y-6">
       <section className="space-y-2">
-        <h3 className="text-base font-semibold leading-snug">{title}</h3>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">Код</dt>
-          <dd className="font-mono">{tender.code}</dd>
+        <h3 className="break-words text-base font-semibold leading-snug">{tenderTitle(tender)}</h3>
+        {/* На вузькому екрані підпис стоїть над значенням, щоб довгі значення не розривалися. */}
+        <dl className="grid grid-cols-1 gap-x-4 text-sm [&>dd]:mb-2 sm:grid-cols-[auto_1fr] sm:gap-y-2 sm:[&>dd]:mb-0">
+          {tender.title && (
+            <>
+              <dt className="text-muted-foreground">Код</dt>
+              <dd className="font-mono">{tender.code}</dd>
+            </>
+          )}
+          {tender.cpv && (
+            <>
+              <dt className="text-muted-foreground">Предмет (CPV)</dt>
+              <dd>
+                <code className="code-chip">{tender.cpv}</code>
+                {subject && <span className="ml-2">{subject}</span>}
+              </dd>
+            </>
+          )}
+          {region && (
+            <>
+              <dt className="text-muted-foreground">Регіон замовника</dt>
+              <dd>{region}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">Дата процедури</dt>
           <dd>{formatDate(tender.regime_date)}</dd>
           <dt className="text-muted-foreground">Очікувана вартість</dt>
@@ -108,7 +132,7 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
         <ReferenceBadge tender={tender} detailed />
         {tender.score !== null && (
           <p className="text-xs leading-6 text-muted-foreground">
-            Група й процентиль лише впорядковують перегляд у межах страти. Це не ймовірність порушення.
+            Група й місце лише впорядковують перегляд серед схожих за сумою процедур. Це не ймовірність порушення.
           </p>
         )}
       </section>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Bookmark } from 'lucide-react'
 import { Link } from 'react-router'
 import { Field } from '@/components/form-field'
 import { Button } from '@/components/ui/button'
@@ -49,7 +50,7 @@ function Form({ userId, filters }: { userId: string; filters: TenderFilters }) {
 
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="contents">
         <Button
           variant="outline"
           onClick={() => {
@@ -57,10 +58,11 @@ function Form({ userId, filters }: { userId: string; filters: TenderFilters }) {
             setOpened(true)
           }}
         >
+          <Bookmark aria-hidden="true" />
           Зберегти запит
         </Button>
         {create.isSuccess && (
-          <p role="status" className="text-sm text-primary">
+          <p role="status" className="basis-full text-sm text-primary">
             Запит збережено на сервері.{' '}
             <Link to="/saved-searches" className="font-semibold underline-offset-4 hover:underline">
               Мої запити
@@ -72,7 +74,7 @@ function Form({ userId, filters }: { userId: string; filters: TenderFilters }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-md">
+    <form onSubmit={submit} noValidate className="w-full max-w-md">
       {/* Під час запиту поле заблоковане: набраний за цей час текст інакше зникав би після відповіді. */}
       <fieldset disabled={create.isPending} className="m-0 min-w-0 space-y-3 border-0 p-0">
         <Field

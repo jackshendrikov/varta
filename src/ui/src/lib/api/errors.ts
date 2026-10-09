@@ -45,3 +45,13 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
 export function isRevisionConflict(error: unknown): boolean {
   return error instanceof ApiFailure && error.code === 'revision_conflict'
 }
+
+/** 503 dataset_unavailable: публікації даних ще немає (не збій сховища). */
+export function isDatasetUnpublished(error: unknown): boolean {
+  return error instanceof ApiFailure && error.status === 503 && error.code === 'dataset_unavailable'
+}
+
+/** Інший 503: сховище тимчасово недоступне, дані за цим кодом не відсутні. */
+export function isStorageUnavailable(error: unknown): boolean {
+  return error instanceof ApiFailure && error.status === 503 && error.code !== 'dataset_unavailable'
+}

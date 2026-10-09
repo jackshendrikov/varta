@@ -20,6 +20,20 @@
   --sidebar-foreground: #b9c8d0;
   --attention: #935719;
   --attention-soft: #fff3df;
+  --accent-bright: #19b39a;
+  --scrollbar-size: 10px;
+  --scrollbar-track: color-mix(in srgb, var(--primary) 7%, transparent);
+  --scrollbar-thumb: var(--accent-bright);
+  --scrollbar-thumb-end: var(--primary);
+  --scrollbar-thumb-solid: color-mix(in srgb, var(--accent-bright) 55%, var(--primary));
+  /* Висота закріпленої верхньої панелі: від неї відступають якорі й прокручування до фокуса. */
+  --topbar-height: 64px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --topbar-height: 76px;
+  }
 }
 
 @theme inline {
@@ -43,6 +57,44 @@
 @layer base {
   * {
     border-color: var(--border);
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb-solid) var(--scrollbar-track);
+  }
+  /* Chromium і Safari малюють градієнт на тонкому повзунку; Firefox бере суцільний середній тон. */
+  @supports selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+  }
+  *::-webkit-scrollbar {
+    width: var(--scrollbar-size);
+    height: var(--scrollbar-size);
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb {
+    border: 2.5px solid transparent;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--scrollbar-thumb), var(--scrollbar-thumb-end)) padding-box;
+  }
+  *::-webkit-scrollbar-thumb:horizontal {
+    background: linear-gradient(90deg, var(--scrollbar-thumb), var(--scrollbar-thumb-end)) padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    border-width: 1.5px;
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .desktop-sidebar,
+  .sidebar-scroll {
+    --scrollbar-track: transparent;
+    --scrollbar-thumb: #5fe0c4;
+    --scrollbar-thumb-end: var(--accent-bright);
+    --scrollbar-thumb-solid: var(--accent-bright);
   }
   body {
     font-family: var(--font-sans);
@@ -108,6 +160,9 @@
   tbody tr:last-child > * {
     border-bottom: 0;
   }
+  html {
+    scroll-padding-top: calc(var(--topbar-height) + 12px);
+  }
   body {
     margin: 0;
     min-width: 320px;
@@ -134,6 +189,10 @@
   }
   p {
     overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  code {
+    font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   }
   svg {
     flex-shrink: 0;
@@ -141,16 +200,80 @@
 }
 
 @layer components {
+  .buyers-table {
+    table-layout: fixed;
+  }
+  table.buyers-table thead th {
+    vertical-align: middle;
+    line-height: 1.45;
+    padding-inline: 14px;
+  }
+  table.buyers-table td:first-child {
+    overflow-wrap: anywhere;
+  }
+  .case-view p {
+    line-height: 1.6;
+  }
+  .case-view button[data-slot='button'] {
+    max-width: 100%;
+  }
+  @media (min-width: 1280px) {
+    .review-sidebar {
+      position: sticky;
+      top: calc(var(--topbar-height) + 16px);
+      max-height: calc(100dvh - var(--topbar-height) - 32px);
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      scrollbar-gutter: stable;
+      border-radius: 12px;
+    }
+  }
   .app-footer {
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 12px;
+    flex-direction: column;
+    gap: 8px;
     border-top: 1px solid var(--border);
-    padding: 22px 32px;
+    padding: 20px 16px;
     font-size: 12px;
+    line-height: 1.6;
     color: var(--muted-foreground);
-    background: white;
+    background: var(--card);
+  }
+  .app-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+  }
+  .app-footer-meta a {
+    display: inline-flex;
+    min-height: 24px;
+    align-items: center;
+    gap: 2px;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .app-footer-meta a:hover {
+    text-decoration-color: currentColor;
+  }
+  @media (min-width: 768px) {
+    .app-footer {
+      padding-inline: 32px;
+    }
+  }
+  @media (min-width: 1024px) {
+    .app-footer {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    .app-footer-meta {
+      flex-shrink: 0;
+    }
   }
   .login-layout {
     min-height: 100dvh;
@@ -306,12 +429,16 @@
     display: flex;
     flex-direction: column;
   }
+  /* Панель закріплена й непрозора, без анімації появи: пошук і вихід завжди під рукою. */
   .topbar {
-    min-height: 76px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    min-height: var(--topbar-height);
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 16px;
+    padding: 10px 16px;
     border-bottom: 1px solid var(--border);
     background: var(--card);
   }
@@ -365,9 +492,19 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
   }
+  .code-chip {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--muted);
+    color: var(--foreground);
+    font-size: 0.92em;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
   .page-description {
     margin-top: 12px;
-    max-width: 720px;
     color: var(--muted-foreground);
     font-size: 14px;
     line-height: 1.9;
@@ -462,14 +599,11 @@
     padding-top: 12px;
   }
   h2[id] {
-    scroll-margin-top: 24px;
+    scroll-margin-top: 12px;
   }
   @media (max-width: 639px) {
     .metric-value {
       font-size: 1.2rem;
-    }
-    .app-footer {
-      padding-inline: 16px;
     }
     .chart-surface {
       height: 280px;

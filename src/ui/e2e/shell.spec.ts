@@ -50,7 +50,7 @@ test('меню доступне та керується клавіатурою',
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Дані зрозумілі. Перевірки обґрунтовані.')
     await expect(page.getByRole('main')).toBeFocused()
     await trigger.click()
-    await dialog.getByRole('link', { name: 'Varta — головна' }).click()
+    await dialog.getByRole('link', { name: 'Varta - головна' }).click()
     await expect(dialog).toHaveCount(0)
     // Гість із головної потрапляє на вхід, а не на захищений огляд.
     await expect(page).toHaveURL(/\/login\?returnTo=/)

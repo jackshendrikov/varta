@@ -101,31 +101,33 @@ export function BuyerPage() {
 
       <ul aria-label="Агрегати профілю" className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Процедур у каталозі</span>
+          <span className="block text-muted-foreground">Усього закупівель</span>
           <strong>{formatCount(data.n_catalog)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Скорованих</span>
+          <span className="block text-muted-foreground">Оцінено моделлю</span>
           <strong>{formatCount(data.n_scored)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Високий пріоритет</span>
+          <span className="block text-muted-foreground">У верхньому 1% серед схожих за сумою</span>
           <strong>{formatCount(data.n_top_1pct)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Згладжена частка високого пріоритету</span>
-          <strong>{data.smoothed_top_share == null ? 'Немає даних' : formatPercent(data.smoothed_top_share)}</strong>
-          <span className="block text-xs text-muted-foreground">
-            Стримує випадкові викиди в малих портфелях; за нею впорядковано замовників. Це відбір для перевірки, а не
-            рейтинг ризику замовника.
+          <span className="block text-muted-foreground">Частка з урахуванням обсягу</span>
+          <strong>
+            {data.smoothed_top_share == null ? 'Замало закупівель' : formatPercent(data.smoothed_top_share)}
+          </strong>
+          <span className="block text-xs leading-5 text-muted-foreground">
+            За нею впорядковано список замовників. Якщо закупівель мало, частку наближено до звичайного рівня 1%, щоб
+            випадкові збіги не піднімали замовника нагору. Це черга для перевірки, а не рейтинг ризику.
           </span>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Незгладжена частка від скорованих</span>
+          <span className="block text-muted-foreground">Фактична частка серед оцінених</span>
           <strong>{data.top_share === null ? 'Немає даних' : formatPercent(data.top_share)}</strong>
         </li>
         <li className="rounded-xl border p-3">
-          <span className="block text-muted-foreground">Сума високого пріоритету</span>
+          <span className="block text-muted-foreground">Сума закупівель у верхньому 1%</span>
           <strong>
             {data.top_amounts.length === 0
               ? 'Немає даних'

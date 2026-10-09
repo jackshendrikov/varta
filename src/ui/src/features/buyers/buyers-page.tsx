@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import { ChevronDown, ChevronUp, Search } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { DatasetStamp } from '@/components/meta'
@@ -6,6 +7,7 @@ import { EmptyState, LoadingState } from '@/components/states'
 import { formatPercent } from '@/features/tenders/format'
 import { buyerPageHref } from '@/features/tenders/links'
 import { formatCount, formatMoney } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { ListError } from './list-error'
 import { LoadMore } from '@/components/cursor-load-more'
 import { useBuyers, type BuyerListFilters, type BuyerPopulation } from './use-buyers'
@@ -20,12 +22,13 @@ const SEARCH_DEBOUNCE_MS = 300
 // Сервер відхиляє довший пошуковий рядок (read_contract.py), тож поле обмежує ввід так само.
 const SEARCH_MAX_LENGTH = 200
 
-/** Сторінка замовників: фільтри живуть в URL, сортування й пагінація — на сервері. */
+/** Сторінка замовників: фільтри живуть в URL, сортування й пагінація виконуються на сервері. */
 export function BuyersPage() {
   const [params, setParams] = useSearchParams()
   const filters = parseFilters(params)
   const [draft, setDraft] = useState(filters.q)
-  // Останнє значення, яке ми самі записали в адресу; зміна адреси ззовні — лише коли воно інше.
+  const [compactNames, setCompactNames] = useState(true)
+  // Останнє значення, яке ми самі записали в адресу; зміна адреси ззовні враховується лише коли воно інше.
   const [committedQ, setCommittedQ] = useState(filters.q)
   const list = useBuyers(filters)
   const meta = list.firstPage?.meta
@@ -77,14 +80,18 @@ export function BuyersPage() {
             </Button>
           ))}
         </div>
-        <label className="flex w-full flex-col text-sm sm:max-w-md sm:flex-1">
-          <span className="mb-1 text-muted-foreground">Пошук за назвою або ЄДРПОУ</span>
+        <label className="relative w-full text-sm sm:max-w-md sm:flex-1">
+          <span className="sr-only">Пошук за назвою або ЄДРПОУ</span>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+          />
           <input
             type="search"
             maxLength={SEARCH_MAX_LENGTH}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            className="field"
+            className="field pl-10"
             placeholder="Назва організації або ЄДРПОУ"
           />
         </label>
@@ -115,35 +122,70 @@ export function BuyersPage() {
               onRestart={list.restart}
             />
           )}
-          <p className="text-sm text-muted-foreground">
-            «Високий пріоритет» — верхній 1 % оцінених процедур у своїй страті. Замовників впорядковано за згладженою
-            часткою: вона стримує випадкові викиди у малих портфелях і не дає великим перевагу за самою кількістю. Це
-            відбір для перевірки, а не рейтинг ризику.
-          </p>
+          <div className="flex flex-col items-start justify-between gap-4 px-[18px] xl:flex-row">
+            <div className="min-w-0 flex-1 space-y-1 text-sm leading-6 text-muted-foreground">
+              <p>
+                Замовники впорядковані за часткою закупівель у верхньому 1% з урахуванням обсягу. Це черга для
+                перевірки, а не рейтинг ризику.
+              </p>
+              <details>
+                <summary className="min-h-9 cursor-pointer py-1 font-medium text-primary">Як формується черга</summary>
+                <p className="max-w-3xl pb-2">
+                  Вгорі замовники, у яких найбільша частка оцінених закупівель потрапила до верхнього 1% серед схожих за
+                  сумою. Якщо закупівель мало, частку наближено до звичайного рівня 1%, щоб кілька випадкових збігів не
+                  піднімали замовника нагору; фактична частка показана поруч.
+                </p>
+              </details>
+            </div>
+            <div role="group" aria-label="Вигляд назв" className="inline-flex rounded-lg bg-muted p-1">
+              {[true, false].map((compact) => (
+                <Button
+                  key={String(compact)}
+                  variant="ghost"
+                  aria-pressed={compactNames === compact}
+                  className={compactNames === compact ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground'}
+                  onClick={() => setCompactNames(compact)}
+                >
+                  {compact ? 'Короткі назви' : 'Повні назви'}
+                </Button>
+              ))}
+            </div>
+          </div>
           <div role="region" tabIndex={0} aria-label="Замовники" className="overflow-x-auto">
-            <table aria-label="Замовники" className="data-table w-full min-w-[960px] text-sm">
+            <table aria-label="Замовники" className="buyers-table data-table w-full min-w-[1080px] text-sm">
+              <colgroup>
+                {[30, 10, 10, 15, 11, 10, 14].map((width, index) => (
+                  <col key={index} style={{ width: `${width}%` }} />
+                ))}
+              </colgroup>
               <thead>
                 <tr className="text-left text-muted-foreground">
                   <th scope="col" className="py-2 pr-4">
                     Замовник
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Процедур у каталозі
+                    Усього <br />
+                    закупівель
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Оцінених
+                    Оцінено <br />
+                    моделлю
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Згладжена частка високого пріоритету
+                    Частка з урахуванням <br />
+                    обсягу
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Високий пріоритет
+                    <span className="whitespace-nowrap">У верхньому</span> <br />
+                    <span className="whitespace-nowrap">1%</span>
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Незгладжена частка
+                    Фактична <br />
+                    частка
                   </th>
                   <th scope="col" className="py-2 pr-4">
-                    Сума високого пріоритету
+                    Сума у <br />
+                    <span className="whitespace-nowrap">верхньому 1%</span>
                   </th>
                 </tr>
               </thead>
@@ -151,18 +193,13 @@ export function BuyersPage() {
                 {list.items.map((buyer) => (
                   <tr key={buyer.id} className="border-t">
                     <td className="py-2 pr-4">
-                      <Link
-                        to={buyerPageHref(buyer.id)}
-                        className="font-medium text-primary underline-offset-4 hover:underline"
-                      >
-                        {buyer.name ?? buyer.id}
-                      </Link>
+                      <BuyerName name={buyer.name ?? buyer.id} id={buyer.id} compact={compactNames} />
                       <p className="mt-1 text-xs text-muted-foreground">ЄДРПОУ {buyer.id}</p>
                     </td>
                     <td className="numeric-cell">{formatCount(buyer.n_catalog)}</td>
                     <td className="numeric-cell">{formatCount(buyer.n_scored)}</td>
                     <td className="numeric-cell font-semibold">
-                      {buyer.smoothed_top_share == null ? 'Немає даних' : formatPercent(buyer.smoothed_top_share)}
+                      {buyer.smoothed_top_share == null ? 'Замало закупівель' : formatPercent(buyer.smoothed_top_share)}
                     </td>
                     <td className="numeric-cell">{formatCount(buyer.n_top_1pct)}</td>
                     <td className="numeric-cell">
@@ -178,15 +215,54 @@ export function BuyersPage() {
               </tbody>
             </table>
           </div>
-          <LoadMore
-            visible={list.hasNextPage}
-            count={list.items.length}
-            busy={list.isFetchingNextPage}
-            onClick={() => void list.fetchNextPage()}
-          />
+          <div className="flex justify-center">
+            <LoadMore
+              visible={list.hasNextPage}
+              count={list.items.length}
+              busy={list.isFetchingNextPage}
+              onClick={() => void list.fetchNextPage()}
+            />
+          </div>
         </>
       )}
     </section>
+  )
+}
+
+function BuyerName({ name, id, compact }: { name: string; id: string; compact: boolean }) {
+  const nameId = useId()
+  const [expanded, setExpanded] = useState(false)
+  const collapsible = compact && name.length > 70
+  const collapsed = collapsible && !expanded
+  return (
+    <div className="space-y-1">
+      <Link
+        id={nameId}
+        to={buyerPageHref(id)}
+        className={cn('block font-medium text-primary underline-offset-4 hover:underline', collapsed && 'line-clamp-2')}
+      >
+        {name}
+      </Link>
+      {collapsible && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={nameId}
+          className={cn(
+            'inline-flex min-h-11 items-center gap-1 text-xs font-medium md:min-h-9',
+            'text-muted-foreground hover:text-primary',
+          )}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? (
+            <ChevronUp aria-hidden="true" className="size-3.5" />
+          ) : (
+            <ChevronDown aria-hidden="true" className="size-3.5" />
+          )}
+          {expanded ? 'Згорнути назву' : 'Показати повну назву'}
+        </button>
+      )}
+    </div>
   )
 }
 

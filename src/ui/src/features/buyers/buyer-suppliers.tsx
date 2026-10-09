@@ -31,7 +31,7 @@ export function BuyerSuppliers({ buyerId, datasetId }: { buyerId: string; datase
         Постачальники
       </h2>
       {summary && (
-        <section aria-label="Невизначена атрибуція" className="rounded-xl border p-4 text-sm">
+        <section aria-label="Закупівлі без визначеного постачальника" className="rounded-xl border p-4 text-sm">
           <p>
             Процедур без визначеного постачальника: {formatCount(summary.unattributed_n_procedures)}. Сума:{' '}
             {formatMoney(summary.unattributed_amount)}.
@@ -71,7 +71,7 @@ export function BuyerSuppliers({ buyerId, datasetId }: { buyerId: string; datase
                   Частка
                 </th>
                 <th scope="col" className="py-2 pr-4">
-                  Атрибуція
+                  Постачальника визначено
                 </th>
               </tr>
             </thead>

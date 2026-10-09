@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from varta import __version__
 from varta.api.database import create_pool
 from varta.api.errors import register_error_handlers
+from varta.api.export import ExportLimits
 from varta.api.middleware import RequestContextMiddleware, SafeErrorMiddleware
 from varta.api.openapi import build_openapi
 from varta.api.pagination import HmacCursorCodec
@@ -63,6 +64,12 @@ def create_app(settings: ApiSettings | None = None, *, auth_settings: AuthSettin
     app.state.auth_settings = auth_settings
     app.state.api_environment = settings.environment
     app.state.otp_mailer = SmtpOtpMailer(auth_settings)
+    app.state.export_limits = ExportLimits(
+        slots=settings.export_max_concurrent,
+        max_rows=settings.export_max_rows,
+        deadline_s=settings.export_deadline_s,
+        retry_after_s=settings.export_retry_after_s,
+    )
     app.state.cursor_codec = (
         HmacCursorCodec(settings.cursor_secret.get_secret_value().encode())
         if settings.cursor_secret is not None
