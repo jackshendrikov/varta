@@ -39,7 +39,7 @@ describe('позначка пріоритету', () => {
     render(<ReferenceBadge tender={base} />)
     expect(screen.getByText('Пріоритет B')).toBeVisible()
     expect(screen.getByText('87-й із 100')).toBeVisible()
-    expect(screen.getByText(/закупівлі без відкритого змагання, 50–100 тис\. грн \(1\s200 процедур\)/)).toBeVisible()
+    expect(screen.getByText(/закупівлі без відкритого змагання, 50-100 тис\. грн \(1\s200 процедур\)/)).toBeVisible()
     expect(screen.queryByText(/\/ 1/)).not.toBeInTheDocument()
     expect(screen.queryByText('0,500')).not.toBeInTheDocument()
   })
@@ -78,7 +78,7 @@ describe('позначка пріоритету', () => {
     render(<ReferenceBadge tender={base} />)
     expect(screen.getByText(/Місце серед схожих за сумою процедур/)).toHaveAttribute(
       'title',
-      'закупівлі без відкритого змагання, 50–100 тис. грн',
+      'закупівлі без відкритого змагання, 50-100 тис. грн',
     )
   })
 

@@ -76,7 +76,7 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Період: {formatDate(data.date_from)} – {formatDate(data.date_to)}. Щоб місяці можна було порівнювати, враховано
+        Період: {formatDate(data.date_from)} - {formatDate(data.date_to)}. Щоб місяці можна було порівнювати, враховано
         лише закупівлі з обов’язковим розкриттям; решту не враховано й перелічено нижче.
       </p>
       {data.exclusions.length > 0 && (

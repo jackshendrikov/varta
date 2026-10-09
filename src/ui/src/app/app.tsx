@@ -1,6 +1,4 @@
-import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
-import { LoadingState } from '@/components/states'
 import { LoginPage } from '@/features/auth/login-page'
 import { RequireSession } from '@/features/auth/require-session'
 import { DashboardPage } from '@/features/dashboard/dashboard-page'
@@ -16,8 +14,6 @@ import { AppShell } from './app-shell'
 import { AnalyticsPage } from '@/features/analytics/analytics-page'
 import { MethodologyPage } from '@/features/methodology/methodology-page'
 import { NotFoundPage } from './pages'
-
-const ComponentPreview = import.meta.env.DEV ? lazy(() => import('@/dev/component-preview')) : null
 
 export function App() {
   return (
@@ -38,16 +34,6 @@ export function App() {
           <Route path="/saved-searches" element={<SavedSearchesPage />} />
           <Route path="/analytics" element={<AnalyticsPage />} />
         </Route>
-        {ComponentPreview && (
-          <Route
-            path="/dev/components"
-            element={
-              <Suspense fallback={<LoadingState />}>
-                <ComponentPreview />
-              </Suspense>
-            }
-          />
-        )}
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

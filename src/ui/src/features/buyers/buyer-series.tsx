@@ -173,7 +173,7 @@ function SeriesRow({
         </td>
         <td className="py-2 pr-4">{item.cpv}</td>
         <td className="py-2 pr-4">
-          {formatDate(item.window_start)} – {formatDate(item.focal_date)}
+          {formatDate(item.window_start)} - {formatDate(item.focal_date)}
         </td>
         <td className="py-2 pr-4">{formatCount(item.n_members)}</td>
         <td className="py-2 pr-4">{formatMoney(item.amount)}</td>

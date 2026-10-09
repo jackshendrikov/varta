@@ -780,7 +780,7 @@ def build_evaluation_protocol_report(
 
     _validate_protocol_spec(_PROTOCOL_SPEC_PATH)
     if label_column != "primary_label":
-        raise ScoringError("scoring protocol v1: заморожена ціль — primary_label; іншу ціль версіонуйте окремо")
+        raise ScoringError("scoring protocol v1: заморожена ціль - primary_label; іншу ціль версіонуйте окремо")
     if not 1 <= tuning_n_iter <= _SEARCH_N_ITER:
         raise ScoringError(f"scoring protocol v1: бюджет підбору має бути в межах 1…{_SEARCH_N_ITER}")
 

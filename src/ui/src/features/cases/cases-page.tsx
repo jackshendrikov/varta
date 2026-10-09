@@ -24,7 +24,6 @@ export function CasesPage() {
   return (
     <div className="space-y-7">
       <div>
-        <p className="eyebrow">Робота</p>
         <h1>Мої перевірки</h1>
         <p className="page-description">
           Процедури, які ви взяли в роботу. Список приватний: його бачите лише ви. Висновок означає вашу думку про

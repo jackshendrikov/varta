@@ -40,7 +40,7 @@ _METRIC_HEADER: Final[str] = (
 _METRIC_DIVIDER: Final[str] = "|---|---:|---:|---:|---:|---|---|---:|---|---|"
 _DELTA_HEADER: Final[str] = "| Порівняння | Мічених | AUC A | AUC B | ΔAUC | Робочий поріг | ΔP@k |"
 _DELTA_DIVIDER: Final[str] = "|---|---:|---:|---:|---:|---|---|"
-_EMPTY_CELL: Final[str] = "—"
+_EMPTY_CELL: Final[str] = "-"
 
 
 def _md_number(value: float | None) -> str:

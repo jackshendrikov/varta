@@ -3,7 +3,7 @@ from typing import Final
 from varta.services.analysis.evidence_manifest._evaluation import EntryResult, ManifestReport
 from varta.services.analysis.evidence_manifest._facts import _display_hash
 
-_EMPTY_CELL: Final[str] = "—"
+_EMPTY_CELL: Final[str] = "-"
 _TABLE_HEADER: Final[str] = (
     "| id | розділ | артефакт | популяція | вікно | label policy | модель | input hash | команда | статус |"
 )

@@ -71,19 +71,3 @@ test('меню доступне та керується клавіатурою',
     await page.screenshot({ path: testInfo.outputPath('collapsed.png') })
   }
 })
-
-test('демо явно позначено, дії працюють, графік має таблицю', async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/dev/components')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Компоненти Varta')
-  await expect(page.getByText('Демонстраційні дані.', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Основна дія' }).click()
-  await expect(page.getByText('Демонстраційну дію виконано.')).toBeVisible()
-  await expect(page.getByRole('table')).toHaveCount(1)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()).violations).toEqual([])
-  await page.screenshot({
-    path: testInfo.outputPath('components.png'),
-    fullPage: true,
-  })
-})

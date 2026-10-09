@@ -437,8 +437,8 @@ def render_markdown(report: ScopeReport) -> str:
                 [
                     f"`{row.group}`",
                     str(row.items_with_unit),
-                    f"`{row.dominant_unit_code}`" if row.dominant_unit_code else "—",
-                    f"{row.dominant_share * 100:.1f}" if row.dominant_share is not None else "—",
+                    f"`{row.dominant_unit_code}`" if row.dominant_unit_code else "-",
+                    f"{row.dominant_share * 100:.1f}" if row.dominant_share is not None else "-",
                 ]
                 for row in report.homogeneity
             ],
@@ -446,7 +446,7 @@ def render_markdown(report: ScopeReport) -> str:
         "",
         "## Рішення",
         "",
-        f"- Кошик: `{chosen.step}`, коди cpv5: {', '.join(report.chosen_cpv5) or '—'}",
+        f"- Кошик: `{chosen.step}`, коди cpv5: {', '.join(report.chosen_cpv5) or '-'}",
         f"- Процедур до збору: {chosen.cumulative_count}; оцінка часу {chosen.estimated_hours:.2f} год",
     ]
 

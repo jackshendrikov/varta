@@ -2,7 +2,8 @@ import { ExternalLink } from 'lucide-react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { StatusBadge } from '@/components/ui/status-badge'
-import { describeFactorValue, FACTOR_HELP, type FactorValueTone } from '@/features/tenders/factor-help'
+import type { FactorValue, FactorValueTone } from '@/features/tenders/factor-help'
+import { additionalSignalHelp, describeSignalValue } from '@/features/tenders/additional-signals'
 import { INDICATOR_LABELS } from '@/features/tenders/indicator-labels'
 import { VIOLATION_LABELS } from '@/features/tenders/codes'
 import { useDictionary } from '@/features/tenders/dictionary'
@@ -39,52 +40,53 @@ const RELATIONS: Record<RelatedTender['relation'], string> = {
 }
 
 /** Статус сигналу: відсутнє значення, прапорець або число з одиницею; нуль прапорця не вважається «спостереженням». */
-function SignalStatus({ signal }: { signal: Signal }) {
+function SignalStatus({ signal, value }: { signal: Signal; value: FactorValue }) {
   if (signal.state !== 'observed') {
     const { text, tone } = SIGNAL_STATES[signal.state]
     return (
       <>
         <Badge className={riskToneClass(tone)}>{text}</Badge>
-        {signal.value !== null && (
-          <span className="ml-2 text-sm font-semibold tabular-nums">
-            {describeFactorValue(signal.key, signal.value).text}
-          </span>
-        )}
+        {signal.value !== null && <span className="ml-2 text-sm font-semibold tabular-nums">{value.text}</span>}
       </>
     )
   }
-  const { text, tone } = describeFactorValue(signal.key, signal.value)
+  const { text, tone } = value
   const badge = VALUE_TONES[tone]
   if (badge) return <Badge className={riskToneClass(badge)}>{text}</Badge>
   return <span className="text-sm font-semibold tabular-nums">{text}</span>
 }
 
 /** Додаткові сигнали поруч із поясненням: вони не є причинами бала. */
-export function SignalsList({ signals }: { signals: Signal[] }) {
+export function SignalsList({ tender }: { tender: components['schemas']['TenderDetail'] }) {
+  const dictionary = useDictionary()
+  const signals = tender.signals
   if (signals.length === 0) {
     return <p className="text-sm text-muted-foreground">Додаткових сигналів немає в поточних даних.</p>
   }
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {signals.map((signal) => {
-        const help = FACTOR_HELP[signal.key]
+        const help = additionalSignalHelp(signal.key)
         return (
           <li key={signal.key} className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
             <p className="text-sm font-semibold">{INDICATOR_LABELS[signal.key] ?? signal.label.split(/[.;]/)[0]}</p>
             <p className="text-xs text-muted-foreground">
-              <SignalStatus signal={signal} />
+              <SignalStatus signal={signal} value={describeSignalValue(signal, tender, dictionary)} />
             </p>
             <details className="text-xs leading-6 text-muted-foreground">
               <summary className="cursor-pointer text-primary">Що означає показник</summary>
-              {help ? (
-                <>
-                  <p>{help.what}</p>
-                  <p>{help.why}</p>
-                </>
-              ) : (
-                <p>{signal.label}</p>
-              )}
-              {signal.reason && <p>{signal.reason}</p>}
+              <div className="mt-2 space-y-2">
+                {help ? (
+                  <>
+                    <p>{help.what}</p>
+                    <p>{help.why}</p>
+                  </>
+                ) : (
+                  <p>{signal.label}</p>
+                )}
+                {signal.reason && <p>{signal.reason}</p>}
+                <p>Дата відліку: {formatDate(signal.as_of)}.</p>
+              </div>
             </details>
           </li>
         )

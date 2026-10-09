@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { Link } from 'react-router'
-import { X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
 import { ErrorState, LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { ApiFailure } from '@/lib/api/errors'
@@ -155,9 +155,14 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
         </p>
       </section>
 
-      <Button asChild variant="outline" className="min-h-11 self-start">
-        <Link to={tenderPageHref(tender.id)}>Відкрити повну картку</Link>
-      </Button>
+      <div className="flex justify-center">
+        <Button asChild variant="outline" className="min-h-11">
+          <Link to={tenderPageHref(tender.id)}>
+            <ArrowUpRight aria-hidden="true" />
+            Відкрити повну картку
+          </Link>
+        </Button>
+      </div>
     </div>
   )
 }

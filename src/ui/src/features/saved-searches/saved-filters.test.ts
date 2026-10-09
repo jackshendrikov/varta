@@ -111,7 +111,7 @@ describe('збережені фільтри', () => {
 
   it('описує лише задані умови', () => {
     const text = describeSaved(filtersToSaved(filters({ cpv: '09130', dateFrom: '2024-01-01' })))
-    expect(text).toBe('Оцінені, CPV 09130, період 2024-01-01 – …')
+    expect(text).toBe('Оцінені, CPV 09130, період 2024-01-01 - …')
   })
 
   it('описує нові умови стрічки без технічних кодів', () => {

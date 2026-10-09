@@ -54,7 +54,6 @@ export function AnalyticsPage() {
   return (
     <div className="analytics-page space-y-7">
       <div>
-        <p className="eyebrow">Аналітика</p>
         <h1 ref={headingRef} tabIndex={-1}>
           Огляд даних
         </h1>
@@ -68,20 +67,13 @@ export function AnalyticsPage() {
       <nav aria-label="Розділи аналітики" className="flex flex-wrap gap-2 text-sm">
         {[
           ['overview-title', 'Ключові числа'],
-          ['monthly-title', 'Динаміка'],
           ['regions-title', 'Регіони'],
+          ['monthly-title', 'Динаміка'],
           ['cpv-title', 'Предмет закупівлі'],
           ['disclosure-title', 'Оприлюднення'],
           ['dataset-title', 'Про дані'],
         ].map(([id, label]) => (
-          <a
-            key={id}
-            href={`#${id}`}
-            className={cn(
-              'rounded-lg border border-border bg-card px-4 py-2.5 font-medium',
-              'hover:border-primary hover:text-primary',
-            )}
-          >
+          <a key={id} href={`#${id}`} className="section-nav-link">
             {label}
           </a>
         ))}
@@ -94,7 +86,7 @@ export function AnalyticsPage() {
           className="inline-flex rounded-lg border border-border bg-card p-1"
         >
           <ModeButton active={comparison === 'comparable'} onClick={() => select('comparable')}>
-            Порівнянна
+            Обов’язкове розкриття
           </ModeButton>
           <ModeButton active={comparison === 'all'} onClick={() => select('all')}>
             Усі режими розкриття
@@ -105,7 +97,7 @@ export function AnalyticsPage() {
             ? 'Лише обов’язкове розкриття: сукупність, яку можна порівнювати за часом. ' +
               'Добровільне й відкладене розкриття виключено й перелічено нижче.'
             : 'Усі режими розкриття разом, включно з відкладеним і добровільним, де дані неповні. ' +
-              'Для порівнянь за часом оберіть «Порівнянна».'}
+              'Для порівнянь за часом оберіть «Обов’язкове розкриття».'}
         </p>
       </section>
 

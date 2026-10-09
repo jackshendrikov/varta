@@ -86,7 +86,7 @@ function SearchBody({ onNavigate }: { onNavigate: () => void }) {
     enabled && search.isSuccess && results !== undefined && results.buyers.length === 0 && results.tenders.length === 0
 
   return (
-    <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
+    <div className="-m-1 flex min-h-0 flex-col gap-4 overflow-y-auto p-1">
       <label className="flex flex-col gap-2 text-sm font-semibold">
         Запит
         <input

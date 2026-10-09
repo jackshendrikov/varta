@@ -20,7 +20,7 @@ def bunching_density_ratio(cell: DensityCell) -> str | None:
 def bunching_headline(report: BunchingReport) -> str:
     """Генерує підсумок для найнаповненішої клітинки та максимального відношення серед пулованих контролів."""
     ratios = [item.density_ratio for item in report.controls if item.year is None and item.density_ratio is not None]
-    control = f"{max(ratios):.2f}" if ratios else "—"
+    control = f"{max(ratios):.2f}" if ratios else "-"
 
     scored = [(cell, text) for cell in report.salient if (text := bunching_density_ratio(cell)) is not None]
     if not scored:

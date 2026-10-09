@@ -78,9 +78,9 @@ export function describeSaved(saved: SavedFilters): string {
   if (filters.q) parts.push(`пошук «${filters.q}»`)
   if (filters.buyerId) parts.push(`замовник ${filters.buyerId}`)
   if (filters.cpv) parts.push(`CPV ${filters.cpv}`)
-  if (filters.dateFrom || filters.dateTo) parts.push(`період ${filters.dateFrom || '…'} – ${filters.dateTo || '…'}`)
+  if (filters.dateFrom || filters.dateTo) parts.push(`період ${filters.dateFrom || '…'} - ${filters.dateTo || '…'}`)
   if (filters.amountMin || filters.amountMax)
-    parts.push(`сума ${filters.amountMin || '…'} – ${filters.amountMax || '…'}`)
+    parts.push(`сума ${filters.amountMin || '…'} - ${filters.amountMax || '…'}`)
   if (filters.scoreMin) parts.push(`бал від ${filters.scoreMin}`)
   if (filters.population === 'scored') {
     if (!filters.diversify) parts.push('без обмеження на замовника')

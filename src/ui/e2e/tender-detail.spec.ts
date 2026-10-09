@@ -224,12 +224,18 @@ test('картка процедури без горизонтального пр
   await page.screenshot({ path: testInfo.outputPath('tender-card-mobile.png'), fullPage: true })
 })
 
-test('шухляда закривається Escape і повертає фокус до кнопки процедури', async ({ page }) => {
+test('шухляда закривається Escape і повертає фокус до кнопки процедури', async ({ page }, testInfo) => {
   await mockApi(page)
   await page.goto('/tenders')
   const open = page.getByRole('button', { name: /деталі/i }).first()
   await open.click()
-  await expect(page.getByRole('dialog')).toBeVisible()
+  const dialog = page.getByRole('dialog')
+  const fullCard = dialog.getByRole('link', { name: 'Відкрити повну картку' })
+  await expect(fullCard).toBeVisible()
+  const dialogBox = (await dialog.boundingBox())!
+  const buttonBox = (await fullCard.boundingBox())!
+  expect(Math.abs(buttonBox.x + buttonBox.width / 2 - (dialogBox.x + dialogBox.width / 2))).toBeLessThan(1)
+  await dialog.screenshot({ path: testInfo.outputPath('tender-preview.png') })
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(open).toBeFocused()

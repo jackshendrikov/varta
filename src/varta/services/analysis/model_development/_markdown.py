@@ -8,7 +8,7 @@ from ._scope import ScopeSelection
 
 __all__ = ["render_model_ablation_markdown", "render_model_development_trials_json"]
 
-_EMPTY_CELL: Final[str] = "—"
+_EMPTY_CELL: Final[str] = "-"
 _BLOCK_KIND_LABELS: Final[Mapping[str, str]] = {
     "chronological_fold": "хронологічний фолд",
     "buyer_disjoint": "розбиття за замовниками",

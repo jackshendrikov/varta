@@ -1,5 +1,5 @@
-import { useId, useState, type KeyboardEvent } from 'react'
-import { Download, Info } from 'lucide-react'
+import { useId, useState } from 'react'
+import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ApiFailure } from '@/lib/api/errors'
 import { formatCount } from '@/lib/format'
@@ -33,8 +33,7 @@ const INCOMPLETE_MESSAGES: Record<Exclude<ExportCompleteness, 'complete'>, strin
 
 /**
  * Кнопка CSV для поточної вибірки стрічки; активна лише коли є результати.
- * Пояснення про ліміт і порядок живе в підказці: вона з'являється при наведенні й фокусі,
- * а кнопка «i» відкриває її на дотик.
+ * Пояснення про ліміт і порядок з'являється при наведенні й фокусі кнопки.
  * Повертає кнопки й рядок стану, які укладаються в загальний ряд дій батьківського контейнера.
  */
 export function TenderExportControl({
@@ -50,15 +49,18 @@ export function TenderExportControl({
 }) {
   const exporter = useTenderExport(filters, { stratified, datasetId })
   const tipId = useId()
-  const [pinned, setPinned] = useState(false)
-
-  function closeOnEscape(event: KeyboardEvent) {
-    if (event.key === 'Escape') setPinned(false)
-  }
+  const [tipDismissed, setTipDismissed] = useState(false)
 
   return (
     <>
-      <div className="group relative flex items-center gap-1" onKeyDown={closeOnEscape}>
+      <div
+        className="group relative"
+        onMouseEnter={() => setTipDismissed(false)}
+        onFocus={() => setTipDismissed(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') setTipDismissed(true)
+        }}
+      >
         <Button
           variant="outline"
           disabled={disabled || exporter.isPending}
@@ -69,30 +71,18 @@ export function TenderExportControl({
           <Download aria-hidden="true" />
           {exporter.isPending ? 'Готуємо файл…' : 'Завантажити CSV'}
         </Button>
-        <button
-          type="button"
-          aria-label="Про вивантаження"
-          aria-expanded={pinned}
-          onClick={() => setPinned((value) => !value)}
-          onBlur={() => setPinned(false)}
-          className={cn(
-            'inline-flex size-11 items-center justify-center rounded-lg',
-            'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Info className="size-4" aria-hidden="true" />
-        </button>
         <span
           id={tipId}
           role="tooltip"
           className={cn(
             'absolute left-0 top-full z-20 mt-1 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border',
             'bg-card p-3 text-xs leading-relaxed text-foreground shadow-lg',
-            pinned ? 'visible' : 'invisible group-focus-within:visible group-hover:visible',
+            'invisible',
+            !tipDismissed && 'group-focus-within:visible group-hover:visible',
           )}
         >
-          До {formatCount(EXPORT_MAX_ROWS)} рядків за поточними фільтрами й порядком. Для складних відборів обмеження
-          «від одного замовника» у файлі не діє.
+          До {formatCount(EXPORT_MAX_ROWS)} рядків за поточними фільтрами й порядком. У складних відборах ліміт за
+          замовником не діє.
         </span>
       </div>
       {exporter.isError && (

@@ -112,6 +112,9 @@ function queriesSent(fetchMock: ReturnType<typeof vi.fn>): (string | null)[] {
 
 describe('список замовників', () => {
   it('розкриває точну довгу назву й перемикає всі назви, зберігаючи пояснення черги доступним', async () => {
+    // jsdom не обчислює переноси: моделюємо назву, яка справді виходить за два рядки.
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(80)
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(40)
     const user = userEvent.setup()
     const name = 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО "ЦЕНТРАЛЬНА МІСЬКА ЛІКАРНЯ" МІСЬКОЇ ТЕРИТОРІАЛЬНОЇ ГРОМАДИ'
     stubBuyers(() => jsonResponse(page([buyer({ name })])))
@@ -135,6 +138,7 @@ describe('список замовників', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 

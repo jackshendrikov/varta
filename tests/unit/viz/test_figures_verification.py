@@ -185,7 +185,7 @@ def test_read_method_types_when_sample_estimates_present_then_census_share_is_re
         0.06410560016254664,
         0.8691887146587329,
     ]
-    assert series.period == "2022–2025"
+    assert series.period == "2022-2025"
 
 
 def test_method_type_distribution_when_sample_estimates_present_then_figure_is_unchanged(tmp_path: Path) -> None:
@@ -218,7 +218,7 @@ def test_method_type_distribution_when_share_is_four_orders_below_maximum_then_f
 
 
 def test_period_when_census_covers_several_years_then_range_is_returned() -> None:
-    assert _period([2022, 2023, 2024, 2025]) == "2022–2025"
+    assert _period([2022, 2023, 2024, 2025]) == "2022-2025"
 
 
 def test_period_when_census_covers_one_year_then_single_year_is_returned() -> None:

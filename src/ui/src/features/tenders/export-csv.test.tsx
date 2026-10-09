@@ -92,17 +92,15 @@ describe('кнопка вивантаження CSV', () => {
     expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('кнопка «i» відкриває підказку на дотик і закривається за Escape', async () => {
+  it('підказка кнопки закривається за Escape без додаткової інформаційної кнопки', async () => {
     renderControl()
-    const info = screen.getByRole('button', { name: 'Про вивантаження' })
-
-    await userEvent.click(info)
-    expect(info).toHaveAttribute('aria-expanded', 'true')
-    expect(screen.getByRole('tooltip')).toHaveClass('visible')
-
+    expect(screen.queryByRole('button', { name: 'Про вивантаження' })).toBeNull()
+    await userEvent.tab()
+    expect(screen.getByRole('button', { name: 'Завантажити CSV' })).toHaveFocus()
+    expect(screen.getByRole('tooltip')).toHaveClass('group-focus-within:visible')
     await userEvent.keyboard('{Escape}')
-    expect(info).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('tooltip')).toHaveClass('invisible')
+    expect(screen.getByRole('tooltip')).not.toHaveClass('group-focus-within:visible', 'group-hover:visible')
   })
 
   it('не вмикається, поки немає результатів', () => {

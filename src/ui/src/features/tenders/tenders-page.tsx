@@ -135,7 +135,6 @@ export function TendersPage() {
   return (
     <div className="space-y-7">
       <div>
-        <p className="eyebrow">Відбір</p>
         <h1>Процедури</h1>
         <p className="page-description">
           Закупівлі, які варто переглянути першими. Група пріоритету й позиція в групі схожих закупівель показують місце

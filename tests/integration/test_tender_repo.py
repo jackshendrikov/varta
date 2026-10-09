@@ -124,6 +124,38 @@ def test_catalog_when_unscored_then_reason_and_date_order_preserved(run_read):
     run_read(exercise)
 
 
+@pytest.mark.parametrize("sort", ["score", "percentile"])
+def test_filtered_selection_when_rare_category_then_covering_index_and_complete_pages(run_read, read_database, sort):
+    with psycopg.connect(read_database.get_secret_value(), autocommit=True) as connection:
+        _publish_percentiles(connection)
+        connection.execute(
+            "UPDATE fact_tender SET category=CASE WHEN tender_id::numeric % 9=0 THEN 'works' ELSE 'goods' END"
+        )
+        connection.execute("VACUUM ANALYZE fact_tender")
+
+    async def exercise(pool):
+        query = TenderQuery(sort=sort, category="works", limit=3, per_buyer=1)
+        async with read_dataset(pool) as (connection, snapshot):
+            await connection.execute("SET LOCAL enable_seqscan = off")
+            await connection.execute("SET LOCAL enable_bitmapscan = off")
+            statement, params = original_tender_statement(query, snapshot, _CODEC)
+            cursor = await connection.execute(sql.SQL("EXPLAIN (ANALYZE) ") + statement, params)
+            plan = "\n".join(row[0] for row in await cursor.fetchall())
+            assert f"Index Only Scan using ix_fact_tender_{sort}_selection" in plan, plan
+        items = await _collect(pool, query)
+        key = _percentile_key if sort == "percentile" else lambda i: (i % 4, i)
+        expected, seen = [], set()
+        for i in sorted((i for i in range(1, 201) if i % 9 == 0), key=key, reverse=True):
+            buyer = None if i % 17 == 0 else i % 7
+            if buyer is None or buyer not in seen:
+                expected.append(f"{i:032d}")
+            seen.add(buyer)
+        assert [row["tender_id"] for row in items] == expected
+        assert all(row["category"] == "works" and "prefix_size" not in row for row in items)
+
+    run_read(exercise)
+
+
 def _publish_percentiles(connection: psycopg.Connection) -> None:
     connection.execute(
         "UPDATE fact_tender SET stratum='A:50k_100k', stratum_n=200, priority_band='C', "

@@ -309,14 +309,14 @@ def render_engine_markdown(report: dict[str, Any]) -> str:
         f"Рядків: {report['n_rows']}; повторів: {report['repeats']}.",
         str(report["workload"]),
         "",
-        "| Рушій | Медіана, с | Мін–макс, с | Медіана RSS клієнта, МБ |",
+        "| Рушій | Медіана, с | Мін-макс, с | Медіана RSS клієнта, МБ |",
         "|---|---:|---:|---:|",
     ]
 
     for name, data in report["engines"].items():
         lines.append(
             f"| {name} | {data['median_seconds']:.2f} | "
-            f"{data['min_seconds']:.2f}–{data['max_seconds']:.2f} | {data['median_client_rss_mb']:.0f} |"
+            f"{data['min_seconds']:.2f}-{data['max_seconds']:.2f} | {data['median_client_rss_mb']:.0f} |"
         )
 
     fastest = min(report["engines"], key=lambda name: report["engines"][name]["median_seconds"])
@@ -326,7 +326,7 @@ def render_engine_markdown(report: dict[str, Any]) -> str:
             "",
             f"Найменша медіана часу: {fastest}. Медіана найповільнішого рушія в "
             f"{comparison['median_ratio_slowest_to_fastest']:.2f} раза більша; "
-            f"діапазон відношення мін–макс повторів "
+            f"діапазон відношення мін-макс повторів "
             f"[{comparison['ratio_range'][0]:.2f}; {comparison['ratio_range'][1]:.2f}].",
             str(report["scope_note"]),
             str(report["memory_note"]),

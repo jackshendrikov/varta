@@ -25,6 +25,7 @@ test('карта: області й Київ, клавіатура, вибір �
   await expect(page.getByRole('meter', { name: 'Покриття карти' })).toHaveAttribute('aria-valuenow', '80')
   await expect(page.getByText(/Ще 200 не нанесено/)).toBeVisible()
   const kyiv = page.getByRole('button', { name: 'м. Київ', exact: true })
+  await expect(page.getByRole('group', { name: 'Інтерактивна карта України' }).locator('circle')).toHaveCount(0)
   await kyiv.click()
   await expect(page.getByLabel('Регіон на карті')).toHaveValue('30')
   await kyiv.focus()
@@ -53,6 +54,7 @@ test('довгі назви замовників: два рядки, точна 
   const name =
     'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО "ЦЕНТРАЛЬНА МІСЬКА ЛІКАРНЯ" ' +
     'МІСЬКОЇ ТЕРИТОРІАЛЬНОЇ ГРОМАДИ ІЗЮМСЬКОГО РАЙОНУ ХАРКІВСЬКОЇ ОБЛАСТІ'
+  const fittingName = 'Західний міжрегіональний центр з надання безоплатної правничої допомоги'
   await context.route('**/api/v1/buyers?**', (route) =>
     json(route, {
       items: [
@@ -66,6 +68,16 @@ test('довгі назви замовників: два рядки, точна 
           smoothed_top_share: 0.0968,
           top_amounts: [],
         },
+        {
+          id: '00067890',
+          name: fittingName,
+          n_catalog: 34945,
+          n_scored: 11,
+          n_top_1pct: 0,
+          top_share: 0,
+          smoothed_top_share: null,
+          top_amounts: [],
+        },
       ],
       next_cursor: null,
       has_more: false,
@@ -73,7 +85,11 @@ test('довгі назви замовників: два рядки, точна 
       meta,
     }),
   )
-  await page.goto('/buyers')
+  await page.goto('/buyers?population=catalog')
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.getByRole('button', { name: 'Показати повну назву' })).toHaveCount(1)
+  const fittingRow = page.getByRole('row').filter({ has: page.getByRole('link', { name: fittingName, exact: true }) })
+  await expect(fittingRow.getByRole('button')).toHaveCount(0)
   const link = page.getByRole('link', { name, exact: true })
   const collapsedHeight = (await link.boundingBox())?.height ?? 0
   expect(collapsedHeight).toBeGreaterThan(0)
@@ -84,11 +100,78 @@ test('довгі назви замовників: два рядки, точна 
   await expect(page.getByRole('button', { name: 'Згорнути назву' })).toHaveCount(0)
   await page.getByText('Як формується черга').click()
   await expect(page.getByText(/кілька випадкових збігів/)).toBeVisible()
+  const intro = page.getByText(/Замовники впорядковані за часткою/)
+  const explanation = page.getByText(/кілька випадкових збігів/)
+  const introBox = await intro.boundingBox()
+  const explanationBox = await explanation.boundingBox()
+  expect(explanationBox?.x).toBe(introBox?.x)
+  expect(explanationBox?.width).toBe(introBox?.width)
   await page.setViewportSize({ width: 360, height: 800 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: testInfo.outputPath('buyers-mobile.png') })
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(axe.violations.map((item) => item.id)).toEqual([])
+})
+
+test('дашборд згортає лише обрізані назви замовників', async ({ page, context }, testInfo) => {
+  await installServer(context)
+  const name = 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО «ЦЕНТРАЛЬНА МІСЬКА ЛІКАРНЯ» '.repeat(4).trim()
+  await context.route('**/api/v1/buyers?**', (route) =>
+    json(route, {
+      items: [
+        {
+          id: '00012345',
+          name,
+          n_catalog: 100,
+          n_scored: 50,
+          n_top_1pct: 1,
+          top_share: 0.02,
+          smoothed_top_share: 0.015,
+          top_amounts: [],
+        },
+      ],
+      next_cursor: null,
+      has_more: false,
+      dataset_id: meta.dataset_id,
+      meta,
+    }),
+  )
+  await page.goto('/dashboard')
+  const section = page.getByRole('region', { name: 'Замовники для перевірки' })
+  const link = section.getByRole('link', { name, exact: true })
+  await expect(section.getByRole('button', { name: 'Показати повну назву' })).toBeVisible()
+  const compactHeight = (await link.boundingBox())!.height
+  await section.screenshot({ path: testInfo.outputPath('dashboard-buyers.png') })
+  await section.getByRole('button', { name: 'Показати повну назву' }).click()
+  expect((await link.boundingBox())!.height).toBeGreaterThan(compactHeight)
+  await section.getByRole('button', { name: 'Згорнути назву' }).click()
+  await expect(section.getByRole('button', { name: 'Показати повну назву' })).toBeVisible()
+  expect((await link.boundingBox())!.height).toBe(compactHeight)
+})
+
+test('рамка фокуса пошуку вміщується в діалог на широкому й мобільному екранах', async ({
+  page,
+  context,
+}, testInfo) => {
+  await installServer(context)
+  await page.goto('/dashboard')
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.getByRole('button', { name: 'Пошук', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Пошук' })
+    const input = dialog.getByRole('searchbox', { name: 'Запит' })
+    await expect(input).toBeFocused()
+    const fits = await input.evaluate((node) => {
+      const field = node.getBoundingClientRect()
+      const clip = node.parentElement!.parentElement!.getBoundingClientRect()
+      const style = getComputedStyle(node)
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      return field.left - ring >= clip.left && field.right + ring <= clip.right
+    })
+    expect(fits).toBe(true)
+    await dialog.screenshot({ path: testInfo.outputPath(`search-focus-${width}.png`) })
+    await page.keyboard.press('Escape')
+  }
 })
 
 test('видалення: скасування зберігає перевірку, підтвердження прибирає її з панелі й списку', async ({

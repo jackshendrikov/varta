@@ -246,7 +246,7 @@ def _check_pair_history_artifact(path: Path, *, expected_rows: int) -> None:
         missing = sorted(expected - present)
         extra = sorted(present - expected)
         raise SchemaError(
-            f"pair_history_v3.parquet: неправильна схема (бракує: {missing or '—'}; зайві: {extra or '—'})"
+            f"pair_history_v3.parquet: неправильна схема (бракує: {missing or '-'}; зайві: {extra or '-'})"
         )
     rows = int(frame.select(pl.len()).collect().item())
     if rows != expected_rows:

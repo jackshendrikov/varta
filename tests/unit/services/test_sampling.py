@@ -263,9 +263,9 @@ def test_build_verification_plan_when_report_written_then_price_bins_cite_the_re
 
     # Assert
     assert "thresholds.csv" in report
-    assert "| 2022-01-01 – 2022-02-27 | 50000 · 200000 · 1500000 |" in report
-    assert "| 2022-02-28 – 2022-06-28 | немає |" in report
-    assert "| 2022-10-19 – 2026-08-31 | 50000 · 100000 · 200000 · 1500000 |" in report
+    assert "| 2022-01-01 - 2022-02-27 | 50000 · 200000 · 1500000 |" in report
+    assert "| 2022-02-28 - 2022-06-28 | немає |" in report
+    assert "| 2022-10-19 - 2026-08-31 | 50000 · 100000 · 200000 · 1500000 |" in report
 
 
 def test_build_verification_plan_when_report_written_then_price_bins_warn_about_merged_disclosure(
@@ -302,11 +302,11 @@ def test_build_verification_plan_when_requested_size_is_not_derived_from_margin_
 @pytest.mark.parametrize(
     ("published", "expected"),
     [
-        ("2022-01-15", {"<50k": 1, "50k–200k": 4, "200k–1.5M": 2, "≥1.5M": 1}),
+        ("2022-01-15", {"<50k": 1, "50k-200k": 4, "200k-1.5M": 2, "≥1.5M": 1}),
         ("2022-04-01", {"без порогів": 8}),
         ("2022-08-01", {"<50k": 1, "≥50k": 7}),
-        ("2023-05-05", {"<50k": 1, "50k–100k": 2, "100k–200k": 2, "200k–1.5M": 2, "≥1.5M": 1}),
-        ("2026-10-01", {"<50k": 1, "50k–200k": 4, "200k–1.5M": 2, "≥1.5M": 1}),
+        ("2023-05-05", {"<50k": 1, "50k-100k": 2, "100k-200k": 2, "200k-1.5M": 2, "≥1.5M": 1}),
+        ("2026-10-01", {"<50k": 1, "50k-200k": 4, "200k-1.5M": 2, "≥1.5M": 1}),
     ],
 )
 def test_build_verification_plan_when_period_changes_then_price_bins_follow_the_reference(
@@ -325,14 +325,14 @@ def test_build_verification_plan_when_period_changes_then_price_bins_follow_the_
 @pytest.mark.parametrize(
     ("published", "expected"),
     [
-        ("2022-02-27", "50k–200k"),
+        ("2022-02-27", "50k-200k"),
         ("2022-02-28", "без порогів"),
         ("2022-06-28", "без порогів"),
         ("2022-06-29", "≥50k"),
         ("2022-10-18", "≥50k"),
-        ("2022-10-19", "100k–200k"),
-        ("2026-08-31", "100k–200k"),
-        ("2026-09-01", "50k–200k"),
+        ("2022-10-19", "100k-200k"),
+        ("2026-08-31", "100k-200k"),
+        ("2026-09-01", "50k-200k"),
     ],
 )
 def test_build_verification_plan_when_date_is_on_a_period_boundary_then_bin_belongs_to_that_period(
@@ -367,7 +367,7 @@ def test_build_verification_plan_when_same_year_holds_two_periods_then_bins_merg
     _, _, plan = _build(frame, tmp_path, verification_sample_size=120)
 
     # Assert
-    assert _populations(plan) == {"50k–200k": 40, "100k–200k": 40, "<50k": 40}
+    assert _populations(plan) == {"50k-200k": 40, "100k-200k": 40, "<50k": 40}
     assert len(plan.strata) == 3
 
 

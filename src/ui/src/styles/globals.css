@@ -200,6 +200,27 @@
 }
 
 @layer components {
+  .section-nav-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    background: var(--card);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .section-nav-link:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .section-nav-link[aria-current='page'] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+  }
   .buyers-table {
     table-layout: fixed;
   }

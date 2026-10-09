@@ -22,6 +22,63 @@ test.beforeEach(async ({ context, baseURL }) => {
   expect(session.status(), 'The server must validate the supplied session').toBe(200)
 })
 
+test('реальні фільтри процедур: рідкісні значення, порожні вибірки й застосування у формі', async ({
+  context,
+  page,
+}) => {
+  test.setTimeout(180_000)
+  const filters = await context.request.get('/api/v1/filters')
+  expect(filters.status()).toBe(200)
+  const dimensions = (await filters.json()).data.dimensions as components['schemas']['FilterDimension'][]
+  const indicator = dimensions.find(({ id }) => id === 'binary_indicator')!.values[0]!.value
+  const region = dimensions
+    .find(({ id }) => id === 'region')!
+    .values.find(({ coverage }) => coverage.observed > 0)!.value
+  const cases: Record<string, string>[] = [
+    { category: 'works' },
+    { category: 'services' },
+    { region },
+    { region: 'unknown' },
+    { cpv: '09130' },
+    { cpv: '99999' },
+    { enriched: 'false' },
+    { disclosure: 'voluntary' },
+    { disclosure: 'deferred' },
+    { procurement_method_type: 'aboveThresholdUA' },
+    { monitoring_status: 'active' },
+    { monitoring_status: 'unknown' },
+    ...['signal', 'no_signal', 'observed', 'missing'].map((indicator_state) => ({ indicator, indicator_state })),
+    { q: 'unlikelywordthatcannotmatch' },
+    { amount_max: '100000' },
+  ]
+  for (const population of ['scored', 'catalog']) {
+    for (const filter of cases) {
+      const response = await context.request.get('/api/v1/tenders', {
+        params: { population, currency: 'UAH', ...filter },
+      })
+      expect(response.status(), `${population}: ${Object.keys(filter).join(', ')}`).toBe(200)
+      const body = (await response.json()) as components['schemas']['TenderPage']
+      if (filter.category) expect(body.items.every(({ category }) => category === filter.category)).toBe(true)
+      if (filter.cpv) expect(body.items.every(({ cpv }) => cpv === filter.cpv)).toBe(true)
+      if (filter.enriched) expect(body.items.every(({ enriched }) => enriched === false)).toBe(true)
+      if (filter.disclosure) expect(body.items.every(({ disclosure }) => disclosure === filter.disclosure)).toBe(true)
+      if (filter.q) expect(body.items).toHaveLength(0)
+    }
+  }
+  await page.goto('/tenders')
+  await page.getByRole('combobox', { name: 'Категорія предмета' }).click()
+  await page.getByRole('option', { name: 'Роботи', exact: true }).click()
+  const response = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/api/v1/tenders' && url.searchParams.get('category') === 'works'
+  })
+  await page.getByRole('button', { name: 'Застосувати', exact: true }).click()
+  expect((await response).status()).toBe(200)
+  await expect(page).toHaveURL(/category=works/)
+  await expect(page.getByRole('button', { name: 'Деталі', exact: true }).first()).toBeVisible()
+  await expect(page.getByText('Сховище тимчасово недоступне', { exact: true })).toHaveCount(0)
+})
+
 test('реальна аналітика: числа API, один dataset, режими, browser back та доступність 360px', async ({
   page,
   context,
@@ -56,7 +113,10 @@ test('реальна аналітика: числа API, один dataset, ре�
   await expect(page).toHaveURL(/mode=all/)
   await expect(months.getByRole('columnheader', { name: 'Розкриття' })).toBeVisible()
   await page.goBack()
-  await expect(page.getByRole('button', { name: 'Порівнянна', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Обов’язкове розкриття', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   await expect(page.getByText(/Завантажуємо решту/)).toHaveCount(0)
   await page.setViewportSize(MOBILE_VIEWPORT)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

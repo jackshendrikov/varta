@@ -39,7 +39,7 @@ class IsolationForestScorer:
     def score(self, X: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:
         """Обчислює бал ризику шляхом інверсії знака стандартної decision_function."""
         self._check_shape(X)
-        # Інверсія знака узгоджує оцінку з конвенцією «вищий бал — вищий ризик»
+        # Інверсія знака узгоджує оцінку з конвенцією «вищий бал - вищий ризик»
         decision: npt.NDArray[np.float64] = np.asarray(self._forest.decision_function(X), dtype=np.float64)
         return -decision
 

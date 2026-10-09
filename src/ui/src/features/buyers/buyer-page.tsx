@@ -136,12 +136,12 @@ export function BuyerPage() {
         </li>
         <li className="rounded-xl border p-3">
           <span className="block text-muted-foreground">Період процедур</span>
-          <strong>{formatDate(data.first_date)}</strong> – <strong>{formatDate(data.last_date)}</strong>
+          <strong>{formatDate(data.first_date)}</strong> - <strong>{formatDate(data.last_date)}</strong>
         </li>
         {(data.date_from || data.date_to) && (
           <li className="rounded-xl border p-3">
             <span className="block text-muted-foreground">Застосований період</span>
-            <strong>{formatDate(data.date_from)}</strong> – <strong>{formatDate(data.date_to)}</strong>
+            <strong>{formatDate(data.date_from)}</strong> - <strong>{formatDate(data.date_to)}</strong>
           </li>
         )}
         {data.cpv && (
@@ -161,14 +161,14 @@ export function BuyerPage() {
               <Link
                 to={tabHref(params, item.id)}
                 aria-current={tab === item.id ? 'page' : undefined}
-                className="rounded-md border px-3 py-1.5 text-sm aria-[current=page]:bg-primary-soft"
+                className="section-nav-link"
               >
                 {item.label}
               </Link>
             </li>
           ))}
           <li>
-            <Link to={feedHref} className="rounded-md border px-3 py-1.5 text-sm">
+            <Link to={feedHref} className="section-nav-link">
               Процедури
             </Link>
           </li>

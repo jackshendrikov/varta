@@ -22,7 +22,7 @@ class ApiSettings(BaseSettings):
     pool_timeout_s: float = Field(default=3, gt=0, le=30)
     pool_max_waiting: int = Field(default=50, ge=1)
     connect_timeout_s: int = Field(default=3, ge=2, le=30)
-    statement_timeout_ms: int = Field(default=3000, ge=1)
+    statement_timeout_ms: int = Field(default=10_000, ge=1)
     export_max_rows: int = Field(default=50_000, ge=1, le=200_000)
     export_max_concurrent: int = Field(default=2, ge=1, le=8)
     export_deadline_s: float = Field(default=120, gt=0, le=600)

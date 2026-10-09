@@ -75,13 +75,13 @@ class Regime:
             return ((0, _NO_THRESHOLDS_LABEL),)
         marks = [_format_uah(value) for value in self.thresholds_uah]
         edges = [value * _KOPIYKAS_PER_UAH for value in self.thresholds_uah]
-        middle = [(edges[index], f"{marks[index]}–{marks[index + 1]}") for index in range(len(edges) - 1)]
+        middle = [(edges[index], f"{marks[index]}-{marks[index + 1]}") for index in range(len(edges) - 1)]
         return (0, f"<{marks[0]}"), *middle, (edges[-1], f"≥{marks[-1]}")
 
     @property
     def period(self) -> str:
         """Формує текстове представлення діапазону дат дії режиму."""
-        return f"{self.start.isoformat()} – {self.end.isoformat()}" if self.end else f"з {self.start.isoformat()}"
+        return f"{self.start.isoformat()} - {self.end.isoformat()}" if self.end else f"з {self.start.isoformat()}"
 
 
 @dataclass(slots=True, frozen=True)

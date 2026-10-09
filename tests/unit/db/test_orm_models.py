@@ -98,8 +98,11 @@ def test_indexes_when_inspected_then_include_dataset_catalog_keyset() -> None:
     assert {index.name for index in FactTender.__table__.indexes} == {
         "ix_fact_tender_score_keyset",
         "ix_fact_tender_percentile_keyset",
+        "ix_fact_tender_percentile_selection",
+        "ix_fact_tender_score_selection",
         "ix_fact_tender_band_keyset",
         "ix_fact_tender_catalog_keyset",
+        "ix_fact_tender_catalog_selection",
         "ix_fact_tender_buyer_score",
         "ix_fact_tender_code",
         "ix_fact_tender_buyer_date",

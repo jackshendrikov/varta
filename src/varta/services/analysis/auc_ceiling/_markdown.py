@@ -16,7 +16,7 @@ from ._sample_limited import LearningCurvePoint
 
 __all__ = ["render_auc_ceiling_metrics_json", "render_auc_learning_curve_markdown", "render_model_errors_markdown"]
 
-_EMPTY_CELL: Final[str] = "—"
+_EMPTY_CELL: Final[str] = "-"
 _CURVE_HEADER: Final[str] = (
     "| Частка train | Рядків | Позитивних | Негативних | Замовників | Фітів | AUC-ROC (медіана) "
     "| 10-й перцентиль | 90-й перцентиль | AP (медіана) |"

@@ -37,7 +37,7 @@ REVIEW_VERDICT_RULES: Final[Mapping[ReviewVerdict, str]] = {
     "insufficient_info": "Обґрунтування обов'язкове: зазначте, якої саме інформації бракує для висновку.",
 }
 REVIEW_REASON_RULE: Final = (
-    f"Обґрунтування — звичайний текст від 1 до {WORKSPACE_TEXT_MAX_LENGTH} символів; розмітка не інтерпретується."
+    f"Обґрунтування - звичайний текст від 1 до {WORKSPACE_TEXT_MAX_LENGTH} символів; розмітка не інтерпретується."
 )
 REVIEW_EVIDENCE_RULE: Final = (
     f"До {EVIDENCE_MAX_COUNT} доказів: посилання http або https чи JSON Pointer на поле зафіксованого знімка перевірки."
