@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 from tools.check_public_export import run_gate
 
-_GITIGNORE = "local/\n.private_paths\nnotebooks/*\n!notebooks/.gitkeep\ndata/*\n!data/external/\n"
+_GITIGNORE = "local/\n.private_paths\ndata/*\n!data/external/\n"
 _GITIGNORE += "!data/raw/\ndata/raw/*\n!data/raw/kaggle/\ndata/raw/kaggle/*\n!data/raw/kaggle/PROVENANCE.md\n"
-_GITIGNORE += ".env.*\n!.env.example\n"
+_GITIGNORE += ".env.*\n!.env.example\n!.env.prod.example\n"
 
 # Літерали збираються з частин, щоб сам тест не містив email чи користувацьких шляхів
 _DOMAIN = "firm" + ".ua"
@@ -34,7 +34,7 @@ def _write(root: Path, name: str, content: str) -> None:
 def repo(tmp_path: Path) -> Path:
     _git(tmp_path, "init", "-q")
     _write(tmp_path, ".gitignore", _GITIGNORE)
-    for keep in ("notebooks/.gitkeep", "data/external/.gitkeep", "tests/fixtures/.gitkeep", ".env.example"):
+    for keep in ("data/external/.gitkeep", "tests/fixtures/.gitkeep", ".env.example", ".env.prod.example"):
         _write(tmp_path, keep, "")
     _write(tmp_path, "data/external/manual_review.csv", "tender_id,supplier_name,supplier_name_masked,reviewer,note\n")
     _write(tmp_path, "data/raw/kaggle/PROVENANCE.md", "x")
@@ -161,7 +161,7 @@ def test_run_gate_when_no_manifest_then_generic_checks_only(repo: Path) -> None:
     assert report["status"] == "pass"
 
 
-def test_run_gate_when_gitkeep_ignored_then_fail(repo: Path) -> None:
-    _write(repo, ".gitignore", _GITIGNORE.replace("!notebooks/.gitkeep\n", ""))
+def test_run_gate_when_public_file_ignored_then_fail(repo: Path) -> None:
+    _write(repo, ".gitignore", _GITIGNORE.replace("!.env.prod.example\n", ""))
 
     assert "public_path_ignored" in _rules(_commit(repo))

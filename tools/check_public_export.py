@@ -33,12 +33,12 @@ RAW_IDENTIFIER_COLUMNS: Final[frozenset[str]] = frozenset({"supplier_id", "bidde
 PRIVATE_MANIFEST: Final[str] = ".private_paths"
 # Шляхи, які мають лишатися публічними попри маски в .gitignore
 PUBLIC_PATHS: Final[tuple[str, ...]] = (
-    "notebooks/.gitkeep",
     "data/external/.gitkeep",
     "data/external/manual_review.csv",
     "data/raw/kaggle/PROVENANCE.md",
     "tests/fixtures/.gitkeep",
     ".env.example",
+    ".env.prod.example",
 )
 
 

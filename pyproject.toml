@@ -71,7 +71,7 @@ packages = ["src/varta"]
 target-version = "py313"
 line-length = 120
 src = ["src", "tests"]
-extend-exclude = ["src/ui", "data", "notebooks", "alembic/versions"]
+extend-exclude = ["src/ui", "data", "alembic/versions"]
 
 [tool.ruff.lint]
 select = [
@@ -132,7 +132,7 @@ warn_unreachable = true
 warn_return_any = true
 disallow_any_explicit = false
 plugins = ["pydantic.mypy"]
-exclude = ["^src/ui/", "^notebooks/", "^alembic/versions/"]
+exclude = ["^src/ui/", "^alembic/versions/"]
 
 [[tool.mypy.overrides]]
 module = ["duckdb.*", "lightgbm.*", "sklearn.*", "matplotlib.*", "scipy.*"]

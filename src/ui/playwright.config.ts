@@ -5,6 +5,7 @@ const channel = process.env.PLAYWRIGHT_CHANNEL || undefined
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: ['**/deployed/**', '**/*.test.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,

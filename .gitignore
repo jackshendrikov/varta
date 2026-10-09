@@ -51,10 +51,7 @@ build/
 .env
 .env.*
 !.env.example
-
-# ── Ноутбуки: локальні, у git лише каркас каталогу ─────────────────────────
-notebooks/*
-!notebooks/.gitkeep
+!.env.prod.example
 
 # ── Node / UI ───────────────────────────────────────────────────────────────
 node_modules/

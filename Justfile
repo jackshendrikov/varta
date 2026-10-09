@@ -304,3 +304,21 @@ ui-test-e2e:
 openapi:
     uv run varta api export-openapi
     {{npm_command}} --prefix src/ui run gen:client
+
+# ── Реліз  ──────────────────────────────────────────────────────────────────
+prod_compose := "bash docker/scripts/compose.sh"
+
+release-build:
+    {{prod_compose}} build api web
+
+deploy *args:
+    bash docker/scripts/deploy.sh {{args}}
+
+smoke url *args:
+    uv run python -m tools.deployed_smoke {{url}} {{args}}
+
+backup-private:
+    bash docker/scripts/backup-private.sh
+
+restore-private-check dump:
+    bash docker/scripts/verify-restore-private.sh {{dump}}

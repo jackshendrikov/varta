@@ -5,7 +5,7 @@ from typing import Any
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from varta.core.config import get_settings
+from varta.core.config import DbSettings
 from varta.db import orm_models  # noqa: F401 - реєструє моделі в Base.metadata перед автогенерацією
 from varta.db.base import Base
 
@@ -29,14 +29,14 @@ def _configure_kwargs() -> dict[str, Any]:
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=get_settings().db.dsn, literal_binds=True, dialect_opts={"paramstyle": "named"}, **_configure_kwargs()
+        url=DbSettings().dsn, literal_binds=True, dialect_opts={"paramstyle": "named"}, **_configure_kwargs()
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def run_migrations_online() -> None:
-    engine = create_engine(get_settings().db.dsn, poolclass=pool.NullPool)
+    engine = create_engine(DbSettings().dsn, poolclass=pool.NullPool)
     with engine.connect() as connection:
         context.configure(connection=connection, **_configure_kwargs())
         with context.begin_transaction():
