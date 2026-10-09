@@ -114,8 +114,25 @@ jobs:
           POSTGRES_DB: varta_test
         run: uv run pytest tests/integration -q -m integration
 
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -f docker/api/Dockerfile -t varta-api:ci .
+
+      - name: Build web image
+        run: docker build -f docker/web/Dockerfile -t varta-web:ci .
+
+      - name: Validate production compose
+        run: |
+          sed 's/=$/=x/' .env.prod.example > ci.env
+          docker compose --env-file ci.env -f compose.prod.yml --profile tunnel --profile tools config --quiet
+
   quality:
-    needs: [lint, tests, integration]
+    needs: [lint, tests, integration, docker]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 1
@@ -125,7 +142,9 @@ jobs:
           LINT_RESULT: ${{ needs.lint.result }}
           TESTS_RESULT: ${{ needs.tests.result }}
           INTEGRATION_RESULT: ${{ needs.integration.result }}
+          DOCKER_RESULT: ${{ needs.docker.result }}
         run: |
           test "$LINT_RESULT" = success
           test "$TESTS_RESULT" = success
           test "$INTEGRATION_RESULT" = success
+          test "$DOCKER_RESULT" = success

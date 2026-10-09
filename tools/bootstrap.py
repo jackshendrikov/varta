@@ -47,7 +47,6 @@ KEEP_ONLY: Final[list[str]] = [
     "reports/tables",
     "reports/metrics",
     "tests/fixtures",
-    "notebooks",
 ]
 
 VERSION_LINE: Final[str] = '__version__ = "0.1.0"\n'
