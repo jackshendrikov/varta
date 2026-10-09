@@ -1,7 +1,7 @@
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field
 
 from varta.core.read_contract import (
     CURSOR_MAX_LENGTH,
@@ -33,11 +33,9 @@ class DatasetQuery(BaseModel):
     dataset_id: Annotated[str, Field(min_length=1, max_length=IDENTIFIER_MAX_LENGTH)] | None = None
 
 
-class TenderParams(DatasetQuery):
+class TenderFilterParams(DatasetQuery):
     """Описує HTTP-фільтри процедур у погоджених зовнішніх назвах."""
 
-    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
-    cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
     population: Literal["scored", "catalog"] = Field(
         default="scored", description="Оцінена когорта або весь каталог завершених процедур"
     )
@@ -86,6 +84,13 @@ class TenderParams(DatasetQuery):
                 "cpv5": self.cpv,
             }
         )
+
+
+class TenderParams(TenderFilterParams):
+    """Додає до фільтрів процедур розмір сторінки й підписаний курсор."""
+
+    limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
+    cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
 
 
 class NestedParams(DatasetQuery):
@@ -188,9 +193,14 @@ class SupplierParams(NestedParams):
     currency: Annotated[str, Field(pattern=r"^[A-Z]{3}$")] = "UAH"
 
 
+def _query_int(value: object) -> object:
+    """Перетворює цифровий рядок запиту на ціле: Literal із цілих рядків не приводить."""
+    return int(value) if isinstance(value, str) and value.isdecimal() else value
+
+
 class BuyerSeriesParams(SupplierParams):
     """Змінює лише видиме вікно focal dates, зберігаючи правила членства серії."""
 
-    view_days: SeriesViewDays = DEFAULT_SERIES_VIEW_DAYS
+    view_days: Annotated[SeriesViewDays, BeforeValidator(_query_int)] = DEFAULT_SERIES_VIEW_DAYS
     as_of: date | None = None
     cpv: Annotated[str, Field(pattern=r"^[0-9]{5}$")] | None = None

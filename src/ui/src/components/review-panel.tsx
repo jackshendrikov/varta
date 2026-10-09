@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Plus, RotateCw, Save, Trash2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { Field } from '@/components/form-field'
 import { LoadMore } from '@/components/cursor-load-more'
@@ -36,9 +37,10 @@ import {
 } from '@/features/cases/use-cases'
 import { ApiFailure, isRevisionConflict } from '@/lib/api/errors'
 import { formatDateTime } from '@/lib/format'
+import { cn } from '@/lib/utils'
 
 /**
- * Панель висновку: форма нового висновку чи виправлення та власна історія. Висновок — думка
+ * Панель висновку: форма нового висновку чи виправлення та власна історія. Висновок: це думка
  * користувача про сигнал, а не юридичний факт і не незалежна перевірка моделі.
  */
 export function ReviewPanel({ caseItem, caseRefreshing }: { caseItem: Case; caseRefreshing: boolean }) {
@@ -170,12 +172,12 @@ function ReviewForm({
   return (
     <form onSubmit={submit} noValidate aria-labelledby="review-form-title">
       {/* Поки запит у дорозі, поля заблоковані: набраний за цей час текст інакше зникав би після відповіді. */}
-      <fieldset disabled={create.isPending} className="m-0 min-w-0 space-y-5 border-0 p-0">
+      <fieldset disabled={create.isPending} className="m-0 min-w-0 space-y-4 border-0 p-0">
         <div className="space-y-2">
           <h3 id="review-form-title" className="font-semibold">
             {correcting ? 'Виправити висновок' : 'Ваш висновок'}
           </h3>
-          <p className="text-xs leading-6 text-muted-foreground">
+          <p className="text-xs leading-relaxed text-muted-foreground">
             Це ваша думка про сигнал, а не юридичне рішення. Ви бачили бал під час оцінки, тому висновок не є незалежною
             валідацією моделі й не змінює її.
             {correcting && ' Виправлення додається як нова редакція, попередні лишаються в історії.'}
@@ -193,14 +195,20 @@ function ReviewForm({
           </div>
         )}
 
-        <fieldset className="space-y-2" aria-describedby={errors?.verdict ? 'review-verdict-error' : undefined}>
+        <fieldset className="space-y-0" aria-describedby={errors?.verdict ? 'review-verdict-error' : undefined}>
           <legend className="text-sm font-semibold">Висновок</legend>
           {rubric.verdicts.map((item) => (
-            <label key={item.code} className="flex min-h-11 items-start gap-3 text-sm">
+            <label
+              key={item.code}
+              className={cn(
+                'flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm sm:min-h-9',
+                'hover:bg-muted has-[:checked]:bg-primary-soft',
+              )}
+            >
               <input
                 type="radio"
                 name="review-verdict"
-                className="mt-1 size-4 accent-primary"
+                className="size-4 shrink-0 accent-primary"
                 checked={value.verdict === item.code}
                 onChange={() => change({ verdict: item.code })}
               />
@@ -242,12 +250,16 @@ function ReviewForm({
           announce={false}
           id="review-reason"
           label="Обґрунтування"
-          hint={rubric.reason_rule}
+          hint={
+            'Підстава обраного висновку: наведіть факти та поясніть, як вони його підтверджують. ' +
+            `Зберігається разом із висновком. ${rubric.reason_rule}`
+          }
           error={errors?.reason}
         >
           <textarea
             id="review-reason"
             className="field min-h-32 py-2"
+            placeholder="Які факти й джерела стали підставою вашого висновку?"
             maxLength={REASON_MAX_LENGTH}
             value={value.reason}
             aria-invalid={Boolean(errors?.reason)}
@@ -312,6 +324,7 @@ function ReviewForm({
                   aria-label={`Прибрати доказ ${index + 1}`}
                   onClick={() => change({ evidence: value.evidence.filter((entry) => entry.id !== item.id) })}
                 >
+                  <Trash2 aria-hidden="true" />
                   Прибрати
                 </Button>
               </div>
@@ -323,6 +336,7 @@ function ReviewForm({
             disabled={value.evidence.length >= EVIDENCE_MAX_COUNT}
             onClick={() => change({ evidence: [...value.evidence, newEvidence()] })}
           >
+            <Plus aria-hidden="true" />
             Додати доказ
           </Button>
         </fieldset>
@@ -344,6 +358,7 @@ function ReviewForm({
         )}
 
         <Button type="submit" disabled={create.isPending || caseRefreshing || unchanged}>
+          <Save aria-hidden="true" />
           {create.isPending ? 'Зберігаємо…' : correcting ? 'Зберегти виправлення' : 'Зберегти висновок'}
         </Button>
       </fieldset>
@@ -380,6 +395,7 @@ function ReviewHistory({
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-attention">
           <p>Не вдалося оновити історію: показано лише завантажені записи, чинна редакція може бути застарілою.</p>
           <Button variant="outline" onClick={onRetry}>
+            <RotateCw aria-hidden="true" />
             Спробувати знову
           </Button>
         </div>

@@ -1,11 +1,17 @@
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis } from 'recharts'
 import { ChartFrame } from '@/components/charts/chart-frame'
 import { formatCount } from '@/lib/format'
+import { useMediaQuery } from '@/lib/use-media-query'
 import { disclosureName, type MonthlyChartRow } from './chart-data'
 
 const MIN_TICK_GAP = 16
 const RANKED_LEFT_MARGIN = 12
-const RANKED_LABEL_WIDTH = 110
+// Ширина підписів росте з найдовшою назвою, але не більше межі; довші назви скорочуються, повна є в таблиці.
+const RANKED_LABEL_MIN = 48
+const RANKED_LABEL_MAX = 190
+// На широкому екрані графік має запас ширини, тож назви розділів скорочуються менше.
+const RANKED_LABEL_MAX_WIDE = 340
+const LABEL_CHAR_PX = 6.6
 
 const SERIES_COLORS: Record<string, string> = {
   mandatory: 'var(--primary)',
@@ -60,8 +66,13 @@ export function MonthlyBars({ rows, partitions }: { rows: MonthlyChartRow[]; par
 
 export type RankedRow = { label: string; count: number }
 
-/** Горизонтальні стовпчики найбільших груп; повний перелік — у таблиці під графіком. */
+/** Горизонтальні стовпчики найбільших груп; повний перелік у таблиці під графіком. */
 export function RankedBars({ rows, label, unit }: { rows: RankedRow[]; label: string; unit: string }) {
+  const wide = useMediaQuery('(min-width: 1024px)')
+  const labelMax = wide ? RANKED_LABEL_MAX_WIDE : RANKED_LABEL_MAX
+  const longest = Math.max(0, ...rows.map((row) => row.label.length))
+  const labelWidth = Math.min(labelMax, Math.max(RANKED_LABEL_MIN, Math.ceil(longest * LABEL_CHAR_PX) + 8))
+  const maxChars = Math.floor((labelMax - 8) / LABEL_CHAR_PX)
   return (
     <ChartFrame
       label={label}
@@ -78,10 +89,10 @@ export function RankedBars({ rows, label, unit }: { rows: RankedRow[]; label: st
           <YAxis
             type="category"
             dataKey="label"
-            width={RANKED_LABEL_WIDTH}
+            width={labelWidth}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(value: string) => (value.length > 18 ? `${value.slice(0, 17)}…` : value)}
+            tickFormatter={(value: string) => (value.length > maxChars ? `${value.slice(0, maxChars - 1)}…` : value)}
           />
           <Tooltip
             formatter={formatValue}

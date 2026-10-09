@@ -31,11 +31,11 @@ export function MonthlyChart({ rows }: { rows: MonthlyChartRow[] }) {
   )
 }
 
-/** Лінії HHI і частки топ-постачальника; цензуровані точки розривають лінію. */
+/** Лінії індексу концентрації й частки найбільшого постачальника; неповні місяці розривають лінію. */
 export function ConcentrationChart({ rows }: { rows: ConcentrationChartRow[] }) {
   return (
     <ChartFrame
-      label="HHI і частка топ-постачальника по місяцях"
+      label="Індекс концентрації (HHI) і частка найбільшого постачальника по місяцях"
       chart={
         <LineChart data={rows} accessibilityLayer margin={{ right: 12, left: -12, bottom: 8 }}>
           <CartesianGrid vertical={false} strokeDasharray="3 4" stroke="var(--border)" />
@@ -48,9 +48,9 @@ export function ConcentrationChart({ rows }: { rows: ConcentrationChartRow[] }) 
           />
           <Legend />
           <Line
-            type="monotone"
+            type="linear"
             dataKey="hhi"
-            name="HHI"
+            name="Індекс концентрації (HHI)"
             stroke="var(--primary)"
             strokeWidth={2.5}
             dot={false}
@@ -59,9 +59,9 @@ export function ConcentrationChart({ rows }: { rows: ConcentrationChartRow[] }) 
             isAnimationActive={false}
           />
           <Line
-            type="monotone"
+            type="linear"
             dataKey="topShare"
-            name="Частка топ-постачальника"
+            name="Частка найбільшого постачальника"
             stroke="#6685c5"
             strokeWidth={2.5}
             dot={false}

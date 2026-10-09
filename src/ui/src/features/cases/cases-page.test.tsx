@@ -103,7 +103,7 @@ describe('черга моїх перевірок', () => {
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(requestOf(input).url)
-        cursors.push(url.searchParams.get('cursor'))
+        if (url.pathname === '/api/v1/cases') cursors.push(url.searchParams.get('cursor'))
         return url.searchParams.get('cursor')
           ? json({ items: [makeCase({ id: 'case-2' })], next_cursor: null, has_more: false })
           : json({ items: [makeCase()], next_cursor: 'cursor-1', has_more: true })

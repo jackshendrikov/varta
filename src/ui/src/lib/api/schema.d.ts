@@ -113,7 +113,7 @@ export interface paths {
         };
         /**
          * Get Buyer
-         * @description Профіль за обраним періодом/CPV5/валютою. Без фільтрів — весь каталог; суми розділено за валютами.
+         * @description Профіль за обраним періодом/CPV5/валютою. Без фільтрів: весь каталог; суми розділено за валютами.
          */
         get: operations["get_buyer_api_v1_buyers__id__get"];
         put?: never;
@@ -133,7 +133,7 @@ export interface paths {
         };
         /**
          * Get Activity
-         * @description Місячні партиції без CPV-зрізу; default — останні 48 місяців. Фактичні межі — у data.
+         * @description Місячні партиції без CPV-зрізу; default: останні 48 місяців. Фактичні межі повертаються в data.
          */
         get: operations["get_activity_api_v1_buyers__id__activity_get"];
         put?: never;
@@ -153,7 +153,7 @@ export interface paths {
         };
         /**
          * Get Concentration
-         * @description Готовий UAH-портфель [as_of−365 днів, as_of), без CPV-зрізу та валютної конвертації; максимум 48 точок, включно з початком місяця після кінця каталогу. Default — останні 48 точок.
+         * @description Готовий UAH-портфель [as_of−365 днів, as_of), без CPV-зрізу та валютної конвертації; максимум 48 точок, включно з початком місяця після кінця каталогу. Default: останні 48 точок.
          */
         get: operations["get_concentration_api_v1_buyers__id__concentration_get"];
         put?: never;
@@ -256,7 +256,11 @@ export interface paths {
         get: operations["get_case_api_v1_cases__id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Case
+         * @description Видаляє власну перевірку разом із нотаткою, знімком та історією висновків.
+         */
+        delete: operations["delete_case_api_v1_cases__id__delete"];
         options?: never;
         head?: never;
         /**
@@ -498,7 +502,7 @@ export interface paths {
         };
         /**
          * Cpv
-         * @description Опубліковані CPV2-дивізіони. Знаменник — усі процедури відібраної валюти/disclosure, незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.
+         * @description Опубліковані CPV2-дивізіони. Знаменник: усі процедури відібраної валюти/disclosure, незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.
          */
         get: operations["cpv_api_v1_stats_cpv_get"];
         put?: never;
@@ -563,6 +567,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stats/regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Regions
+         * @description Підсумовує процедури за регіоном замовника в поточному знімку та обраній валюті.
+         */
+        get: operations["regions_api_v1_stats_regions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenders": {
         parameters: {
             query?: never;
@@ -575,6 +599,26 @@ export interface paths {
          * @description Відбирає оцінені процедури або каталог зі стабільним підписаним курсором.
          */
         get: operations["list_tenders_api_v1_tenders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Tenders
+         * @description Вивантажує відбір у CSV потоком: сторінки за курсором, ліміт рядків, до двох вивантажень одночасно.
+         */
+        get: operations["export_tenders_api_v1_tenders_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1049,6 +1093,12 @@ export interface components {
             data: components["schemas"]["TenderDetail"];
             meta: components["schemas"]["Meta"];
         };
+        /** DataResponse[list[RegionStats]] */
+        DataResponse_list_RegionStats__: {
+            /** Data */
+            data: components["schemas"]["RegionStats"][];
+            meta: components["schemas"]["Meta"];
+        };
         /**
          * DatasetMeta
          * @description Уточнює джерела й область застосування опублікованого набору.
@@ -1362,6 +1412,8 @@ export interface components {
              * @enum {string}
              */
             temporal_relation: "before_focal" | "on_or_after_focal" | "unknown";
+            /** Tender Code */
+            tender_code?: string | null;
             /** Tender Id */
             tender_id: string;
         };
@@ -1518,6 +1570,22 @@ export interface components {
             stratified: boolean;
         };
         Ratio: number;
+        /**
+         * RegionStats
+         * @description Регіон замовника; невідомий регіон зберігається окремо від географічних областей.
+         */
+        RegionStats: {
+            /** Amounts */
+            amounts: components["schemas"]["Money"][];
+            /** Exclusions */
+            exclusions: components["schemas"]["Exclusion"][];
+            money_coverage: components["schemas"]["Coverage"];
+            n_catalog: components["schemas"]["Count"];
+            n_scored: components["schemas"]["Count"];
+            n_top_1pct: components["schemas"]["Count"];
+            /** Region */
+            region: string | null;
+        };
         /**
          * RelatedTender
          * @description Називає доказаний тип зв'язку з іншою процедурою.
@@ -3411,6 +3479,101 @@ export interface operations {
             };
         };
     };
+    delete_case_api_v1_cases__id__delete: {
+        parameters: {
+            query?: never;
+            header: {
+                "if-match": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     update_case_api_v1_cases__id__patch: {
         parameters: {
             query?: never;
@@ -5223,12 +5386,239 @@ export interface operations {
             };
         };
     };
+    regions_api_v1_stats_regions_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                currency?: string;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                /** @description Для monthly default comparable: лише mandatory; all зберігає disclosure-партиції окремо */
+                comparison?: ("all" | "comparable") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_list_RegionStats__"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_tenders_api_v1_tenders_get: {
         parameters: {
             query?: {
                 dataset_id?: string | null;
+                /** @description Оцінена когорта або весь каталог завершених процедур */
+                population?: "scored" | "catalog";
+                /** @description Для оцінених: бал або процентиль у страті; для каталогу: дата */
+                sort?: ("score_desc" | "percentile_desc" | "date_desc") | null;
+                /** @description Типово buyer для оцінених процедур і none для каталогу */
+                diversify?: ("none" | "buyer") | null;
+                /** @description Найбільше процедур одного замовника при buyer */
+                per_buyer?: number;
+                buyer_id?: components["schemas"]["TextFilter"] | null;
+                q?: string | null;
+                /** @description Включна початкова дата regime_date за Europe/Kyiv */
+                date_from?: string | null;
+                /** @description Включна кінцева дата regime_date за Europe/Kyiv */
+                date_to?: string | null;
+                region?: components["schemas"]["TextFilter"] | null;
+                cpv?: string | null;
+                category?: ("goods" | "services" | "works") | null;
+                segment?: ("A" | "B") | null;
+                procurement_method_type?: components["schemas"]["TextFilter"] | null;
+                /** @description Валюта вартості процедури; конвертація не виконується */
+                currency?: string;
+                amount_min?: components["schemas"]["QueryAmount"] | null;
+                amount_max?: components["schemas"]["QueryAmount"] | null;
+                disclosure?: ("mandatory" | "voluntary" | "deferred") | null;
+                enriched?: boolean | null;
+                score_min?: components["schemas"]["Probability"] | null;
+                /** @description Верхній 1 % у межах страти */
+                top_1pct?: boolean | null;
+                /** @description Група пріоритету в межах страти; не є ймовірністю */
+                priority_band?: ("A" | "B" | "C") | null;
+                monitoring_status?: components["schemas"]["TextFilter"] | null;
+                indicator?: components["schemas"]["TextFilter"] | null;
+                indicator_state?: ("observed" | "missing" | "signal" | "no_signal") | null;
                 limit?: number;
                 cursor?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_tenders_api_v1_tenders_export_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
                 /** @description Оцінена когорта або весь каталог завершених процедур */
                 population?: "scored" | "catalog";
                 /** @description Для оцінених: бал або процентиль у страті; для каталогу: дата */
@@ -5269,13 +5659,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description CSV з UTF-8 BOM: заголовки українською, суми десятковими рядками, дати ISO */
             200: {
                 headers: {
+                    /** @description true, якщо обмеження за замовником не застосовано через вартість запиту */
+                    "X-Export-Per-Buyer-Dropped"?: string;
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TenderPage"];
+                    "text/csv": string;
                 };
             };
             /** @description Unauthorized */

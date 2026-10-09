@@ -111,6 +111,25 @@ function queriesSent(fetchMock: ReturnType<typeof vi.fn>): (string | null)[] {
 }
 
 describe('список замовників', () => {
+  it('розкриває точну довгу назву й перемикає всі назви, зберігаючи пояснення черги доступним', async () => {
+    const user = userEvent.setup()
+    const name = 'КОМУНАЛЬНЕ НЕКОМЕРЦІЙНЕ ПІДПРИЄМСТВО "ЦЕНТРАЛЬНА МІСЬКА ЛІКАРНЯ" МІСЬКОЇ ТЕРИТОРІАЛЬНОЇ ГРОМАДИ'
+    stubBuyers(() => jsonResponse(page([buyer({ name })])))
+    renderPage()
+    const expand = await screen.findByRole('button', { name: 'Показати повну назву' })
+    expect(expand).toHaveAttribute('aria-expanded', 'false')
+    await user.click(expand)
+    expect(screen.getByRole('button', { name: 'Згорнути назву' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', '/buyers/00000001')
+    await user.click(screen.getByRole('button', { name: 'Повні назви' }))
+    expect(screen.queryByRole('button', { name: 'Згорнути назву' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Повні назви' })).toHaveAttribute('aria-pressed', 'true')
+    const explanation = screen.getByText(/кілька випадкових збігів/)
+    expect(explanation).not.toBeVisible()
+    await user.click(screen.getByText('Як формується черга'))
+    expect(explanation).toBeVisible()
+  })
+
   beforeEach(() => {
     vi.unstubAllGlobals()
   })
@@ -142,8 +161,9 @@ describe('список замовників', () => {
     const second = within(table).getByRole('row', {
       name: /Синтетичний замовник Б/,
     })
-    // Обидві частки й сума порожні в одному рядку, тому чекаємо трьох написів.
-    expect(within(second).getAllByText('Немає даних')).toHaveLength(3)
+    // Частка з урахуванням обсягу пояснює брак закупівель, фактична частка й сума порожні.
+    expect(within(second).getByText('Замало закупівель')).toBeInTheDocument()
+    expect(within(second).getAllByText('Немає даних')).toHaveLength(2)
     const firstUrl = callUrl(fetchMock.mock.calls[0]?.[0] as RequestInfo | URL)
     expect(firstUrl.searchParams.get('population')).toBe('scored')
     expect(firstUrl.pathname).toBe('/api/v1/buyers')
@@ -233,7 +253,7 @@ describe('список замовників', () => {
     expect(await screen.findByRole('searchbox')).toHaveAttribute('maxLength', '200')
   })
 
-  it('головною колонкою робить згладжену частку й пояснює, навіщо вона', async () => {
+  it('головною колонкою робить частку з урахуванням обсягу й пояснює її без жаргону', async () => {
     stubBuyers(() => jsonResponse(page([buyer()])))
     renderPage()
 
@@ -241,19 +261,20 @@ describe('список замовників', () => {
     const headers = within(table)
       .getAllByRole('columnheader')
       .map((header) => header.textContent)
-    expect(headers[3]).toBe('Згладжена частка високого пріоритету')
+    expect(headers[3]).toBe('Частка з урахуванням обсягу')
     expect(headers).not.toContain('Макс. бал')
     const row = within(table).getByRole('row', { name: /Синтетичний замовник А/ })
     expect(within(row).getByText('3,12%')).toBeInTheDocument()
     expect(within(row).getByText('10%')).toBeInTheDocument()
-    expect(screen.getByText(/стримує випадкові викиди/i)).toBeInTheDocument()
+    expect(screen.getByText(/кілька випадкових збігів не піднімали/i)).toBeInTheDocument()
+    expect(screen.queryByText(/поправк|згладжен|портфел/i)).not.toBeInTheDocument()
   })
 
-  it('колонка високого пріоритету пояснює, що це не рейтинг ризику', async () => {
+  it('пояснює, що черга замовників не є рейтингом ризику', async () => {
     stubBuyers(() => jsonResponse(page([buyer()])))
     renderPage()
 
     expect(await screen.findByText(/а не рейтинг ризику/i)).toBeInTheDocument()
-    expect(screen.getByRole('columnheader', { name: /сума високого пріоритету/i })).toBeInTheDocument()
+    expect(screen.getByRole('columnheader', { name: /сума у верхньому\s1%/i })).toBeInTheDocument()
   })
 })

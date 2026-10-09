@@ -43,13 +43,14 @@ function OverviewBody({ data, referenceN }: { data: Overview; referenceN: number
           hint="Процедури з модельною оцінкою пріоритету."
         />
         <Kpi
-          label="Верхній 1% у стратах"
+          label="Верхній 1% серед схожих за сумою"
           value={formatCount(data.n_top_1pct)}
           hint={
             topShare === null
               ? 'Частка не визначена: немає оцінених процедур.'
-              : `Верхній 1% визначається окремо в кожній страті серед ${formatCount(referenceN)} оцінених процедур ` +
-                `набору. Тут його частка від оцінених процедур цієї вибірки: ${formatPercent(topShare)}.`
+              : `Верхній 1% визначається окремо в кожній групі схожих за сумою закупівель ` +
+                `серед ${formatCount(referenceN)} оцінених процедур набору. ` +
+                `Тут це ${formatPercent(topShare)} оцінених процедур обраної сукупності.`
           }
         />
         <Kpi

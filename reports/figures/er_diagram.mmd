@@ -203,6 +203,17 @@ erDiagram
     TEXT name_uk
     BOOLEAN known
   }
+  region_summary {
+    TEXT dataset_id PK,FK
+    TEXT region PK
+    TEXT currency PK
+    TEXT disclosure PK
+    BIGINT n_catalog
+    BIGINT n_scored
+    BIGINT n_top_1pct
+    BIGINT n_amount
+    NUMERIC total_value
+  }
   review_case {
     UUID id PK
     UUID owner_id FK
@@ -313,6 +324,7 @@ erDiagram
   dataset_publication ||--o{ macro_summary : fk_macro_summary_dataset_id_dataset_publication
   dataset_publication ||--o{ product_cpv : fk_product_cpv_dataset_id_dataset_publication
   dataset_publication ||--o{ product_region : fk_product_region_dataset_id_dataset_publication
+  dataset_publication ||--o{ region_summary : fk_region_summary_dataset_id_dataset_publication
   dataset_publication ||--o{ series_members : fk_series_members_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_features : fk_tender_features_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_dataset_publication

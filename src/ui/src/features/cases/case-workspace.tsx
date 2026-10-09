@@ -1,4 +1,6 @@
 import { Link } from 'react-router'
+import { ArrowUpRight, ClipboardPlus } from 'lucide-react'
+import { DeleteCaseButton } from './delete-case-button'
 import { ReviewPanel } from '@/components/review-panel'
 import { ErrorState, LoadingState } from '@/components/states'
 import { Button } from '@/components/ui/button'
@@ -10,13 +12,19 @@ import { useCaseForTender, useCreateCase, type Case } from './use-cases'
 /** Вміст перевірки: знімок, робочий стан і висновки. Спільний для картки процедури та сторінки case. */
 export function CaseView({ caseItem, refreshing }: { caseItem: Case; refreshing: boolean }) {
   return (
-    <div className="space-y-6">
-      <p className="text-xs leading-6 text-muted-foreground">
-        Знімок процедури зафіксовано під час початку перевірки, у публікації {caseItem.dataset_id}. Живі дані можуть
-        відрізнятися.
-      </p>
+    <div className="case-view space-y-5">
+      <details className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+        <summary className="cursor-pointer py-1 font-medium">Про збережений знімок</summary>
+        <p className="pt-2">
+          Знімок процедури зафіксовано під час початку перевірки, у публікації {caseItem.dataset_id}. Живі дані можуть
+          відрізнятися.
+        </p>
+      </details>
       <CaseControls key={`controls-${caseItem.id}`} caseItem={caseItem} caseRefreshing={refreshing} />
       <ReviewPanel key={`review-${caseItem.id}`} caseItem={caseItem} caseRefreshing={refreshing} />
+      <div className="border-t pt-4">
+        <DeleteCaseButton item={caseItem} disabled={refreshing} />
+      </div>
     </div>
   )
 }
@@ -64,7 +72,10 @@ export function TenderWorkspaceEntry({ tenderId, datasetId }: { tenderId: string
         Статус: <strong>{CASE_STATUS_LABELS[found.data.status]}</strong>
       </p>
       <Button asChild>
-        <Link to={`/cases/${found.data.id}`}>Відкрити перевірку</Link>
+        <Link to={`/cases/${found.data.id}`}>
+          <ArrowUpRight aria-hidden="true" />
+          Відкрити перевірку
+        </Link>
       </Button>
     </div>
   )
@@ -83,6 +94,7 @@ function StartCase({ busy, error, onStart }: { busy: boolean; error: Error | nul
         </p>
       )}
       <Button disabled={busy} onClick={onStart}>
+        <ClipboardPlus aria-hidden="true" />
         {busy ? 'Створюємо…' : 'Почати перевірку'}
       </Button>
     </div>

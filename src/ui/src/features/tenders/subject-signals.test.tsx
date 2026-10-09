@@ -19,14 +19,22 @@ describe('предметні сигнали', () => {
   it('показує кожен сигнал читабельним текстом', () => {
     render(<SubjectSignals signals={full} />)
 
-    expect(valueOf('Сума біля порога')).toBe('У смузі біля порога')
-    expect(valueOf('Серія перетинає поріг')).toBe('Ні')
-    expect(valueOf('Частка топ-постачальника')).toBe('45%')
+    expect(valueOf('Сума біля порога')).toBe('Виявлено')
+    expect(valueOf('Серія перетинає поріг')).toBe('Не зафіксовано')
+    expect(valueOf('Частка найбільшого постачальника')).toBe('45%')
     expect(valueOf('Концентрація постачальників (HHI)')).toBe('0,123')
-    expect(valueOf('Перша взаємодія пари')).toBe('Так')
+    expect(valueOf('Перша спільна закупівля')).toBe('Виявлено')
   })
 
-  it('null означає «Немає даних», а не нуль чи «Ні»', () => {
+  it('нуль для прапорця читається як «Не зафіксовано», а не «Спостережено»', () => {
+    render(<SubjectSignals signals={{ ...full, threshold_band: false, pair_first_time: false }} />)
+
+    expect(valueOf('Сума біля порога')).toBe('Не зафіксовано')
+    expect(valueOf('Перша спільна закупівля')).toBe('Не зафіксовано')
+    expect(screen.queryByText(/Спостережено/)).toBeNull()
+  })
+
+  it('null означає «Немає даних», а не нуль чи «Не зафіксовано»', () => {
     render(
       <SubjectSignals
         signals={{
@@ -42,9 +50,9 @@ describe('предметні сигнали', () => {
     for (const label of [
       'Сума біля порога',
       'Серія перетинає поріг',
-      'Частка топ-постачальника',
+      'Частка найбільшого постачальника',
       'Концентрація постачальників (HHI)',
-      'Перша взаємодія пари',
+      'Перша спільна закупівля',
     ]) {
       expect(valueOf(label)).toBe('Немає даних')
     }
@@ -53,15 +61,15 @@ describe('предметні сигнали', () => {
   it('не плутає нульові значення з відсутніми', () => {
     render(<SubjectSignals signals={{ ...full, buyer_hhi_window: 0, top_supplier_share_window: 0 }} />)
 
-    expect(valueOf('Частка топ-постачальника')).toBe('0%')
+    expect(valueOf('Частка найбільшого постачальника')).toBe('0%')
     expect(valueOf('Концентрація постачальників (HHI)')).toBe('0')
   })
 
   it('пропущені в обʼєкті поля читає як відсутні', () => {
     render(<SubjectSignals signals={{ threshold_band: false }} />)
 
-    expect(valueOf('Сума біля порога')).toBe('Поза смугою біля порога')
-    expect(valueOf('Перша взаємодія пари')).toBe('Немає даних')
+    expect(valueOf('Сума біля порога')).toBe('Не зафіксовано')
+    expect(valueOf('Перша спільна закупівля')).toBe('Немає даних')
   })
 
   it('без обʼєкта сигналів пояснює відсутність одним рядком', () => {
@@ -71,10 +79,10 @@ describe('предметні сигнали', () => {
     expect(screen.queryByRole('term')).toBeNull()
   })
 
-  it('завжди каже, що сигнали описові, а не валідований бал', () => {
+  it('завжди каже, що сигнали описові й не доводять порушення', () => {
     render(<SubjectSignals signals={full} />)
 
-    expect(screen.getByText(/не є валідованим балом і не доводять порушення/)).toBeVisible()
+    expect(screen.getByText(/самі по собі не доводять порушення/)).toBeVisible()
     expect(screen.queryByText(/Модельного бала для цієї процедури немає/)).toBeNull()
   })
 

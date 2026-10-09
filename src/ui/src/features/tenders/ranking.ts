@@ -6,7 +6,7 @@ type WithRanking = { ranking?: Ranking | null } | null | undefined
 
 const SHARE_FORMAT = new Intl.NumberFormat('uk-UA', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
-/** Публікація до міграції страт явно позначена; відсутність ознаки не вимикає страти. */
+/** Публікація без розбиття на групи схожих закупівель позначена явно; відсутність ознаки групи не вимикає. */
 export function isStratified(meta: WithRanking): boolean {
   return meta?.ranking?.stratified !== false
 }
@@ -16,5 +16,5 @@ export function formatUnscoredShare(meta: WithRanking): string | null {
   const scored = meta?.ranking?.scored_share
   if (scored === null || scored === undefined || !Number.isFinite(scored)) return null
   const unscored = Math.min(1, Math.max(0, 1 - scored))
-  return `${SHARE_FORMAT.format(unscored * 100)} %`
+  return `${SHARE_FORMAT.format(unscored * 100)}%`
 }

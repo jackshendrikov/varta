@@ -7,6 +7,9 @@ from varta.repository._read import ReadConnection, cursor_error, cursor_key, fet
 from varta.repository.models import DatasetSnapshot, NestedQuery, ReadPage, Record, StatsQuery
 from varta.repository.protocols import CursorCodec
 
+# Скільки збігів повнотекстового пошуку переглядається перед вибором п'яти найновіших
+_SEARCH_CANDIDATES = 5000
+
 
 class PostgresDetailRepository:
     """Читає вкладені списки й довідники в межах закріпленої публікації."""
@@ -63,8 +66,8 @@ class PostgresDetailRepository:
         rows = await fetch_records(
             self._connection,
             sql.SQL(
-                "SELECT m.*, (SELECT t.regime_date FROM fact_tender t WHERE t.dataset_id=m.dataset_id "
-                "AND t.tender_id=m.tender_id) AS focal_date FROM tender_monitorings m WHERE {} "
+                "SELECT m.*, f.regime_date AS focal_date, f.tender_code FROM tender_monitorings m "
+                "JOIN fact_tender f ON f.dataset_id = m.dataset_id AND f.tender_id = m.tender_id WHERE {} "
                 "ORDER BY m.api_observed_at DESC NULLS LAST, m.monitoring_id DESC, m.tender_id DESC LIMIT %s"
             ).format(sql.SQL(" AND ").join(clauses)),
             [*params, query.limit + 1],
@@ -142,12 +145,14 @@ class PostgresDetailRepository:
         if not tenders:
             tenders = await fetch_records(
                 self._connection,
+                # Збіги беруться через GIN з верхньою межею до сортування: без неї планувальник іде
+                # назад за індексом дати і перебирає весь набір, коли слово трапляється рідко
                 sql.SQL(
-                    "SELECT t.* FROM fact_tender t WHERE dataset_id = %s "
-                    "AND search_tsv @@ websearch_to_tsquery('simple', %s) "
-                    "ORDER BY regime_date DESC, tender_id DESC LIMIT 5"
+                    "WITH hits AS MATERIALIZED (SELECT t.* FROM fact_tender t WHERE dataset_id = %s "
+                    "AND search_tsv @@ websearch_to_tsquery('simple', %s) LIMIT %s) "
+                    "SELECT * FROM hits ORDER BY regime_date DESC, tender_id DESC LIMIT 5"
                 ),
-                [self._snapshot.dataset_id, text],
+                [self._snapshot.dataset_id, text, _SEARCH_CANDIDATES],
             )
         buyers = await fetch_records(
             self._connection,

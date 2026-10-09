@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
@@ -130,6 +130,34 @@ describe('оболонка Varta', () => {
     await user.click(screen.getByRole('link', { name: 'Перейти до вмісту' }))
     expect(screen.getByRole('main')).toHaveFocus()
     expect(screen.getByRole('heading', { level: 1, name: 'Процедури' })).toBeVisible()
+  })
+
+  it('веде на методологію лише з бічного меню, без дубля у футері', () => {
+    renderApp()
+    const links = screen.getAllByRole('link').filter((link) => link.getAttribute('href') === '/methodology')
+    expect(links).toHaveLength(1)
+    expect(
+      within(screen.getByRole('navigation', { name: 'Основна навігація' })).getByRole('link', {
+        name: 'Як працює Varta',
+      }),
+    ).toBeVisible()
+    expect(within(screen.getByRole('contentinfo')).queryByRole('navigation')).not.toBeInTheDocument()
+    expect(screen.queryByText('Про дані')).not.toBeInTheDocument()
+    expect(screen.queryByText('Зрозуміти дані')).not.toBeInTheDocument()
+  })
+
+  it('показує у футері лише назву сервісу, його призначення, джерело даних і рік, без тексту про бал', () => {
+    renderApp()
+    const footer = screen.getByRole('contentinfo')
+    expect(within(footer).getByText(/аналітика публічних закупівель для громадського контролю/)).toBeVisible()
+    expect(within(footer).getByRole('link', { name: /Prozorro/ })).toHaveAttribute('href', 'https://prozorro.gov.ua/')
+    expect(within(footer).getByText(`© ${new Date().getFullYear()}`)).toBeVisible()
+    expect(within(footer).queryByText(/бал/i)).not.toBeInTheDocument()
+  })
+
+  it('не показує підпис бренду в бічному меню', () => {
+    renderApp()
+    expect(screen.queryByText('Уважність до закупівель')).not.toBeInTheDocument()
   })
 
   it('пояснює невідомий маршрут', () => {

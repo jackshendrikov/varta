@@ -5,9 +5,16 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { CoverageNotice, DatasetStamp } from '@/components/meta'
-import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/components/states'
+import {
+  EmptyState,
+  ErrorState,
+  LoadingState,
+  StorageUnavailableState,
+  UnauthorizedState,
+  UnpublishedState,
+} from '@/components/states'
 import { useAnalyticsDataset } from '@/features/analytics/use-stats'
-import { ApiFailure } from '@/lib/api/errors'
+import { ApiFailure, isDatasetUnpublished, isStorageUnavailable } from '@/lib/api/errors'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import {
@@ -23,6 +30,7 @@ import {
 } from './filters'
 import { SaveSearchForm } from '@/features/saved-searches/save-search-form'
 import { TenderFilterForm } from './tender-filter-form'
+import { TenderExportControl } from './tender-export-control'
 import { isStratified } from './ranking'
 import { TenderRow, type TenderSummary } from './tender-row'
 import { TenderDrawer } from './tender-drawer'
@@ -48,6 +56,9 @@ export function TendersPage() {
   const rows = useMemo(() => pages?.flatMap((page) => page.items) ?? [], [pages])
   const meta = pages?.[0]?.meta ?? null
   const failure = feed.error instanceof ApiFailure ? feed.error : null
+  // Статус 503 однаковий для відсутньої публікації й недоступного сховища, тож їх розрізняє код відповіді.
+  const unpublished = isDatasetUnpublished(failure)
+  const storageDown = isStorageUnavailable(failure)
   const requestedSort = toTenderQuery(filters, { cursor: null, datasetId: null }, stratified).sort
   const appliedSort = pages?.[0]?.sort_applied ?? requestedSort
   // Порядок за балом, якого користувач не обирав, треба назвати, інакше стрічка читається як процентильна.
@@ -127,8 +138,8 @@ export function TendersPage() {
         <p className="eyebrow">Відбір</p>
         <h1>Процедури</h1>
         <p className="page-description">
-          Закупівлі, які варто переглянути першими. Група пріоритету й процентиль показують місце процедури у своїй
-          страті, а не доведене порушення.
+          Закупівлі, які варто переглянути першими. Група пріоритету й позиція в групі схожих закупівель показують місце
+          процедури серед подібних, а не доведене порушення.
         </p>
       </div>
 
@@ -146,7 +157,7 @@ export function TendersPage() {
               Усі завершені, у гривнях
             </PopulationButton>
           </div>
-          <p className="text-sm text-muted-foreground">
+          <p className="basis-full text-sm text-muted-foreground sm:basis-auto">
             {filters.population === 'scored'
               ? 'Лише процедури з модельною оцінкою пріоритету.'
               : 'Увесь каталог у гривнях. Процедури в інших валютах тут не показано; частина без ' +
@@ -192,16 +203,16 @@ export function TendersPage() {
                 </div>
               )}
               {stratified && (
-                <div className="flex min-h-11 items-center gap-2 text-sm">
+                <div className="flex min-h-11 w-full items-center gap-2 text-sm sm:w-auto">
                   <span>Порядок</span>
                   <Select
                     id="sort"
                     aria-label="Порядок процедур"
-                    className="field"
+                    className="field min-w-0 flex-1 sm:flex-none"
                     value={filters.sort}
                     onValueChange={(sort) => applyFilters({ ...filters, sort })}
                   >
-                    <option value="">За процентилем у страті</option>
+                    <option value="">За позицією в групі схожих закупівель</option>
                     <option value="score_desc">За внутрішнім балом моделі</option>
                   </Select>
                 </div>
@@ -211,7 +222,7 @@ export function TendersPage() {
         </div>
         {scoreOrderImposed && (
           <p className="text-sm text-muted-foreground">
-            Порядок: за внутрішнім балом (стратифікація недоступна в цій публікації)
+            Порядок: за внутрішнім балом (позиція в групі схожих закупівель недоступна в цій публікації)
           </p>
         )}
       </section>
@@ -228,7 +239,16 @@ export function TendersPage() {
         </div>
       </details>
 
-      <SaveSearchForm filters={filters} />
+      <div className="flex flex-wrap items-center gap-3">
+        <SaveSearchForm filters={filters} />
+        <TenderExportControl
+          key={filtersKey(filters)}
+          filters={filters}
+          stratified={stratified}
+          datasetId={pages?.[0]?.dataset_id ?? null}
+          disabled={rows.length === 0}
+        />
+      </div>
 
       {meta && <DatasetStamp meta={meta} />}
       {meta && <CoverageNotice coverage={meta.coverage} />}
@@ -260,11 +280,9 @@ export function TendersPage() {
 
       {feed.isPending && <LoadingState />}
       {!feed.isPending && failure?.status === 401 && <UnauthorizedState />}
-      {!feed.isPending && failure?.status === 503 && rows.length === 0 && (
-        <EmptyState
-          title="Дані ще не опубліковано"
-          description="Список процедур з’явиться після публікації даних. Тут не показуються тестові чи попередні числа."
-        />
+      {!feed.isPending && unpublished && rows.length === 0 && <UnpublishedState subject="Список процедур" />}
+      {!feed.isPending && storageDown && rows.length === 0 && (
+        <StorageUnavailableState onRetry={() => void feed.refetch()} correlationId={failure?.correlationId ?? null} />
       )}
       {!feed.isPending && feed.isError && rows.length === 0 && failure?.status !== 401 && failure?.status !== 503 && (
         <ErrorState onRetry={() => void feed.refetch()} correlationId={failure?.correlationId ?? null} />

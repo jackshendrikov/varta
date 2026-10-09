@@ -52,7 +52,7 @@ export function attemptFor(key: string): AttemptKey {
   return attempt
 }
 
-/** Спробу завершено відповіддю сервера: наступний запис — нова дія. */
+/** Спробу завершено відповіддю сервера: наступний запис є новою дією. */
 export function forgetAttempt(key: string) {
   attempts.delete(key)
 }

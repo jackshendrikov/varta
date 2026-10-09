@@ -9,10 +9,10 @@ import {
 } from '@tanstack/react-query'
 import { api } from '@/lib/api/client'
 import { captureSession, isSameSession } from '@/features/auth/session-guard'
-import { ApiFailure, isRevisionConflict, unwrap } from '@/lib/api/errors'
+import { ApiFailure, isRevisionConflict, toApiFailure, unwrap } from '@/lib/api/errors'
 import { AttemptKey } from '@/lib/api/idempotency'
 import type { components } from '@/lib/api/schema'
-import { attemptFor, discardDraftIf, forgetAttempt } from './draft-store'
+import { attemptFor, discardDraft, discardDraftIf, draftKey, forgetAttempt } from './draft-store'
 
 export type Case = components['schemas']['Case']
 export type CaseStatus = components['schemas']['CaseStatus']
@@ -146,7 +146,7 @@ export function useCreateCase(tenderId: string, datasetId: string) {
   })
 }
 
-/** Змінені поля з базовою версією case; submitted — знімок чернетки для безпечного видалення після успіху. */
+/** Змінені поля з базовою версією case; submitted: знімок чернетки для безпечного видалення після успіху. */
 type UpdateVariables = { changes: CaseChanges; submitted: unknown }
 type ReviewVariables = { input: ReviewInput; submitted: unknown }
 
@@ -172,6 +172,36 @@ export function useUpdateCase(caseId: string, draftKeyToClear: string) {
     },
     onError: (error, _variables, session) => {
       if (isRevisionConflict(error) && isSameSession(queryClient, session)) void reloadCase(queryClient, caseId)
+    },
+  })
+}
+
+export function useDeleteCase(item: Case) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async () => {
+      const result = await api.DELETE('/api/v1/cases/{id}', {
+        params: { path: { id: item.id }, header: { 'if-match': `"${item.revision}"` } },
+      })
+      if (!result.response.ok) throw toApiFailure(result.response, result.error)
+    },
+    onMutate: () => captureSession(queryClient),
+    onSuccess: async (_data, _variables, session) => {
+      if (!isSameSession(queryClient, session) || !session?.owner) return
+      for (const kind of ['note', 'review'] as const) {
+        const key = draftKey(session.owner, kind, item.id)
+        discardDraft(key)
+        forgetAttempt(key)
+      }
+      await queryClient.cancelQueries({ queryKey: caseKeys.all })
+      if (!isSameSession(queryClient, session)) return
+      queryClient.setQueryData(caseKeys.forTender(item.tender_id, item.dataset_id), null)
+      queryClient.removeQueries({ queryKey: caseKeys.detail(item.id) })
+      queryClient.removeQueries({ queryKey: caseKeys.reviews(item.id) })
+      await queryClient.invalidateQueries({ queryKey: ['cases', 'list'] })
+    },
+    onError: (error, _variables, session) => {
+      if (isRevisionConflict(error) && isSameSession(queryClient, session)) void reloadCase(queryClient, item.id)
     },
   })
 }

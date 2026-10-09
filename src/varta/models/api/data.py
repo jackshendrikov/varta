@@ -234,6 +234,8 @@ class Monitoring(ApiModel):
 
     id: str
     tender_id: str
+    # Публічний код закупівлі (UA-...), за яким Prozorro показує її моніторинги
+    tender_code: str | None = None
     scope: Literal["tender", "buyer_history"]
     raw_status: str | None
     status: Literal[
@@ -340,6 +342,12 @@ class StatsOverview(ApiModel):
         if not self.n_top_1pct <= self.n_scored <= self.n_catalog:
             raise ValueError("Кількості пріоритетних та оцінених процедур мають належати каталогу")
         return self
+
+
+class RegionStats(StatsOverview):
+    """Регіон замовника; невідомий регіон зберігається окремо від географічних областей."""
+
+    region: str | None
 
 
 class MonthlyPoint(ApiModel):

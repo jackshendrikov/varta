@@ -29,6 +29,25 @@ def data_database(publication_database: str, product_bundle: Path, monkeypatch: 
     yield publication_database
 
 
+def test_region_summary_matches_catalog_currency_and_comparison(data_database):
+    async def scenario(client):
+        regions = await client.get("/api/v1/stats/regions", params={"currency": "UAH", "comparison": "all"})
+        overview = await client.get("/api/v1/stats/overview", params={"currency": "UAH", "comparison": "all"})
+        assert regions.status_code == 200
+        rows = regions.json()["data"]
+        for name in ("n_catalog", "n_scored", "n_top_1pct"):
+            assert sum(row[name] for row in rows) == overview.json()["data"][name]
+        comparable = await client.get("/api/v1/stats/regions", params={"comparison": "comparable"})
+        totals = await client.get("/api/v1/stats/overview", params={"comparison": "comparable"})
+        assert comparable.status_code == 200
+        assert sum(row["n_catalog"] for row in comparable.json()["data"]) == totals.json()["data"]["n_catalog"]
+        assert (
+            await client.get("/api/v1/stats/regions", params={"comparison": "comparable", "disclosure": "deferred"})
+        ).status_code == 422
+
+    run_api(data_database, scenario)
+
+
 def run_api(conninfo, exercise):
     async def main():
         app = create_app(ApiSettings(_env_file=None, cursor_secret="test" * 8))

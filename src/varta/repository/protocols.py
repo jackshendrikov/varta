@@ -29,7 +29,7 @@ class CursorCodec(Protocol):
 class TenderRepository(Protocol):
     """Надає процедури з однієї опублікованої версії даних."""
 
-    async def list(self, query: TenderQuery) -> ReadPage: ...
+    async def list(self, query: TenderQuery, *, signals: bool = True) -> ReadPage: ...
 
     async def get(self, tender_id: str) -> Record | None: ...
 
@@ -62,6 +62,8 @@ class StatsRepository(Protocol):
     """Читає попередньо підготовлені чисельники й знаменники статистики."""
 
     async def list(self, query: StatsQuery) -> ReadPage: ...
+
+    async def regions(self, query: StatsQuery) -> list_type[Record]: ...
 
 
 class DetailRepository(Protocol):

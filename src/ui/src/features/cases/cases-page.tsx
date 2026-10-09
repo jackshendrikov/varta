@@ -6,12 +6,16 @@ import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { CASE_STATUSES, CASE_STATUS_LABELS } from './labels'
 import { useCases, type CaseStatus } from './use-cases'
+import { useDictionary } from '@/features/tenders/dictionary'
+import { tenderSubline, tenderTitle } from '@/features/tenders/format'
+import { DeleteCaseButton } from './delete-case-button'
 
 /** Особиста черга перевірок; фільтр статусу живе в адресі, нотатки й чернетки ні. */
 export function CasesPage() {
   const [params, setParams] = useSearchParams()
   const status = CASE_STATUSES.find((value) => value === params.get('status')) ?? null
   const list = useCases(status)
+  const dictionary = useDictionary()
 
   function select(next: CaseStatus | null) {
     setParams(next ? { status: next } : {})
@@ -23,8 +27,8 @@ export function CasesPage() {
         <p className="eyebrow">Робота</p>
         <h1>Мої перевірки</h1>
         <p className="page-description">
-          Процедури, які ви взяли в роботу. Список приватний: його бачите лише ви. Висновок — ваша думка про сигнал, а
-          не юридичне рішення.
+          Процедури, які ви взяли в роботу. Список приватний: його бачите лише ви. Висновок означає вашу думку про
+          сигнал, а не юридичне рішення.
         </p>
       </div>
 
@@ -74,15 +78,18 @@ export function CasesPage() {
               return (
                 <li key={item.id} className="grid gap-1 px-4 py-4 sm:px-5">
                   <Link to={`/cases/${item.id}`} className="break-words text-base font-semibold hover:underline">
-                    {tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}
+                    {tenderTitle(tender)}
                   </Link>
                   <p className="text-xs text-muted-foreground">
-                    <span className="font-mono">{tender.code}</span> · {CASE_STATUS_LABELS[item.status]}
+                    {[...tenderSubline(tender, dictionary), CASE_STATUS_LABELS[item.status]].join(' · ')}
                     {item.note !== '' && ' · є нотатка'} · оновлено {formatDateTime(item.updated_at)}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {tender.buyer?.name ?? 'Замовник невідомий'}. Дані зафіксовано у публікації {item.dataset_id}.
                   </p>
+                  <div className="mt-2 justify-self-start">
+                    <DeleteCaseButton item={item} />
+                  </div>
                 </li>
               )
             })}

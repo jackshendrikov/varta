@@ -42,6 +42,7 @@ class WorkspaceRepository(Protocol):
     async def get_case(self, owner: UUID, identifier: UUID) -> Record: ...
     async def create_case(self, owner: UUID, key: str, data: CaseData, provider: SnapshotProvider) -> Record: ...
     async def update_case(self, owner: UUID, identifier: UUID, data: CasePatch, revision: int) -> Record: ...
+    async def delete_case(self, owner: UUID, identifier: UUID, revision: int) -> None: ...
     async def list_reviews(self, owner: UUID, identifier: UUID, query: WorkspaceQuery) -> ReadPage: ...
     async def create_review(self, owner: UUID, identifier: UUID, key: str, data: ReviewData) -> Record: ...
 
@@ -291,6 +292,19 @@ class PostgresWorkspaceRepository:
             )
             assert row is not None
             return row
+
+    async def delete_case(self, owner: UUID, identifier: UUID, revision: int) -> None:
+        async with self._transaction() as connection:
+            current = await self._owned(connection, "review_case", owner, identifier, lock=True)
+            if current["revision"] != revision:
+                raise _conflict()
+            # Remove replayed private snapshots together with the case and its revision history.
+            await connection.execute(
+                "DELETE FROM workspace_idempotency WHERE owner_id=%s AND "
+                "(operation=%s OR (operation='cases:create' AND response->>'id'=%s))",
+                (owner, f"reviews:create:{identifier}", str(identifier)),
+            )
+            await connection.execute("DELETE FROM review_case WHERE owner_id=%s AND id=%s", (owner, identifier))
 
     async def list_reviews(self, owner: UUID, identifier: UUID, query: WorkspaceQuery) -> ReadPage:
         async with self._transaction() as connection:

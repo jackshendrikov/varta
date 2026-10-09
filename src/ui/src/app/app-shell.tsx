@@ -41,16 +41,11 @@ function Brand({ collapsed = false, onNavigate }: { collapsed?: boolean; onNavig
     <Link
       to="/dashboard"
       onClick={onNavigate}
-      aria-label="Varta — головна"
-      className={cn('flex min-h-12 items-center gap-3', collapsed && 'justify-center')}
+      aria-label="Varta - головна"
+      className={cn('flex h-12 items-center gap-3', collapsed && 'justify-center')}
     >
-      <img src="/varta-mark.svg" width="40" height="40" alt="" />
-      {!collapsed && (
-        <span>
-          <span className="block text-2xl font-bold tracking-tight text-white">Varta</span>
-          <span className="text-[10px] tracking-wide text-sidebar-foreground">Уважність до закупівель</span>
-        </span>
-      )}
+      <img src="/varta-mark.svg" width="40" height="40" alt="" className="block size-10 shrink-0" />
+      {!collapsed && <span className="text-2xl leading-10 font-bold tracking-tight text-white">Varta</span>}
     </Link>
   )
 }
@@ -110,25 +105,6 @@ export function AppShell() {
         <div className="mt-10">
           <Navigation collapsed={collapsed} />
         </div>
-        <Link
-          to="/methodology"
-          className={cn(
-            'mt-auto rounded-xl border border-white/15 p-3 text-xs leading-6 text-sidebar-foreground',
-            collapsed && 'p-2 text-center',
-          )}
-          aria-label="Джерела та пояснення даних"
-        >
-          {collapsed ? (
-            <BookMark />
-          ) : (
-            <>
-              <span className="block font-semibold text-white">
-                Зрозуміти дані <ArrowUpRight className="ml-1 inline size-3" aria-hidden="true" />
-              </span>
-              Джерела, пріоритет і межі аналізу
-            </>
-          )}
-        </Link>
       </aside>
       <div className="workspace">
         <header className="topbar">
@@ -154,7 +130,7 @@ export function AppShell() {
               <Dialog.Content
                 className={
                   'fixed inset-y-0 left-0 z-50 flex w-[min(304px,calc(100%-32px))] flex-col gap-8 ' +
-                  'overflow-y-auto bg-sidebar p-5 text-sidebar-foreground'
+                  'sidebar-scroll overflow-y-auto bg-sidebar p-5 text-sidebar-foreground'
                 }
                 onCloseAutoFocus={(event) => {
                   if (mobileNavigated.current) {
@@ -178,37 +154,47 @@ export function AppShell() {
               </Dialog.Content>
             </Dialog.Portal>
           </Dialog.Root>
-          <span className="text-sm text-muted-foreground">
-            Робочий простір{' '}
-            <span className="mx-2 text-border" aria-hidden="true">
-              /
+          <span className="min-w-0 truncate text-sm text-muted-foreground">
+            <span className="hidden sm:inline">
+              Робочий простір{' '}
+              <span className="mx-2 text-border" aria-hidden="true">
+                /
+              </span>
             </span>
             <span className="font-semibold text-foreground">{page?.label ?? 'Varta'}</span>
           </span>
           <div className="ml-auto flex items-center gap-2 sm:gap-4">
             <GlobalSearch />
-            <Link to="/methodology" className="hidden min-h-11 items-center text-xs font-semibold text-primary lg:flex">
-              Про дані <ArrowUpRight aria-hidden="true" className="ml-1 size-3.5" />
-            </Link>
             <LogoutButton />
           </div>
         </header>
         <main id="main" ref={main} tabIndex={-1} className="main-content">
           <Outlet />
         </main>
-        <footer className="app-footer">
-          <p>
-            <span className="font-semibold text-foreground">Varta</span> · Аналітика публічних закупівель
-          </p>
-          <Link to="/methodology" className="font-medium text-primary hover:underline">
-            Джерела даних і принципи роботи <ArrowUpRight aria-hidden="true" className="inline size-3.5" />
-          </Link>
-        </footer>
+        <AppFooter />
       </div>
     </div>
   )
 }
 
-function BookMark() {
-  return <ArrowUpRight aria-hidden="true" className="mx-auto size-5" />
+function AppFooter() {
+  return (
+    <footer className="app-footer">
+      <p>
+        <span className="font-semibold text-foreground">Varta</span> · аналітика публічних закупівель для громадського
+        контролю
+      </p>
+      <p className="app-footer-meta">
+        <span>
+          Дані:{' '}
+          <a href="https://prozorro.gov.ua/" target="_blank" rel="noreferrer">
+            Prozorro
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            <span className="sr-only"> (відкриється в новій вкладці)</span>
+          </a>
+        </span>
+        <span>© {new Date().getFullYear()}</span>
+      </p>
+    </footer>
+  )
 }

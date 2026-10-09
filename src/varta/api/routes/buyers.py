@@ -99,7 +99,7 @@ async def list_buyers(
 @router.get(
     "/buyers/{id}",
     response_model=DataResponse[BuyerSummary],
-    description="Профіль за обраним періодом/CPV5/валютою. Без фільтрів — весь каталог; суми розділено за валютами.",
+    description="Профіль за обраним періодом/CPV5/валютою. Без фільтрів: весь каталог; суми розділено за валютами.",
 )
 async def get_buyer(
     id: BuyerId, params: Annotated[BuyerProfileParams, Query()], repository: Buyers, context: ReadContext
@@ -130,8 +130,8 @@ async def get_buyer(
 @router.get(
     "/buyers/{id}/activity",
     response_model=DataResponse[BuyerActivity],
-    description=f"Місячні партиції без CPV-зрізу; default — останні {MAX_BUYER_CHART_MONTHS} місяців. "
-    "Фактичні межі — у data.",
+    description=f"Місячні партиції без CPV-зрізу; default: останні {MAX_BUYER_CHART_MONTHS} місяців. "
+    "Фактичні межі повертаються в data.",
 )
 async def get_activity(
     id: BuyerId, params: Annotated[BuyerActivityParams, Query()], repository: Buyers, context: ReadContext
@@ -155,7 +155,7 @@ async def get_activity(
     description=f"Готовий UAH-портфель [as_of−{CONCENTRATION_WINDOW_DAYS} днів, as_of), "
     "без CPV-зрізу та валютної конвертації; "
     f"максимум {MAX_BUYER_CHART_MONTHS} точок, включно з початком місяця після кінця каталогу. "
-    f"Default — останні {MAX_BUYER_CHART_MONTHS} точок.",
+    f"Default: останні {MAX_BUYER_CHART_MONTHS} точок.",
 )
 async def get_concentration(
     id: BuyerId, params: Annotated[BuyerChartParams, Query()], repository: Buyers, context: ReadContext

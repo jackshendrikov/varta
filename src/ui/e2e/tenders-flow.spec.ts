@@ -268,7 +268,11 @@ test('KPI мають знаменник і адреса огляду відно�
   await mockApi(page)
   await signIn(page, '/dashboard')
   await expect(page.getByRole('heading', { level: 1, name: 'Огляд закупівель' })).toBeVisible()
-  await expect(page.getByText(/З 151\s000 оцінених\. Верхній 1% визначається окремо в кожній страті\./)).toBeVisible()
+  await expect(
+    page.getByText(
+      /Серед 151\s000 оцінених\. Верхній 1% визначається окремо в кожній групі схожих за сумою закупівель\./,
+    ),
+  ).toBeVisible()
   await page.goto('/tenders')
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1, name: 'Огляд закупівель' })).toBeVisible()

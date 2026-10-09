@@ -64,7 +64,7 @@ describe('збережені фільтри', () => {
       datasetId: null,
     })
     expect(query.diversify).toBe('buyer')
-    // Три — типова кількість сервера, тому в запит і адресу вона не потрапляє.
+    // Три - типова кількість сервера, тому в запит і адресу вона не потрапляє.
     expect(query).not.toHaveProperty('per_buyer')
     expect(savedToSearch(saved)).toBe('cpv=09130')
   })

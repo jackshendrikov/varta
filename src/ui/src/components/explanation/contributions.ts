@@ -3,7 +3,7 @@ import type { components } from '@/lib/api/schema'
 type Contribution = components['schemas']['Contribution']
 type Explanation = Pick<components['schemas']['Explanation'], 'base_value' | 'raw_score' | 'contributions'>
 
-// Допуск адитивності відносний: JSON зберігає float64 точно, тож розбіжність — ознака помилки розкладки.
+// Допуск адитивності відносний: JSON зберігає float64 точно, тож розбіжність є ознакою помилки розкладки.
 const ADDITIVITY_TOLERANCE = 1e-9
 // Бал зберігається з 9 знаками, тому порівняння з sigmoid(raw_score) допускає його округлення.
 const SCORE_TOLERANCE = 1e-6
@@ -34,7 +34,7 @@ export function linkReproducesScore(rawScore: number, score: string): boolean {
   return Math.abs(probability - Number(score)) <= SCORE_TOLERANCE
 }
 
-/** Показує внесок у log-odds зі знаком; мінус — типографський, щоб не зливався з дефісом. */
+/** Показує внесок у log-odds зі знаком; мінус типографський, щоб не зливався з дефісом. */
 export function formatLogOdds(value: number): string {
   if (value === 0) return logOdds.format(0)
   const sign = value > 0 ? '+' : '−'

@@ -16,6 +16,10 @@ class ApiError(VartaError):
         self.message = message
 
 
+class ExportInterruptedError(VartaError):
+    """Потокове вивантаження перервано після початку відповіді; клієнт отримує обірване з'єднання."""
+
+
 class IngestError(VartaError):
     """Помилка на етапі завантаження/збору даних."""
 

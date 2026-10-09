@@ -234,10 +234,46 @@ describe('картка процедури', () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
     ownCases = []
+    sessionStorage.clear()
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    sessionStorage.clear()
+  })
+
+  it('заголовком є код закупівлі, а під ним предмет за CPV', async () => {
+    stubApi(detail({ title: null, code: 'UA-2025-06-23-005819-a', cpv: '09130' }))
+    renderPage()
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'UA-2025-06-23-005819-a' })).toBeVisible()
+    expect(screen.getByText('CPV 09130')).toBeVisible()
+  })
+
+  it('кожну секцію можна згорнути з клавіатури, заголовок лишається видимим, а вибір живе до кінця сесії', async () => {
+    stubApi(detail())
+    const user = userEvent.setup()
+    const { unmount } = renderPage()
+
+    const toggle = await screen.findByRole('button', { name: 'Поріг' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    const body = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
+    expect(body).toBeVisible()
+    for (const name of ['Пріоритет перевірки', 'Реквізити', 'Пояснення бала', 'Моніторинги', 'Моя перевірка']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('aria-expanded', 'true')
+    }
+
+    toggle.focus()
+    await user.keyboard('{Enter}')
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(body).not.toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Поріг' })).toBeVisible()
+    unmount()
+
+    renderPage()
+    expect(await screen.findByRole('button', { name: 'Поріг' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Реквізити' })).toHaveAttribute('aria-expanded', 'true')
   })
 
   it('показує внески з обома знаками, пропуски та таблицю без sigmoid для кожного внеску', async () => {
@@ -250,8 +286,8 @@ describe('картка процедури', () => {
 
     expect(within(amountRow).getByText('+0,700')).toBeInTheDocument()
     expect(within(regionRow).getByText('−0,200')).toBeInTheDocument()
-    expect(within(regionRow).getByText('Підставлено моделлю (імпутовано)')).toBeInTheDocument()
-    expect(within(regionRow).getByText('Сире значення не збережено')).toBeInTheDocument()
+    expect(within(regionRow).getByText('Значення не знайдено, модель підставила типове')).toBeInTheDocument()
+    expect(within(regionRow).getByText('Значення не збережене')).toBeInTheDocument()
   })
 
   it('попереджає, якщо внески не відтворюють бал', async () => {
@@ -299,12 +335,13 @@ describe('картка процедури', () => {
 
     expect(await screen.findByText('Пріоритет A')).toBeInTheDocument()
     expect(screen.getByText('87-й із 100')).toBeInTheDocument()
-    const raw = screen.getByText(/Внутрішнє значення моделі/)
+    const raw = screen.getByText(/Бал моделі:/)
     expect(raw).toHaveTextContent('0,378')
-    expect(raw).toHaveTextContent('не ймовірність')
+    expect(raw).toHaveTextContent('не ймовірність порушення')
     expect(screen.queryByText(/\/ 1$/)).toBeNull()
     const signals = screen.getByRole('heading', { name: 'Предметні сигнали' }).parentElement as HTMLElement
-    expect(within(signals).getByText('У смузі біля порога')).toBeInTheDocument()
+    expect(within(signals).getByText('Виявлено')).toBeInTheDocument()
+    expect(within(signals).getByText('Не зафіксовано')).toBeInTheDocument()
     expect(within(signals).getByText('0,25')).toBeInTheDocument()
     // Відсутні сигнали не маскуються під нуль або «Ні».
     expect(within(signals).getAllByText('Немає даних')).toHaveLength(2)
@@ -331,9 +368,10 @@ describe('картка процедури', () => {
     renderPage()
 
     expect(await screen.findByText('Поза областю застосування моделі')).toBeInTheDocument()
-    expect(screen.getByText(/Розкриття добровільне або сума поза діапазоном навчання/)).toBeInTheDocument()
+    expect(screen.getByText(/від 99,5 тис. до 105 млн грн/)).toBeInTheDocument()
     expect(screen.getByText(/Модельного бала для цієї процедури немає/)).toBeInTheDocument()
-    expect(screen.getByText('Так')).toBeInTheDocument()
+    expect(screen.getByText('Виявлено')).toBeInTheDocument()
+    expect(screen.getByText('Не зафіксовано')).toBeInTheDocument()
     expect(screen.getByText('60%')).toBeInTheDocument()
     expect(screen.getByText(/Модель до цієї процедури не застосовується/)).toBeInTheDocument()
     expect(screen.queryByText(/Процентиль/)).toBeNull()
@@ -371,7 +409,7 @@ describe('картка процедури', () => {
 
     expect(within(before).getByText('Завершено')).toBeInTheDocument()
     expect(within(after).getByText('Активний')).toBeInTheDocument()
-    expect(within(after).getByText(/не доступний моделі/i)).toBeInTheDocument()
+    expect(within(after).getByText(/модель його не враховувала/i)).toBeInTheDocument()
   })
 
   it(
@@ -394,7 +432,10 @@ describe('картка процедури', () => {
       await user.click(await screen.findByRole('button', { name: 'Показати ще' }))
       expect(await screen.findByText('у джерелі: last-page')).toBeInTheDocument()
       expect(screen.getByText('у джерелі: first-page')).toBeInTheDocument()
-      expect(screen.getAllByRole('status').find((node) => node.textContent === 'Усі записи показано.')).toHaveFocus()
+      const end = screen.getAllByRole('status').find((node) => node.textContent === 'Усі записи показано.')
+      expect(end).toHaveFocus()
+      // Кінцевий напис лишається лише для скрінрідерів і не з’являється на екрані.
+      expect(end).toHaveClass('sr-only')
       const calls = fetchMock.mock.calls.map(
         ([input]) => new URL(input instanceof Request ? input.url : String(input), 'http://localhost'),
       )
@@ -436,7 +477,7 @@ describe('картка процедури', () => {
     await user.click(await screen.findByRole('button', { name: 'Показати ще' }))
     expect(await screen.findByText('у джерелі: last-page')).toBeInTheDocument()
     expect(screen.getByText('у джерелі: first-page')).toBeInTheDocument()
-    expect(await screen.findByText('Усі доступні записи показано. Частина даних недоступна.')).toHaveFocus()
+    expect(await screen.findByText('Усі записи показано.')).toHaveFocus()
     const calls = fetchMock.mock.calls.map(
       ([input]) => new URL(input instanceof Request ? input.url : String(input), 'http://localhost'),
     )
@@ -444,6 +485,212 @@ describe('картка процедури', () => {
     expect(calls.find((url) => url.searchParams.get('cursor') === 'next-tender')?.searchParams.get('dataset_id')).toBe(
       'dataset-1',
     )
+  })
+})
+
+const verdictExplanation = {
+  explanation: {
+    model_id: 'additive_context_support_v2',
+    explanation_space: 'log_odds',
+    base_value: -1,
+    raw_score: 0.4,
+    output_link: 'sigmoid',
+    model_artifact_sha256: sha,
+    score: '0.598687660',
+    contributions: [
+      {
+        feature: 'in_salient_band_1pct',
+        label: 'технічний опис',
+        contribution: 0.8,
+        model_value: 1,
+        observed: true,
+        raw_value: 1,
+        raw_unavailable_reason: null,
+      },
+      {
+        feature: 'audit_positive_outcomes_365d',
+        label: 'технічний опис',
+        contribution: 0.5,
+        model_value: 2,
+        observed: true,
+        raw_value: 2,
+        raw_unavailable_reason: null,
+      },
+      {
+        feature: 'pair_first_time',
+        label: 'технічний опис',
+        contribution: 0.4,
+        model_value: 0,
+        observed: true,
+        raw_value: 0,
+        raw_unavailable_reason: null,
+      },
+      {
+        feature: 'method_code',
+        label: 'технічний опис',
+        contribution: -0.3,
+        model_value: 3,
+        observed: true,
+        raw_value: 'reporting',
+        raw_unavailable_reason: null,
+      },
+    ],
+  },
+  unavailable_reason: null,
+}
+
+function signal(overrides: Record<string, unknown>) {
+  return {
+    key: 'pair_first_time',
+    label: 'Технічний опис',
+    value: 0,
+    state: 'observed',
+    unit: 'indicator',
+    reason: null,
+    window_days: null,
+    as_of: '2024-03-01',
+    rule_version: 'v1',
+    source_artifact: 'artifact',
+    support: null,
+    ...overrides,
+  }
+}
+
+describe('людський висновок і пояснення факторів', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    ownCases = []
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('на верху картки називає групу та причини лише з реальних додатних внесків', async () => {
+    stubApi(detail({ score: '0.598687660', priority_band: 'A', top_1pct: false }), 200, verdictExplanation)
+    renderPage()
+
+    const verdict = await screen.findByRole('region', { name: 'Короткий висновок' })
+    expect(verdict).toHaveTextContent('групи найвищого пріоритету')
+    expect(verdict).toHaveTextContent('нагадує випадки, де аудитори знаходили порушення')
+    expect(await within(verdict).findByText(/Найбільше підвищили бал/)).toHaveTextContent(
+      'сума лише трохи нижча за поріг; у замовника за останній рік перевірки знаходили порушення.',
+    )
+    // Прапорець зі значенням 0 і від’ємний внесок не стають причинами.
+    expect(verdict).not.toHaveTextContent('раніше разом не працювали')
+    expect(verdict).not.toHaveTextContent('спосіб проведення')
+    expect(verdict).not.toHaveTextContent('не ймовірність порушення')
+  })
+
+  it('не називає причин, коли внески не відтворюють бал', async () => {
+    stubApi(detail({ score: '0.598687660', priority_band: 'B' }), 200, {
+      ...verdictExplanation,
+      explanation: { ...verdictExplanation.explanation, score: '0.100000000' },
+    })
+    renderPage()
+
+    const verdict = await screen.findByRole('region', { name: 'Короткий висновок' })
+    await screen.findByRole('alert', { name: /пояснення/i })
+    expect(verdict).toHaveTextContent('групи середнього пріоритету')
+    expect(verdict).not.toHaveTextContent('Найбільше підвищили бал')
+  })
+
+  it('для нескорованої процедури не будує висновку', async () => {
+    stubApi(detail({ score: null, score_unavailable_reason: 'insufficient_inputs' }))
+    renderPage()
+
+    await screen.findByText('Недостатньо вхідних даних для оцінки')
+    expect(screen.queryByRole('region', { name: 'Короткий висновок' })).toBeNull()
+  })
+
+  it('пояснює фактор простою мовою без службових слів і показує прапорці текстом', async () => {
+    const user = userEvent.setup()
+    stubApi(detail({ score: '0.598687660' }), 200, verdictExplanation)
+    renderPage()
+
+    const table = await screen.findByRole('table', { name: /внески/i })
+    const band = within(table).getByRole('row', { name: /Сума в межах 1% під порогом/ })
+    const pair = within(table).getByRole('row', { name: /Перша взаємодія замовника з постачальником/ })
+    expect(within(band).getByText('Виявлено')).toBeInTheDocument()
+    expect(within(pair).getByText('Не зафіксовано')).toBeInTheDocument()
+
+    await user.click(within(band).getByText('Про цей фактор'))
+    expect(within(band).getByText(/лише трохи \(до 1%\) нижча за поріг/)).toBeVisible()
+    expect(within(band).getByText(/підвищив бал, тобто зробив її більш схожою/)).toBeVisible()
+    expect(table.textContent).not.toMatch(/страт|процентил|логарифм|навчальн|словника|згладжен/i)
+  })
+
+  it('додаткові сигнали розрізняють «Не зафіксовано», «Виявлено», «Немає даних» і числа з одиницею', async () => {
+    stubApi(
+      detail({
+        signals: [
+          signal({ key: 'pair_first_time', value: 0 }),
+          signal({ key: 'series_sum_crosses_threshold', value: 1 }),
+          signal({ key: 'buyer_hhi_window', value: null, state: 'missing', reason: 'Значення не спостережено' }),
+          signal({ key: 'days_to_award', value: 12 }),
+        ],
+      }),
+    )
+    renderPage()
+
+    const heading = await screen.findByRole('heading', { name: 'Додаткові сигнали' })
+    const card = heading.parentElement as HTMLElement
+    expect(within(card).getByText('Не зафіксовано', { selector: 'span' })).toBeInTheDocument()
+    expect(within(card).getByText('Виявлено', { selector: 'span' })).toBeInTheDocument()
+    expect(within(card).getByText('Немає даних', { selector: 'span' })).toBeInTheDocument()
+    expect(within(card).getByText('12 дн.')).toBeInTheDocument()
+    expect(within(card).queryByText('Спостережено')).toBeNull()
+  })
+
+  it('моніторинг веде на сторінку моніторингів закупівлі на Prozorro за її публічним кодом', async () => {
+    const key = 'a1b2c3d4e5f60718293a4b5c6d7e8f90'
+    const history = monitorings.items[0]
+    stubApi(detail({ code: 'UA-2025-06-23-005819-a' }), 200, explanation, (url) =>
+      url.searchParams.get('scope') === 'tender'
+        ? jsonResponse({ ...monitorings, items: [{ ...monitorings.items[1], id: key }] })
+        : jsonResponse({
+            ...monitorings,
+            items: [
+              { ...history, id: 'c'.repeat(32), tender_id: 'b'.repeat(32), tender_code: 'UA-2024-01-02-000001-b' },
+              // Без коду закупівлі в відповіді або з ключем іншого вигляду адреси на Prozorro немає.
+              { ...history, id: 'd'.repeat(32), tender_id: 'e'.repeat(32) },
+              { ...history, id: 'm-short', tender_id: 'f'.repeat(32), tender_code: 'UA-2024-01-02-000002-a' },
+            ],
+          }),
+    )
+    renderPage()
+
+    await screen.findByRole('region', { name: /після дати процедури/i })
+    const links = await screen.findAllByRole('link', { name: /Відкрити моніторинг на Prozorro/ })
+    expect(links.map((link) => link.getAttribute('href')).sort()).toEqual([
+      `https://prozorro.gov.ua/uk/tender/UA-2024-01-02-000001-b/monitorings#monitoring-${'c'.repeat(32)}`,
+      `https://prozorro.gov.ua/uk/tender/UA-2025-06-23-005819-a/monitorings#monitoring-${key}`,
+    ])
+    for (const link of links) {
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+    expect(screen.queryByRole('link', { name: /ДАСУ/ })).toBeNull()
+    // Інші процедури замовника без адреси на Prozorro ведуть до власних карток.
+    expect(
+      screen.getAllByRole('link', { name: 'Відкрити процедуру' }).map((link) => link.getAttribute('href')),
+    ).toEqual([`/tenders/${'e'.repeat(32)}`, `/tenders/${'f'.repeat(32)}`])
+  })
+
+  it('показує регіон замовника в шапці й реквізитах, а службовий код регіону приховує', async () => {
+    stubApi(detail({ region: 'Одеська область', cpv: '09130' }))
+    const { unmount } = renderPage()
+
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.getAllByText(/Одеська область/).length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText('Регіон замовника')).toBeVisible()
+    unmount()
+
+    stubApi(detail({ region: '0000000' }))
+    renderPage()
+    await screen.findByRole('heading', { level: 1 })
+    expect(screen.queryByText('Регіон замовника')).toBeNull()
+    expect(screen.queryByText(/0000000/)).toBeNull()
   })
 })
 

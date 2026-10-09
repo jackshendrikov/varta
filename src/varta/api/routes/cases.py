@@ -1,9 +1,11 @@
 from typing import TYPE_CHECKING, Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, Query
+from fastapi import APIRouter, Header, Query, Response
 
 from varta.api.workspace import CurrentUser, Snapshot, Workspace
+from varta.core.exceptions import ApiError
+from varta.core.read_contract import JSON_SAFE_INTEGER_MAX
 from varta.core.workspace_contract import (
     IDEMPOTENCY_KEY_MAX_LENGTH,
     REVIEW_CATEGORY_LABELS,
@@ -12,6 +14,7 @@ from varta.core.workspace_contract import (
     REVIEW_REASON_RULE,
     REVIEW_VERDICT_LABELS,
     REVIEW_VERDICT_RULES,
+    REVISION_HEADER_MAX_LENGTH,
     RUBRIC_VERSION,
 )
 from varta.models.api.workspace import (
@@ -70,6 +73,21 @@ async def update_case(id: UUID, body: CaseUpdate, user: CurrentUser, repository:
     return Case.model_validate(
         await repository.update_case(user.id, id, CasePatch(status=body.status, note=body.note), body.expected_revision)
     )
+
+
+@router.delete("/cases/{id}", status_code=204)
+async def delete_case(
+    id: UUID,
+    if_match: Annotated[str, Header(pattern=r'^"[0-9]+"$', max_length=REVISION_HEADER_MAX_LENGTH)],
+    user: CurrentUser,
+    repository: Workspace,
+) -> Response:
+    """Видаляє власну перевірку разом із нотаткою, знімком та історією висновків."""
+    revision = int(if_match.strip('"'))
+    if revision > JSON_SAFE_INTEGER_MAX:
+        raise ApiError(422, "validation_error", "Редакція виходить за підтримувану межу")
+    await repository.delete_case(user.id, id, revision)
+    return Response(status_code=204)
 
 
 @router.get("/cases/{id}/reviews", response_model=WorkspacePage[Review])

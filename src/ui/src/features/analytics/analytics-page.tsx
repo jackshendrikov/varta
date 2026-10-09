@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { useSearchParams } from 'react-router'
-import { EmptyState, ErrorState, LoadingState } from '@/components/states'
-import { ApiFailure } from '@/lib/api/errors'
+import { ErrorState, LoadingState, StorageUnavailableState, UnpublishedState } from '@/components/states'
+import { ApiFailure, isDatasetUnpublished, isStorageUnavailable } from '@/lib/api/errors'
 import { cn } from '@/lib/utils'
 import { CpvSection, DisclosureSection } from './breakdown-sections'
 import { DatasetSection } from './dataset-section'
 import { MonthlySection } from './monthly-section'
 import { OverviewSection } from './overview-section'
+import { RegionsSection } from './regions-section'
 import { useAnalyticsDataset, type StatsComparison } from './use-stats'
 
 /**
@@ -30,27 +31,24 @@ export function AnalyticsPage() {
 
   if (dataset.isPending) return <LoadingState />
   if (dataset.isError) {
-    if (dataset.error instanceof ApiFailure && dataset.error.status === 503) {
-      return (
-        <EmptyState
-          title="Дані ще не опубліковано"
-          description="Аналітика з’явиться після публікації даних. Тут не показуються тестові чи попередні числа."
-        />
-      )
+    const correlationId = dataset.error instanceof ApiFailure ? dataset.error.correlationId : null
+    if (isDatasetUnpublished(dataset.error)) return <UnpublishedState subject="Аналітика" />
+    if (isStorageUnavailable(dataset.error)) {
+      return <StorageUnavailableState correlationId={correlationId} onRetry={() => void dataset.refetch()} />
     }
-    return (
-      <ErrorState
-        correlationId={dataset.error instanceof ApiFailure ? dataset.error.correlationId : null}
-        onRetry={() => void dataset.refetch()}
-      />
-    )
+    return <ErrorState correlationId={correlationId} onRetry={() => void dataset.refetch()} />
   }
 
   const meta = dataset.data.data
   const datasetId = meta.dataset_id
 
   function select(next: StatsComparison) {
-    setParams(next === 'all' ? { mode: 'all' } : {})
+    setParams((current) => {
+      const copy = new URLSearchParams(current)
+      if (next === 'all') copy.set('mode', 'all')
+      else copy.delete('mode')
+      return copy
+    })
   }
 
   return (
@@ -71,6 +69,7 @@ export function AnalyticsPage() {
         {[
           ['overview-title', 'Ключові числа'],
           ['monthly-title', 'Динаміка'],
+          ['regions-title', 'Регіони'],
           ['cpv-title', 'Предмет закупівлі'],
           ['disclosure-title', 'Оприлюднення'],
           ['dataset-title', 'Про дані'],
@@ -105,12 +104,13 @@ export function AnalyticsPage() {
           {comparison === 'comparable'
             ? 'Лише обов’язкове розкриття: сукупність, яку можна порівнювати за часом. ' +
               'Добровільне й відкладене розкриття виключено й перелічено нижче.'
-            : 'Усі режими розкриття разом, включно з відкладеним (неповним) і добровільним (самовідібраним). ' +
+            : 'Усі режими розкриття разом, включно з відкладеним і добровільним, де дані неповні. ' +
               'Для порівнянь за часом оберіть «Порівнянна».'}
         </p>
       </section>
 
       <OverviewSection datasetId={datasetId} comparison={comparison} />
+      <RegionsSection datasetId={datasetId} comparison={comparison} />
       <MonthlySection datasetId={datasetId} comparison={comparison} period={meta.period} />
       <CpvSection datasetId={datasetId} comparison={comparison} />
       <DisclosureSection datasetId={datasetId} />

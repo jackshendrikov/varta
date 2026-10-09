@@ -1,14 +1,19 @@
 import type { ReactNode } from 'react'
 import type { components } from '@/lib/api/schema'
+import { cn } from '@/lib/utils'
 import { formatPercent } from './format'
+import './risk-tone'
 
 type Signals = components['schemas']['SubjectSignals']
 
 const NO_DATA = 'Немає даних'
+const DETECTED = 'Виявлено'
+const NOT_RECORDED = 'Не зафіксовано'
 
-function yesNo(value: boolean | null | undefined, yes: string, no: string): string {
+// Нуль для прапорця не вважається «спостереженням»: окремо «Не зафіксовано» і окремо «Немає даних».
+function flagStatus(value: boolean | null | undefined): string {
   if (value === null || value === undefined) return NO_DATA
-  return value ? yes : no
+  return value ? DETECTED : NOT_RECORDED
 }
 
 // HHI показуємо з трьома знаками; ненульове значення не округлюється до нуля.
@@ -21,7 +26,7 @@ function Row({ label, hint, children }: { label: string; hint: string; children:
   return (
     <div className="space-y-0.5">
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-semibold">{children}</dd>
+      <dd className={cn('font-semibold', children === DETECTED && 'risk-text-up')}>{children}</dd>
       <dd className="text-xs font-normal leading-5 text-muted-foreground">{hint}</dd>
     </div>
   )
@@ -29,7 +34,7 @@ function Row({ label, hint, children }: { label: string; hint: string; children:
 
 /**
  * Предметні сигнали процедури: описові ознаки з опублікованих даних, не валідований бал.
- * Відсутнє значення показується як «Немає даних», а не нулем.
+ * Відсутнє значення показується як «Немає даних», а відсутність прапорця як «Не зафіксовано».
  */
 export function SubjectSignals({
   signals,
@@ -41,33 +46,49 @@ export function SubjectSignals({
   return (
     <div className="space-y-4">
       <p className="text-xs leading-6 text-muted-foreground">
-        {primary ? 'Модельного бала для цієї процедури немає, тому предметні сигнали — єдине, що можна показати. ' : ''}
-        Сигнали описові: вони не є валідованим балом і не доводять порушення.
+        {primary ? 'Модельного бала для цієї процедури немає, тому показано лише предметні сигнали. ' : ''}
+        Сигнали описують процедуру й самі по собі не доводять порушення.
+        {primary ? '' : ' Їхній вплив на бал, якщо він є, показано в поясненні бала.'}
       </p>
       {!signals ? (
         <p className="text-sm text-muted-foreground">Предметних сигналів для цієї процедури в даних немає.</p>
       ) : (
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
-          <Row label="Сума біля порога" hint="Очікувана вартість лежить у вузькій смузі біля значущого порога.">
-            {yesNo(signals.threshold_band, 'У смузі біля порога', 'Поза смугою біля порога')}
+          <Row
+            label="Сума біля порога"
+            hint={
+              'Чи лежить очікувана вартість у вузькій смузі нижче порога, ' +
+              'після якого закупівля мала б проводитися відкритіше.'
+            }
+          >
+            {flagStatus(signals.threshold_band)}
           </Row>
           <Row
             label="Серія перетинає поріг"
-            hint="Сума серії закупівель замовника в одного постачальника за 30 днів перевищує поріг."
+            hint={
+              'Чи перевищує поріг сума закупівель замовника в одного постачальника за 30 днів, ' +
+              'хоча кожна окремо його не перевищує.'
+            }
           >
-            {yesNo(signals.series_sum_crosses_threshold, 'Так', 'Ні')}
+            {flagStatus(signals.series_sum_crosses_threshold)}
           </Row>
           <Row
-            label="Частка топ-постачальника"
-            hint="Частка найбільшого постачальника замовника у вікні спостереження."
+            label="Частка найбільшого постачальника"
+            hint="Яку частку закупівель замовника отримав його найбільший постачальник за період до процедури."
           >
             {signals.top_supplier_share_window == null ? NO_DATA : formatPercent(signals.top_supplier_share_window)}
           </Row>
-          <Row label="Концентрація постачальників (HHI)" hint="Від 0 до 1: чим ближче до 1, тим менше постачальників.">
+          <Row
+            label="Концентрація постачальників (HHI)"
+            hint="Від 0 до 1: чим ближче до 1, тим більше закупівель дістається небагатьом постачальникам."
+          >
             {signals.buyer_hhi_window == null ? NO_DATA : formatRatio(signals.buyer_hhi_window)}
           </Row>
-          <Row label="Перша взаємодія пари" hint="У наявних даних замовник і постачальник раніше не взаємодіяли.">
-            {yesNo(signals.pair_first_time, 'Так', 'Ні')}
+          <Row
+            label="Перша спільна закупівля"
+            hint="Виявлено означає, що в наших даних замовник і постачальник раніше разом не працювали."
+          >
+            {flagStatus(signals.pair_first_time)}
           </Row>
         </dl>
       )}

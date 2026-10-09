@@ -1,3 +1,4 @@
+import { useDictionary } from '@/features/tenders/dictionary'
 import { formatPercent } from '@/features/tenders/format'
 import { formatCount } from '@/lib/format'
 import { RankedBars } from './analytics-charts'
@@ -9,10 +10,11 @@ const CHART_LIMIT = 12
 
 /**
  * Розділи CPV (дивізіони з двох цифр): завантажуються всі сторінки, сортування за кількістю лише
- * після повного завантаження. Назви розділів API не віддає, тому показано коди.
+ * після повного завантаження. Назви розділів беруться зі словника публікації; без назви лишається код.
  */
 export function CpvSection({ datasetId, comparison }: { datasetId: string; comparison: StatsComparison }) {
   const cpv = useStatsPages('cpv', datasetId, comparison)
+  const dictionary = useDictionary()
   const rows = cpv.complete ? sortGroups(cpv.groups) : cpv.groups
   const denominators = distinctDenominators(rows)
   const singleDenominator = denominators.length === 1 ? (denominators[0] ?? null) : null
@@ -24,7 +26,7 @@ export function CpvSection({ datasetId, comparison }: { datasetId: string; compa
         Розділи CPV
       </h2>
       <p className="text-sm text-muted-foreground">
-        Розділ CPV — перші дві цифри коду предмета закупівлі. Назви розділів у цьому звіті не показано, лише коди.{' '}
+        Розділ CPV це перші дві цифри коду предмета закупівлі за єдиним закупівельним словником.{' '}
         {comparison === 'comparable' ? 'Порівнянна сукупність: обов’язкове розкриття.' : 'Усі режими розкриття.'}
       </p>
       <LoadStatus stats={cpv} noun="розділи CPV" />
@@ -32,20 +34,24 @@ export function CpvSection({ datasetId, comparison }: { datasetId: string; compa
         <>
           {singleDenominator !== null && (
             <p className="text-xs text-muted-foreground">
-              Частка рахується від {formatCount(singleDenominator)} процедур обраної сукупності; це спільний знаменник
-              усіх рядків, а не підсумок.
+              Частку кожного рядка пораховано від {formatCount(singleDenominator)} процедур обраної сукупності, тому
+              частки не складаються в підсумок.
             </p>
           )}
           {cpv.complete && (
             <RankedBars
               label={`Найбільші розділи CPV за кількістю процедур, до ${CHART_LIMIT}`}
               unit="Процедур"
-              rows={rows.slice(0, CHART_LIMIT).map((group) => ({
-                label: withDisclosure
-                  ? `${cpvLabel(group.key)} · ${disclosureName(group.disclosure)}`
-                  : cpvLabel(group.key),
-                count: group.count,
-              }))}
+              rows={rows.slice(0, CHART_LIMIT).map((group) => {
+                const name = dictionary.cpvDivisionName(group.key)
+                return {
+                  // Розкриття стоїть перед назвою: довга назва скорочується на графіку, а режим має лишитися видимим.
+                  label: withDisclosure
+                    ? [cpvLabel(group.key), disclosureName(group.disclosure), name].filter(Boolean).join(' · ')
+                    : cpvLabel(group.key, name),
+                  count: group.count,
+                }
+              })}
             />
           )}
           <div role="region" tabIndex={0} aria-label="Розділи CPV, таблиця" className="overflow-x-auto">
@@ -77,7 +83,7 @@ export function CpvSection({ datasetId, comparison }: { datasetId: string; compa
                 {rows.map((group) => (
                   <tr key={`${group.key}|${group.disclosure}`} className="border-t">
                     <th scope="row" className="py-2 pr-4 text-left font-normal">
-                      {cpvLabel(group.key)}
+                      <CpvName code={group.key} name={dictionary.cpvDivisionName(group.key)} />
                     </th>
                     {withDisclosure && <td className="py-2 pr-4">{disclosureName(group.disclosure)}</td>}
                     <td className="py-2 pr-4">{formatCount(group.count)}</td>
@@ -180,6 +186,17 @@ export function DisclosureSection({ datasetId }: { datasetId: string }) {
         </>
       )}
     </section>
+  )
+}
+
+/** Код розділу як код, поруч людська назва; невідомий розділ підписано словами. */
+function CpvName({ code, name }: { code: string; name: string | null }) {
+  if (code === 'unknown') return <>{cpvLabel(code)}</>
+  return (
+    <span className="inline-flex min-w-[16rem] items-baseline gap-2">
+      <code className="code-chip shrink-0">{code}</code>
+      {name && <span>{name}</span>}
+    </span>
   )
 }
 

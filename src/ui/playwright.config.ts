@@ -41,7 +41,8 @@ export default defineConfig({
         baseURL: 'http://127.0.0.1:5173',
         viewport: { width: 1440, height: 1000 },
       },
-      testMatch: /(tenders-flow|tender-detail|buyer-profile|review-workspace|analytics|acceptance-journey)\.spec\.ts/,
+      testMatch:
+        /(tenders-flow|tender-detail|buyer-profile|review-workspace|analytics|ui-ux|acceptance-journey)\.spec\.ts/,
     },
     // Основний сценарій приймання виконується в усіх трьох рушіях.
     {

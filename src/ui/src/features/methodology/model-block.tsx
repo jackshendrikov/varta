@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { ErrorState, LoadingState } from '@/components/states'
+import { ErrorState, LoadingState, StorageUnavailableState } from '@/components/states'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { currentUserQuery } from '@/features/auth/session'
 import { useAnalyticsDataset, useAnalyticsModel } from '@/features/analytics/use-stats'
-import { ApiFailure } from '@/lib/api/errors'
+import { ApiFailure, isDatasetUnpublished, isStorageUnavailable } from '@/lib/api/errors'
 import { formatCount, formatDate, formatDateTime } from '@/lib/format'
 
 /**
@@ -21,7 +21,8 @@ export function ModelBlock() {
   // Модель і знімок із різних публікацій не показуються разом: відбиток артефакта має збігатися.
   const mismatch =
     dataset.isSuccess && model.isSuccess && dataset.data.data.model_artifact_sha256 !== model.data.data.artifact_sha256
-  const unpublished = [dataset.error, model.error].some((error) => error instanceof ApiFailure && error.status === 503)
+  const unpublished = [dataset.error, model.error].some(isDatasetUnpublished)
+  const storageDown = !unpublished && [dataset.error, model.error].some(isStorageUnavailable)
 
   if (me.isPending) return null
   if (!signedIn) {
@@ -52,7 +53,8 @@ export function ModelBlock() {
         </p>
       )}
       {(dataset.isError || model.isError) && !unpublished && (
-        <ErrorState
+        <RetryState
+          storageDown={storageDown}
           correlationId={failureId(dataset.error ?? model.error)}
           onRetry={() => {
             void dataset.refetch()
@@ -97,7 +99,7 @@ export function ModelBlock() {
             <dd>{formatDateTime(dataset.data.data.built_at)}</dd>
           </dl>
           <p className="text-xs leading-6 text-muted-foreground">
-            Оцінені процедури — лише ті, що лежать в області застосування моделі; решта без модельного бала.
+            Оцінені процедури: лише ті, що лежать в області застосування моделі; решта без модельного бала.
           </p>
           <div className="space-y-1 text-sm">
             <h3 className="font-semibold">Обмеження моделі</h3>
@@ -137,6 +139,22 @@ export function ModelBlock() {
         </>
       )}
     </Card>
+  )
+}
+
+function RetryState({
+  storageDown,
+  correlationId,
+  onRetry,
+}: {
+  storageDown: boolean
+  correlationId: string | null
+  onRetry: () => void
+}) {
+  return storageDown ? (
+    <StorageUnavailableState correlationId={correlationId} onRetry={onRetry} />
+  ) : (
+    <ErrorState correlationId={correlationId} onRetry={onRetry} />
   )
 }
 

@@ -18,20 +18,28 @@ export function EmptyState({
         <FolderSearch aria-hidden="true" className="size-7" />
       </span>
       <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="max-w-lg text-sm leading-7 text-muted-foreground">{description}</p>
+      <p className="max-w-2xl text-sm leading-7 text-muted-foreground">{description}</p>
       {children}
     </Card>
   )
 }
 
-export function ErrorState({ onRetry, correlationId }: { onRetry?: () => void; correlationId?: string | null }) {
+export function ErrorState({
+  title = 'Не вдалося завантажити дані',
+  description = 'Спробуйте ще раз. Якщо помилка повториться, зверніться до адміністратора.',
+  onRetry,
+  correlationId,
+}: {
+  title?: string
+  description?: string
+  onRetry?: () => void
+  correlationId?: string | null
+}) {
   return (
     <Card role="alert" className="space-y-4">
       <AlertCircle aria-hidden="true" className="text-attention" />
-      <h2 className="text-lg font-semibold">Не вдалося завантажити дані</h2>
-      <p className="text-sm leading-7 text-muted-foreground">
-        Спробуйте ще раз. Якщо помилка повториться, зверніться до адміністратора.
-      </p>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="text-sm leading-7 text-muted-foreground">{description}</p>
       {correlationId && <p className="break-all text-xs text-muted-foreground">Код звернення: {correlationId}</p>}
       {onRetry && (
         <Button variant="outline" onClick={onRetry}>
@@ -39,6 +47,34 @@ export function ErrorState({ onRetry, correlationId }: { onRetry?: () => void; c
         </Button>
       )}
     </Card>
+  )
+}
+
+/** Публікації даних ще немає: `subject` - що саме з'явиться після неї ("Огляд", "Аналітика"). */
+export function UnpublishedState({ subject }: { subject: string }) {
+  return (
+    <EmptyState
+      title="Дані ще не опубліковано"
+      description={`${subject} з’явиться після публікації даних. Тут не показуються тестові чи попередні числа.`}
+    />
+  )
+}
+
+/** Сховище тимчасово недоступне: це не відсутність даних, тож є повтор. */
+export function StorageUnavailableState({
+  onRetry,
+  correlationId,
+}: {
+  onRetry?: () => void
+  correlationId?: string | null
+}) {
+  return (
+    <ErrorState
+      title="Сховище тимчасово недоступне"
+      description="Спробуйте пізніше. Якщо помилка повториться, зверніться до адміністратора."
+      onRetry={onRetry}
+      correlationId={correlationId}
+    />
   )
 }
 

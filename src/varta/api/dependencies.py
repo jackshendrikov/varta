@@ -1,10 +1,12 @@
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated, cast
 
 from fastapi import Depends, Request, Security
 from fastapi.security import APIKeyCookie
 
+from varta.api.export import ExportLimits, ExportSessions
 from varta.core.config import AuthSettings
 from varta.core.exceptions import ApiError
 from varta.repository._read import ReadConnection, read_dataset
@@ -97,6 +99,12 @@ def get_cursor_codec(request: Request) -> CursorCodec:
     return cast("CursorCodec", codec)
 
 
+def reject_repeated_params(request: Request) -> None:
+    """Відхиляє повторювані параметри, бо різні шари могли б прочитати різні значення."""
+    if len(request.query_params) != len(request.query_params.multi_items()):
+        raise ApiError(422, "invalid_query", "Параметри запиту не можуть повторюватися")
+
+
 async def get_read_context(
     request: Request,
     _session: Annotated[AuthUser, Depends(require_session)],
@@ -106,8 +114,7 @@ async def get_read_context(
     requested = request.query_params.get("dataset_id")
     if requested is not None and not 1 <= len(requested) <= 256:
         raise ApiError(422, "invalid_query", "Перевірте ідентифікатор набору даних")
-    if len(request.query_params) != len(request.query_params.multi_items()):
-        raise ApiError(422, "invalid_query", "Параметри запиту не можуть повторюватися")
+    reject_repeated_params(request)
     async with read_dataset(pool) as context:
         if requested is not None and requested != context[1].dataset_id:
             raise ApiError(409, "dataset_changed", "Набір даних оновлено; почніть вибірку заново")
@@ -136,3 +143,22 @@ def get_stats_repository(context: ReadContext, codec: SignedCursors) -> StatsRep
 def get_detail_repository(context: ReadContext, codec: SignedCursors) -> DetailRepository:
     """Передає підготовлені вкладені дані без нового підключення чи транзакції."""
     return PostgresDetailRepository(*context, codec)
+
+
+def get_export_limits(request: Request) -> ExportLimits:
+    """Віддає спільні для процесу межі вивантаження, створені разом із застосунком."""
+    limits = getattr(request.app.state, "export_limits", None)
+    if limits is None:
+        raise ApiError(503, "export_unavailable", "Вивантаження тимчасово недоступне")
+    return cast("ExportLimits", limits)
+
+
+def get_export_sessions(pool: Annotated[DatabasePool, Depends(get_pool)], codec: SignedCursors) -> ExportSessions:
+    """Дає фабрику коротких транзакцій читання: кожна сторінка вивантаження бере з'єднання окремо."""
+
+    @asynccontextmanager
+    async def session() -> AsyncIterator[tuple[TenderRepository, DatasetSnapshot]]:
+        async with read_dataset(pool) as (connection, snapshot):
+            yield PostgresTenderRepository(connection, snapshot, codec), snapshot
+
+    return session

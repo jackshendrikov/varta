@@ -13,6 +13,7 @@ const variants = cva(
         default: 'bg-primary text-primary-foreground hover:bg-[#06645c]',
         outline: 'border border-border bg-card text-foreground hover:bg-muted',
         ghost: 'text-inherit hover:bg-muted hover:text-foreground',
+        destructive: 'bg-[#b42332] text-white hover:bg-[#941c29]',
       },
       size: { default: '', icon: 'size-11 p-0' },
     },

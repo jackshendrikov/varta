@@ -100,7 +100,7 @@ describe('місячні рядки', () => {
     expect(partialCoverage(coverage)).toBeNull()
   })
 
-  it('порівнянний режим показує лише обов’язкове розкриття, повний — усі партиції', () => {
+  it('порівнянний режим показує лише обов’язкове розкриття, повний показує усі партиції', () => {
     expect(partitionsFor([], 'comparable')).toEqual(['mandatory'])
     expect(partitionsFor([], 'all')).toEqual(['mandatory', 'voluntary', 'deferred'])
   })
@@ -128,7 +128,15 @@ describe('CPV', () => {
 
   it('відсутній код предмета підписано, а не показано як unknown', () => {
     expect(cpvLabel('unknown')).toBe('Розділ невідомий')
+    expect(cpvLabel('unknown', 'Будь-яка назва')).toBe('Розділ невідомий')
     expect(cpvLabel('09')).toBe('09')
+  })
+
+  it('додає до коду назву розділу зі словника, а без назви лишає код', () => {
+    expect(cpvLabel('09', 'Нафтопродукти, паливо, електроенергія та інші джерела енергії')).toBe(
+      '09 · Нафтопродукти, паливо, електроенергія та інші джерела енергії',
+    )
+    expect(cpvLabel('09', null)).toBe('09')
   })
 
   it('частка null за нульового знаменника', () => {

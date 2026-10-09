@@ -1,4 +1,5 @@
 import { ErrorState, LoadingState } from '@/components/states'
+import { TableDisclosure } from '@/components/table-disclosure'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/components/ui/button'
 import type { components } from '@/lib/api/schema'
@@ -7,12 +8,7 @@ import { formatPercent } from '@/features/tenders/format'
 import { formatCount, formatDate, formatMoney } from '@/lib/format'
 import { MonthlyChart, ConcentrationChart } from './buyer-charts'
 import { concentrationChartRows, monthlyChartRows } from './chart-data'
-import {
-  CONCENTRATION_REASON_LABELS,
-  CONCENTRATION_STATE_LABELS,
-  EXCLUSION_LABELS,
-  MONTHLY_STATE_LABELS,
-} from './labels'
+import { concentrationReason, CONCENTRATION_STATE_LABELS, EXCLUSION_LABELS, MONTHLY_STATE_LABELS } from './labels'
 import { useBuyerActivity, useBuyerConcentration, type ProfileFilters } from './use-buyers'
 
 type BuyerActivity = components['schemas']['BuyerActivity']
@@ -80,14 +76,15 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        Вікно: {formatDate(data.date_from)} – {formatDate(data.date_to)}. Порівнянні місяці: лише обов’язкове розкриття;
-        добровільне й відкладене розкриття виключені і перелічені нижче.
+        Період: {formatDate(data.date_from)} – {formatDate(data.date_to)}. Щоб місяці можна було порівнювати, враховано
+        лише закупівлі з обов’язковим розкриттям; решту не враховано й перелічено нижче.
       </p>
       {data.exclusions.length > 0 && (
         <ul aria-label="Виключено з порівняння" className="space-y-1 text-sm">
           {data.exclusions.map((item) => (
             <li key={item.reason}>
-              {EXCLUSION_LABELS[item.reason] ?? 'Інші виключення'}: <strong>{formatCount(item.count)}</strong>
+              {EXCLUSION_LABELS[item.reason] ?? 'Інші закупівлі (не порівнюються)'}:{' '}
+              <strong>{formatCount(item.count)}</strong>
             </li>
           ))}
         </ul>
@@ -97,45 +94,47 @@ function ActivityBody({ data }: { data: BuyerActivity }) {
       ) : (
         <>
           <MonthlyChart rows={monthlyChartRows(points)} />
-          <div role="region" tabIndex={0} aria-label="Активність по місяцях, UAH" className="overflow-x-auto">
-            <table aria-label="Активність по місяцях, UAH" className="data-table w-full text-sm">
-              <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th scope="col" className="py-2 pr-4">
-                    Місяць
-                  </th>
-                  <th scope="col" className="py-2 pr-4">
-                    Стан
-                  </th>
-                  <th scope="col" className="py-2 pr-4">
-                    Процедур
-                  </th>
-                  <th scope="col" className="py-2 pr-4">
-                    Сума
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {points.map((point) => {
-                  const observed = point.state === 'observed'
-                  const reason = point.reason ? (MONTH_REASON_LABELS[point.reason] ?? point.reason) : undefined
-                  return (
-                    <tr key={point.month} className="border-t">
-                      <th scope="row" className="py-2 pr-4 text-left font-normal">
-                        {monthFormat.format(new Date(point.month))}
-                      </th>
-                      <td className="py-2 pr-4">
-                        {MONTHLY_STATE_LABELS[point.state]}
-                        {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
-                      </td>
-                      <td className="py-2 pr-4">{observed ? formatCount(point.count) : 'Немає даних'}</td>
-                      <td className="py-2 pr-4">{observed ? formatMoney(point.amount) : 'Немає даних'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <TableDisclosure label="активність по місяцях">
+            <div role="region" tabIndex={0} aria-label="Активність по місяцях, UAH" className="overflow-x-auto">
+              <table aria-label="Активність по місяцях, UAH" className="data-table w-full text-sm">
+                <thead>
+                  <tr className="text-left text-muted-foreground">
+                    <th scope="col" className="py-2 pr-4">
+                      Місяць
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Стан
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Процедур
+                    </th>
+                    <th scope="col" className="py-2 pr-4">
+                      Сума
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {points.map((point) => {
+                    const observed = point.state === 'observed'
+                    const reason = point.reason ? (MONTH_REASON_LABELS[point.reason] ?? point.reason) : undefined
+                    return (
+                      <tr key={point.month} className="border-t">
+                        <th scope="row" className="py-2 pr-4 text-left font-normal">
+                          {monthFormat.format(new Date(point.month))}
+                        </th>
+                        <td className="py-2 pr-4">
+                          {MONTHLY_STATE_LABELS[point.state]}
+                          {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
+                        </td>
+                        <td className="py-2 pr-4">{observed ? formatCount(point.count) : 'Немає даних'}</td>
+                        <td className="py-2 pr-4">{observed ? formatMoney(point.amount) : 'Немає даних'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </TableDisclosure>
         </>
       )}
     </>
@@ -159,8 +158,9 @@ function ConcentrationSection({
         Концентрація постачальників
       </h2>
       <p className="text-sm text-muted-foreground">
-        Портфель рахується за сумою договору (award_value). Постачальник атрибутується як основний: це наближення. HHI —
-        за вікно 365 днів до дати на початку місяця; не усереднюється між процедурами.
+        Наскільки гроші замовника зосереджені в небагатьох постачальників. Для кожного місяця враховано суми договорів
+        за попередні 365 днів. Індекс концентрації (HHI) змінюється від 0 до 1: чим ближче до 1, тим більша частка
+        дістається одному постачальнику. Постачальником договору вважається основний переможець, тож це наближення.
       </p>
       {concentration.isPending && <LoadingState />}
       {concentration.isError && <ChartError error={concentration.error} onRetry={() => void concentration.refetch()} />}
@@ -200,61 +200,63 @@ function ConcentrationBody({ points }: { points: ConcentrationPoint[] }) {
   return (
     <>
       <ConcentrationChart rows={concentrationChartRows(points)} />
-      <div role="region" tabIndex={0} aria-label="Концентрація постачальників, UAH" className="overflow-x-auto">
-        <table aria-label="Концентрація постачальників, UAH" className="data-table w-full text-sm">
-          <thead>
-            <tr className="text-left text-muted-foreground">
-              <th scope="col" className="py-2 pr-4">
-                Дата на початку місяця
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Стан
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Спостережень
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Покриття
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                HHI
-              </th>
-              <th scope="col" className="py-2 pr-4">
-                Частка топ-постачальника
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {points.map((point) => {
-              const observed = point.state === 'observed'
-              const reason = point.reason ? (CONCENTRATION_REASON_LABELS[point.reason] ?? point.reason) : undefined
-              return (
-                <tr key={point.as_of} className="border-t">
-                  <th scope="row" className="py-2 pr-4 text-left font-normal">
-                    {formatDate(point.as_of)}
-                  </th>
-                  <td className="py-2 pr-4">
-                    {CONCENTRATION_STATE_LABELS[point.state]}
-                    {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
-                  </td>
-                  <td className="py-2 pr-4">{formatCount(point.support)}</td>
-                  <td className="py-2 pr-4">
-                    {formatCount(point.coverage.observed)} з {formatCount(point.coverage.eligible)}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {observed && point.hhi !== null ? formatRatio(point.hhi) : 'Немає даних'}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {observed && point.top_supplier_share !== null
-                      ? formatPercent(point.top_supplier_share)
-                      : 'Немає даних'}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+      <TableDisclosure label="концентрація постачальників">
+        <div role="region" tabIndex={0} aria-label="Концентрація постачальників, UAH" className="overflow-x-auto">
+          <table aria-label="Концентрація постачальників, UAH" className="data-table w-full text-sm">
+            <thead>
+              <tr className="text-left text-muted-foreground">
+                <th scope="col" className="py-2 pr-4">
+                  Дата на початку місяця
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Стан
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Договорів у вікні
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Охоплено даними
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Індекс концентрації (HHI)
+                </th>
+                <th scope="col" className="py-2 pr-4">
+                  Частка найбільшого постачальника
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {points.map((point) => {
+                const observed = point.state === 'observed'
+                const reason = point.state === 'observed' ? undefined : concentrationReason(point)
+                return (
+                  <tr key={point.as_of} className="border-t">
+                    <th scope="row" className="py-2 pr-4 text-left font-normal">
+                      {formatDate(point.as_of)}
+                    </th>
+                    <td className="py-2 pr-4">
+                      {CONCENTRATION_STATE_LABELS[point.state]}
+                      {reason && <span className="block text-xs text-muted-foreground">{reason}</span>}
+                    </td>
+                    <td className="py-2 pr-4">{formatCount(point.support)}</td>
+                    <td className="py-2 pr-4">
+                      {formatCount(point.coverage.observed)} з {formatCount(point.coverage.eligible)}
+                    </td>
+                    <td className="py-2 pr-4">
+                      {observed && point.hhi !== null ? formatRatio(point.hhi) : 'Немає даних'}
+                    </td>
+                    <td className="py-2 pr-4">
+                      {observed && point.top_supplier_share !== null
+                        ? formatPercent(point.top_supplier_share)
+                        : 'Немає даних'}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </TableDisclosure>
     </>
   )
 }

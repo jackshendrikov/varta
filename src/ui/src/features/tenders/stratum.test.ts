@@ -1,23 +1,27 @@
 import { describe, expect, it } from 'vitest'
 import { describeStratum, percentileRank } from './stratum'
 
-describe('підпис страти', () => {
-  it('розбирає код сегмента й смуги суми', () => {
-    expect(describeStratum('A:50k_100k')).toBe('сегмент A · 50–100 тис. грн')
+describe('підпис групи схожих закупівель', () => {
+  it('перекладає код способу закупівлі й смуги суми людською мовою', () => {
+    expect(describeStratum('A:50k_100k')).toBe('закупівлі без відкритого змагання, 50–100 тис. грн')
+    expect(describeStratum('A:200k_1m')).toBe('закупівлі без відкритого змагання, 200 тис.–1 млн грн')
+    expect(describeStratum('A:ge_1m')).toBe('закупівлі без відкритого змагання, від 1 млн грн')
+    expect(describeStratum('A:unknown_amount')).toBe('закупівлі без відкритого змагання, сума невідома')
   })
 
-  it('повертає null, коли страти немає', () => {
+  it('повертає null, коли групи немає', () => {
     expect(describeStratum(null)).toBeNull()
     expect(describeStratum(undefined)).toBeNull()
     expect(describeStratum('')).toBeNull()
   })
 
   it('не вигадує зміст невідомого формату', () => {
-    expect(describeStratum('B:over_1m')).toBe('страта B:over_1m')
+    expect(describeStratum('B:over_1m')).toBeNull()
+    expect(describeStratum('Z:50k_100k')).toBeNull()
   })
 })
 
-describe('місце в страті', () => {
+describe('місце в групі схожих закупівель', () => {
   it('округлює вниз і не виходить за 0–100', () => {
     expect(percentileRank(0.999)).toBe(99)
     expect(percentileRank(1)).toBe(100)

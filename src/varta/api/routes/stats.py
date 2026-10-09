@@ -7,7 +7,7 @@ from varta.api.dependencies import ReadContext, get_detail_repository, get_stats
 from varta.api.presenters import coverage, metadata, money
 from varta.core.exceptions import ApiError
 from varta.models.api.common import DataResponse
-from varta.models.api.data import Exclusion, MonthlyPoint, StatsData, StatsGroup, StatsOverview
+from varta.models.api.data import Exclusion, MonthlyPoint, RegionStats, StatsData, StatsGroup, StatsOverview
 from varta.models.api.queries import StatsFilters, StatsParams
 from varta.repository.models import Record, StatsQuery
 from varta.repository.protocols import DetailRepository, StatsRepository
@@ -48,6 +48,32 @@ async def overview(
             money_coverage=coverage(counts["n_amount"], counts["n_catalog"]),
             exclusions=exclusions,
         ),
+        meta=metadata(context[1]),
+    )
+
+
+@router.get("/stats/regions", response_model=DataResponse[list[RegionStats]])
+async def regions(
+    params: Annotated[StatsFilters, Query()], repository: Stats, context: ReadContext
+) -> DataResponse[list[RegionStats]]:
+    """Підсумовує процедури за регіоном замовника в поточному знімку та обраній валюті."""
+    query = params.query("overview")
+    if query.comparable and query.disclosure == "deferred":
+        raise ApiError(422, "invalid_query", "Відкладене розкриття не входить до порівнянної сукупності")
+    rows = await repository.regions(query)
+    return DataResponse(
+        data=[
+            RegionStats(
+                region=str(row["region"]) if row["region"] is not None else None,
+                n_catalog=int(str(row["n_catalog"])),
+                n_scored=int(str(row["n_scored"])),
+                n_top_1pct=int(str(row["n_top_1pct"])),
+                amounts=[value] if (value := money(row["total_value"], params.currency)) is not None else [],
+                money_coverage=coverage(int(str(row["n_amount"])), int(str(row["n_catalog"]))),
+                exclusions=[],
+            )
+            for row in rows
+        ],
         meta=metadata(context[1]),
     )
 
@@ -131,7 +157,7 @@ async def disclosure(
 @router.get(
     "/stats/cpv",
     response_model=DataResponse[StatsData],
-    description="Опубліковані CPV2-дивізіони. Знаменник — усі процедури відібраної валюти/disclosure, "
+    description="Опубліковані CPV2-дивізіони. Знаменник: усі процедури відібраної валюти/disclosure, "
     "незалежно від сторінки. Довільні період, segment, population чи CPV не підтримуються.",
 )
 async def cpv(

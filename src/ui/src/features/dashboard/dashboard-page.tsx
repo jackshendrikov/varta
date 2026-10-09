@@ -2,19 +2,24 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ArrowRight, FileSearch } from 'lucide-react'
 import { CoverageNotice, DatasetStamp } from '@/components/meta'
-import { EmptyState, ErrorState, LoadingState } from '@/components/states'
+import { EmptyState, ErrorState, LoadingState, StorageUnavailableState, UnpublishedState } from '@/components/states'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { api } from '@/lib/api/client'
-import { ApiFailure, unwrap } from '@/lib/api/errors'
+import { ApiFailure, isDatasetUnpublished, isStorageUnavailable, unwrap } from '@/lib/api/errors'
 import type { components } from '@/lib/api/schema'
-import { formatCount, formatMoney, formatCompactMoney } from '@/lib/format'
+import { formatCount, formatDate, formatMoney, formatCompactMoney } from '@/lib/format'
+import { useDictionary } from '@/features/tenders/dictionary'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
-import { formatPercent } from '@/features/tenders/format'
+import { formatPercent, tenderSubline, tenderTitle } from '@/features/tenders/format'
 import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
 import { isStratified } from '@/features/tenders/ranking'
 
 type BuyerSummary = components['schemas']['BuyerSummary']
 type TenderSummary = components['schemas']['TenderSummary']
+
+// Скільки процедур показує огляд; повний перелік у стрічці.
+const FEED_PREVIEW_LIMIT = 10
 
 export function DashboardPage() {
   const queryClient = useQueryClient()
@@ -29,7 +34,7 @@ export function DashboardPage() {
   })
   // Панелі читають той самий знімок, що й KPI, щоб не змішувати dataset.
   const datasetId = overview.data?.meta.dataset_id ?? null
-  // Без страт у публікації процентилів немає, тож стрічка йде за внутрішнім балом.
+  // Без розбиття на групи схожих закупівель позиції в групі немає, тож стрічка йде за внутрішнім балом.
   const stratified = isStratified(overview.data?.meta)
   // Повтор починається з огляду: новий знімок змінить ключі панелей.
   const onRetry = () => {
@@ -67,7 +72,7 @@ export function DashboardPage() {
               dataset_id: datasetId,
               population: 'scored',
               sort: stratified ? 'percentile_desc' : 'score_desc',
-              limit: 8,
+              limit: FEED_PREVIEW_LIMIT,
             },
           },
         }),
@@ -77,11 +82,12 @@ export function DashboardPage() {
   if (overview.isPending) return <LoadingState />
   if (overview.isError) {
     const failure = overview.error instanceof ApiFailure ? overview.error : null
-    if (failure?.status === 503) {
+    if (isDatasetUnpublished(failure)) return <UnpublishedState subject="Огляд" />
+    if (isStorageUnavailable(failure)) {
       return (
-        <EmptyState
-          title="Дані ще не опубліковано"
-          description="Огляд з’явиться після публікації даних. Тут не показуються тестові чи попередні числа."
+        <StorageUnavailableState
+          onRetry={() => void overview.refetch()}
+          correlationId={failure?.correlationId ?? null}
         />
       )
     }
@@ -116,9 +122,12 @@ export function DashboardPage() {
           hint="Процедури з модельною оцінкою пріоритету."
         />
         <Kpi
-          label="Верхній 1% у стратах"
+          label="Верхній 1% серед схожих за сумою"
           value={formatCount(data.n_top_1pct)}
-          hint={`З ${formatCount(data.n_scored)} оцінених. Верхній 1% визначається окремо в кожній страті.`}
+          hint={
+            `Серед ${formatCount(data.n_scored)} оцінених. ` +
+            'Верхній 1% визначається окремо в кожній групі схожих за сумою закупівель.'
+          }
           attention
         />
         <Kpi
@@ -140,8 +149,8 @@ export function DashboardPage() {
               </h2>
               <p className="text-sm text-muted-foreground">
                 {stratified
-                  ? 'Вісім процедур із найвищим процентилем у своїй страті.'
-                  : 'Вісім процедур із найвищим внутрішнім балом моделі.'}
+                  ? 'Десять процедур, що найвище стоять серед схожих за сумою.'
+                  : 'Десять процедур із найвищим внутрішнім балом моделі.'}
               </p>
             </div>
             <Link to="/tenders" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
@@ -151,31 +160,43 @@ export function DashboardPage() {
           <FeedPreview state={feed} onRetry={onRetry} stratified={stratified} />
         </section>
 
-        <aside aria-label="Замовники та власні перевірки" className="space-y-6">
-          <section aria-labelledby="buyers-title" className="space-y-3">
-            <div>
+        <aside aria-label="Замовники та власні перевірки" className="space-y-8">
+          <section aria-labelledby="buyers-title" className="overflow-hidden rounded-xl border border-border bg-card">
+            <div className="border-b border-border px-5 py-4">
               <h2 id="buyers-title" className="text-lg font-semibold">
                 Замовники для перевірки
               </h2>
-              <p className="text-sm text-muted-foreground">Вища згладжена частка верхнього 1% — вища позиція.</p>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                Найбільша частка закупівель у верхньому 1% серед схожих за сумою.
+              </p>
             </div>
             <BuyerList state={buyers} onRetry={onRetry} />
+            <div className="border-t border-border px-5 py-1">
+              <Link to="/buyers" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary">
+                Усі замовники <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            </div>
           </section>
 
-          <Card className="space-y-3">
-            <div className="flex items-start gap-3">
-              <FileSearch aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
-              <div>
-                <h2 className="font-semibold">Мої перевірки</h2>
-                <p className="mt-1 text-sm leading-7 text-muted-foreground">
-                  Процедури, які ви взяли в роботу, і ваші висновки. Список приватний.
-                </p>
-                <Link to="/cases" className="mt-2 inline-block text-sm font-semibold text-primary">
-                  Відкрити мої перевірки
-                </Link>
-              </div>
+          <section
+            aria-labelledby="own-cases-title"
+            className="space-y-3 rounded-xl border border-primary/25 bg-primary-soft/60 p-5"
+          >
+            <div className="flex items-center gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full bg-card text-primary">
+                <FileSearch aria-hidden="true" className="size-5" />
+              </span>
+              <h2 id="own-cases-title" className="text-lg font-semibold">
+                Мої перевірки
+              </h2>
             </div>
-          </Card>
+            <p className="text-sm leading-6 text-muted-foreground">
+              Процедури, які ви взяли в роботу, і ваші висновки. Список бачите лише ви.
+            </p>
+            <Button asChild variant="outline" className="min-h-11 bg-card">
+              <Link to="/cases">Відкрити мої перевірки</Link>
+            </Button>
+          </section>
         </aside>
       </div>
     </div>
@@ -215,6 +236,7 @@ function FeedPreview({
   onRetry: () => void
   stratified: boolean
 }) {
+  const dictionary = useDictionary()
   if (state.isPending) return <LoadingState />
   if (state.isError) return <ErrorState onRetry={onRetry} />
   const items = state.data?.items ?? []
@@ -223,21 +245,29 @@ function FeedPreview({
   }
   return (
     <ol className="space-y-3">
-      {items.map((tender) => (
-        <li key={tender.id}>
-          <Card className="space-y-3 p-4">
-            <p className="text-xs text-muted-foreground">
-              <span className="font-mono">{tender.code}</span> · {tender.buyer?.name ?? 'Замовник невідомий'}
-            </p>
-            <h3 className="break-words font-semibold leading-snug">
-              <Link to={tenderDrawerHref(tender.id)} className="hover:text-primary">
-                {tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}
-              </Link>
-            </h3>
-            <ReferenceBadge tender={tender} stratified={stratified} />
-          </Card>
-        </li>
-      ))}
+      {items.map((tender) => {
+        const region = dictionary.regionName(tender.region)
+        return (
+          <li key={tender.id}>
+            <Card className="space-y-2 p-4">
+              <p className="text-xs text-muted-foreground">
+                {[...tenderSubline(tender, dictionary), formatDate(tender.regime_date), region]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+              <h3 className="break-words font-semibold leading-snug">
+                <Link to={tenderDrawerHref(tender.id)} className="hover:text-primary">
+                  {tenderTitle(tender)}
+                </Link>
+              </h3>
+              <p className="break-words text-sm text-muted-foreground">{tender.buyer?.name ?? 'Замовник невідомий'}</p>
+              <div className="pt-1">
+                <ReferenceBadge tender={tender} stratified={stratified} />
+              </div>
+            </Card>
+          </li>
+        )
+      })}
     </ol>
   )
 }
@@ -253,30 +283,35 @@ function BuyerList({
   }
   onRetry: () => void
 }) {
-  if (state.isPending) return <LoadingState />
-  if (state.isError) return <ErrorState onRetry={onRetry} />
+  if (state.isPending || state.isError) {
+    return <div className="p-4">{state.isPending ? <LoadingState /> : <ErrorState onRetry={onRetry} />}</div>
+  }
   const items = state.data?.items ?? []
   if (items.length === 0) {
-    return <EmptyState title="Замовників поки немає" description="Список з’явиться після публікації оцінок." />
+    return (
+      <div className="p-4">
+        <EmptyState title="Замовників поки немає" description="Список з’явиться після публікації оцінок." />
+      </div>
+    )
   }
   return (
-    <ul className="space-y-3">
+    <ul className="divide-y divide-border">
       {items.map((buyer) => (
         <li key={buyer.id}>
           <Link
             to={buyerPageHref(buyer.id)}
-            className="block rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary"
+            className="block px-5 py-4 transition-colors hover:bg-primary-soft/40 focus-visible:bg-primary-soft/40"
           >
-            <p className="font-semibold">{buyer.name ?? 'Назва не вказана'}</p>
-            <p className="font-mono text-xs text-muted-foreground">{buyer.id}</p>
-            <p className="mt-3 text-sm">
-              Згладжена частка верхнього 1%:{' '}
-              <span className="font-semibold tabular-nums">
-                {buyer.smoothed_top_share == null ? 'Немає даних' : formatPercent(buyer.smoothed_top_share)}
-              </span>
+            <p className="font-semibold break-words">{buyer.name ?? 'Назва не вказана'}</p>
+            <p className="text-xs text-muted-foreground">ЄДРПОУ {buyer.id}</p>
+            <p className="mt-2 text-sm tabular-nums">
+              {formatCount(buyer.n_top_1pct)} з {formatCount(buyer.n_scored)} оцінених закупівель у верхньому 1%
             </p>
             <p className="text-xs text-muted-foreground">
-              {formatCount(buyer.n_top_1pct)} з {formatCount(buyer.n_scored)} оцінених
+              Частка з урахуванням обсягу:{' '}
+              <span className="font-semibold tabular-nums text-foreground">
+                {buyer.smoothed_top_share == null ? 'замало закупівель' : formatPercent(buyer.smoothed_top_share)}
+              </span>
             </p>
           </Link>
         </li>

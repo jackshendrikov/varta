@@ -9,10 +9,13 @@ import { ApiFailure } from '@/lib/api/errors'
 import { formatDate } from '@/lib/format'
 import { CaseView } from './case-workspace'
 import { useCase } from './use-cases'
+import { useDictionary } from '@/features/tenders/dictionary'
+import { tenderSubline, tenderTitle } from '@/features/tenders/format'
 
 export function CasePage() {
   const { id = '' } = useParams()
   const item = useCase(id)
+  const dictionary = useDictionary()
 
   if (item.isPending) return <LoadingState />
   if (item.isError) {
@@ -47,8 +50,8 @@ export function CasePage() {
       </Button>
       <div>
         <p className="eyebrow">Моя перевірка</p>
-        <h1 className="break-words">{tender.title ?? `Закупівля ${tender.cpv ?? tender.code}`}</h1>
-        <p className="page-description font-mono text-sm">{tender.code}</p>
+        <h1 className="break-words">{tenderTitle(tender)}</h1>
+        <p className="page-description text-sm">{tenderSubline(tender, dictionary).join(' · ')}</p>
       </div>
       <Card className="space-y-3">
         <h2 className="font-semibold">Знімок процедури</h2>

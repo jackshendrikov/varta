@@ -151,6 +151,19 @@ function readEndpoint(path: string, url: URL): unknown {
       exclusions: [{ reason: 'deferred: виключено з порівнянної сукупності', count: 40, unit: 'procedures' }],
     })
   }
+  if (path === '/stats/regions') {
+    return envelope([
+      {
+        region: 'м. Київ',
+        n_catalog: 1000,
+        n_scored: 800,
+        n_top_1pct: 8,
+        amounts: [{ amount: '123456789.00', currency: 'UAH' }],
+        money_coverage: partialCoverage,
+        exclusions: [],
+      },
+    ])
+  }
   if (path === '/stats/monthly') {
     const all = url.searchParams.get('comparison') === 'all'
     const points = second
@@ -306,6 +319,12 @@ export async function installServer(context: BrowserContext, initial: Owner | nu
           revision: item.revision + 1,
         })
         return json(route, item)
+      }
+      if (!caseMatch[2] && method === 'DELETE') {
+        if (request.headers()['if-match'] !== `"${item.revision}"`) return failure(route, 'revision_conflict', 409)
+        server.cases = server.cases.filter((entry) => entry.item.id !== item.id)
+        server.reviews = server.reviews.filter((entry) => entry.caseId !== item.id)
+        return route.fulfill({ status: 204 })
       }
       if (caseMatch[2] && method === 'GET') {
         const items = server.reviews
