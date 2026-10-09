@@ -1015,10 +1015,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Вікторія Праведна",
-      "email": "zakypki_vika@ukr.net",
-      "telephone": "+380487794689",
-      "url": "https://od.npu.gov.ua"
+      "name": "Контактна особа 24",
+      "email": "contact33@example.invalid",
+      "telephone": "+380000000028",
+      "url": "https://example.invalid/contact/4"
     },
     "kind": "authority"
   },
@@ -1273,19 +1273,19 @@
       ],
       "tenderers": [
         {
-          "name": "ФОП ШВЕЦЬ ВІКТОРІЯ АНДРІЇВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3113513817",
-            "legalName": "ФОП ШВЕЦЬ ВІКТОРІЯ АНДРІЇВНА"
+            "id": "9901338908",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Вікторія Швець",
-            "email": "Patriot.avto@i.ua",
-            "telephone": "380994476993"
+            "name": "Контактна особа 25",
+            "email": "contact34@example.invalid",
+            "telephone": "+380000000029"
           },
           "scale": "sme"
         }
@@ -1696,19 +1696,19 @@
       },
       "suppliers": [
         {
-          "name": "ФОП ШВЕЦЬ ВІКТОРІЯ АНДРІЇВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3113513817",
-            "legalName": "ФОП ШВЕЦЬ ВІКТОРІЯ АНДРІЇВНА"
+            "id": "9901338908",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Вікторія Швець",
-            "email": "Patriot.avto@i.ua",
-            "telephone": "380994476993"
+            "name": "Контактна особа 25",
+            "email": "contact34@example.invalid",
+            "telephone": "+380000000029"
           },
           "scale": "sme"
         }

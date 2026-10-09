@@ -45,9 +45,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Ірина Покидько",
-      "email": "rogosvita@ukr.net",
-      "telephone": "+380336823008"
+      "name": "Контактна особа 322",
+      "email": "contact331@example.invalid",
+      "telephone": "+380000000339"
     },
     "kind": "general"
   },
@@ -89,17 +89,17 @@
       "date": "2024-10-11T17:03:23.710103+03:00",
       "suppliers": [
         {
-          "name": "ЯНІШЕВСЬКИЙ АНДРІЙ СЕРГІЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3041711850",
-            "legalName": "ЯНІШЕВСЬКИЙ АНДРІЙ СЕРГІЙОВИЧ"
+            "id": "9991361939",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Луцький р-н місто Луцьк вул.Федорова будинок 1 квартира 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "",
             "region": "Волинська область",
-            "postalCode": "43026",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme"

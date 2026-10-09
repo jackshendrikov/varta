@@ -197,9 +197,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "v.v.logvynenko@dasu.gov.ua",
-        "telephone": "+38 (0 67) 982-71-49",
-        "name": "ПІВНІЧНО-СХІДНИЙ ОФІС ДЕРЖАУДИТСЛУЖБИ ( обл.)"
+        "email": "contact14@example.invalid",
+        "telephone": "+380000000008",
+        "name": "Контактна особа 5"
       },
       "roles": [
         "sas"

@@ -127,10 +127,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "bukszpital1901@ukr.net",
-      "telephone": "+380961913187",
-      "url": "http://bukmental.com.ua/",
-      "name": "Юлія Радевич"
+      "email": "contact31@example.invalid",
+      "telephone": "+380000000026",
+      "url": "https://example.invalid/contact/3",
+      "name": "Контактна особа 22"
     },
     "kind": "general"
   },
@@ -161,9 +161,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "dializmedic@gmail.com",
-            "telephone": "+380970263934",
-            "name": "ДІАЛІЗ МЕДИК"
+            "email": "contact32@example.invalid",
+            "telephone": "+380000000027",
+            "name": "Контактна особа 23"
           },
           "scale": "mid"
         }
@@ -228,9 +228,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "dializmedic@gmail.com",
-            "telephone": "+380970263934",
-            "name": "ДІАЛІЗ МЕДИК"
+            "email": "contact32@example.invalid",
+            "telephone": "+380000000027",
+            "name": "Контактна особа 23"
           },
           "scale": "mid"
         }
@@ -345,9 +345,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "dializmedic@gmail.com",
-            "telephone": "+380970263934",
-            "name": "ДІАЛІЗ МЕДИК"
+            "email": "contact32@example.invalid",
+            "telephone": "+380000000027",
+            "name": "Контактна особа 23"
           },
           "scale": "mid"
         }

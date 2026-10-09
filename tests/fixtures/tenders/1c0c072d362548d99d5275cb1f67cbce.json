@@ -117,25 +117,25 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Родіна Надія Леонідівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2727209841",
-            "legalName": "ФОП Родіна Надія Леонідівна"
+            "id": "9959310341",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Володарського, 227",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Слов'янськ",
             "region": "Донецька область",
-            "postalCode": "84109",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Родіна Надія Леонідівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "nadiyrodina03@gmail.com",
-            "telephone": "+380953916023"
+            "name": "Контактна особа 36",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact44@example.invalid",
+            "telephone": "+380000000040"
           },
           "scale": "micro"
         }
@@ -284,9 +284,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Анна Старовецька",
-      "email": "doporogovi.slov-osvita-vca@ukr.net",
-      "telephone": "+380626225491"
+      "name": "Контактна особа 37",
+      "email": "contact45@example.invalid",
+      "telephone": "+380000000041"
     },
     "kind": "authority"
   },
@@ -302,25 +302,25 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Родіна Надія Леонідівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2727209841",
-            "legalName": "ФОП Родіна Надія Леонідівна"
+            "id": "9959310341",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Володарського, 227",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Слов'янськ",
             "region": "Донецька область",
-            "postalCode": "84109",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Родіна Надія Леонідівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "nadiyrodina03@gmail.com",
-            "telephone": "+380953916023"
+            "name": "Контактна особа 36",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact44@example.invalid",
+            "telephone": "+380000000040"
           },
           "scale": "micro"
         }
@@ -372,25 +372,25 @@
       "dateSigned": "2022-01-18T08:23:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Родіна Надія Леонідівна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2727209841",
-            "legalName": "ФОП Родіна Надія Леонідівна"
+            "id": "9959310341",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Володарського, 227",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Слов'янськ",
             "region": "Донецька область",
-            "postalCode": "84109",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Родіна Надія Леонідівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "nadiyrodina03@gmail.com",
-            "telephone": "+380953916023"
+            "name": "Контактна особа 36",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact44@example.invalid",
+            "telephone": "+380000000040"
           },
           "scale": "micro"
         }

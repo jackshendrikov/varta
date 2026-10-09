@@ -160,23 +160,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП \"Левін Аркадій Борисович\"",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3103812156",
-            "legalName": "ФОП \"Левін Аркадій Борисович\""
+            "id": "9963794026",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Запорізька, будинок 13, квартира 20",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Запоріжжя",
             "region": "Запорізька область",
-            "postalCode": "69002",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Аркадій Левін",
-            "email": "soncevdoloni@gmail.com",
-            "telephone": "+380984605510"
+            "name": "Контактна особа 26",
+            "email": "contact35@example.invalid",
+            "telephone": "+380000000030"
           },
           "scale": "mid"
         }
@@ -316,9 +316,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Олександр Урюпін",
-            "email": "klient.tender@ukr.net",
-            "telephone": "+380500111906"
+            "name": "Контактна особа 27",
+            "email": "contact36@example.invalid",
+            "telephone": "+380000000031"
           },
           "scale": "mid"
         }
@@ -506,9 +506,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Олександр Дюдя",
-            "email": "tender-med@ukr.net",
-            "telephone": "+380660003110"
+            "name": "Контактна особа 28",
+            "email": "contact37@example.invalid",
+            "telephone": "+380000000032"
           },
           "scale": "mid"
         }
@@ -672,9 +672,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Олександр",
-            "email": "tender2@ukrpap.com.ua",
-            "telephone": "380673873633"
+            "name": "Контактна особа 29",
+            "email": "contact38@example.invalid",
+            "telephone": "+380000000033"
           },
           "scale": "mid"
         }
@@ -915,9 +915,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Оксана",
-            "email": "umeb@meta.ua",
-            "telephone": "+380633100606"
+            "name": "Контактна особа 30",
+            "email": "contact39@example.invalid",
+            "telephone": "+380000000034"
           },
           "scale": "mid"
         }
@@ -1115,9 +1115,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Тендер1",
-            "email": "netrevozhko.h@optpostach.com",
-            "telephone": "380678190770"
+            "name": "Контактна особа 31",
+            "email": "contact40@example.invalid",
+            "telephone": "+380000000035"
           },
           "scale": "sme"
         }
@@ -1288,23 +1288,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП \"Баранова Дар'я Сергіївна\"",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3349718507",
-            "legalName": "ФОП \"Баранова Дар'я Сергіївна\""
+            "id": "9923511615",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул.Глазового Павла, будинок 4, квартира 168",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Кривий Ріг",
             "region": "Дніпропетровська область",
-            "postalCode": "50076",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Дар’я Баранова",
-            "email": "happydaysprom@gmail.com",
-            "telephone": "+380989800023"
+            "name": "Контактна особа 32",
+            "email": "contact41@example.invalid",
+            "telephone": "+380000000036"
           },
           "scale": "mid"
         }
@@ -1457,9 +1457,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Андрій Бурдейний",
-      "email": "buh_cpmsd_1@ukr.net",
-      "telephone": "+380984640140, +380512558585"
+      "name": "Контактна особа 33",
+      "email": "contact42@example.invalid",
+      "telephone": "+380000000037"
     },
     "kind": "general"
   },
@@ -1489,9 +1489,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Олександр Урюпін",
-            "email": "klient.tender@ukr.net",
-            "telephone": "+380500111906"
+            "name": "Контактна особа 27",
+            "email": "contact36@example.invalid",
+            "telephone": "+380000000031"
           },
           "scale": "mid"
         }
@@ -1557,9 +1557,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Олександр Урюпін",
-            "email": "klient.tender@ukr.net",
-            "telephone": "+380500111906"
+            "name": "Контактна особа 27",
+            "email": "contact36@example.invalid",
+            "telephone": "+380000000031"
           },
           "scale": "mid"
         }

@@ -371,11 +371,11 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "mr@lpml.com.ua",
-      "telephone": "+380322625040",
-      "name": "Добосевич Марян Станіславович"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact358@example.invalid",
+      "telephone": "+380000000372",
+      "name": "Контактна особа 349"
     },
     "kind": "general"
   },
@@ -392,23 +392,23 @@
       },
       "tenderers": [
         {
-          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2907607247",
-            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+            "id": "9944935348",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Лисенка 17/24",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Львів",
             "region": "Львівська область",
-            "postalCode": "79008",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "balanduh@ukr.net",
-            "telephone": "+380678938455",
-            "name": "Ірина"
+            "email": "contact359@example.invalid",
+            "telephone": "+380000000373",
+            "name": "Контактна особа 350"
           },
           "scale": "micro"
         }
@@ -786,23 +786,23 @@
       },
       "suppliers": [
         {
-          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2907607247",
-            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+            "id": "9944935348",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Лисенка 17/24",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Львів",
             "region": "Львівська область",
-            "postalCode": "79008",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "balanduh@ukr.net",
-            "telephone": "+380678938455",
-            "name": "Ірина"
+            "email": "contact359@example.invalid",
+            "telephone": "+380000000373",
+            "name": "Контактна особа 350"
           },
           "scale": "micro"
         }
@@ -1142,23 +1142,23 @@
       ],
       "suppliers": [
         {
-          "name": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2907607247",
-            "legalName": "БАЛАНДЮХ ІРИНА ОМЕЛЯНІВНА"
+            "id": "9944935348",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Лисенка 17/24",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Львів",
             "region": "Львівська область",
-            "postalCode": "79008",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "balanduh@ukr.net",
-            "telephone": "+380678938455",
-            "name": "Ірина"
+            "email": "contact359@example.invalid",
+            "telephone": "+380000000373",
+            "name": "Контактна особа 350"
           },
           "scale": "micro"
         }

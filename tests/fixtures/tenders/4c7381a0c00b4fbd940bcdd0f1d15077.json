@@ -237,9 +237,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Орлівська Марина",
-            "email": "nashhlibvin@ukr.net",
-            "telephone": "380432612973"
+            "name": "Контактна особа 325",
+            "email": "contact334@example.invalid",
+            "telephone": "+380000000342"
           },
           "scale": "mid"
         }
@@ -675,26 +675,26 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Бойко Микола Васильович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2297220731",
-            "legalName": "ФОП Бойко Микола Васильович"
+            "id": "9934624751",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул.Леніна,83",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Томашпіль",
             "region": "Вінницька область",
-            "postalCode": "24200",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Бойко Микола Васильович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "Serhiymaxymchuk@ukr.net",
-            "telephone": "+380434846851",
-            "faxNumber": "+380434846851"
+            "name": "Контактна особа 326",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact335@example.invalid",
+            "telephone": "+380000000343",
+            "faxNumber": "+380000000343"
           },
           "scale": "sme"
         }
@@ -1051,25 +1051,25 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Дудник Віктор Григорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2696716774",
-            "legalName": "ФОП Дудник Віктор Григорович"
+            "id": "9999118384",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Ярова, 62",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Холодівка",
             "region": "Вінницька область",
-            "postalCode": "23632",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петровський Анатолій Вікторович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "timanivka_hleb@ukr.net",
-            "telephone": "+380967359581"
+            "name": "Контактна особа 327",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact336@example.invalid",
+            "telephone": "+380000000344"
           },
           "scale": "sme"
         }
@@ -1400,11 +1400,11 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Парпальос Оксана Владиславівна",
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "bugh-crl@i.ua",
-      "telephone": "+380434821956"
+      "name": "Контактна особа 328",
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact337@example.invalid",
+      "telephone": "+380000000345"
     },
     "kind": "general"
   },
@@ -1420,25 +1420,25 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Дудник Віктор Григорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2696716774",
-            "legalName": "ФОП Дудник Віктор Григорович"
+            "id": "9999118384",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Ярова, 62",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Холодівка",
             "region": "Вінницька область",
-            "postalCode": "23632",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петровський Анатолій Вікторович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "timanivka_hleb@ukr.net",
-            "telephone": "+380967359581"
+            "name": "Контактна особа 327",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact336@example.invalid",
+            "telephone": "+380000000344"
           },
           "scale": "sme"
         }
@@ -1495,25 +1495,25 @@
       "dateSigned": "2022-01-11T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Дудник Віктор Григорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2696716774",
-            "legalName": "ФОП Дудник Віктор Григорович"
+            "id": "9999118384",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Ярова, 62",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Холодівка",
             "region": "Вінницька область",
-            "postalCode": "23632",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Петровський Анатолій Вікторович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "timanivka_hleb@ukr.net",
-            "telephone": "+380967359581"
+            "name": "Контактна особа 327",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact336@example.invalid",
+            "telephone": "+380000000344"
           },
           "scale": "sme"
         }

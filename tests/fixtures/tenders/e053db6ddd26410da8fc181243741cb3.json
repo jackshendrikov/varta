@@ -107,23 +107,23 @@
     {
       "tenderers": [
         {
-          "name": "ФОП Трофимов Олег Сергійович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2887110651",
-            "legalName": "ФОП Трофимов Олег Сергійович"
+            "id": "9914895134",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Південна б7 кв 38",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Софіївська Борщагівка",
             "region": "Київська область",
-            "postalCode": "08131",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Трофимов Олег Сергійович",
-            "email": "dir.lftrade@gmail.com",
-            "telephone": "+380504738503"
+            "name": "Контактна особа 416",
+            "email": "contact420@example.invalid",
+            "telephone": "+380000000445"
           },
           "scale": "sme"
         }
@@ -467,12 +467,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Денисюк Галина Василівна",
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "uzin_likarnya@ukr.net",
-      "telephone": "+380673788311",
-      "faxNumber": "+380456323339"
+      "name": "Контактна особа 417",
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact421@example.invalid",
+      "telephone": "+380000000446",
+      "faxNumber": "+380000000447"
     },
     "kind": "general"
   },
@@ -488,23 +488,23 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Трофимов Олег Сергійович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2887110651",
-            "legalName": "ФОП Трофимов Олег Сергійович"
+            "id": "9914895134",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Південна б7 кв 38",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Софіївська Борщагівка",
             "region": "Київська область",
-            "postalCode": "08131",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Трофимов Олег Сергійович",
-            "email": "dir.lftrade@gmail.com",
-            "telephone": "+380504738503"
+            "name": "Контактна особа 416",
+            "email": "contact420@example.invalid",
+            "telephone": "+380000000445"
           },
           "scale": "sme"
         }
@@ -561,23 +561,23 @@
       "dateSigned": "2022-02-01T00:00:00+02:00",
       "suppliers": [
         {
-          "name": "ФОП Трофимов Олег Сергійович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2887110651",
-            "legalName": "ФОП Трофимов Олег Сергійович"
+            "id": "9914895134",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вул. Південна б7 кв 38",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Софіївська Борщагівка",
             "region": "Київська область",
-            "postalCode": "08131",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Трофимов Олег Сергійович",
-            "email": "dir.lftrade@gmail.com",
-            "telephone": "+380504738503"
+            "name": "Контактна особа 416",
+            "email": "contact420@example.invalid",
+            "telephone": "+380000000445"
           },
           "scale": "sme"
         }

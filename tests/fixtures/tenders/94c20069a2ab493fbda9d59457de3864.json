@@ -696,12 +696,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "tsuhlova@ukr.net",
-      "telephone": "+380432550412",
-      "faxNumber": "+380432550412",
-      "name": "Цухлова Ніна Миколаївна"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact380@example.invalid",
+      "telephone": "+380000000397",
+      "faxNumber": "+380000000397",
+      "name": "Контактна особа 372"
     },
     "kind": "general"
   },
@@ -885,9 +885,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "buh.evendor@gmail.com",
-            "telephone": "+380674321656",
-            "name": "Габриел Варданян"
+            "email": "contact173@example.invalid",
+            "telephone": "+380000000074",
+            "name": "Контактна особа 67"
           },
           "scale": "mid"
         }
@@ -1397,9 +1397,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "buh.evendor@gmail.com",
-            "telephone": "+380674321656",
-            "name": "Габриел Варданян"
+            "email": "contact173@example.invalid",
+            "telephone": "+380000000074",
+            "name": "Контактна особа 67"
           },
           "scale": "mid"
         }
@@ -1490,9 +1490,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "buh.evendor@gmail.com",
-            "telephone": "+380674321656",
-            "name": "Габриел Варданян"
+            "email": "contact173@example.invalid",
+            "telephone": "+380000000074",
+            "name": "Контактна особа 67"
           },
           "scale": "mid"
         }

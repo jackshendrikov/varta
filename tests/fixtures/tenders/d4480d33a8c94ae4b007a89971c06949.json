@@ -209,9 +209,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Дрига Алла ",
-      "email": "drigaalla77@gmail.com",
-      "telephone": "380676077759"
+      "name": "Контактна особа 409",
+      "email": "contact413@example.invalid",
+      "telephone": "+380000000438"
     },
     "kind": "general"
   },
@@ -252,25 +252,25 @@
       },
       "tenderers": [
         {
-          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
-          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "name_en": "Individual entrepreneur",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2873911001",
-            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
-            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+            "id": "9999577738",
+            "legalName": "Фізична особа-підприємець",
+            "legalName_en": "Individual entrepreneur"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Звенигородка",
             "region": "Черкаська область",
-            "postalCode": "20202",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "valyakarapetyan@ukr.net",
-            "telephone": "380983536117",
-            "name": "Карапетян Валентина"
+            "email": "contact414@example.invalid",
+            "telephone": "+380000000439",
+            "name": "Контактна особа 410"
           },
           "scale": "micro"
         }
@@ -414,10 +414,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "Ivashchenko Zhanna Ivanivna",
-            "email": "euro-industry@ukr.net",
-            "telephone": "380675007137",
-            "name": "Іващенко Жанна Іванівна"
+            "name_en": "Contact person 14",
+            "email": "contact415@example.invalid",
+            "telephone": "+380000000440",
+            "name": "Контактна особа 411"
           },
           "scale": "sme"
         }
@@ -1351,10 +1351,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "Ivashchenko Zhanna Ivanivna",
-            "email": "euro-industry@ukr.net",
-            "telephone": "380675007137",
-            "name": "Іващенко Жанна Іванівна"
+            "name_en": "Contact person 14",
+            "email": "contact415@example.invalid",
+            "telephone": "+380000000440",
+            "name": "Контактна особа 411"
           },
           "scale": "sme"
         }
@@ -1404,25 +1404,25 @@
       },
       "suppliers": [
         {
-          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
-          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "name_en": "Individual entrepreneur",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2873911001",
-            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
-            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+            "id": "9999577738",
+            "legalName": "Фізична особа-підприємець",
+            "legalName_en": "Individual entrepreneur"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Звенигородка",
             "region": "Черкаська область",
-            "postalCode": "20202",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "valyakarapetyan@ukr.net",
-            "telephone": "380983536117",
-            "name": "Карапетян Валентина"
+            "email": "contact414@example.invalid",
+            "telephone": "+380000000439",
+            "name": "Контактна особа 410"
           },
           "scale": "micro"
         }
@@ -1510,25 +1510,25 @@
       ],
       "suppliers": [
         {
-          "name_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA",
-          "name": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
+          "name_en": "Individual entrepreneur",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2873911001",
-            "legalName": "ФІЗИЧНА ОСОБА-ПІДПРИЄМЕЦЬ КАРАПЕТЯН ВАЛЕНТИНА ПЕТРІВНА",
-            "legalName_en": "FIZIChNA OSOBA-PIDPRIYeMETs KARAPETYaN VALENTINA PETRIVNA"
+            "id": "9999577738",
+            "legalName": "Фізична особа-підприємець",
+            "legalName_en": "Individual entrepreneur"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ ПРОЛЕТАРСЬКА, будинок 60",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Звенигородка",
             "region": "Черкаська область",
-            "postalCode": "20202",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "valyakarapetyan@ukr.net",
-            "telephone": "380983536117",
-            "name": "Карапетян Валентина"
+            "email": "contact414@example.invalid",
+            "telephone": "+380000000439",
+            "name": "Контактна особа 410"
           },
           "scale": "micro"
         }

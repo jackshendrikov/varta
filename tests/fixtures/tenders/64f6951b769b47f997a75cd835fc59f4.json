@@ -97,10 +97,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Аліна Гончарова",
-      "email": "izmailbuhg@gmail.com",
-      "telephone": "+380980391718, +380484122140",
-      "url": "http://izmail-rada.gov.ua"
+      "name": "Контактна особа 334",
+      "email": "contact342@example.invalid",
+      "telephone": "+380000000352",
+      "url": "https://example.invalid/contact/34"
     },
     "kind": "authority"
   },
@@ -116,23 +116,23 @@
       },
       "suppliers": [
         {
-          "name": "Фізична особа-підприємець Яковенко Олексій Іванович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2755918758",
-            "legalName": "Фізична особа-підприємець Яковенко Олексій Іванович"
+            "id": "9908412411",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вулиця Героїв Дніпра, будинок 38-в, квартира 94",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Київ",
             "region": "м. Київ",
-            "postalCode": "04214",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "0980156573"
+            "telephone": "+380000000353"
           }
         }
       ],
@@ -199,23 +199,23 @@
       ],
       "suppliers": [
         {
-          "name": "Фізична особа-підприємець Яковенко Олексій Іванович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2755918758",
-            "legalName": "Фізична особа-підприємець Яковенко Олексій Іванович"
+            "id": "9908412411",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вулиця Героїв Дніпра, будинок 38-в, квартира 94",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Київ",
             "region": "м. Київ",
-            "postalCode": "04214",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "0980156573"
+            "telephone": "+380000000353"
           }
         }
       ]

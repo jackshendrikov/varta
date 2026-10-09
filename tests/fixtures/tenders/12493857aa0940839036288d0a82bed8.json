@@ -75,9 +75,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Оксана Ослам",
-      "email": "okmshvsm@ukr.net",
-      "telephone": "+380958822548"
+      "name": "Контактна особа 17",
+      "email": "contact27@example.invalid",
+      "telephone": "+380000000021"
     },
     "kind": "general"
   },
@@ -107,8 +107,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Люлін В.О.",
-            "telephone": "+380442020202"
+            "name": "Контактна особа 18",
+            "telephone": "+380000000022"
           },
           "scale": "mid"
         }
@@ -143,8 +143,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Люлін В.О.",
-            "telephone": "+380442020202"
+            "name": "Контактна особа 18",
+            "telephone": "+380000000022"
           },
           "scale": "mid"
         }

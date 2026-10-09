@@ -724,9 +724,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Бондаренко Ірина Валентинівна",
-      "email": "kzcpmsd2@krmr.gov.ua",
-      "telephone": "380664876095"
+      "name": "Контактна особа 380",
+      "email": "contact387@example.invalid",
+      "telephone": "+380000000406"
     },
     "kind": "general"
   },
@@ -775,10 +775,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Твердохліб Кирило Юліанович",
-            "name_en": "Tverdokhlib Kyril",
-            "email": "kievmedservice1@ukr.net",
-            "telephone": "380443916662"
+            "name": "Контактна особа 381",
+            "name_en": "Contact person 13",
+            "email": "contact388@example.invalid",
+            "telephone": "+380000000407"
           },
           "scale": "sme"
         }
@@ -1113,11 +1113,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Опришко Тарас Пилипович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "tender@novomedica.com.ua",
-            "telephone": "+380444990270"
+            "name": "Контактна особа 382",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact389@example.invalid",
+            "telephone": "+380000000408"
           },
           "scale": "sme"
         }
@@ -1467,11 +1467,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Опришко Тарас Пилипович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "tender@novomedica.com.ua",
-            "telephone": "+380444990270"
+            "name": "Контактна особа 382",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact389@example.invalid",
+            "telephone": "+380000000408"
           },
           "scale": "sme"
         }
@@ -1572,11 +1572,11 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Опришко Тарас Пилипович",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "tender@novomedica.com.ua",
-            "telephone": "+380444990270"
+            "name": "Контактна особа 382",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact389@example.invalid",
+            "telephone": "+380000000408"
           },
           "scale": "sme"
         }

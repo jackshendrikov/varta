@@ -20,11 +20,11 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "GMTZRivne@ukr.net",
-      "telephone": "+380975678838",
-      "name": "Журомська Тетяна Назарівна"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact396@example.invalid",
+      "telephone": "+380000000417",
+      "name": "Контактна особа 390"
     },
     "kind": "defense"
   },
@@ -316,8 +316,8 @@
           },
           "scale": "micro",
           "contactPoint": {
-            "telephone": "0362646544",
-            "name": "Бялик Ігор Миколайович"
+            "telephone": "+380000000418",
+            "name": "Контактна особа 391"
           }
         }
       ],
@@ -609,8 +609,8 @@
           },
           "scale": "micro",
           "contactPoint": {
-            "telephone": "0362646544",
-            "name": "Бялик Ігор Миколайович"
+            "telephone": "+380000000418",
+            "name": "Контактна особа 391"
           }
         }
       ]

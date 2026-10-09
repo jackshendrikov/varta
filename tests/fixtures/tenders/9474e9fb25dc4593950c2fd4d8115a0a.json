@@ -533,9 +533,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Цвіркун Світлана Василівна",
-      "email": "CPMD1EKONOM@UKR.NET",
-      "telephone": "380577460300"
+      "name": "Контактна особа 365",
+      "email": "contact374@example.invalid",
+      "telephone": "+380000000389"
     },
     "kind": "general"
   },
@@ -573,9 +573,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Любов Федорівна Леунова",
-            "email": "lleunova@stm-farm.biz",
-            "telephone": "+380673959488"
+            "name": "Контактна особа 366",
+            "email": "contact375@example.invalid",
+            "telephone": "+380000000390"
           },
           "scale": "mid"
         }
@@ -981,9 +981,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Володимир Горбачов",
-            "email": "gorbachov.o@deutsch-pharm.com",
-            "telephone": "+380666096287"
+            "name": "Контактна особа 367",
+            "email": "contact376@example.invalid",
+            "telephone": "+380000000391"
           },
           "scale": "mid"
         }
@@ -1661,10 +1661,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "ТОВ Аметрін ФК",
-            "name_en": "Ametrin FK",
-            "email": "ametrinfk22@gmail.com",
-            "telephone": "380676905796"
+            "name": "Контактна особа 368",
+            "name_en": "Contact person 12",
+            "email": "contact377@example.invalid",
+            "telephone": "+380000000392"
           },
           "scale": "large"
         }
@@ -2097,9 +2097,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Любов Федорівна Леунова",
-            "email": "lleunova@stm-farm.biz",
-            "telephone": "+380673959488"
+            "name": "Контактна особа 366",
+            "email": "contact375@example.invalid",
+            "telephone": "+380000000390"
           },
           "scale": "mid"
         }
@@ -2181,10 +2181,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "ТОВ Аметрін ФК",
-            "name_en": "Ametrin FK",
-            "email": "ametrinfk22@gmail.com",
-            "telephone": "380676905796"
+            "name": "Контактна особа 368",
+            "name_en": "Contact person 12",
+            "email": "contact377@example.invalid",
+            "telephone": "+380000000392"
           },
           "scale": "large"
         }
@@ -2291,9 +2291,9 @@
               "countryName": "Україна"
             },
             "contactPoint": {
-              "name": "Аліна Левченко",
-              "email": "alilevchenko@stm-farm.biz",
-              "telephone": "+380962330282"
+              "name": "Контактна особа 369",
+              "email": "contact378@example.invalid",
+              "telephone": "+380000000393"
             }
           },
           "title": "Вимога на відхилення пропозиції переможця",
@@ -2345,10 +2345,10 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "Ametrin FK",
-            "email": "ametrinfk22@gmail.com",
-            "telephone": "380676905796",
-            "name": "ТОВ Аметрін ФК"
+            "name_en": "Contact person 12",
+            "email": "contact377@example.invalid",
+            "telephone": "+380000000392",
+            "name": "Контактна особа 368"
           },
           "scale": "large"
         }

@@ -75,9 +75,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Світлана Дунаєвська",
-      "email": "museum_kherson-kr@ukr.net",
-      "telephone": "+30552491083"
+      "name": "Контактна особа 335",
+      "email": "contact343@example.invalid",
+      "telephone": "+380000000354"
     },
     "kind": "general"
   },
@@ -108,7 +108,7 @@
           },
           "contactPoint": {
             "name": "",
-            "telephone": "+380563704425"
+            "telephone": "+380000000355"
           },
           "scale": "mid"
         }
@@ -144,7 +144,7 @@
           },
           "contactPoint": {
             "name": "",
-            "telephone": "+380563704425"
+            "telephone": "+380000000355"
           },
           "scale": "mid"
         }

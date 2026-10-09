@@ -97,9 +97,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Валентина Волковська",
-      "email": "polyanamed@ukr.net",
-      "telephone": "+380982755792"
+      "name": "Контактна особа 331",
+      "email": "contact339@example.invalid",
+      "telephone": "+380000000347"
     },
     "kind": "general"
   },
@@ -131,7 +131,7 @@
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380676107337"
+            "telephone": "+380000000141"
           }
         }
       ],
@@ -241,7 +241,7 @@
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380676107337"
+            "telephone": "+380000000141"
           }
         }
       ]

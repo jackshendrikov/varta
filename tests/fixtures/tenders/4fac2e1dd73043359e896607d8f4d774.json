@@ -43,9 +43,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "mrbs2017@ukr.net",
-      "telephone": "+380457352381, +380686221215",
-      "name": "Юлія Наконечна"
+      "email": "contact340@example.invalid",
+      "telephone": "+380000000348",
+      "name": "Контактна особа 332"
     },
     "kind": "general"
   },
@@ -95,22 +95,22 @@
       },
       "suppliers": [
         {
-          "name": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2751305398",
-            "legalName": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ"
+            "id": "9913542784",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Кагарлицький р-н місто Кагарлик ВУЛИЦЯ ЧЕРВОНОАРМІЙСЬКА будинок 17 квартира 3",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Кагарлик",
             "region": "Київська область",
-            "postalCode": "09200",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "+380972132773",
+            "telephone": "+380000000349",
             "name": ""
           }
         }
@@ -166,22 +166,22 @@
       "dateSigned": "2022-08-24T10:20:00+03:00",
       "suppliers": [
         {
-          "name": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2751305398",
-            "legalName": "ЛОМАКА МИКОЛА МИКОЛАЙОВИЧ"
+            "id": "9913542784",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Кагарлицький р-н місто Кагарлик ВУЛИЦЯ ЧЕРВОНОАРМІЙСЬКА будинок 17 квартира 3",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Кагарлик",
             "region": "Київська область",
-            "postalCode": "09200",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "+380972132773",
+            "telephone": "+380000000349",
             "name": ""
           }
         }

@@ -73,9 +73,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Безуглий Роман Васильович",
-      "email": "rada_korsun@ukr.net",
-      "telephone": "380473523145"
+      "name": "Контактна особа 414",
+      "email": "contact418@example.invalid",
+      "telephone": "+380000000443"
     },
     "kind": "authority"
   },
@@ -106,9 +106,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Лис Іван Григорович",
-            "email": "lora@oilukraine.ck.ua",
-            "telephone": "+380506482985"
+            "name": "Контактна особа 415",
+            "email": "contact419@example.invalid",
+            "telephone": "+380000000444"
           }
         }
       ],
@@ -182,9 +182,9 @@
           },
           "scale": "sme",
           "contactPoint": {
-            "name": "Лис Іван Григорович",
-            "email": "lora@oilukraine.ck.ua",
-            "telephone": "+380506482985"
+            "name": "Контактна особа 415",
+            "email": "contact419@example.invalid",
+            "telephone": "+380000000444"
           }
         }
       ]

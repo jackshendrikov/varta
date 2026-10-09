@@ -172,12 +172,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Зробок Наталія В'ячеславівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "moloko_krem@ukr.net",
-            "telephone": "+380354624284",
-            "faxNumber": "+380354624284"
+            "name": "Контактна особа 318",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact328@example.invalid",
+            "telephone": "+380000000335",
+            "faxNumber": "+380000000335"
           },
           "scale": "mid"
         }
@@ -352,9 +352,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Наталія Козачук",
-      "email": "natik0906@ukr.net",
-      "telephone": "+380977770287"
+      "name": "Контактна особа 319",
+      "email": "contact329@example.invalid",
+      "telephone": "+380000000336"
     },
     "kind": "general"
   },
@@ -384,12 +384,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Зробок Наталія В'ячеславівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "moloko_krem@ukr.net",
-            "telephone": "+380354624284",
-            "faxNumber": "+380354624284"
+            "name": "Контактна особа 318",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact328@example.invalid",
+            "telephone": "+380000000335",
+            "faxNumber": "+380000000335"
           },
           "scale": "mid"
         }
@@ -454,12 +454,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Зробок Наталія В'ячеславівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "moloko_krem@ukr.net",
-            "telephone": "+380354624284",
-            "faxNumber": "+380354624284"
+            "name": "Контактна особа 318",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact328@example.invalid",
+            "telephone": "+380000000335",
+            "faxNumber": "+380000000335"
           },
           "scale": "mid"
         }

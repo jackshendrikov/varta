@@ -90,9 +90,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Галина Гбур",
-      "email": "kozliv_osvita@ukr.net",
-      "telephone": "+380968944963"
+      "name": "Контактна особа 316",
+      "email": "contact327@example.invalid",
+      "telephone": "+380000000333"
     },
     "kind": "authority"
   },
@@ -122,8 +122,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Гнатишин В. Г.",
-            "telephone": "035221476"
+            "name": "Контактна особа 317",
+            "telephone": "+380000000334"
           },
           "scale": "mid"
         }
@@ -158,8 +158,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Гнатишин В. Г.",
-            "telephone": "035221476"
+            "name": "Контактна особа 317",
+            "telephone": "+380000000334"
           },
           "scale": "mid"
         }

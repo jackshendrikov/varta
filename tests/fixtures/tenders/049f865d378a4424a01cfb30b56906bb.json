@@ -29,9 +29,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Журбенко Марина",
-      "email": "uzhkgb_tender@ukr.net",
-      "telephone": "380574527840"
+      "name": "Контактна особа 14",
+      "email": "contact24@example.invalid",
+      "telephone": "+380000000018"
     },
     "kind": "general"
   },
@@ -89,9 +89,9 @@
           },
           "scale": "mid",
           "contactPoint": {
-            "name": "Селезньов В.І.",
-            "email": "kp_ecosan@ukr.net",
-            "telephone": "0574523561"
+            "name": "Контактна особа 15",
+            "email": "contact25@example.invalid",
+            "telephone": "+380000000019"
           }
         }
       ],

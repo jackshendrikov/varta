@@ -70,13 +70,13 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "В'юн Лариса Володимирівна",
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "sahn_sr@ukr.net",
-      "telephone": "+380680962992",
-      "faxNumber": "+380680962992",
-      "url": "http://sahnovecka.gromada.org.ua/"
+      "name": "Контактна особа 427",
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact428@example.invalid",
+      "telephone": "+380000000459",
+      "faxNumber": "+380000000459",
+      "url": "https://example.invalid/contact/42"
     },
     "kind": "general"
   },
@@ -122,8 +122,8 @@
           },
           "scale": "mid",
           "contactPoint": {
-            "name": "Слюсар Олеся Костянтинівна",
-            "telephone": "0967075195"
+            "name": "Контактна особа 428",
+            "telephone": "+380000000460"
           }
         }
       ],
@@ -220,8 +220,8 @@
           },
           "scale": "mid",
           "contactPoint": {
-            "name": "Слюсар Олеся Костянтинівна",
-            "telephone": "0967075195"
+            "name": "Контактна особа 428",
+            "telephone": "+380000000460"
           }
         }
       ]

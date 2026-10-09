@@ -3,7 +3,7 @@
   "git_sha": "b99b27de8688b39ed527e55073a2a61feb1baf6b",
   "git_dirty": true,
   "params": {
-    "candidates_config": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\support_candidates_v1.json",
+    "candidates_config": "config/support_candidates_v1.json",
     "config_version": "v1",
     "config_fingerprint": "eef4c182ee1de227",
     "random_state": 42,
@@ -16,9 +16,9 @@
       "labels": "data\\silver\\audit_labels_v1.parquet",
       "label_details": "data\\bronze\\audit\\monitoring_details_v1.parquet",
       "audit_history_details": "data\\bronze\\audit\\monitoring_details_audit_history_v1.parquet",
-      "audit_violation_mapping": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\audit_violation_types_v1.csv",
-      "competition_mapping": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\audit_violation_types_v2.csv",
-      "candidates_config": "C:\\Users\\jacks\\OneDrive\\Робочий стіл\\КПІ\\Диплом\\config\\support_candidates_v1.json"
+      "audit_violation_mapping": "config/audit_violation_types_v1.csv",
+      "competition_mapping": "config/audit_violation_types_v2.csv",
+      "candidates_config": "config/support_candidates_v1.json"
     }
   },
   "input_rows": 2755,

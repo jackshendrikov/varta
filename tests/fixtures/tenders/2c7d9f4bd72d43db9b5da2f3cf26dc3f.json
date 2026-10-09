@@ -24,9 +24,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "buh_pansionat@ukr.net",
-      "telephone": "+380681922832, +380472370422",
-      "name": "Владислав Комісар"
+      "email": "contact63@example.invalid",
+      "telephone": "+380000000063",
+      "name": "Контактна особа 56"
     },
     "kind": "general"
   },
@@ -74,24 +74,24 @@
       },
       "suppliers": [
         {
-          "name": "ФОП  Демиденко Сергій Григорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2865109495",
-            "legalName": "ФОП  Демиденко Сергій Григорович"
+            "id": "9953767242",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вулиця Гайдара,будинок 14,квартира 175",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Черкаси",
             "region": "Черкаська область",
-            "postalCode": "18000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "demidenkofop@ukr.net",
-            "telephone": "380965930812",
-            "name": "Демиденко Сергій Григорович"
+            "email": "contact64@example.invalid",
+            "telephone": "+380000000064",
+            "name": "Контактна особа 57"
           }
         }
       ],
@@ -189,24 +189,24 @@
       "dateSigned": "2022-09-20T14:39:00+03:00",
       "suppliers": [
         {
-          "name": "ФОП  Демиденко Сергій Григорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "2865109495",
-            "legalName": "ФОП  Демиденко Сергій Григорович"
+            "id": "9953767242",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вулиця Гайдара,будинок 14,квартира 175",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Черкаси",
             "region": "Черкаська область",
-            "postalCode": "18000",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "email": "demidenkofop@ukr.net",
-            "telephone": "380965930812",
-            "name": "Демиденко Сергій Григорович"
+            "email": "contact64@example.invalid",
+            "telephone": "+380000000064",
+            "name": "Контактна особа 57"
           }
         }
       ]

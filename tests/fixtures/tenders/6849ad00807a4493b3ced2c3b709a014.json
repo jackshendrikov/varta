@@ -700,11 +700,11 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "Garbar Kateryna Oleksiivna",
-      "name_ru": "  ",
-      "email": "dobrobyt.poltava@gmail.com",
-      "telephone": "+380673884280",
-      "name": "Гарбар Катерина Олексіївна"
+      "name_en": "Contact person 10",
+      "name_ru": "Контактна особа 1",
+      "email": "contact344@example.invalid",
+      "telephone": "+380000000356",
+      "name": "Контактна особа 336"
     },
     "kind": "general"
   },
@@ -890,9 +890,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "msp.poltava@gmail.com",
-            "telephone": "380663730923",
-            "name": "Ніколаєнко Андрій"
+            "email": "contact345@example.invalid",
+            "telephone": "+380000000357",
+            "name": "Контактна особа 337"
           },
           "scale": "mid"
         }
@@ -2366,9 +2366,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "foodgrand@ukr.net",
-            "telephone": "380992721950",
-            "name": "Хубова Наталія"
+            "email": "contact346@example.invalid",
+            "telephone": "+380000000358",
+            "name": "Контактна особа 338"
           },
           "scale": "sme"
         }
@@ -2607,9 +2607,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "msp.poltava@gmail.com",
-            "telephone": "380663730923",
-            "name": "Ніколаєнко Андрій"
+            "email": "contact345@example.invalid",
+            "telephone": "+380000000357",
+            "name": "Контактна особа 337"
           },
           "scale": "mid"
         }
@@ -2709,9 +2709,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "foodgrand@ukr.net",
-            "telephone": "380992721950",
-            "name": "Хубова Наталія"
+            "email": "contact346@example.invalid",
+            "telephone": "+380000000358",
+            "name": "Контактна особа 338"
           },
           "scale": "sme"
         }
@@ -2818,9 +2818,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "foodgrand@ukr.net",
-            "telephone": "380992721950",
-            "name": "Хубова Наталія"
+            "email": "contact346@example.invalid",
+            "telephone": "+380000000358",
+            "name": "Контактна особа 338"
           },
           "scale": "sme"
         }

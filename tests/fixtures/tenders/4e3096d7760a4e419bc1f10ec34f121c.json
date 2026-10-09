@@ -40,8 +40,8 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Територіальний центр соціального обслуговування ( надання соціальних послуг)",
-      "email": "terzentr_kul@ukr.net"
+      "name": "Контактна особа 329",
+      "email": "contact338@example.invalid"
     },
     "kind": "general"
   },
@@ -102,8 +102,8 @@
           },
           "scale": "mid",
           "contactPoint": {
-            "name": "Борисенко Юрій Анатолійович",
-            "telephone": "0445033983"
+            "name": "Контактна особа 330",
+            "telephone": "+380000000346"
           }
         }
       ],

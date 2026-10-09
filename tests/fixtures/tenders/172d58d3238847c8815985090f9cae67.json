@@ -27,9 +27,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "kpvmrpark@gmail.com",
-      "telephone": "+380971288171",
-      "name": "Дуб Олена Вадимівна"
+      "email": "contact43@example.invalid",
+      "telephone": "+380000000038",
+      "name": "Контактна особа 34"
     },
     "kind": "general"
   },
@@ -109,22 +109,22 @@
       "date": "2023-09-08T11:58:13.916855+03:00",
       "suppliers": [
         {
-          "name": "Людвік Ілля Ігорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3538105653"
+            "id": "9940781618"
           },
           "address": {
-            "streetAddress": "вул. Хлібна, 1",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Вінниця",
             "region": "Вінницька область",
-            "postalCode": "21050",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "not specified",
           "contactPoint": {
-            "telephone": "00",
-            "name": "Людвік Ілля Ігорович"
+            "telephone": "+380000000039",
+            "name": "Контактна особа 35"
           }
         }
       ],
@@ -219,22 +219,22 @@
       "dateSigned": "2023-09-08T00:00:00+03:00",
       "suppliers": [
         {
-          "name": "Людвік Ілля Ігорович",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3538105653"
+            "id": "9940781618"
           },
           "address": {
-            "streetAddress": "вул. Хлібна, 1",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "м. Вінниця",
             "region": "Вінницька область",
-            "postalCode": "21050",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "not specified",
           "contactPoint": {
-            "telephone": "00",
-            "name": "Людвік Ілля Ігорович"
+            "telephone": "+380000000039",
+            "name": "Контактна особа 35"
           }
         }
       ]

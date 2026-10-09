@@ -207,9 +207,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "v.m.liashchevskyi@dasu.gov.ua",
-        "telephone": "+38 (0 54) 222-46-18",
-        "name": "Північно-Східний офіс Держаудитслужби ( обл.)"
+        "email": "contact12@example.invalid",
+        "telephone": "+380000000007",
+        "name": "Контактна особа 4"
       },
       "roles": [
         "sas"
@@ -230,9 +230,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "i.v.yurko@dasu.gov.ua",
-        "telephone": "+38 (0 54) 222-46-18",
-        "name": "Північно-Східний офіс Держаудитслужби ( обл.)"
+        "email": "contact13@example.invalid",
+        "telephone": "+380000000007",
+        "name": "Контактна особа 4"
       },
       "roles": [
         "sas"
@@ -253,9 +253,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "v.m.liashchevskyi@dasu.gov.ua",
-        "telephone": "+38 (0 54) 222-46-18",
-        "name": "Північно-Східний офіс Держаудитслужби ( обл.)"
+        "email": "contact12@example.invalid",
+        "telephone": "+380000000007",
+        "name": "Контактна особа 4"
       },
       "roles": [
         "sas"

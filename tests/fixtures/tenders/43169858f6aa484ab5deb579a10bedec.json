@@ -122,9 +122,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Якимчук Людмила Данилівна",
-      "email": "22585001@ukr.net",
-      "telephone": "+380689364057"
+      "name": "Контактна особа 320",
+      "email": "contact330@example.invalid",
+      "telephone": "+380000000337"
     },
     "kind": "general"
   },
@@ -180,8 +180,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Стахнюк Юрій Сергійович",
-            "telephone": "0365720742"
+            "name": "Контактна особа 321",
+            "telephone": "+380000000338"
           },
           "scale": "not specified"
         }
@@ -249,8 +249,8 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Стахнюк Юрій Сергійович",
-            "telephone": "0365720742"
+            "name": "Контактна особа 321",
+            "telephone": "+380000000338"
           },
           "scale": "not specified"
         }

@@ -1239,9 +1239,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "lk.atp1@ukr.net",
-      "telephone": "0674772297",
-      "name": "Тавридзький Михайло Ростиславович"
+      "email": "contact46@example.invalid",
+      "telephone": "+380000000042",
+      "name": "Контактна особа 38"
     },
     "kind": "special"
   },
@@ -1346,9 +1346,9 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "email": "ooo.sks.nk@gmail.com",
-            "telephone": "+380981256410",
-            "name": "Ірина Стручкова"
+            "email": "contact47@example.invalid",
+            "telephone": "+380000000043",
+            "name": "Контактна особа 39"
           },
           "scale": "mid"
         }
@@ -1558,25 +1558,25 @@
       },
       "tenderers": [
         {
-          "name": "ФОП Гапонова А.П.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3327200968",
-            "legalName": "ФОП Гапонова А.П."
+            "id": "9964752553",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Зарванці",
             "region": "Вінницька область",
-            "postalCode": "23223",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "avto10002@gmail.com",
-            "telephone": "+380984760954",
-            "name": "Чайка Богдан Васильович"
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact48@example.invalid",
+            "telephone": "+380000000044",
+            "name": "Контактна особа 40"
           },
           "scale": "micro"
         }
@@ -1631,25 +1631,25 @@
       },
       "suppliers": [
         {
-          "name": "ФОП Гапонова А.П.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3327200968",
-            "legalName": "ФОП Гапонова А.П."
+            "id": "9964752553",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Зарванці",
             "region": "Вінницька область",
-            "postalCode": "23223",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "avto10002@gmail.com",
-            "telephone": "+380984760954",
-            "name": "Чайка Богдан Васильович"
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact48@example.invalid",
+            "telephone": "+380000000044",
+            "name": "Контактна особа 40"
           },
           "scale": "micro"
         }
@@ -3128,25 +3128,25 @@
       ],
       "suppliers": [
         {
-          "name": "ФОП Гапонова А.П.",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3327200968",
-            "legalName": "ФОП Гапонова А.П."
+            "id": "9964752553",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Вінницький район с.Зарванці, вулиця Петра Сагайдачного, буд. 1, кв. 4",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Зарванці",
             "region": "Вінницька область",
-            "postalCode": "23223",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "avto10002@gmail.com",
-            "telephone": "+380984760954",
-            "name": "Чайка Богдан Васильович"
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact48@example.invalid",
+            "telephone": "+380000000044",
+            "name": "Контактна особа 40"
           },
           "scale": "micro"
         }

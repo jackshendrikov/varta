@@ -996,10 +996,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Косяк Людмила",
-      "email": "liudmyla.kosiak@ukrnafta.com",
-      "telephone": "380677476007",
-      "url": "http://www.ukrnafta.com"
+      "name": "Контактна особа 341",
+      "email": "contact349@example.invalid",
+      "telephone": "+380000000361",
+      "url": "https://example.invalid/contact/35"
     },
     "kind": "special"
   },
@@ -1205,12 +1205,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Шмігельська Наталія Ярославівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "vffylv@gmail.com",
-            "telephone": "+380676800055",
-            "faxNumber": "+380676800055"
+            "name": "Контактна особа 342",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact350@example.invalid",
+            "telephone": "+380000000362",
+            "faxNumber": "+380000000362"
           },
           "scale": "sme"
         }
@@ -1662,12 +1662,12 @@
             "countryName": "Україна"
           },
           "contactPoint": {
-            "name": "Шмігельська Наталія Ярославівна",
-            "name_en": "  ",
-            "name_ru": "  ",
-            "email": "vffylv@gmail.com",
-            "telephone": "+380676800055",
-            "faxNumber": "+380676800055"
+            "name": "Контактна особа 342",
+            "name_en": "Contact person 2",
+            "name_ru": "Контактна особа 1",
+            "email": "contact350@example.invalid",
+            "telephone": "+380000000362",
+            "faxNumber": "+380000000362"
           },
           "scale": "sme"
         }

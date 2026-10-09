@@ -167,9 +167,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "o.o.mishchenko@dasu.gov.ua",
-        "telephone": "+38 (0 44) 425-51-73",
-        "name": "ДЕРЖАВНА АУДИТОРСЬКА СЛУЖБА УКРАЇНИ ( обл.)"
+        "email": "contact7@example.invalid",
+        "telephone": "+380000000005",
+        "name": "Контактна особа 2"
       },
       "roles": [
         "sas"
@@ -190,9 +190,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "o.i.nikitiuk@dasu.gov.ua",
-        "telephone": "+38 (0 44) 298-56-68",
-        "name": "ДЕРЖАВНА АУДИТОРСЬКА СЛУЖБА УКРАЇНИ ( обл.)"
+        "email": "contact8@example.invalid",
+        "telephone": "+380000000006",
+        "name": "Контактна особа 2"
       },
       "roles": [
         "sas"

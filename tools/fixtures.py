@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any, Final
 
 import httpx
+from tools.fixture_privacy import FixtureSanitizer
 
 csv.field_size_limit(10_000_000)
 
@@ -174,8 +175,10 @@ def _request_json(client: httpx.Client, url: str, params: dict[str, Any] | None 
     return None
 
 
-def _fetch_tenders(client: httpx.Client, plan: list[dict[str, str]], out_dir: Path) -> list[dict[str, Any]]:
-    """Завантажує процедури з плану й зберігає сирі відповіді."""
+def _fetch_tenders(
+    client: httpx.Client, plan: list[dict[str, str]], out_dir: Path, sanitizer: FixtureSanitizer
+) -> list[dict[str, Any]]:
+    """Завантажує процедури з плану й зберігає відповіді API після знеособлення."""
     out_dir.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
     total = len(plan)
@@ -186,7 +189,7 @@ def _fetch_tenders(client: httpx.Client, plan: list[dict[str, str]], out_dir: Pa
         found = payload is not None
 
         if found:
-            data = payload["data"]
+            data = sanitizer.sanitize_document(payload["data"])
             (out_dir / f"{tender_id}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
             item = {**item, "method_type": data.get("procurementMethodType")}  # noqa: PLW2901
 
@@ -225,7 +228,7 @@ def _census_monitorings(client: httpx.Client) -> dict[str, int]:
     return counts
 
 
-def _fetch_monitorings(client: httpx.Client, out_dir: Path) -> list[str]:
+def _fetch_monitorings(client: httpx.Client, out_dir: Path, sanitizer: FixtureSanitizer) -> list[str]:
     """Зберігає по кілька моніторингів на кожен наявний статус."""
     out_dir.mkdir(parents=True, exist_ok=True)
     for stale in out_dir.glob("*.json"):  # склад стрічки змінюється між прогонами
@@ -250,7 +253,8 @@ def _fetch_monitorings(client: httpx.Client, out_dir: Path) -> list[str]:
                 continue
 
             name = f"{status}_{entry['id']}.json"
-            (out_dir / name).write_text(json.dumps(data["data"], ensure_ascii=False, indent=2), encoding="utf-8")
+            document = sanitizer.sanitize_document(data["data"])
+            (out_dir / name).write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
             count = taken.get(status, 0) + 1
             taken[status] = count
             saved.append(name)
@@ -284,10 +288,11 @@ def main() -> int:
     print(f"\tпереглянуто {scanned:,} рядків, відібрано {len(plan)} процедур\n")
 
     headers = {"User-Agent": USER_AGENT}
+    sanitizer = FixtureSanitizer()
 
     with httpx.Client(timeout=REQUEST_TIMEOUT, headers=headers) as client:
-        records = _fetch_tenders(client, plan, root / TENDERS_DIR)
-        monitorings = [] if args.skip_monitorings else _fetch_monitorings(client, root / MONITORINGS_DIR)
+        records = _fetch_tenders(client, plan, root / TENDERS_DIR, sanitizer)
+        monitorings = [] if args.skip_monitorings else _fetch_monitorings(client, root / MONITORINGS_DIR, sanitizer)
         census: dict[str, int] = {} if args.skip_census else _census_monitorings(client)
 
     missing = sum(1 for record in records if not record["found"])

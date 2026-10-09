@@ -15,6 +15,8 @@ thesis/
 .claude/
 CLAUDE.md
 todo.md
+varta_analysis.txt
+.private_paths
 
 # ── Згенеровані артефакти ───────────────────────────────────────────────────
 reports/figures/*
@@ -49,6 +51,10 @@ build/
 .env
 .env.*
 !.env.example
+
+# ── Ноутбуки: локальні, у git лише каркас каталогу ─────────────────────────
+notebooks/*
+!notebooks/.gitkeep
 
 # ── Node / UI ───────────────────────────────────────────────────────────────
 node_modules/

@@ -45,9 +45,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "vernigorodok2015@ukr.net",
-      "telephone": "+380964420706",
-      "name": "Альона Петрова"
+      "email": "contact366@example.invalid",
+      "telephone": "+380000000379",
+      "name": "Контактна особа 356"
     },
     "kind": "general"
   },
@@ -117,22 +117,22 @@
       "date": "2023-09-26T14:15:48.192707+03:00",
       "suppliers": [
         {
-          "name": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3136504240",
-            "legalName": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА"
+            "id": "9953315869",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ А. ШЕПТИЦЬКОГО будинок 10",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Козятин(пн)",
             "region": "Вінницька область",
-            "postalCode": "22100",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "8300505",
+            "telephone": "+380000000380",
             "name": ""
           }
         }
@@ -228,22 +228,22 @@
       "dateSigned": "2023-09-25T14:14:00+03:00",
       "suppliers": [
         {
-          "name": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "3136504240",
-            "legalName": "СОЛОВІЦЬКА ІРИНА МИКОЛАЇВНА"
+            "id": "9953315869",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "ВУЛИЦЯ А. ШЕПТИЦЬКОГО будинок 10",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Козятин(пн)",
             "region": "Вінницька область",
-            "postalCode": "22100",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "8300505",
+            "telephone": "+380000000380",
             "name": ""
           }
         }

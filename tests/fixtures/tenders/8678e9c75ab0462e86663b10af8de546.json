@@ -24,10 +24,10 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "email": "urist@kovelteplo.org.ua",
-      "telephone": "380504382668",
-      "url": "http://kovelteplo.org.ua",
-      "name": "Заікін Василь Миколайович"
+      "email": "contact368@example.invalid",
+      "telephone": "+380000000382",
+      "url": "https://example.invalid/contact/38",
+      "name": "Контактна особа 358"
     },
     "kind": "special"
   },
@@ -77,23 +77,23 @@
       },
       "suppliers": [
         {
-          "name": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "332851134",
-            "legalName": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”"
+            "id": "999260256",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Велика Васильківська, 65, офіс 347",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Київ",
             "region": "Київська область",
-            "postalCode": "03150",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "0445024721",
-            "name": "Храпчун Людмила Анатоліївна"
+            "telephone": "+380000000383",
+            "name": "Контактна особа 359"
           }
         }
       ],
@@ -161,23 +161,23 @@
       "dateSigned": "2022-09-05T00:00:00+03:00",
       "suppliers": [
         {
-          "name": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": "332851134",
-            "legalName": "Товариство з обмеженою відповідальністю „РІТЕРНА - УА”"
+            "id": "999260256",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "Велика Васильківська, 65, офіс 347",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "Київ",
             "region": "Київська область",
-            "postalCode": "03150",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
-            "telephone": "0445024721",
-            "name": "Храпчун Людмила Анатоліївна"
+            "telephone": "+380000000383",
+            "name": "Контактна особа 359"
           }
         }
       ]

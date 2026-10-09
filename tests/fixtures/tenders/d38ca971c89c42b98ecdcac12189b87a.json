@@ -89,9 +89,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Микола Василіщук",
-      "email": "rada.mluniv.soc@gmail.com",
-      "telephone": "+380660391774"
+      "name": "Контактна особа 408",
+      "email": "contact412@example.invalid",
+      "telephone": "+380000000436"
     },
     "kind": "general"
   },
@@ -122,7 +122,7 @@
           },
           "contactPoint": {
             "name": "",
-            "telephone": "+380362694469"
+            "telephone": "+380000000437"
           },
           "scale": "mid"
         }
@@ -158,7 +158,7 @@
           },
           "contactPoint": {
             "name": "",
-            "telephone": "+380362694469"
+            "telephone": "+380000000437"
           },
           "scale": "mid"
         }

@@ -194,9 +194,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "n.v.kruhla@dasu.gov.ua",
-        "telephone": "+38 (0 67) 909-93-02",
-        "name": "Східний офіс Держаудитслужби ( обл.)"
+        "email": "contact15@example.invalid",
+        "telephone": "+380000000009",
+        "name": "Контактна особа 6"
       },
       "roles": [
         "sas"
@@ -217,9 +217,9 @@
         "countryName": "Ukraine"
       },
       "contactPoint": {
-        "email": "l.m.khodyrieva@dasu.gov.ua",
-        "telephone": "+38 (0 56) 722-22-72",
-        "name": "Східний офіс Держаудитслужби ( обл.)"
+        "email": "contact16@example.invalid",
+        "telephone": "+380000000010",
+        "name": "Контактна особа 6"
       },
       "roles": [
         "sas"

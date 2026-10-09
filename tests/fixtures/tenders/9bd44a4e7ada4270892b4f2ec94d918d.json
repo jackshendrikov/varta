@@ -24,12 +24,12 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name_en": "  ",
-      "name_ru": "  ",
-      "email": "ole.ole@i.ua",
-      "telephone": "+380509997452",
-      "faxNumber": "+380566681303",
-      "name": "Карпенко Ольга Миколаївна"
+      "name_en": "Contact person 2",
+      "name_ru": "Контактна особа 1",
+      "email": "contact382@example.invalid",
+      "telephone": "+380000000399",
+      "faxNumber": "+380000000400",
+      "name": "Контактна особа 374"
     },
     "kind": "general"
   },
@@ -113,8 +113,8 @@
           },
           "scale": "micro",
           "contactPoint": {
-            "telephone": "+380506041389",
-            "name": "Драгун Дмитро Васильович"
+            "telephone": "+380000000401",
+            "name": "Контактна особа 375"
           }
         }
       ],
@@ -204,8 +204,8 @@
           },
           "scale": "micro",
           "contactPoint": {
-            "telephone": "+380506041389",
-            "name": "Драгун Дмитро Васильович"
+            "telephone": "+380000000401",
+            "name": "Контактна особа 375"
           }
         }
       ]

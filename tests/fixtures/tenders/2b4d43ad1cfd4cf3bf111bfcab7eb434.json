@@ -62,9 +62,9 @@
       "countryName": "Україна"
     },
     "contactPoint": {
-      "name": "Олена Верлата",
-      "email": "sokzosh@gmail.com",
-      "telephone": "+380973797572"
+      "name": "Контактна особа 54",
+      "email": "contact61@example.invalid",
+      "telephone": "+380000000059"
     },
     "kind": "general"
   },
@@ -108,23 +108,23 @@
       "date": "2025-12-04T22:35:24.110351+02:00",
       "suppliers": [
         {
-          "name": "Андрейченкова Вікторія Олексіївна",
+          "name": "Фізична особа-підприємець",
           "identifier": {
             "scheme": "UA-EDR",
-            "id": " 3288103682",
-            "legalName": "Андрейченкова Вікторія Олексіївна"
+            "id": " 9950305641",
+            "legalName": "Фізична особа-підприємець"
           },
           "address": {
-            "streetAddress": "вулиця Петра Панча будинок 12 квартира 14",
+            "streetAddress": "вул. Синтетична, 1",
             "locality": "місто Львів",
             "region": "Львівська область",
-            "postalCode": "79020",
+            "postalCode": "00000",
             "countryName": "Україна"
           },
           "scale": "sme",
           "contactPoint": {
             "name": "",
-            "telephone": "+380978972644"
+            "telephone": "+380000000060"
           }
         }
       ],
