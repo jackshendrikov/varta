@@ -2,7 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { waitForLoginCode } from '../support/testmail'
 
 const CODE_WAIT_MS = 60_000
-// Годинник виконавця й Testmail можуть розходитися; теги унікальні на прогін, тож запас не збирає чужих листів.
+// Годинник виконавця й Testmail можуть розходитися; запас додається до початку вікна пошуку листа.
 const CLOCK_SKEW_MS = 5_000
 const REASON = 'Приймальна перевірка розгорнутого релізу: ознак дроблення немає.'
 
@@ -60,9 +60,9 @@ test('розгорнутий реліз: два користувачі, ізол
 }) => {
   if (!baseURL) throw new Error('baseURL is supplied by playwright.deployed.config.ts')
   const namespace = requireEnv('TESTMAIL_NAMESPACE')
-  const stamp = Date.now()
-  const tagA = `varta-a-${stamp}`
-  const tagB = `varta-b-${stamp}`
+  // Скриньки сталі, бо кожна адреса має бути в allowlist сервера; нові листи відбираються за часом запиту коду.
+  const tagA = process.env.TESTMAIL_TAG_A ?? 'varta-a'
+  const tagB = process.env.TESTMAIL_TAG_B ?? 'varta-b'
   const cspA = watchCspViolations(page)
 
   await test.step('заголовки безпеки на головній сторінці', async () => {
