@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { api } from '@/lib/api/client'
@@ -75,15 +75,10 @@ export function LoginPage() {
   return (
     <main className="login-layout">
       <div className="w-full max-w-md space-y-7">
-        <Link
-          to="/methodology"
-          aria-label="Varta: про сервіс"
-          className="flex items-center gap-3 text-2xl font-semibold tracking-tight"
-        >
-          <img src="/varta-mark.svg" width="44" height="44" alt="" /> Varta
-        </Link>
-        <div>
-          <p className="eyebrow">Вхід</p>
+        <div className="flex translate-y-6 justify-center">
+          <img src="/varta-mark.svg" width="96" height="96" alt="Varta" />
+        </div>
+        <div className="text-center">
           <h1>Увійти до Varta</h1>
           <p className="page-description">
             Введіть робочу адресу електронної пошти. Ми надішлемо одноразовий шестизначний код. Пароль не потрібен.
@@ -171,19 +166,25 @@ export function LoginPage() {
                 >
                   Змінити адресу
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={secondsLeft > 0 || start.isPending}
-                  onClick={() => start.mutate(email.trim())}
-                >
-                  Надіслати код ще раз
-                </Button>
-                {secondsLeft > 0 && (
-                  <span className="text-sm text-muted-foreground" aria-hidden="true">
-                    через {secondsLeft} с
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={secondsLeft > 0 || start.isPending}
+                    aria-describedby={secondsLeft > 0 ? 'login-resend-countdown' : undefined}
+                    onClick={() => start.mutate(email.trim())}
+                  >
+                    Надіслати ще раз
+                  </Button>
+                  {secondsLeft > 0 && (
+                    <span
+                      id="login-resend-countdown"
+                      className="whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+                    >
+                      через {secondsLeft} с
+                    </span>
+                  )}
+                </div>
               </div>
               {startError && (
                 <p role="alert" className="text-sm text-attention">
@@ -193,12 +194,7 @@ export function LoginPage() {
             </form>
           </Card>
         )}
-        <p className="text-center text-sm text-muted-foreground">
-          <Link to="/methodology" className="text-primary hover:underline">
-            Як працює Varta
-          </Link>{' '}
-          · Аналіз відкритих даних Prozorro
-        </p>
+        <p className="text-center text-sm text-muted-foreground">Аналіз відкритих даних Prozorro</p>
       </div>
     </main>
   )

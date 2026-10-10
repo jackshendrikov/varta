@@ -38,3 +38,8 @@ WHERE schemaname = 'public'
     'app_user', 'user_preference', 'auth_challenge', 'auth_session', 'auth_rate_limit',
     'saved_search', 'review_case', 'review_revision', 'workspace_idempotency'
   ) \gexec
+
+-- SELECT ... FOR SHARE на активній публікації вимагає права UPDATE; CHECK (singleton) робить
+-- будь-яке оновлення цього стовпця нейтральним, а dataset_id змінювати API не може
+SELECT 'GRANT UPDATE (singleton) ON active_dataset TO varta_api'
+WHERE to_regclass('public.active_dataset') IS NOT NULL \gexec
