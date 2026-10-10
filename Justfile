@@ -317,6 +317,9 @@ deploy *args:
 smoke url *args:
     uv run python -m tools.deployed_smoke {{url}} {{args}}
 
+schedule action:
+    bash docker/scripts/aws-schedule.sh {{action}}
+
 backup-private:
     bash docker/scripts/backup-private.sh
 

@@ -22,6 +22,11 @@ BUCKET="$(env_value BACKUP_BUCKET)"
 KEEP_DAYS="$(env_value BACKUP_KEEP_LOCAL_DAYS)"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 
+if [[ -n "$BUCKET" && "$BUCKET" != s3://* ]]; then
+  echo "BACKUP_BUCKET має мати вигляд s3://bucket/prefix" >&2
+  exit 2
+fi
+
 mkdir -p "$BACKUP_DIR"
 OUT="$BACKUP_DIR/private-$(date -u +%Y%m%dT%H%M%SZ).dump"
 
@@ -36,7 +41,9 @@ mv "$OUT.partial" "$OUT"
 sha256sum "$OUT" > "$OUT.sha256"
 
 if [[ -n "$BUCKET" ]]; then
-  gcloud storage cp "$OUT" "$OUT.sha256" "$BUCKET/"
+  for file in "$OUT" "$OUT.sha256"; do
+    aws s3 cp --only-show-errors --region "${AWS_REGION:-eu-north-1}" "$file" "${BUCKET%/}/"
+  done
 fi
 
 find "$BACKUP_DIR" -maxdepth 1 -name 'private-*' -mtime "+$KEEP_DAYS" -delete
