@@ -25,6 +25,7 @@ services:
   postgres:
     <<: *hardening
     image: postgres:18-alpine
+    stop_grace_period: 60s
     command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf"]
     environment:
       POSTGRES_USER: postgres
@@ -54,6 +55,7 @@ services:
   api:
     <<: *hardening
     image: varta-api:${VARTA_TAG:-local}
+    stop_grace_period: 30s
     build:
       context: .
       dockerfile: docker/api/Dockerfile

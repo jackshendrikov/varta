@@ -75,3 +75,33 @@ def test_caddyfile_when_serving_spa_then_api_routes_proxied_before_fallback() ->
     assert text.index("@backend") < text.index("try_files {path} /index.html")
     assert "CF-Connecting-IP" in text
     assert "-Server" in text
+
+
+@pytest.mark.parametrize("name", sorted(set(_SERVICES) - {"migrate"}))
+def test_prod_compose_when_long_running_service_then_restarts_unless_stopped(name: str) -> None:
+    assert _SERVICES[name]["restart"] == "unless-stopped"
+
+
+def test_prod_compose_when_one_off_migrate_then_no_restart_policy() -> None:
+    assert "restart" not in _SERVICES["migrate"]
+
+
+@pytest.mark.parametrize(("name", "seconds"), [("postgres", 60), ("api", 30)])
+def test_prod_compose_when_host_stopped_nightly_then_grace_period_covers_clean_shutdown(
+    name: str, seconds: int
+) -> None:
+    assert _SERVICES[name]["stop_grace_period"] == f"{seconds}s"
+
+
+def test_release_artifacts_when_scanned_then_no_gcp_tooling_left() -> None:
+    paths = [
+        *(_ROOT / "docker").rglob("*"),
+        _ROOT / ".env.prod.example",
+        _ROOT / "Justfile",
+        _ROOT / "compose.prod.yml",
+        _ROOT / ".github" / "workflows" / "ci.yml",
+    ]
+    text = "\n".join(path.read_text(encoding="utf-8") for path in paths if path.is_file())
+
+    assert "gcloud" not in text
+    assert "gs://" not in text
