@@ -24,4 +24,19 @@ BEGIN
     RAISE EXCEPTION 'varta_api не підключається до бази';
   END IF;
 END $$;
+-- Функціональна перевірка від імені ролі API: блокування рядків, які API бере в транзакціях
+BEGIN;
+SET LOCAL ROLE varta_api;
+SELECT dataset_id FROM active_dataset FOR SHARE;
+SELECT 1 FROM auth_rate_limit LIMIT 1 FOR UPDATE;
+SELECT 1 FROM auth_challenge LIMIT 1 FOR UPDATE;
+SELECT 1 FROM review_case LIMIT 1 FOR UPDATE;
+ROLLBACK;
+
+DO $$
+BEGIN
+  IF has_column_privilege('varta_api', 'public.active_dataset', 'dataset_id', 'UPDATE') THEN
+    RAISE EXCEPTION 'varta_api може змінити активний набір даних';
+  END IF;
+END $$;
 SELECT 'grants ok' AS result;
