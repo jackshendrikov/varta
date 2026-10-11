@@ -292,6 +292,56 @@ describe('картка процедури', () => {
     expect(screen.getByText(/Норму не визначено: валюту не підтримано/)).toBeVisible()
   })
 
+  it('для оціненої процедури зі спрацьованим правилом порога попереджає, що бал і правило незалежні', async () => {
+    const rule = (code: 'I2' | 'I3') => ({
+      code,
+      title: code,
+      state: 'fired' as const,
+      threshold: null,
+      series: null,
+      buyer: null,
+      pair: null,
+    })
+    stubApi(detail({ watchlist_rules: [rule('I2'), rule('I3')] }))
+    renderPage()
+
+    const note = await screen.findByRole('note')
+    expect(note).toHaveTextContent('Бал і правила порога незалежні')
+    expect(note).toHaveTextContent('не підвищує бал за близькість суми до порога')
+    expect(note).toHaveTextContent('ця ознака може навіть його знижувати')
+  })
+
+  it('без правил порога попередження про незалежність бала немає', async () => {
+    stubApi(
+      detail({
+        watchlist_rules: [
+          { code: 'I3', title: 'I3', state: 'fired', threshold: null, series: null, buyer: null, pair: null },
+        ],
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByRole('list', { name: 'Спрацьовані правила' })).toBeVisible()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('для процедури без бала попередження немає, бо порівнювати з балом нічого', async () => {
+    stubApi(
+      detail({
+        score: null,
+        score_unavailable_reason: 'outside_model_support',
+        indicator_level: 2,
+        watchlist_rules: [
+          { code: 'I2', title: 'I2', state: 'fired', threshold: null, series: null, buyer: null, pair: null },
+        ],
+      }),
+    )
+    renderPage()
+
+    expect(await screen.findByText('Рівень I-2')).toBeVisible()
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
   it('заголовком є код закупівлі, а під ним предмет за CPV', async () => {
     stubApi(detail({ title: null, code: 'UA-2025-06-23-005819-a', cpv: '09130' }))
     renderPage()
