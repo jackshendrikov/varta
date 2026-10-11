@@ -1,6 +1,7 @@
 import hashlib
 import json
 import tempfile
+import time
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -14,10 +15,12 @@ from pydantic import SecretStr
 from varta.cli._common import catch_varta_error
 from varta.cli.score_refresh import app as score_refresh_app
 from varta.core.config import get_settings
+from varta.core.diagnostics import MemorySampler
 from varta.core.exceptions import VartaError
 from varta.core.pipeline import git_state, pipeline_step
 from varta.db.bulk_copy import BulkCopyReport, build_conninfo, bulk_copy_gold
 from varta.db.product_load import publish_product_views
+from varta.db.watchlist_load import publish_watchlist
 from varta.domain.features import DEFAULT_FEATURE_SET_VERSION, FeatureSetVersion
 from varta.domain.scoring.artifact import ScorerArtifact
 from varta.domain.scoring.gbm import ClassWeight
@@ -73,6 +76,13 @@ from varta.services.etl.indicators import (
 )
 from varta.services.etl.product_views import build_product_views, inventory_product_sources
 from varta.services.etl.silver import SilverReport, build_silver, expected_enriched_count
+from varta.services.etl.watchlist import (
+    WatchlistOptions,
+    build_watchlist,
+    unobserved_rules,
+    verify_watchlist_bundle,
+    watchlist_context,
+)
 from varta.services.prozorro.parser import ParseReport, TenderParser, write_cause_details
 
 _LAYER_CONTRACTS: Final[dict[str, LayerContract]] = {"bronze": BRONZE_CONTRACT, "silver": SILVER_CONTRACT}
@@ -82,6 +92,8 @@ _GOLD_FILES: Final[dict[str, str]] = {
     "dim_region": "dim_region.parquet",
 }
 _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
+# Допустима частка I1=1 без знайденої серії, понад яку збірка лишає попередження
+_WATCHLIST_ORPHAN_LIMIT: Final = 0.01
 _SILVER_SQL: Final = _REPO_ROOT / "sql" / "silver_tenders.sql"
 _MART_TENDER_SQL: Final = _REPO_ROOT / "sql" / "mart_tender.sql"
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
@@ -1276,6 +1288,118 @@ def load_product(ctx: typer.Context, directory: Annotated[Path, typer.Argument(e
     with catch_varta_error():
         dataset_id = _load_product(directory, settings.pipeline.copy_batch_size)
     typer.echo(f"Опубліковано набір даних: {dataset_id}")
+
+
+@pipeline_step("indicator-watchlist")
+def _indicator_watchlist(
+    base_dir: Path,
+    thresholds: Path,
+    output: Path,
+    memory_limit_mb: int,
+    threads: int,
+    batch_rows: int,
+    score_refresh_manifest: Path | None = None,
+    temp_limit_mb: int = 8192,
+) -> Path:
+    """Збирає вітрину індикаторів над опублікованим продуктовим набором, не змінюючи сам набір."""
+    options = WatchlistOptions(
+        memory_limit_mb=memory_limit_mb, threads=threads, batch_rows=batch_rows, temp_limit_mb=temp_limit_mb
+    )
+    return build_watchlist(
+        base_dir, output, watchlist_context(thresholds), options, score_refresh_manifest=score_refresh_manifest
+    )
+
+
+@app.command("indicator-watchlist")
+def indicator_watchlist(
+    ctx: typer.Context,
+    base_dir: Annotated[
+        Path, typer.Argument(exists=True, file_okay=False, help="каталог опублікованого продуктового набору")
+    ],
+    output_dir: Annotated[Path | None, typer.Option("--output-dir")] = None,
+    thresholds: Annotated[Path | None, typer.Option("--thresholds")] = None,
+    memory_limit_mb: Annotated[int, typer.Option("--memory-limit-mb", min=128)] = 2048,
+    threads: Annotated[int, typer.Option("--threads", min=1)] = 2,
+    batch_rows: Annotated[int, typer.Option("--batch-rows", min=1)] = 100_000,
+    temp_limit_mb: Annotated[
+        int, typer.Option("--temp-limit-mb", min=128, help="межа тимчасових файлів DuckDB у МБ")
+    ] = 8192,
+    score_refresh_manifest: Annotated[
+        Path | None, typer.Option("--score-refresh-manifest", exists=True, dir_okay=False)
+    ] = None,
+    metrics_path: Annotated[Path | None, typer.Option("--metrics-path")] = None,
+) -> None:
+    """Будує вітрину індикаторів I-1..I-3 окремо від продуктових вітрин і пише метрики збірки."""
+    settings: Settings = ctx.obj
+    output = output_dir or settings.paths.data_dir / "products"
+    thresholds_path = thresholds or settings.paths.data_dir / "external" / "thresholds.csv"
+    sampler = MemorySampler("indicator-watchlist-build")
+    started_at = datetime.now(UTC)
+    started = time.perf_counter()
+    sampler.start()
+    try:
+        with catch_varta_error():
+            result = _indicator_watchlist(
+                base_dir,
+                thresholds_path,
+                output,
+                memory_limit_mb,
+                threads,
+                batch_rows,
+                score_refresh_manifest,
+                temp_limit_mb,
+            )
+    finally:
+        sampler.stop()
+    duration_s = time.perf_counter() - started
+    manifest = verify_watchlist_bundle(result)
+    if manifest.built_at < started_at:
+        typer.echo(f"Вітрину вже зібрано: {result}; метрики не змінено")
+        return
+    _write_metrics_json(
+        metrics_path or settings.paths.reports_dir / "metrics" / "indicator_watchlist.json",
+        {
+            "step": "indicator-watchlist",
+            "watchlist_id": manifest.watchlist_id,
+            "base_dataset_id": manifest.base_dataset_id,
+            "rules_version": manifest.rules.version,
+            "score_refresh_id": manifest.score_refresh_id,
+            "score_refresh_files": manifest.score_refresh_files,
+            "files": {name: item.model_dump() for name, item in manifest.files.items()},
+            "input_rows": manifest.base_rows,
+            "output_rows": manifest.files["indicator_watchlist"].rows,
+            "output_bytes": sum(path.stat().st_size for path in result.iterdir()),
+            "duration_s": duration_s,
+            "peak_memory_bytes": sampler.peak,
+            "parameters": manifest.parameters.model_dump(),
+            "counters": manifest.counters,
+            "coverage": manifest.coverage,
+        },
+    )
+    typer.echo(f"Вітрину індикаторів підготовлено: {result}")
+    for rule in unobserved_rules(manifest):
+        typer.echo(f"УВАГА: правило {rule} не має жодного відомого значення; перевірте наявність ознаки", err=True)
+
+
+@pipeline_step("load-watchlist")
+def _load_watchlist(directory: Path, thresholds: Path, batch_size: int) -> str:
+    """Публікує готову вітрину індикаторів і довідник норм без запису реквізитів БД у журнал."""
+    manifest = publish_watchlist(build_conninfo(get_settings().db), directory, thresholds, batch_size=batch_size)
+    return manifest.watchlist_id
+
+
+@app.command("load-watchlist")
+def load_watchlist(
+    ctx: typer.Context,
+    directory: Annotated[Path, typer.Argument(exists=True, file_okay=False)],
+    thresholds: Annotated[Path | None, typer.Option("--thresholds")] = None,
+) -> None:
+    """Атомарно публікує вітрину індикаторів і довідник норм у мігрованій PostgreSQL."""
+    settings: Settings = ctx.obj
+    thresholds_path = thresholds or settings.paths.data_dir / "external" / "thresholds.csv"
+    with catch_varta_error():
+        watchlist_id = _load_watchlist(directory, thresholds_path, settings.pipeline.copy_batch_size)
+    typer.echo(f"Опубліковано вітрину індикаторів: {watchlist_id}")
 
 
 @pipeline_step("load")

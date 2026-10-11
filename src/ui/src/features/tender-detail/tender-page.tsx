@@ -12,6 +12,8 @@ import { Card } from '@/components/ui/card'
 import { TenderWorkspace, TenderWorkspaceEntry } from '@/features/cases/case-workspace'
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
 import { SubjectSignals } from '@/features/tenders/subject-signals'
+import { LegalContext } from '@/features/tenders/legal-context'
+import { QueuePlacement, RuleList } from '@/features/watchlist/indicator-badges'
 import { LoadMore } from '@/components/cursor-load-more'
 import {
   CATEGORY_LABELS,
@@ -74,6 +76,7 @@ export function TenderPage() {
         >
           <ScoreVerdict tender={tender} tenderId={id} datasetId={meta.dataset_id} />
           <ReferenceBadge tender={tender} detailed />
+          {tender.score === null && <QueuePlacement level={tender.indicator_level} rules={tender.watchlist_rules} />}
           {tender.score !== null && (
             <p className="text-xs leading-6 text-muted-foreground">
               Групу й місце визначено серед процедур близької суми, тож процедури різних сум за ними не порівнюють.
@@ -82,7 +85,8 @@ export function TenderPage() {
           )}
         </CollapsibleCard>
 
-        <CollapsibleCard storageKey="tender.subject" title="Предметні сигнали">
+        <CollapsibleCard storageKey="tender.subject" title="Предметні індикатори">
+          {tender.score !== null && <RuleList rules={tender.watchlist_rules ?? []} />}
           <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
         </CollapsibleCard>
 
@@ -90,15 +94,12 @@ export function TenderPage() {
           <Facts tender={tender} subject={dictionary.cpvName(tender.cpv)} region={region} />
         </CollapsibleCard>
 
-        <CollapsibleCard storageKey="tender.threshold" title="Поріг">
-          <p className="text-sm">
-            {tender.threshold.value
-              ? formatMoney(tender.threshold.value)
-              : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            Порівняння з очікуваною вартістю, як опубліковано. Порогів у вікні 28.02-28.06.2022 за законом немає.
-          </p>
+        <CollapsibleCard storageKey="tender.threshold" title="Правовий контекст">
+          <LegalContext
+            legal={tender.legal_context}
+            reason={tender.legal_context_unavailable_reason}
+            threshold={tender.threshold}
+          />
         </CollapsibleCard>
 
         <CollapsibleCard storageKey="tender.explanation" title="Пояснення бала">

@@ -695,6 +695,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/watchlist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Watchlist
+         * @description Віддає чергу перевірки у фіксованому порядку зі стабільним підписаним курсором.
+         */
+        get: operations["list_watchlist_api_v1_watchlist_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/watchlist/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Watchlist Summary
+         * @description Зводить кількості за рівнями й правилами та покриття вітрини з її маніфесту.
+         */
+        get: operations["get_watchlist_summary_api_v1_watchlist_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/healthz": {
         parameters: {
             query?: never;
@@ -734,6 +774,15 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         Amount: string;
+        /**
+         * AmountRange
+         * @description Діапазон сум правила: нижня межа входить, верхня (наступний поріг) не входить.
+         */
+        AmountRange: {
+            lower: components["schemas"]["Money"];
+            /** @description Наступний поріг тієї ж категорії; null, якщо діапазон необмежений */
+            upper: components["schemas"]["Money"] | null;
+        };
         /**
          * BuyerActivity
          * @description Зберігає disclosure-партиції та невідомі місяці окремими станами.
@@ -791,6 +840,18 @@ export interface components {
             date_to: string;
             /** Points */
             points: components["schemas"]["ConcentrationPoint"][];
+        };
+        /**
+         * BuyerEvidence
+         * @description Концентрація витрат замовника за річне вікно до дати процедури.
+         */
+        BuyerEvidence: {
+            /** @description Індекс Герфіндаля-Гіршмана за вікном */
+            hhi: components["schemas"]["Ratio"] | null;
+            /** @description Кількість процедур замовника у вікні 365 днів */
+            procedures_365d: components["schemas"]["Count"] | null;
+            /** @description Частка найбільшого постачальника за вікном */
+            top_supplier_share: components["schemas"]["Ratio"] | null;
         };
         /**
          * BuyerRef
@@ -1093,6 +1154,11 @@ export interface components {
             data: components["schemas"]["TenderDetail"];
             meta: components["schemas"]["Meta"];
         };
+        /** DataResponse[WatchlistSummary] */
+        DataResponse_WatchlistSummary_: {
+            data: components["schemas"]["WatchlistSummary"];
+            meta: components["schemas"]["Meta"];
+        };
         /** DataResponse[list[RegionStats]] */
         DataResponse_list_RegionStats__: {
             /** Data */
@@ -1124,6 +1190,8 @@ export interface components {
             /** Sources */
             sources: string[];
         };
+        /** @enum {string} */
+        Disclosure: "mandatory" | "voluntary" | "deferred";
         /**
          * EmailStart
          * @description Приймає поштову адресу без SMTP-заголовків і зайвих полів.
@@ -1295,6 +1363,7 @@ export interface components {
             };
         };
         Finite: number;
+        FiniteNumber: number;
         /**
          * FrozenArtifact
          * @description Зберігає дозволені продуктові поля й пояснення на момент початку перевірки.
@@ -1316,8 +1385,60 @@ export interface components {
             status: "ok";
         };
         Identifier: string;
+        /** @enum {integer} */
+        IndicatorLevel: 1 | 2 | 3;
+        /** @enum {string} */
+        IndicatorLevelLabel: "I-1" | "I-2" | "I-3";
         /** Format: date-time */
         Instant: string;
+        /**
+         * LegalContext
+         * @description Норма, що діє для діапазону сум процедури на її дату, з джерелом і режимом оприлюднення.
+         */
+        LegalContext: {
+            disclosure: components["schemas"]["Disclosure"];
+            /** Disclosure Label */
+            disclosure_label: string;
+            /**
+             * Legal Article
+             * @description Стаття, частина чи пункт акта; null, якщо не вказано
+             */
+            legal_article: string | null;
+            /**
+             * Legal Source
+             * @description Нормативний акт
+             */
+            legal_source: string;
+            /**
+             * Obligation
+             * @description Код вимоги з довідника: report, simplified, open_tender, law_applies
+             */
+            obligation: string;
+            /**
+             * Obligation Label
+             * @description Вимога до закупівлі українською; для невідомого коду - код дослівно
+             */
+            obligation_label: string;
+            range: components["schemas"]["AmountRange"];
+            /** @description Поріг, до якого віднесено відношення */
+            ratio_threshold: components["schemas"]["Money"] | null;
+            /** @description Контрольна сума довідника порогів, з якого взято правило */
+            rule_version: components["schemas"]["Identifier"];
+            /** @description Поріг діапазону (нижня межа), у гривнях як у довіднику норм */
+            threshold: components["schemas"]["Money"];
+            /**
+             * Valid From
+             * Format: date
+             */
+            valid_from: string;
+            /**
+             * Valid To
+             * @description Кінець дії правила; null, якщо діє досі
+             */
+            valid_to: string | null;
+            /** @description Підготовлене відношення вартості процедури до застосованого правового порога; null для нульового або невідомого порога */
+            value_to_threshold_ratio: components["schemas"]["FiniteNumber"] | null;
+        };
         /**
          * Meta
          * @description Прив'язує відповідь до набору даних, моделі й відомого покриття.
@@ -1517,6 +1638,19 @@ export interface components {
             next_cursor: string | null;
         };
         /**
+         * PairEvidence
+         * @description Попередня взаємодія пари замовник-постачальник.
+         */
+        PairEvidence: {
+            /**
+             * Censored
+             * @description Вікно пари обрізане відкладеним розкриттям: лічильник є нижньою оцінкою
+             */
+            censored: boolean | null;
+            /** @description Кількість попередніх договорів пари у вікні 365 днів */
+            prior_count_365d: components["schemas"]["Count"] | null;
+        };
+        /**
          * Period
          * @description Визначає включні календарні межі опублікованої сукупності.
          */
@@ -1700,6 +1834,10 @@ export interface components {
         };
         /** @constant */
         RubricVersion: "varta-expert-review-v1";
+        /** @enum {string} */
+        RuleCode: "I1" | "I2" | "I3" | "I4";
+        /** @enum {string} */
+        RuleState: "fired" | "not_fired" | "unknown";
         /**
          * SavedSearch
          * @description Передає власний запит з версією конкурентного редагування.
@@ -1788,6 +1926,22 @@ export interface components {
              * Format: date
              */
             window_start: string;
+        };
+        /**
+         * SeriesEvidence
+         * @description Серія процедур, сума якої перетинає поріг.
+         */
+        SeriesEvidence: {
+            /**
+             * Member Ids
+             * @description Ідентифікатори процедур серії
+             */
+            member_ids: string[];
+            /** @description Кількість процедур серії */
+            n_members: components["schemas"]["Count"] | null;
+            series_id: components["schemas"]["Identifier"];
+            /** @description Сума очікуваної вартості процедур серії */
+            total: components["schemas"]["Money"] | null;
         };
         /** @enum {integer} */
         SeriesViewDays: 30 | 90 | 365;
@@ -1971,6 +2125,15 @@ export interface components {
             /** Enriched */
             enriched: boolean;
             id: components["schemas"]["Identifier"];
+            /** @description Рівень черги предметних індикаторів; null, якщо процедури немає у вітрині */
+            indicator_level?: components["schemas"]["IndicatorLevel"] | null;
+            /** @description Норма для діапазону суми процедури; null, якщо її не визначено */
+            legal_context?: components["schemas"]["LegalContext"] | null;
+            /**
+             * Legal Context Unavailable Reason
+             * @description Причина відсутності правового контексту
+             */
+            legal_context_unavailable_reason?: string | null;
             priority_band?: components["schemas"]["PriorityBand"] | null;
             /** Procurement Method Type */
             procurement_method_type: string;
@@ -2005,6 +2168,11 @@ export interface components {
             title: string | null;
             /** Top 1Pct */
             top_1pct: boolean | null;
+            /**
+             * Watchlist Rules
+             * @description Спрацьовані предметні правила з даними пояснення
+             */
+            watchlist_rules?: components["schemas"]["WatchlistRule"][];
         };
         /**
          * TenderPage
@@ -2105,6 +2273,20 @@ export interface components {
             unavailable_reason: string | null;
             value: components["schemas"]["Money"] | null;
         };
+        /** @enum {string} */
+        ThresholdBasis: "band" | "series";
+        /**
+         * ThresholdEvidence
+         * @description Поріг, до якого віднесено правило, і відношення відповідної суми до нього.
+         */
+        ThresholdEvidence: {
+            /** @description band: очікувана вартість процедури; series: сума серії */
+            basis: components["schemas"]["ThresholdBasis"];
+            /** @description Поріг у гривнях, як у довіднику норм */
+            threshold: components["schemas"]["Money"];
+            /** @description Відношення суми (процедури або серії залежно від основи) до порога */
+            value_to_threshold_ratio: components["schemas"]["FiniteNumber"] | null;
+        };
         /**
          * UserIdentity
          * @description Передає підтвердженого власника без токена сесії.
@@ -2141,6 +2323,220 @@ export interface components {
             /** Onboarding Completed */
             onboarding_completed: boolean;
             user: components["schemas"]["UserIdentity"];
+        };
+        /** @enum {string} */
+        WatchlistAmountBand: "lt_50k" | "50k_100k" | "100k_200k" | "200k_1m" | "ge_1m" | "unknown_amount";
+        /**
+         * WatchlistCoverage
+         * @description Покриття вітрини з маніфесту: що розглянуто, що потрапило в чергу і чого не вистачає.
+         */
+        WatchlistCoverage: {
+            /** @description Замовників у черзі */
+            buyers: components["schemas"]["Count"] | null;
+            /** @description Кандидатів, до яких застосовано правила */
+            candidates: components["schemas"]["Count"];
+            /** @description Процедур у типовому переліку (I-1 та I-2, не більше трьох на замовника) */
+            default_list_rows: components["schemas"]["Count"] | null;
+            /**
+             * Funnel
+             * @description Воронка відбору кандидатів за кроками
+             */
+            funnel: {
+                [key: string]: components["schemas"]["Count"];
+            };
+            /** @description Спрацювань I1, для яких серію не знайдено */
+            i1_without_series: components["schemas"]["Count"];
+            /** @description Процедур у черзі (рівні I-1, I-2, I-3) */
+            queue_rows: components["schemas"]["Count"];
+            /** @description Кандидатів без рядка опублікованих ознак */
+            without_features_row: components["schemas"]["Count"];
+            /** @description Кандидатів без очікуваної вартості */
+            without_value: components["schemas"]["Count"];
+        };
+        /**
+         * WatchlistItem
+         * @description Процедура з черги перевірки: рівень, спрацьовані предметні індикатори та базові реквізити.
+         * @example {
+         *       "amount": {
+         *         "amount": "99500.00",
+         *         "currency": "UAH"
+         *       },
+         *       "amount_band": "50k_100k",
+         *       "buyer": {
+         *         "id": "11111111",
+         *         "name": "Синтетичний замовник"
+         *       },
+         *       "buyer_rank": 1,
+         *       "cpv2": "09",
+         *       "fired_count": 1,
+         *       "level": 2,
+         *       "level_label": "I-2",
+         *       "queue_position": 1,
+         *       "regime_date": "2024-03-01",
+         *       "region": "Київ",
+         *       "rule_states": {
+         *         "i1": "not_fired",
+         *         "i2": "fired",
+         *         "i3": "unknown",
+         *         "i4": "not_fired"
+         *       },
+         *       "rules": [
+         *         {
+         *           "code": "I2",
+         *           "name": "Очікувана вартість у смузі 1 % під порогом",
+         *           "state": "fired",
+         *           "summary": "Очікувана вартість 99500.00 грн становить 0.995 порога 100000.00 грн",
+         *           "threshold": {
+         *             "basis": "band",
+         *             "threshold": {
+         *               "amount": "100000.00",
+         *               "currency": "UAH"
+         *             },
+         *             "value_to_threshold_ratio": 0.995
+         *           }
+         *         }
+         *       ],
+         *       "tender_code": "SYNTHETIC-1",
+         *       "tender_id": "00000000000000000000000000000001"
+         *     }
+         */
+        WatchlistItem: {
+            /** @description Очікувана вартість як опубліковано */
+            amount: components["schemas"]["Money"];
+            /**
+             * Amount Band
+             * @description Смуга очікуваної вартості вітрини
+             */
+            amount_band: string;
+            buyer: components["schemas"]["BuyerRef"] | null;
+            /** @description Порядковий номер процедури замовника в типовому переліку I-1/I-2 */
+            buyer_rank: components["schemas"]["Count"] | null;
+            /** Cpv2 */
+            cpv2: string | null;
+            /** @description Кількість спрацьованих правил I1-I4 */
+            fired_count: components["schemas"]["Count"];
+            /** @description Рівень черги: 1 (I-1) найвищий пріоритет перевірки */
+            level: components["schemas"]["IndicatorLevel"];
+            level_label: components["schemas"]["IndicatorLevelLabel"];
+            /** @description Позиція в повній черзі за фіксованим порядком */
+            queue_position: components["schemas"]["Count"];
+            /**
+             * Regime Date
+             * Format: date
+             */
+            regime_date: string;
+            /** Region */
+            region: string | null;
+            rule_states: components["schemas"]["WatchlistRuleStates"];
+            /**
+             * Rules
+             * @description Спрацьовані правила з даними пояснення
+             */
+            rules: components["schemas"]["WatchlistRule"][];
+            /**
+             * Tender Code
+             * @description Публічний код процедури; null, якщо каталог його не містить
+             */
+            tender_code: string | null;
+            tender_id: components["schemas"]["Identifier"];
+        };
+        /**
+         * WatchlistLevelCount
+         * @description Кількість процедур одного рівня черги серед усіх кандидатів вітрини.
+         */
+        WatchlistLevelCount: {
+            count: components["schemas"]["Count"];
+            level: components["schemas"]["IndicatorLevel"];
+            level_label: components["schemas"]["IndicatorLevelLabel"];
+            /** @description Частка від усіх кандидатів вітрини; null, якщо знаменник нульовий */
+            share: components["schemas"]["Ratio"] | null;
+        };
+        /**
+         * WatchlistPage
+         * @description Сторінка черги перевірки з посиланням на опубліковану вітрину.
+         */
+        WatchlistPage: {
+            dataset_id: components["schemas"]["Identifier"];
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["WatchlistItem"][];
+            meta: components["schemas"]["Meta"];
+            /** Next Cursor */
+            next_cursor: string | null;
+            watchlist: components["schemas"]["WatchlistRef"];
+        };
+        /**
+         * WatchlistRef
+         * @description Прив'язує відповідь до опублікованої вітрини предметних індикаторів та версії правил.
+         */
+        WatchlistRef: {
+            /** @description Набір даних, до якого прив'язано вітрину */
+            dataset_id: components["schemas"]["Identifier"];
+            /** @description Версія набору предметних правил I1-I4 */
+            rules_version: components["schemas"]["Identifier"];
+            /** @description Ідентифікатор опублікованої збірки вітрини */
+            watchlist_id: components["schemas"]["Identifier"];
+        };
+        /**
+         * WatchlistRule
+         * @description Спрацьоване предметне правило з назвою, коротким поясненням і даними, на яких воно ґрунтується.
+         */
+        WatchlistRule: {
+            buyer?: components["schemas"]["BuyerEvidence"] | null;
+            code: components["schemas"]["RuleCode"];
+            /**
+             * Name
+             * @description Назва правила українською
+             */
+            name: string;
+            pair?: components["schemas"]["PairEvidence"] | null;
+            series?: components["schemas"]["SeriesEvidence"] | null;
+            state: components["schemas"]["RuleState"];
+            /**
+             * Summary
+             * @description Коротке пояснення спрацювання українською
+             */
+            summary: string;
+            threshold?: components["schemas"]["ThresholdEvidence"] | null;
+        };
+        /**
+         * WatchlistRuleCount
+         * @description Розподіл станів одного предметного правила серед кандидатів вітрини.
+         */
+        WatchlistRuleCount: {
+            code: components["schemas"]["RuleCode"];
+            fired: components["schemas"]["Count"];
+            /** Name */
+            name: string;
+            not_fired: components["schemas"]["Count"];
+            unknown: components["schemas"]["Count"];
+        };
+        /**
+         * WatchlistRuleStates
+         * @description Стани всіх чотирьох правил; невідомий стан не прирівнюється до неспрацювання.
+         */
+        WatchlistRuleStates: {
+            /** @description I1: сума серії процедур перетинає поріг */
+            i1: components["schemas"]["RuleState"];
+            /** @description I2: очікувана вартість у смузі 1 % під порогом */
+            i2: components["schemas"]["RuleState"];
+            /** @description I3: висока концентрація витрат замовника */
+            i3: components["schemas"]["RuleState"];
+            /** @description I4: повторна взаємодія пари замовник-постачальник */
+            i4: components["schemas"]["RuleState"];
+        };
+        /**
+         * WatchlistSummary
+         * @description Зведення черги предметних індикаторів для огляду: кількості за рівнями й правилами та покриття.
+         */
+        WatchlistSummary: {
+            coverage: components["schemas"]["WatchlistCoverage"];
+            /** Levels */
+            levels: components["schemas"]["WatchlistLevelCount"][];
+            /** Rules */
+            rules: components["schemas"]["WatchlistRuleCount"][];
+            watchlist: components["schemas"]["WatchlistRef"];
         };
         /** WorkspacePage[Case] */
         WorkspacePage_Case_: {
@@ -6062,6 +6458,208 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_RelatedTender_"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_watchlist_api_v1_watchlist_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+                limit?: number;
+                cursor?: string | null;
+                /** @description Лише процедури, де вказане предметне правило спрацювало */
+                rule?: ("i1" | "i2" | "i3" | "i4") | null;
+                /** @description Рівень черги; без нього - I-1 та I-2 (не більше трьох процедур одного замовника), I-3 лише явно */
+                level?: number | null;
+                /** @description Смуга очікуваної вартості */
+                amount_band?: components["schemas"]["WatchlistAmountBand"] | null;
+                /** @description Регіон замовника */
+                region?: components["schemas"]["TextFilter"] | null;
+                /** @description Розділ CPV (2 цифри) */
+                cpv2?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WatchlistPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_watchlist_summary_api_v1_watchlist_summary_get: {
+        parameters: {
+            query?: {
+                dataset_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataResponse_WatchlistSummary_"];
                 };
             };
             /** @description Unauthorized */

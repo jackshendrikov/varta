@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from varta.api.dependencies import require_session
-from varta.api.routes import buyers, cases, filters, meta, saved_searches, search, series, stats, tenders
+from varta.api.routes import buyers, cases, filters, meta, saved_searches, search, series, stats, tenders, watchlist
 from varta.models.api.common import ErrorResponse
 
 router = APIRouter(
@@ -29,5 +29,6 @@ for data_router in (
     series.router,
     cases.router,
     saved_searches.router,
+    watchlist.router,
 ):
     router.include_router(data_router)

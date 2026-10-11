@@ -23,6 +23,8 @@ from varta.repository.models import (
     StatsQuery,
     TenderQuery,
     TextFilter,
+    WatchlistAmountBand,
+    WatchlistQuery,
 )
 
 
@@ -98,6 +100,34 @@ class NestedParams(DatasetQuery):
 
     limit: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
     cursor: str | None = Field(default=None, min_length=1, max_length=CURSOR_MAX_LENGTH)
+
+
+class WatchlistParams(NestedParams):
+    """Відбирає чергу предметних індикаторів; порядок фіксований: рівень, кількість правил, дата, ідентифікатор."""
+
+    rule: Literal["i1", "i2", "i3", "i4"] | None = Field(
+        default=None, description="Лише процедури, де вказане предметне правило спрацювало"
+    )
+    level: int | None = Field(
+        default=None,
+        ge=1,
+        le=3,
+        description="Рівень черги; без нього - I-1 та I-2 (не більше трьох процедур одного замовника), I-3 лише явно",
+    )
+    amount_band: WatchlistAmountBand | None = Field(default=None, description="Смуга очікуваної вартості")
+    region: TextFilter | None = Field(default=None, description="Регіон замовника")
+    cpv2: Annotated[str, Field(pattern=r"^[0-9]{2}$")] | None = Field(default=None, description="Розділ CPV (2 цифри)")
+
+    def query(self) -> WatchlistQuery:
+        return WatchlistQuery(
+            limit=self.limit,
+            cursor=self.cursor,
+            rule=self.rule,
+            level=self.level,
+            amount_band=self.amount_band,
+            region=self.region,
+            cpv2=self.cpv2,
+        )
 
 
 class MonitoringParams(NestedParams):

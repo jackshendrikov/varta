@@ -13,20 +13,23 @@ from varta.api.dependencies import (
     get_export_limits,
     get_export_sessions,
     get_tender_repository,
+    get_watchlist_repository,
     reject_repeated_params,
 )
 from varta.api.export import ExportLimits, ExportSessions, TenderExport, export_filename
 from varta.api.presenters import coverage, explanation_data, mapping, metadata, tender_detail, tender_summary
+from varta.api.routes.watchlist import load_card_indicators
 from varta.core.exceptions import ApiError
 from varta.models.api.common import DataResponse, Meta, Page
 from varta.models.api.data import ExplanationData, Monitoring, RelatedTender, SortApplied, TenderDetail, TenderPage
 from varta.models.api.queries import DatasetQuery, MonitoringParams, RelatedParams, TenderFilterParams, TenderParams
 from varta.repository.models import NestedQuery, Record, TenderQuery
-from varta.repository.protocols import DetailRepository, TenderRepository
+from varta.repository.protocols import DetailRepository, TenderRepository, WatchlistRepository
 
 router = APIRouter(tags=["Procedures"])
 type Tenders = Annotated[TenderRepository, Depends(get_tender_repository)]
 type Details = Annotated[DetailRepository, Depends(get_detail_repository)]
+type Indicators = Annotated[WatchlistRepository, Depends(get_watchlist_repository)]
 type ExportSessionsDep = Annotated[ExportSessions, Depends(get_export_sessions)]
 type ExportLimitsDep = Annotated[ExportLimits, Depends(get_export_limits)]
 type TenderId = Annotated[str, Path(min_length=1, max_length=256)]
@@ -135,12 +138,20 @@ async def export_tenders(
 
 @router.get("/tenders/{id}", response_model=DataResponse[TenderDetail])
 async def get_tender(
-    id: TenderId, _params: Annotated[DatasetQuery, Query()], repository: Tenders, details: Details, context: ReadContext
+    id: TenderId,
+    _params: Annotated[DatasetQuery, Query()],
+    repository: Tenders,
+    details: Details,
+    indicators: Indicators,
+    context: ReadContext,
 ) -> DataResponse[TenderDetail]:
     row = await require_tender(repository, id)
     features = await details.features(id)
+    card = await load_card_indicators(indicators, row)
     meta = metadata(context[1])
-    return DataResponse(data=tender_detail(row, mapping(features.get("features", {})), meta, context[1]), meta=meta)
+    return DataResponse(
+        data=tender_detail(row, mapping(features.get("features", {})), meta, context[1], card), meta=meta
+    )
 
 
 @router.get("/tenders/{id}/explanation", response_model=DataResponse[ExplanationData])

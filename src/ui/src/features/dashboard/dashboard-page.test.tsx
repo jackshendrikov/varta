@@ -72,9 +72,33 @@ const filters = {
   supported_sorts: {},
 }
 
+const watchlistSummary = {
+  watchlist: { dataset_id: 'dataset-1', watchlist_id: 'watchlist-1', rules_version: 'rules_v1' },
+  levels: [
+    { level: 1, level_label: 'I-1', count: 1234, share: 0.01 },
+    { level: 2, level_label: 'I-2', count: 5678, share: 0.05 },
+    { level: 3, level_label: 'I-3', count: 90, share: 0.001 },
+  ],
+  rules: [],
+  coverage: {
+    candidates: 120000,
+    queue_rows: 7002,
+    default_list_rows: 5000,
+    buyers: 800,
+    without_features_row: 0,
+    without_value: 0,
+    i1_without_series: 0,
+    funnel: {},
+  },
+}
+
 function stubApi(
   buyers: unknown[],
-  { stratified = true, feed = [legacyTender] }: { stratified?: boolean; feed?: unknown[] } = {},
+  {
+    stratified = true,
+    feed = [legacyTender],
+    watchlist = () => json({ data: watchlistSummary, meta }),
+  }: { stratified?: boolean; feed?: unknown[]; watchlist?: () => Response } = {},
 ) {
   const publishedMeta = stratified ? meta : unstratifiedMeta
   const feedQueries: URLSearchParams[] = []
@@ -105,6 +129,10 @@ function stubApi(
         return json({ items, next_cursor: null, has_more: false, dataset_id: 'dataset-1', meta: publishedMeta })
       }
       if (url.pathname === '/api/v1/filters') return json({ data: filters, meta })
+      if (url.pathname === '/api/v1/watchlist/summary') {
+        expect(url.searchParams.get('dataset_id')).toBe('dataset-1')
+        return watchlist()
+      }
       return json({ code: 'unexpected', message: '', details: [], correlation_id: 'test' }, 500)
     }),
   )
@@ -212,5 +240,47 @@ describe('огляд', () => {
     expect(within(buyersSection).getByRole('link', { name: /Усі замовники/ })).toHaveAttribute('href', '/buyers')
     expect(within(ownSection).getByRole('link', { name: 'Відкрити мої перевірки' })).toHaveAttribute('href', '/cases')
     expect(within(buyersSection).queryByText(/випадкових збігів/)).toBeNull()
+  })
+
+  it('підписує період дослідження з 19.10.2022 по 31.12.2025, а не межі каталогу', async () => {
+    stubApi([])
+    renderPage()
+
+    expect(await screen.findByText(/Період дослідження: з 19\.10\.2022 по 31\.12\.2025/)).toBeVisible()
+    expect(screen.queryByText(/2017|01\.01\.2025/)).toBeNull()
+  })
+
+  it('картка черги показує процедури поза моделлю за рівнями й веде до черги', async () => {
+    stubApi([])
+    renderPage()
+
+    const card = await screen.findByRole('region', { name: 'Черга за індикаторами' })
+    expect(await within(card).findByText('1 234')).toBeVisible()
+    expect(within(card).getByText('5 678')).toBeVisible()
+    expect(within(card).getByText('90')).toBeVisible()
+    expect(within(card).getByText('Рівень I-1')).toBeVisible()
+    expect(within(card).getByText(/у типовий список не входить/)).toBeVisible()
+    expect(within(card).getByText(/до 120\s000 процедур поза моделлю/)).toBeVisible()
+    expect(within(card).getByText(/Правило не доводить порушення/)).toBeVisible()
+    expect(within(card).getByRole('link', { name: /Відкрити чергу/ })).toHaveAttribute('href', '/watchlist')
+    expect(card.textContent).not.toMatch(/ймовірн|\d\s%/)
+  })
+
+  it('картка черги без публікації пише «ще не опубліковано», а не про збій, і огляд працює', async () => {
+    stubApi([], { watchlist: () => failure('watchlist_unavailable', 503) })
+    renderPage()
+
+    const card = await screen.findByRole('region', { name: 'Черга за індикаторами' })
+    expect(await within(card).findByText(/Дані ще не опубліковано/)).toBeVisible()
+    expect(within(card).queryByText(/Не вдалося завантажити/)).toBeNull()
+    expect(screen.getByText('Завершені процедури')).toBeVisible()
+  })
+
+  it('картка черги при збої пропонує повтор', async () => {
+    stubApi([], { watchlist: () => failure('internal_error', 500) })
+    renderPage()
+
+    const card = await screen.findByRole('region', { name: 'Черга за індикаторами' })
+    expect(await within(card).findByRole('button', { name: 'Спробувати знову' })).toBeVisible()
   })
 })

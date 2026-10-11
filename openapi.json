@@ -5,6 +5,32 @@
         "decimal_places": 2,
         "type": "string"
       },
+      "AmountRange": {
+        "additionalProperties": false,
+        "description": "Діапазон сум правила: нижня межа входить, верхня (наступний поріг) не входить.",
+        "properties": {
+          "lower": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "upper": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Наступний поріг тієї ж категорії; null, якщо діапазон необмежений"
+          }
+        },
+        "required": [
+          "lower",
+          "upper"
+        ],
+        "title": "AmountRange",
+        "type": "object"
+      },
       "BuyerActivity": {
         "additionalProperties": false,
         "description": "Зберігає disclosure-партиції та невідомі місяці окремими станами.",
@@ -94,6 +120,52 @@
           "date_to"
         ],
         "title": "BuyerConcentration",
+        "type": "object"
+      },
+      "BuyerEvidence": {
+        "additionalProperties": false,
+        "description": "Концентрація витрат замовника за річне вікно до дати процедури.",
+        "properties": {
+          "hhi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Індекс Герфіндаля-Гіршмана за вікном"
+          },
+          "procedures_365d": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Кількість процедур замовника у вікні 365 днів"
+          },
+          "top_supplier_share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Частка найбільшого постачальника за вікном"
+          }
+        },
+        "required": [
+          "hhi",
+          "top_supplier_share",
+          "procedures_365d"
+        ],
+        "title": "BuyerEvidence",
         "type": "object"
       },
       "BuyerRef": {
@@ -921,6 +993,23 @@
         "title": "DataResponse[TenderDetail]",
         "type": "object"
       },
+      "DataResponse_WatchlistSummary_": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WatchlistSummary"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "DataResponse[WatchlistSummary]",
+        "type": "object"
+      },
       "DataResponse_list_RegionStats__": {
         "additionalProperties": false,
         "properties": {
@@ -1016,6 +1105,14 @@
         ],
         "title": "DatasetMeta",
         "type": "object"
+      },
+      "Disclosure": {
+        "enum": [
+          "mandatory",
+          "voluntary",
+          "deferred"
+        ],
+        "type": "string"
       },
       "EmailStart": {
         "additionalProperties": false,
@@ -1403,6 +1500,9 @@
       "Finite": {
         "type": "number"
       },
+      "FiniteNumber": {
+        "type": "number"
+      },
       "FrozenArtifact": {
         "additionalProperties": false,
         "description": "Зберігає дозволені продуктові поля й пояснення на момент початку перевірки.",
@@ -1440,9 +1540,133 @@
         "minLength": 1,
         "type": "string"
       },
+      "IndicatorLevel": {
+        "enum": [
+          1,
+          2,
+          3
+        ],
+        "type": "integer"
+      },
+      "IndicatorLevelLabel": {
+        "enum": [
+          "I-1",
+          "I-2",
+          "I-3"
+        ],
+        "type": "string"
+      },
       "Instant": {
         "format": "date-time",
         "type": "string"
+      },
+      "LegalContext": {
+        "additionalProperties": false,
+        "description": "Норма, що діє для діапазону сум процедури на її дату, з джерелом і режимом оприлюднення.",
+        "properties": {
+          "disclosure": {
+            "$ref": "#/components/schemas/Disclosure"
+          },
+          "disclosure_label": {
+            "title": "Disclosure Label",
+            "type": "string"
+          },
+          "legal_article": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Стаття, частина чи пункт акта; null, якщо не вказано",
+            "title": "Legal Article"
+          },
+          "legal_source": {
+            "description": "Нормативний акт",
+            "title": "Legal Source",
+            "type": "string"
+          },
+          "obligation": {
+            "description": "Код вимоги з довідника: report, simplified, open_tender, law_applies",
+            "title": "Obligation",
+            "type": "string"
+          },
+          "obligation_label": {
+            "description": "Вимога до закупівлі українською; для невідомого коду - код дослівно",
+            "title": "Obligation Label",
+            "type": "string"
+          },
+          "range": {
+            "$ref": "#/components/schemas/AmountRange"
+          },
+          "ratio_threshold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Поріг, до якого віднесено відношення"
+          },
+          "rule_version": {
+            "$ref": "#/components/schemas/Identifier",
+            "description": "Контрольна сума довідника порогів, з якого взято правило"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Поріг діапазону (нижня межа), у гривнях як у довіднику норм"
+          },
+          "valid_from": {
+            "format": "date",
+            "title": "Valid From",
+            "type": "string"
+          },
+          "valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Кінець дії правила; null, якщо діє досі",
+            "title": "Valid To"
+          },
+          "value_to_threshold_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Підготовлене відношення вартості процедури до застосованого правового порога; null для нульового або невідомого порога"
+          }
+        },
+        "required": [
+          "threshold",
+          "range",
+          "obligation",
+          "obligation_label",
+          "disclosure",
+          "disclosure_label",
+          "value_to_threshold_ratio",
+          "ratio_threshold",
+          "valid_from",
+          "valid_to",
+          "legal_source",
+          "legal_article",
+          "rule_version"
+        ],
+        "title": "LegalContext",
+        "type": "object"
       },
       "Meta": {
         "additionalProperties": false,
@@ -2084,6 +2308,41 @@
         "title": "Page[TenderSummary]",
         "type": "object"
       },
+      "PairEvidence": {
+        "additionalProperties": false,
+        "description": "Попередня взаємодія пари замовник-постачальник.",
+        "properties": {
+          "censored": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Вікно пари обрізане відкладеним розкриттям: лічильник є нижньою оцінкою",
+            "title": "Censored"
+          },
+          "prior_count_365d": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Кількість попередніх договорів пари у вікні 365 днів"
+          }
+        },
+        "required": [
+          "prior_count_365d",
+          "censored"
+        ],
+        "title": "PairEvidence",
+        "type": "object"
+      },
       "Period": {
         "additionalProperties": false,
         "description": "Визначає включні календарні межі опублікованої сукупності.",
@@ -2568,6 +2827,23 @@
         "const": "varta-expert-review-v1",
         "type": "string"
       },
+      "RuleCode": {
+        "enum": [
+          "I1",
+          "I2",
+          "I3",
+          "I4"
+        ],
+        "type": "string"
+      },
+      "RuleState": {
+        "enum": [
+          "fired",
+          "not_fired",
+          "unknown"
+        ],
+        "type": "string"
+      },
       "SavedSearch": {
         "additionalProperties": false,
         "description": "Передає власний запит з версією конкурентного редагування.",
@@ -2806,6 +3082,53 @@
           "coverage"
         ],
         "title": "Series",
+        "type": "object"
+      },
+      "SeriesEvidence": {
+        "additionalProperties": false,
+        "description": "Серія процедур, сума якої перетинає поріг.",
+        "properties": {
+          "member_ids": {
+            "description": "Ідентифікатори процедур серії",
+            "items": {
+              "type": "string"
+            },
+            "title": "Member Ids",
+            "type": "array"
+          },
+          "n_members": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Кількість процедур серії"
+          },
+          "series_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Сума очікуваної вартості процедур серії"
+          }
+        },
+        "required": [
+          "series_id",
+          "total",
+          "n_members",
+          "member_ids"
+        ],
+        "title": "SeriesEvidence",
         "type": "object"
       },
       "SeriesViewDays": {
@@ -3440,6 +3763,40 @@
           "id": {
             "$ref": "#/components/schemas/Identifier"
           },
+          "indicator_level": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IndicatorLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Рівень черги предметних індикаторів; null, якщо процедури немає у вітрині"
+          },
+          "legal_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LegalContext"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Норма для діапазону суми процедури; null, якщо її не визначено"
+          },
+          "legal_context_unavailable_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Причина відсутності правового контексту",
+            "title": "Legal Context Unavailable Reason"
+          },
           "priority_band": {
             "anyOf": [
               {
@@ -3623,6 +3980,14 @@
               }
             ],
             "title": "Top 1Pct"
+          },
+          "watchlist_rules": {
+            "description": "Спрацьовані предметні правила з даними пояснення",
+            "items": {
+              "$ref": "#/components/schemas/WatchlistRule"
+            },
+            "title": "Watchlist Rules",
+            "type": "array"
           }
         },
         "required": [
@@ -4006,6 +4371,45 @@
         "title": "Threshold",
         "type": "object"
       },
+      "ThresholdBasis": {
+        "enum": [
+          "band",
+          "series"
+        ],
+        "type": "string"
+      },
+      "ThresholdEvidence": {
+        "additionalProperties": false,
+        "description": "Поріг, до якого віднесено правило, і відношення відповідної суми до нього.",
+        "properties": {
+          "basis": {
+            "$ref": "#/components/schemas/ThresholdBasis",
+            "description": "band: очікувана вартість процедури; series: сума серії"
+          },
+          "threshold": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Поріг у гривнях, як у довіднику норм"
+          },
+          "value_to_threshold_ratio": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FiniteNumber"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Відношення суми (процедури або серії залежно від основи) до порога"
+          }
+        },
+        "required": [
+          "threshold",
+          "basis",
+          "value_to_threshold_ratio"
+        ],
+        "title": "ThresholdEvidence",
+        "type": "object"
+      },
       "UserIdentity": {
         "additionalProperties": false,
         "description": "Передає підтвердженого власника без токена сесії.",
@@ -4070,6 +4474,526 @@
           "onboarding_completed"
         ],
         "title": "VerifyResponse",
+        "type": "object"
+      },
+      "WatchlistAmountBand": {
+        "enum": [
+          "lt_50k",
+          "50k_100k",
+          "100k_200k",
+          "200k_1m",
+          "ge_1m",
+          "unknown_amount"
+        ],
+        "type": "string"
+      },
+      "WatchlistCoverage": {
+        "additionalProperties": false,
+        "description": "Покриття вітрини з маніфесту: що розглянуто, що потрапило в чергу і чого не вистачає.",
+        "properties": {
+          "buyers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Замовників у черзі"
+          },
+          "candidates": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Кандидатів, до яких застосовано правила"
+          },
+          "default_list_rows": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Процедур у типовому переліку (I-1 та I-2, не більше трьох на замовника)"
+          },
+          "funnel": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Count"
+            },
+            "description": "Воронка відбору кандидатів за кроками",
+            "title": "Funnel",
+            "type": "object"
+          },
+          "i1_without_series": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Спрацювань I1, для яких серію не знайдено"
+          },
+          "queue_rows": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Процедур у черзі (рівні I-1, I-2, I-3)"
+          },
+          "without_features_row": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Кандидатів без рядка опублікованих ознак"
+          },
+          "without_value": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Кандидатів без очікуваної вартості"
+          }
+        },
+        "required": [
+          "candidates",
+          "queue_rows",
+          "default_list_rows",
+          "buyers",
+          "without_features_row",
+          "without_value",
+          "i1_without_series",
+          "funnel"
+        ],
+        "title": "WatchlistCoverage",
+        "type": "object"
+      },
+      "WatchlistItem": {
+        "additionalProperties": false,
+        "description": "Процедура з черги перевірки: рівень, спрацьовані предметні індикатори та базові реквізити.",
+        "examples": [
+          {
+            "amount": {
+              "amount": "99500.00",
+              "currency": "UAH"
+            },
+            "amount_band": "50k_100k",
+            "buyer": {
+              "id": "11111111",
+              "name": "Синтетичний замовник"
+            },
+            "buyer_rank": 1,
+            "cpv2": "09",
+            "fired_count": 1,
+            "level": 2,
+            "level_label": "I-2",
+            "queue_position": 1,
+            "regime_date": "2024-03-01",
+            "region": "Київ",
+            "rule_states": {
+              "i1": "not_fired",
+              "i2": "fired",
+              "i3": "unknown",
+              "i4": "not_fired"
+            },
+            "rules": [
+              {
+                "code": "I2",
+                "name": "Очікувана вартість у смузі 1 % під порогом",
+                "state": "fired",
+                "summary": "Очікувана вартість 99500.00 грн становить 0.995 порога 100000.00 грн",
+                "threshold": {
+                  "basis": "band",
+                  "threshold": {
+                    "amount": "100000.00",
+                    "currency": "UAH"
+                  },
+                  "value_to_threshold_ratio": 0.995
+                }
+              }
+            ],
+            "tender_code": "SYNTHETIC-1",
+            "tender_id": "00000000000000000000000000000001"
+          }
+        ],
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Очікувана вартість як опубліковано"
+          },
+          "amount_band": {
+            "description": "Смуга очікуваної вартості вітрини",
+            "title": "Amount Band",
+            "type": "string"
+          },
+          "buyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuyerRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "buyer_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Порядковий номер процедури замовника в типовому переліку I-1/I-2"
+          },
+          "cpv2": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cpv2"
+          },
+          "fired_count": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Кількість спрацьованих правил I1-I4"
+          },
+          "level": {
+            "$ref": "#/components/schemas/IndicatorLevel",
+            "description": "Рівень черги: 1 (I-1) найвищий пріоритет перевірки"
+          },
+          "level_label": {
+            "$ref": "#/components/schemas/IndicatorLevelLabel"
+          },
+          "queue_position": {
+            "$ref": "#/components/schemas/Count",
+            "description": "Позиція в повній черзі за фіксованим порядком"
+          },
+          "regime_date": {
+            "format": "date",
+            "title": "Regime Date",
+            "type": "string"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "rule_states": {
+            "$ref": "#/components/schemas/WatchlistRuleStates"
+          },
+          "rules": {
+            "description": "Спрацьовані правила з даними пояснення",
+            "items": {
+              "$ref": "#/components/schemas/WatchlistRule"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "tender_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Публічний код процедури; null, якщо каталог його не містить",
+            "title": "Tender Code"
+          },
+          "tender_id": {
+            "$ref": "#/components/schemas/Identifier"
+          }
+        },
+        "required": [
+          "tender_id",
+          "tender_code",
+          "level",
+          "level_label",
+          "fired_count",
+          "rule_states",
+          "rules",
+          "amount",
+          "regime_date",
+          "buyer",
+          "region",
+          "cpv2",
+          "amount_band",
+          "buyer_rank",
+          "queue_position"
+        ],
+        "title": "WatchlistItem",
+        "type": "object"
+      },
+      "WatchlistLevelCount": {
+        "additionalProperties": false,
+        "description": "Кількість процедур одного рівня черги серед усіх кандидатів вітрини.",
+        "properties": {
+          "count": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "level": {
+            "$ref": "#/components/schemas/IndicatorLevel"
+          },
+          "level_label": {
+            "$ref": "#/components/schemas/IndicatorLevelLabel"
+          },
+          "share": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ratio"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Частка від усіх кандидатів вітрини; null, якщо знаменник нульовий"
+          }
+        },
+        "required": [
+          "level",
+          "level_label",
+          "count",
+          "share"
+        ],
+        "title": "WatchlistLevelCount",
+        "type": "object"
+      },
+      "WatchlistPage": {
+        "additionalProperties": false,
+        "description": "Сторінка черги перевірки з посиланням на опубліковану вітрину.",
+        "properties": {
+          "dataset_id": {
+            "$ref": "#/components/schemas/Identifier"
+          },
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "watchlist": {
+            "$ref": "#/components/schemas/WatchlistRef"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "has_more",
+          "dataset_id",
+          "meta",
+          "watchlist"
+        ],
+        "title": "WatchlistPage",
+        "type": "object"
+      },
+      "WatchlistRef": {
+        "additionalProperties": false,
+        "description": "Прив'язує відповідь до опублікованої вітрини предметних індикаторів та версії правил.",
+        "properties": {
+          "dataset_id": {
+            "$ref": "#/components/schemas/Identifier",
+            "description": "Набір даних, до якого прив'язано вітрину"
+          },
+          "rules_version": {
+            "$ref": "#/components/schemas/Identifier",
+            "description": "Версія набору предметних правил I1-I4"
+          },
+          "watchlist_id": {
+            "$ref": "#/components/schemas/Identifier",
+            "description": "Ідентифікатор опублікованої збірки вітрини"
+          }
+        },
+        "required": [
+          "dataset_id",
+          "watchlist_id",
+          "rules_version"
+        ],
+        "title": "WatchlistRef",
+        "type": "object"
+      },
+      "WatchlistRule": {
+        "additionalProperties": false,
+        "description": "Спрацьоване предметне правило з назвою, коротким поясненням і даними, на яких воно ґрунтується.",
+        "properties": {
+          "buyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BuyerEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "code": {
+            "$ref": "#/components/schemas/RuleCode"
+          },
+          "name": {
+            "description": "Назва правила українською",
+            "title": "Name",
+            "type": "string"
+          },
+          "pair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PairEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/RuleState"
+          },
+          "summary": {
+            "description": "Коротке пояснення спрацювання українською",
+            "title": "Summary",
+            "type": "string"
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThresholdEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "state",
+          "summary"
+        ],
+        "title": "WatchlistRule",
+        "type": "object"
+      },
+      "WatchlistRuleCount": {
+        "additionalProperties": false,
+        "description": "Розподіл станів одного предметного правила серед кандидатів вітрини.",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/RuleCode"
+          },
+          "fired": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_fired": {
+            "$ref": "#/components/schemas/Count"
+          },
+          "unknown": {
+            "$ref": "#/components/schemas/Count"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "fired",
+          "not_fired",
+          "unknown"
+        ],
+        "title": "WatchlistRuleCount",
+        "type": "object"
+      },
+      "WatchlistRuleStates": {
+        "additionalProperties": false,
+        "description": "Стани всіх чотирьох правил; невідомий стан не прирівнюється до неспрацювання.",
+        "properties": {
+          "i1": {
+            "$ref": "#/components/schemas/RuleState",
+            "description": "I1: сума серії процедур перетинає поріг"
+          },
+          "i2": {
+            "$ref": "#/components/schemas/RuleState",
+            "description": "I2: очікувана вартість у смузі 1 % під порогом"
+          },
+          "i3": {
+            "$ref": "#/components/schemas/RuleState",
+            "description": "I3: висока концентрація витрат замовника"
+          },
+          "i4": {
+            "$ref": "#/components/schemas/RuleState",
+            "description": "I4: повторна взаємодія пари замовник-постачальник"
+          }
+        },
+        "required": [
+          "i1",
+          "i2",
+          "i3",
+          "i4"
+        ],
+        "title": "WatchlistRuleStates",
+        "type": "object"
+      },
+      "WatchlistSummary": {
+        "additionalProperties": false,
+        "description": "Зведення черги предметних індикаторів для огляду: кількості за рівнями й правилами та покриття.",
+        "properties": {
+          "coverage": {
+            "$ref": "#/components/schemas/WatchlistCoverage"
+          },
+          "levels": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistLevelCount"
+            },
+            "title": "Levels",
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/WatchlistRuleCount"
+            },
+            "title": "Rules",
+            "type": "array"
+          },
+          "watchlist": {
+            "$ref": "#/components/schemas/WatchlistRef"
+          }
+        },
+        "required": [
+          "watchlist",
+          "levels",
+          "rules",
+          "coverage"
+        ],
+        "title": "WatchlistSummary",
         "type": "object"
       },
       "WorkspacePage_Case_": {
@@ -11432,6 +12356,405 @@
         "summary": "Get Related",
         "tags": [
           "Procedures"
+        ]
+      }
+    },
+    "/api/v1/watchlist": {
+      "get": {
+        "description": "Віддає чергу перевірки у фіксованому порядку зі стабільним підписаним курсором.",
+        "operationId": "list_watchlist_api_v1_watchlist_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 4096,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          },
+          {
+            "description": "Лише процедури, де вказане предметне правило спрацювало",
+            "in": "query",
+            "name": "rule",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "i1",
+                    "i2",
+                    "i3",
+                    "i4"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Лише процедури, де вказане предметне правило спрацювало",
+              "title": "Rule"
+            }
+          },
+          {
+            "description": "Рівень черги; без нього - I-1 та I-2 (не більше трьох процедур одного замовника), I-3 лише явно",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Рівень черги; без нього - I-1 та I-2 (не більше трьох процедур одного замовника), I-3 лише явно",
+              "title": "Level"
+            }
+          },
+          {
+            "description": "Смуга очікуваної вартості",
+            "in": "query",
+            "name": "amount_band",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/WatchlistAmountBand"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Смуга очікуваної вартості",
+              "title": "Amount Band"
+            }
+          },
+          {
+            "description": "Регіон замовника",
+            "in": "query",
+            "name": "region",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/TextFilter"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Регіон замовника",
+              "title": "Region"
+            }
+          },
+          {
+            "description": "Розділ CPV (2 цифри)",
+            "in": "query",
+            "name": "cpv2",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Розділ CPV (2 цифри)",
+              "title": "Cpv2"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchlistPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "List Watchlist",
+        "tags": [
+          "Watchlist"
+        ]
+      }
+    },
+    "/api/v1/watchlist/summary": {
+      "get": {
+        "description": "Зводить кількості за рівнями й правилами та покриття вітрини з її маніфесту.",
+        "operationId": "get_watchlist_summary_api_v1_watchlist_summary_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dataset_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 256,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dataset Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_WatchlistSummary_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "SessionCookie": []
+          }
+        ],
+        "summary": "Get Watchlist Summary",
+        "tags": [
+          "Watchlist"
         ]
       }
     },

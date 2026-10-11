@@ -1,4 +1,5 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import TypedDict
 
 from psycopg import Error, sql
@@ -7,10 +8,11 @@ from psycopg_pool import AsyncConnectionPool
 from varta.core.exceptions import ApiError, PipelineError
 from varta.repository._read import read_dataset
 from varta.repository.buyer_repo import PostgresBuyerRepository, buyer_statement
-from varta.repository.models import BuyerQuery, StatsQuery, TenderQuery
+from varta.repository.models import BuyerQuery, StatsQuery, TenderQuery, WatchlistQuery
 from varta.repository.protocols import CursorCodec
 from varta.repository.stats_repo import stats_statement
 from varta.repository.tender_repo import PostgresTenderRepository, tender_statement
+from varta.repository.watchlist_repo import PostgresWatchlistRepository, legal_rule_statement, watchlist_statement
 
 
 class QueryPlanError(TypedDict):
@@ -58,7 +60,7 @@ async def _collect_query_plans(conninfo: str, codec: CursorCodec, *, analyze: bo
         scored = await tenders.list(TenderQuery(sort="percentile", limit=5))
         catalog = await tenders.list(TenderQuery(population="catalog"))
         buyer_page = await buyers.list(BuyerQuery())
-        queries: list[tuple[str, sql.Composed, list[object]]] = [
+        queries: list[tuple[str, sql.Composable, list[object]]] = [
             ("scored_first", *tender_statement(TenderQuery(sort="percentile"), snapshot, codec)),
             ("scored_score_window", *tender_statement(TenderQuery(), snapshot, codec)),
             ("catalog_first", *tender_statement(TenderQuery(population="catalog"), snapshot, codec)),
@@ -94,6 +96,24 @@ async def _collect_query_plans(conninfo: str, codec: CursorCodec, *, analyze: bo
             queries.append(
                 ("scored_buyer", *tender_statement(TenderQuery(buyer_id=scored.items[0]["buyer_id"]), snapshot, codec))
             )
+        watchlist = PostgresWatchlistRepository(connection, snapshot, codec)
+        publication = await watchlist.publication()
+        if publication is not None:
+            watchlist_id = str(publication["watchlist_id"])
+            queue = await watchlist.list(WatchlistQuery(limit=5))
+            queries += [
+                ("watchlist_first", *watchlist_statement(WatchlistQuery(), snapshot, watchlist_id, codec)),
+                ("watchlist_level_3", *watchlist_statement(WatchlistQuery(level=3), snapshot, watchlist_id, codec)),
+                ("watchlist_rule_i1", *watchlist_statement(WatchlistQuery(rule="i1"), snapshot, watchlist_id, codec)),
+                ("legal_rule_lookup", *legal_rule_statement(snapshot, date(2024, 3, 1), "goods", Decimal(50000))),
+            ]
+            if queue.next_cursor is not None:
+                queries.append(
+                    (
+                        "watchlist_next",
+                        *watchlist_statement(WatchlistQuery(cursor=queue.next_cursor), snapshot, watchlist_id, codec),
+                    )
+                )
         prefix = (
             sql.SQL("EXPLAIN (ANALYZE, BUFFERS, SETTINGS, FORMAT JSON) ")
             if analyze

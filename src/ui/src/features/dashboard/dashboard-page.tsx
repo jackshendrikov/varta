@@ -15,6 +15,7 @@ import { formatPercent, tenderSubline, tenderTitle } from '@/features/tenders/fo
 import { buyerPageHref, tenderDrawerHref } from '@/features/tenders/links'
 import { isStratified } from '@/features/tenders/ranking'
 import { BuyerName } from '@/features/buyers/buyer-name'
+import { WatchlistSummaryCard } from '@/features/watchlist/watchlist-summary-card'
 
 type BuyerSummary = components['schemas']['BuyerSummary']
 type TenderSummary = components['schemas']['TenderSummary']
@@ -160,7 +161,9 @@ export function DashboardPage() {
           <FeedPreview state={feed} onRetry={onRetry} stratified={stratified} />
         </section>
 
-        <aside aria-label="Замовники та власні перевірки" className="space-y-8">
+        <aside aria-label="Черга за індикаторами, замовники та власні перевірки" className="space-y-8">
+          <WatchlistSummaryCard datasetId={datasetId} />
+
           <section aria-labelledby="buyers-title" className="overflow-hidden rounded-xl border border-border bg-card">
             <div className="border-b border-border px-5 py-4">
               <h2 id="buyers-title" className="text-lg font-semibold">

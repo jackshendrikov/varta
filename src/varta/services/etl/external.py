@@ -191,6 +191,7 @@ def load_threshold_rows(path: Path) -> list[ThresholdRow]:
             obligation=row["obligation"],
             disclosure=row["disclosure"],
             legal_source=row["legal_source"],
+            legal_article=row["legal_article"] or "",
         )
         for row in frame.to_dicts()
     ]

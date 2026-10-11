@@ -1,15 +1,16 @@
 import { AlertTriangle } from 'lucide-react'
 import type { components } from '@/lib/api/schema'
 import { formatDate } from '@/lib/format'
+import { STUDY_PERIOD } from '@/lib/study-period'
 
 type Meta = components['schemas']['Meta']
 type Coverage = components['schemas']['Coverage']
 
-/** Період закупівель; дату отримання показуємо лише коли вона відома. */
+/** Період дослідження й дата отримання даних; дату показуємо лише коли вона відома. */
 export function DatasetStamp({ meta }: { meta: Meta }) {
   return (
     <p className="text-xs leading-6 text-muted-foreground">
-      Закупівлі з {formatDate(meta.period.from)} по {formatDate(meta.period.to)}
+      Період дослідження: з {formatDate(STUDY_PERIOD.from)} по {formatDate(STUDY_PERIOD.to)}
       {meta.source_time.observed_at && <> · Дані отримано {formatDate(meta.source_time.observed_at)}</>}
     </p>
   )

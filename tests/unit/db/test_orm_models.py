@@ -33,6 +33,10 @@ def test_metadata_when_models_imported_then_product_tables_registered() -> None:
         "review_case",
         "review_revision",
         "workspace_idempotency",
+        "indicator_watchlist",
+        "tender_indicator_context",
+        "indicator_watchlist_publication",
+        "legal_rule",
     } | {t.copy.name for t in PRODUCT_TABLES}
 
 

@@ -1,4 +1,6 @@
 from builtins import list as list_type
+from datetime import date
+from decimal import Decimal
 from typing import Protocol
 
 from varta.repository.models import (
@@ -11,6 +13,7 @@ from varta.repository.models import (
     SeriesMemberQuery,
     StatsQuery,
     TenderQuery,
+    WatchlistQuery,
 )
 
 
@@ -80,3 +83,15 @@ class DetailRepository(Protocol):
     async def dimensions(self) -> dict[str, list[Record]]: ...
 
     async def stats_totals(self, query: StatsQuery) -> list[Record]: ...
+
+
+class WatchlistRepository(Protocol):
+    """Надає чергу предметних індикаторів і норми довідника з опублікованої вітрини набору."""
+
+    async def publication(self) -> Record | None: ...
+
+    async def list(self, query: WatchlistQuery) -> ReadPage: ...
+
+    async def get(self, tender_id: str) -> Record | None: ...
+
+    async def legal_rule(self, regime_date: date, category: str, threshold: Decimal) -> Record | None: ...

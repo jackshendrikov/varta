@@ -9,6 +9,8 @@ import { formatDate, formatMoney } from '@/lib/format'
 import { DISCLOSURE_LABELS } from './labels'
 import { ReferenceBadge } from './reference-badge'
 import { SubjectSignals } from './subject-signals'
+import { LegalContext } from './legal-context'
+import { QueuePlacement, RuleList } from '@/features/watchlist/indicator-badges'
 import { buyerPageHref, tenderPageHref } from './links'
 import { useTenderDetail } from '@/features/tender-detail/use-tender-detail'
 import { tenderTitle } from './format'
@@ -130,6 +132,7 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
           Пріоритет перевірки
         </h4>
         <ReferenceBadge tender={tender} detailed />
+        {tender.score === null && <QueuePlacement level={tender.indicator_level} rules={tender.watchlist_rules} />}
         {tender.score !== null && (
           <p className="text-xs leading-6 text-muted-foreground">
             Група й місце лише впорядковують перегляд серед схожих за сумою процедур. Це не ймовірність порушення.
@@ -139,20 +142,22 @@ function TenderFacts({ tender }: { tender: TenderDetail }) {
 
       <section aria-labelledby="drawer-signals" className="space-y-2">
         <h4 id="drawer-signals" className="text-sm font-semibold">
-          Предметні сигнали
+          Предметні індикатори
         </h4>
+        {tender.score !== null && <RuleList rules={tender.watchlist_rules ?? []} />}
         <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
       </section>
 
       <section aria-labelledby="drawer-threshold" className="space-y-2">
         <h4 id="drawer-threshold" className="text-sm font-semibold">
-          Поріг
+          Правовий контекст
         </h4>
-        <p className="text-sm">
-          {tender.threshold.value
-            ? formatMoney(tender.threshold.value)
-            : (tender.threshold.unavailable_reason ?? 'Поріг не визначено')}
-        </p>
+        <LegalContext
+          legal={tender.legal_context}
+          reason={tender.legal_context_unavailable_reason}
+          threshold={tender.threshold}
+          compact
+        />
       </section>
 
       <div className="flex justify-center">

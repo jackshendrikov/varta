@@ -15,14 +15,14 @@ function valueOf(label: string): string {
   return term.nextElementSibling?.textContent ?? ''
 }
 
-describe('предметні сигнали', () => {
-  it('показує кожен сигнал читабельним текстом', () => {
+describe('предметні індикатори', () => {
+  it('показує кожен індикатор читабельним текстом', () => {
     render(<SubjectSignals signals={full} />)
 
     expect(valueOf('Сума біля порога')).toBe('Виявлено')
     expect(valueOf('Серія перетинає поріг')).toBe('Не зафіксовано')
     expect(valueOf('Частка найбільшого постачальника')).toBe('45%')
-    expect(valueOf('Концентрація постачальників (HHI)')).toBe('0,123')
+    expect(valueOf('Індекс концентрації постачальників')).toBe('0,123')
     expect(valueOf('Перша спільна закупівля')).toBe('Виявлено')
   })
 
@@ -51,7 +51,7 @@ describe('предметні сигнали', () => {
       'Сума біля порога',
       'Серія перетинає поріг',
       'Частка найбільшого постачальника',
-      'Концентрація постачальників (HHI)',
+      'Індекс концентрації постачальників',
       'Перша спільна закупівля',
     ]) {
       expect(valueOf(label)).toBe('Немає даних')
@@ -62,7 +62,7 @@ describe('предметні сигнали', () => {
     render(<SubjectSignals signals={{ ...full, buyer_hhi_window: 0, top_supplier_share_window: 0 }} />)
 
     expect(valueOf('Частка найбільшого постачальника')).toBe('0%')
-    expect(valueOf('Концентрація постачальників (HHI)')).toBe('0')
+    expect(valueOf('Індекс концентрації постачальників')).toBe('0')
   })
 
   it('пропущені в обʼєкті поля читає як відсутні', () => {
@@ -72,21 +72,22 @@ describe('предметні сигнали', () => {
     expect(valueOf('Перша спільна закупівля')).toBe('Немає даних')
   })
 
-  it('без обʼєкта сигналів пояснює відсутність одним рядком', () => {
+  it('без обʼєкта індикаторів пояснює відсутність одним рядком', () => {
     render(<SubjectSignals signals={null} />)
 
-    expect(screen.getByText(/сигналів для цієї процедури в даних немає/)).toBeVisible()
+    expect(screen.getByText('Предметних індикаторів для цієї процедури в даних немає.')).toBeVisible()
     expect(screen.queryByRole('term')).toBeNull()
   })
 
-  it('завжди каже, що сигнали описові й не доводять порушення', () => {
-    render(<SubjectSignals signals={full} />)
+  it('завжди каже, що індикатори описові й не доводять порушення, і не вживає слова «сигнал»', () => {
+    const { container } = render(<SubjectSignals signals={full} />)
 
-    expect(screen.getByText(/самі по собі не доводять порушення/)).toBeVisible()
+    expect(screen.getByText(/Індикатори описують процедуру й самі по собі не доводять порушення/)).toBeVisible()
+    expect(container.textContent).not.toMatch(/сигнал|HHI/i)
     expect(screen.queryByText(/Модельного бала для цієї процедури немає/)).toBeNull()
   })
 
-  it('для процедури без модельного бала називає сигнали єдиним, що є', () => {
+  it('для процедури без модельного бала називає індикатори єдиним, що є', () => {
     const { container } = render(<SubjectSignals signals={full} primary />)
 
     expect(within(container).getByText(/Модельного бала для цієї процедури немає/)).toBeVisible()

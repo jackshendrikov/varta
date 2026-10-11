@@ -31,6 +31,8 @@ def test_openapi_when_exported_without_environment_then_reproducible_schema(tmp_
         "/api/v1/me/preferences",
         "/api/v1/tenders",
         "/api/v1/tenders/export",
+        "/api/v1/watchlist",
+        "/api/v1/watchlist/summary",
         "/api/v1/tenders/{id}",
         "/api/v1/tenders/{id}/explanation",
         "/api/v1/tenders/{id}/monitorings",

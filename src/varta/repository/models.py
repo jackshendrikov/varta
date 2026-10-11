@@ -35,6 +35,11 @@ SUBJECT_SIGNAL_FEATURES: Final = (
     "pair_first_time",
 )
 
+# Типовий перелік черги: рівні I-1 та I-2, не більше N процедур одного замовника.
+WATCHLIST_PER_BUYER: Final = 3
+WATCHLIST_TYPICAL_MAX_LEVEL: Final = 2
+
+type WatchlistAmountBand = Literal["lt_50k", "50k_100k", "100k_200k", "200k_1m", "ge_1m", "unknown_amount"]
 type Record = dict[str, object]
 type CursorKey = tuple[str | None, ...]
 type TextFilter = Annotated[str, Field(min_length=1, max_length=IDENTIFIER_MAX_LENGTH)]
@@ -133,6 +138,16 @@ class TenderQuery(ReadQuery):
     def ordering(self) -> str:
         """Повертає сортування обраної сукупності; для оцінених типовим є бал."""
         return self.sort or ("score" if self.population == "scored" else "date")
+
+
+class WatchlistQuery(ReadQuery):
+    """Відбирає чергу перевірки за правилом, рівнем, смугою суми, регіоном і CPV2 у фіксованому порядку."""
+
+    rule: Literal["i1", "i2", "i3", "i4"] | None = None
+    level: Annotated[int, Field(ge=1, le=3, strict=True)] | None = None
+    amount_band: WatchlistAmountBand | None = None
+    region: TextFilter | None = None
+    cpv2: Annotated[str, Field(pattern=r"^\d{2}$")] | None = None
 
 
 class BuyerQuery(ReadQuery):

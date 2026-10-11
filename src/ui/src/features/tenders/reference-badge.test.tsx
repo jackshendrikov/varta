@@ -38,7 +38,7 @@ describe('позначка пріоритету', () => {
   it('показує групу й місце серед схожих за сумою замість бала «X / 1»', () => {
     render(<ReferenceBadge tender={base} />)
     expect(screen.getByText('Пріоритет B')).toBeVisible()
-    expect(screen.getByText('87-й із 100')).toBeVisible()
+    expect(screen.getByText('Вище, ніж у 87% процедур близької суми')).toBeVisible()
     expect(screen.getByText(/закупівлі без відкритого змагання, 50-100 тис\. грн \(1\s200 процедур\)/)).toBeVisible()
     expect(screen.queryByText(/\/ 1/)).not.toBeInTheDocument()
     expect(screen.queryByText('0,500')).not.toBeInTheDocument()
@@ -67,16 +67,19 @@ describe('позначка пріоритету', () => {
     expect(screen.queryByText(/страт|процентиль/i)).not.toBeInTheDocument()
   })
 
-  it('на кордонах процентиля не виходить за 0 і 100', () => {
+  it('на кордонах процентиля не обіцяє «вище, ніж у 100%» і не читається як останнє місце', () => {
     const { rerender } = render(<ReferenceBadge tender={{ ...base, stratum_percentile: 1 }} />)
-    expect(screen.getByText('100-й із 100')).toBeVisible()
+    expect(screen.getByText('Вище, ніж у 99% і більше процедур близької суми')).toBeVisible()
+    rerender(<ReferenceBadge tender={{ ...base, stratum_percentile: 0.999 }} />)
+    expect(screen.getByText('Вище, ніж у 99% процедур близької суми')).toBeVisible()
     rerender(<ReferenceBadge tender={{ ...base, stratum_percentile: 0 }} />)
-    expect(screen.getByText('0-й із 100')).toBeVisible()
+    expect(screen.getByText('Вище, ніж у 0% процедур близької суми')).toBeVisible()
+    expect(screen.queryByText(/із 100/)).toBeNull()
   })
 
   it('підказка процентиля називає страту в читабельній формі', () => {
     render(<ReferenceBadge tender={base} />)
-    expect(screen.getByText(/Місце серед схожих за сумою процедур/)).toHaveAttribute(
+    expect(screen.getByText(/процедур близької суми/)).toHaveAttribute(
       'title',
       'закупівлі без відкритого змагання, 50-100 тис. грн',
     )
@@ -86,7 +89,7 @@ describe('позначка пріоритету', () => {
     render(<ReferenceBadge tender={{ ...base, priority_band: null }} />)
     expect(screen.getByText('Група пріоритету не визначена')).toBeVisible()
     expect(screen.queryByText(/^Пріоритет [ABC]$/)).not.toBeInTheDocument()
-    expect(screen.getByText('87-й із 100')).toBeVisible()
+    expect(screen.getByText('Вище, ніж у 87% процедур близької суми')).toBeVisible()
   })
 
   it('без страти й процентиля повертається до позиції в усій сукупності', () => {
@@ -124,7 +127,7 @@ describe('позначка пріоритету', () => {
       />,
     )
     expect(screen.queryByText('Група пріоритету не визначена')).not.toBeInTheDocument()
-    expect(screen.queryByText(/Місце серед схожих за сумою/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/процедур близької суми/)).not.toBeInTheDocument()
     expect(screen.getByText('Верхні 25%')).toBeVisible()
   })
 
@@ -162,7 +165,8 @@ describe('позначка пріоритету', () => {
     expect(
       screen.getByText(/обов’язковим розкриттям у гривні із сумою приблизно від 99,5 тис. до 105 млн грн/),
     ).toBeVisible()
-    expect(screen.getByText(/лише предметні сигнали/)).toBeVisible()
+    expect(screen.getByText(/черга за предметними індикаторами/)).toBeVisible()
+    expect(screen.queryByText(/сигнал/)).not.toBeInTheDocument()
     expect(screen.queryByText('Не оцінено')).not.toBeInTheDocument()
     expect(screen.queryByText(/Процентиль/)).not.toBeInTheDocument()
   })

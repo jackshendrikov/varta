@@ -13,6 +13,7 @@ import { SavedSearchesPage } from '@/features/saved-searches/saved-searches-page
 import { AppShell } from './app-shell'
 import { AnalyticsPage } from '@/features/analytics/analytics-page'
 import { MethodologyPage } from '@/features/methodology/methodology-page'
+import { WatchlistPage } from '@/features/watchlist/watchlist-page'
 import { NotFoundPage } from './pages'
 
 export function App() {
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/tenders" element={<TendersPage />} />
           <Route path="/tenders/:id" element={<TenderPage />} />
+          <Route path="/watchlist" element={<WatchlistPage />} />
           <Route path="/buyers" element={<BuyersPage />} />
           <Route path="/buyers/:id" element={<BuyerPage />} />
           <Route path="/cases" element={<CasesPage />} />

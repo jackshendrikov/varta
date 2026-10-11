@@ -19,8 +19,19 @@ target_metadata = Base.metadata
 _version_table_schema = os.environ.get("ALEMBIC_VERSION_TABLE_SCHEMA")
 
 
+def _include_object(_obj: object, name: str | None, type_: str, _reflected: bool, _compare_to: object) -> bool:
+    # Індекси вітрини індикаторів і довідника норм створює завантажувач після COPY, тому автогенерація їх не порівнює
+    return not (
+        type_ == "index" and name is not None and name.startswith(("ix_indicator_watchlist_", "ix_legal_rule_"))
+    )
+
+
 def _configure_kwargs() -> dict[str, Any]:
-    kwargs: dict[str, Any] = {"target_metadata": target_metadata, "compare_type": True}
+    kwargs: dict[str, Any] = {
+        "target_metadata": target_metadata,
+        "compare_type": True,
+        "include_object": _include_object,
+    }
     if _version_table_schema:
         kwargs["version_table_schema"] = _version_table_schema
         kwargs["include_schemas"] = True

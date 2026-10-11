@@ -162,6 +162,57 @@ erDiagram
     JSONB indicators
     TSVECTOR search_tsv
   }
+  indicator_watchlist {
+    TEXT dataset_id PK,FK
+    VARCHAR_32 tender_id PK
+    TEXT buyer_id
+    DATE regime_date
+    TEXT region
+    TEXT cpv2
+    TEXT amount_band
+    NUMERIC_18_2 tender_value
+    SMALLINT level
+    SMALLINT fired_count
+    TEXT i1_state
+    TEXT i2_state
+    TEXT i3_state
+    TEXT i4_state
+    JSONB fired_rules
+    NUMERIC_18_2 threshold_amount
+    TEXT threshold_basis
+    FLOAT value_to_threshold_ratio
+    TEXT series_id
+    NUMERIC_18_2 series_total
+    BIGINT series_n_members
+    JSONB series_member_ids
+    FLOAT buyer_hhi_window
+    FLOAT top_supplier_share_window
+    BIGINT buyer_procedures_365d
+    BIGINT pair_prior_count_365d
+    BOOLEAN pair_censored_365d
+    BIGINT buyer_rank
+    BIGINT queue_position
+  }
+  indicator_watchlist_publication {
+    TEXT dataset_id PK,FK
+    TEXT watchlist_id
+    TEXT rules_version
+    JSONB manifest
+    TIMESTAMP_WITH_TIME_ZONE published_at
+  }
+  legal_rule {
+    TEXT rule_version PK
+    INTEGER row_no PK
+    DATE valid_from
+    DATE valid_to
+    TEXT category
+    TEXT buyer_kind
+    NUMERIC_18_2 threshold
+    TEXT obligation
+    TEXT disclosure
+    TEXT legal_source
+    TEXT legal_article
+  }
   macro_summary {
     TEXT dataset_id PK,FK
     TEXT dimension PK
@@ -250,6 +301,35 @@ erDiagram
     VARCHAR_32 tender_id PK,FK
     JSONB features
   }
+  tender_indicator_context {
+    TEXT dataset_id PK,FK
+    VARCHAR_32 tender_id PK
+    NUMERIC_18_2 tender_value
+    SMALLINT level
+    SMALLINT fired_count
+    TEXT i1_state
+    TEXT i2_state
+    TEXT i3_state
+    TEXT i4_state
+    JSONB fired_rules
+    NUMERIC_18_2 threshold_amount
+    TEXT threshold_basis
+    FLOAT value_to_threshold_ratio
+    TEXT series_id
+    NUMERIC_18_2 series_total
+    BIGINT series_n_members
+    JSONB series_member_ids
+    FLOAT buyer_hhi_window
+    FLOAT top_supplier_share_window
+    BIGINT buyer_procedures_365d
+    BIGINT pair_prior_count_365d
+    BOOLEAN pair_censored_365d
+    NUMERIC_18_2 series_threshold
+    FLOAT series_value_to_threshold_ratio
+    TEXT category
+    NUMERIC_18_2 legal_threshold
+    FLOAT legal_value_to_threshold_ratio
+  }
   tender_monitorings {
     TEXT dataset_id PK,FK
     TEXT monitoring_id PK
@@ -321,12 +401,15 @@ erDiagram
   dataset_publication ||--o{ buyer_summary : fk_buyer_summary_dataset_id_dataset_publication
   dataset_publication ||--o{ buyer_supplier_amounts : fk_buyer_supplier_amounts_dataset_id_dataset_publication
   dataset_publication ||--o{ buyer_supplier_summary : fk_buyer_supplier_summary_dataset_id_dataset_publication
+  dataset_publication ||--o{ indicator_watchlist : fk_indicator_watchlist_dataset_id_dataset_publication
+  dataset_publication ||--o{ indicator_watchlist_publication : fk_indicator_watchlist_publication_dataset_id_dataset_publication
   dataset_publication ||--o{ macro_summary : fk_macro_summary_dataset_id_dataset_publication
   dataset_publication ||--o{ product_cpv : fk_product_cpv_dataset_id_dataset_publication
   dataset_publication ||--o{ product_region : fk_product_region_dataset_id_dataset_publication
   dataset_publication ||--o{ region_summary : fk_region_summary_dataset_id_dataset_publication
   dataset_publication ||--o{ series_members : fk_series_members_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_features : fk_tender_features_dataset_id_dataset_publication
+  dataset_publication ||--o{ tender_indicator_context : fk_tender_indicator_context_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_monitorings : fk_tender_monitorings_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_series : fk_tender_series_dataset_id_dataset_publication
   dataset_publication ||--o{ tender_suppliers : fk_tender_suppliers_dataset_id_dataset_publication
