@@ -16,7 +16,7 @@ function flagStatus(value: boolean | null | undefined): string {
   return value ? DETECTED : NOT_RECORDED
 }
 
-// HHI показуємо з трьома знаками; ненульове значення не округлюється до нуля.
+// Індекс концентрації показуємо з трьома знаками; ненульове значення не округлюється до нуля.
 function formatRatio(value: number): string {
   if (value > 0 && value < 0.001) return 'менше 0,001'
   return value.toLocaleString('uk-UA', { maximumFractionDigits: 3 })
@@ -33,7 +33,7 @@ function Row({ label, hint, children }: { label: string; hint: string; children:
 }
 
 /**
- * Предметні сигнали процедури: описові ознаки з опублікованих даних, не валідований бал.
+ * Предметні індикатори процедури: описові ознаки з опублікованих даних, не валідований бал.
  * Відсутнє значення показується як «Немає даних», а відсутність прапорця як «Не зафіксовано».
  */
 export function SubjectSignals({
@@ -46,12 +46,12 @@ export function SubjectSignals({
   return (
     <div className="space-y-4">
       <p className="text-xs leading-6 text-muted-foreground">
-        {primary ? 'Модельного бала для цієї процедури немає, тому показано лише предметні сигнали. ' : ''}
-        Сигнали описують процедуру й самі по собі не доводять порушення.
+        {primary ? 'Модельного бала для цієї процедури немає, тож її описують лише предметні індикатори. ' : ''}
+        Індикатори описують процедуру й самі по собі не доводять порушення.
         {primary ? '' : ' Їхній вплив на бал, якщо він є, показано в поясненні бала.'}
       </p>
       {!signals ? (
-        <p className="text-sm text-muted-foreground">Предметних сигналів для цієї процедури в даних немає.</p>
+        <p className="text-sm text-muted-foreground">Предметних індикаторів для цієї процедури в даних немає.</p>
       ) : (
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <Row
@@ -79,7 +79,7 @@ export function SubjectSignals({
             {signals.top_supplier_share_window == null ? NO_DATA : formatPercent(signals.top_supplier_share_window)}
           </Row>
           <Row
-            label="Концентрація постачальників (HHI)"
+            label="Індекс концентрації постачальників"
             hint="Від 0 до 1: чим ближче до 1, тим більше закупівель дістається небагатьом постачальникам."
           >
             {signals.buyer_hhi_window == null ? NO_DATA : formatRatio(signals.buyer_hhi_window)}

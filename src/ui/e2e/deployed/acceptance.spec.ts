@@ -41,6 +41,21 @@ async function signInWithMailbox(page: Page, address: string, tag: string): Prom
   }
 }
 
+async function removeOwnCases(page: Page): Promise<void> {
+  const listing = await page.request.get('/api/v1/cases')
+  expect(listing.status()).toBe(200)
+  const { items } = (await listing.json()) as { items: { id: string; revision: number }[] }
+  if (items.length === 0) return
+  const csrf = (await (await page.request.get('/api/v1/auth/csrf')).json()) as { csrf_token: string }
+  const origin = new URL(page.url()).origin
+  for (const item of items) {
+    const response = await page.request.delete(`/api/v1/cases/${item.id}`, {
+      headers: { Origin: origin, 'X-CSRF-Token': csrf.csrf_token, 'If-Match': `"${item.revision}"` },
+    })
+    expect(response.status()).toBe(204)
+  }
+}
+
 async function signOut(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Вийти', exact: true }).first().click()
   const discard = page.getByRole('button', { name: 'Вийти без збереження' })
@@ -76,6 +91,8 @@ test('розгорнутий реліз: два користувачі, ізол
 
   await test.step('A: вхід за кодом із листа', async () => {
     await signInWithMailbox(page, `${namespace}.${tagA}@inbox.testmail.app`, tagA)
+    // Повторний прогін починає з чистого робочого простору користувача
+    await removeOwnCases(page)
   })
 
   let caseId = ''
@@ -117,7 +134,7 @@ test('розгорнутий реліз: два користувачі, ізол
     await expect(page.getByText('Чинна редакція')).toBeVisible()
     await expect(page.getByText(REASON).first()).toBeVisible()
   })
-  expect(cspA, 'CSP violations seen by user A').toEqual([])
+  expect.soft(cspA, 'CSP violations seen by user A').toEqual([])
 
   const second = await openSecondUser(browser, baseURL)
   try {
@@ -146,7 +163,11 @@ test('розгорнутий реліз: два користувачі, ізол
       expect(body.items.map((item) => item.id)).not.toContain(caseId)
       await expect(second.page.locator(`a[href="/cases/${caseId}"]`)).toHaveCount(0)
     })
-    expect(cspB, 'CSP violations seen by user B').toEqual([])
+    expect.soft(cspB, 'CSP violations seen by user B').toEqual([])
+
+    await test.step('прибирання перевірок тестового користувача', async () => {
+      await removeOwnCases(page)
+    })
 
     await test.step('вихід обох користувачів', async () => {
       await signOut(second.page)
@@ -155,5 +176,5 @@ test('розгорнутий реліз: два користувачі, ізол
   } finally {
     await second.context.close()
   }
-  expect(cspA, 'CSP violations seen by user A').toEqual([])
+  expect.soft(cspA, 'CSP violations seen by user A').toEqual([])
 })

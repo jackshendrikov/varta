@@ -15,9 +15,17 @@ from varta.repository.buyer_repo import PostgresBuyerRepository
 from varta.repository.detail_repo import PostgresDetailRepository
 from varta.repository.health import DatabasePool, ReadinessRepository
 from varta.repository.models import DatasetSnapshot
-from varta.repository.protocols import BuyerRepository, CursorCodec, DetailRepository, StatsRepository, TenderRepository
+from varta.repository.protocols import (
+    BuyerRepository,
+    CursorCodec,
+    DetailRepository,
+    StatsRepository,
+    TenderRepository,
+    WatchlistRepository,
+)
 from varta.repository.stats_repo import PostgresStatsRepository
 from varta.repository.tender_repo import PostgresTenderRepository
+from varta.repository.watchlist_repo import PostgresWatchlistRepository
 from varta.services.auth.models import AuthUser
 from varta.services.auth.security import AuthSecurity
 
@@ -143,6 +151,11 @@ def get_stats_repository(context: ReadContext, codec: SignedCursors) -> StatsRep
 def get_detail_repository(context: ReadContext, codec: SignedCursors) -> DetailRepository:
     """Передає підготовлені вкладені дані без нового підключення чи транзакції."""
     return PostgresDetailRepository(*context, codec)
+
+
+def get_watchlist_repository(context: ReadContext, codec: SignedCursors) -> WatchlistRepository:
+    """Підставляє адаптер вітрини предметних індикаторів у межах транзакції запиту."""
+    return PostgresWatchlistRepository(*context, codec)
 
 
 def get_export_limits(request: Request) -> ExportLimits:

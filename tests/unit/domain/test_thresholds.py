@@ -1,4 +1,5 @@
 import csv
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 
 from varta.core.exceptions import SchemaError
 from varta.domain.thresholds import TIER0_AMBIGUOUS_WINDOW, Threshold, ThresholdResolver, ThresholdRow
+from varta.services.etl.external import load_threshold_rows
 
 _THRESHOLDS_CSV = Path(__file__).parents[3] / "data" / "external" / "thresholds.csv"
 
@@ -772,3 +774,74 @@ def test_reference_when_loaded_from_csv_then_every_row_is_structurally_sound() -
     )
 
     assert result == (True, True, True, True, True, True, True)
+
+
+# ── legal_article не змінює поведінку резолвера ─────────────────────────────
+
+_GRID_DATES = (
+    date(2022, 1, 1),
+    date(2022, 2, 27),
+    date(2022, 2, 28),
+    date(2022, 6, 28),
+    date(2022, 6, 29),
+    date(2022, 10, 18),
+    date(2022, 10, 19),
+    date(2024, 5, 5),
+    date(2026, 8, 31),
+    date(2026, 9, 1),
+)
+_GRID_AMOUNTS = (0, 4_999_999, 5_000_000, 9_999_999, 10_000_000, 19_999_999, 20_000_000, 150_000_000, 900_000_000)
+
+
+def test_resolver_when_rows_carry_legal_article_then_outputs_equal_rows_without_it() -> None:
+    # Arrange: рядки без статті відтворюють форму ThresholdRow до розширення
+    with_article = load_threshold_rows(_THRESHOLDS_CSV)
+    without_article = [replace(row, legal_article="") for row in with_article]
+    new, old = ThresholdResolver(with_article), ThresholdResolver(without_article)
+
+    # Act
+    fresh = [
+        (
+            new.resolve(day, category, amount),
+            new.band_disclosure(day, category, amount),
+            new.floor_disclosure(day),
+            new.salient_thresholds(day),
+        )
+        for day in _GRID_DATES
+        for category in _CATEGORIES
+        for amount in _GRID_AMOUNTS
+    ]
+    baseline = [
+        (
+            old.resolve(day, category, amount),
+            old.band_disclosure(day, category, amount),
+            old.floor_disclosure(day),
+            old.salient_thresholds(day),
+        )
+        for day in _GRID_DATES
+        for category in _CATEGORIES
+        for amount in _GRID_AMOUNTS
+    ]
+
+    # Assert
+    assert fresh == baseline
+    assert new.regime_boundaries() == old.regime_boundaries()
+    assert any(row.legal_article for row in with_article)
+
+
+def test_resolver_when_loaded_via_loader_then_equals_independent_csv_parse() -> None:
+    # Arrange
+    loader_rows = load_threshold_rows(_THRESHOLDS_CSV)
+
+    # Act / Assert: порівняння рядків ігнорує статтю, тож незалежний розбір CSV дає той самий кортеж
+    assert tuple(loader_rows) == tuple(_load_rows())
+
+
+def test_threshold_row_when_only_article_differs_then_equal_and_same_hash() -> None:
+    # Arrange
+    base = ThresholdRow(date(2023, 1, 1), None, "all", "general", 0, "report", "voluntary", "x", "ст. 1")
+    other = ThresholdRow(date(2023, 1, 1), None, "all", "general", 0, "report", "voluntary", "x", "ст. 2")
+
+    # Assert
+    assert base == other
+    assert hash(base) == hash(other)

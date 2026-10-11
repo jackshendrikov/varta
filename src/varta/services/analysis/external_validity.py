@@ -173,18 +173,18 @@ class ExternalValidityReport:
         }
 
 
-def _score_columns(path: Path) -> tuple[str, ...]:
+def _score_columns(path: Path, model_score_columns: Mapping[str, str]) -> tuple[str, ...]:
     """Визначає перелік наявних у файлі колонок модельних балів."""
     _scan(path, _REQUIRED_SCORES_COLUMNS, _SCORES_SOURCE)
     present = set(pl.scan_parquet(path).collect_schema().names())
-    return tuple(dict.fromkeys(col for col in _MODEL_SCORE_COLUMNS.values() if col in present))
+    return tuple(dict.fromkeys(col for col in model_score_columns.values() if col in present))
 
 
 def _ranked_population(
-    scores_path: Path, population_path: Path, *, n_bins: int, train_end: date
+    scores_path: Path, population_path: Path, *, n_bins: int, train_end: date, model_score_columns: Mapping[str, str]
 ) -> tuple[pl.DataFrame, dict[str, int]]:
     """Формує ранжовану тестову популяцію за скоринговим балом та розбиває її на квантильні біни."""
-    columns = _score_columns(scores_path)
+    columns = _score_columns(scores_path, model_score_columns)
     scores = _scan(scores_path, ("tender_id", *columns), _SCORES_SOURCE).collect()
     population = _scan(population_path, _POPULATION_COLUMNS, _POPULATION_SOURCE).collect()
 
@@ -232,7 +232,9 @@ def _labeled_subset(ranked: pl.DataFrame, labels: Mapping[str, int]) -> pl.DataF
     return ranked.join(label_frame, on="tender_id", how="inner").sort(_RANK_KEY)
 
 
-def _model_rankings(labeled: pl.DataFrame, *, random_state: int, bootstrap_repeats: int) -> tuple[ModelRanking, ...]:
+def _model_rankings(
+    labeled: pl.DataFrame, *, random_state: int, bootstrap_repeats: int, model_score_columns: Mapping[str, str]
+) -> tuple[ModelRanking, ...]:
     """Обчислює метрики узгодженості ранжування для всіх наявних модельних скорів на міченому зрізі."""
     if labeled.height == 0:
         return ()
@@ -252,7 +254,7 @@ def _model_rankings(labeled: pl.DataFrame, *, random_state: int, bootstrap_repea
                 bootstrap_repeats=bootstrap_repeats,
             ),
         )
-        for model, column in _MODEL_SCORE_COLUMNS.items()
+        for model, column in model_score_columns.items()
         if column in labeled.columns
     )
 
@@ -416,12 +418,15 @@ def compute_external_validity(
     n_bins: int = 10,
     random_state: int,
     bootstrap_repeats: int = _BOOTSTRAP_REPEATS,
+    model_score_columns: Mapping[str, str] = _MODEL_SCORE_COLUMNS,
 ) -> ExternalValidityReport:
     """Оцінює зовнішню валідність моделі скорингу шляхом порівняння з результатами моніторингів."""
     if n_bins < 1:
         raise SchemaError(f"external_validity: кількість бінів має бути додатною, отримано {n_bins}")
 
-    ranked, intake = _ranked_population(scores_path, population_path, n_bins=n_bins, train_end=train_end)
+    ranked, intake = _ranked_population(
+        scores_path, population_path, n_bins=n_bins, train_end=train_end, model_score_columns=model_score_columns
+    )
     monitoring = _read_monitoring(monitoring_index_path)
     labels = binary_labels_from_monitoring(monitoring)
     labeled = _labeled_subset(ranked, labels)
@@ -449,6 +454,11 @@ def compute_external_validity(
             labeled, n_bins=n_bins, random_state=random_state, repeats=bootstrap_repeats
         ),
         cumulative_curve=_cumulative_curve(labeled),
-        models=_model_rankings(labeled, random_state=random_state, bootstrap_repeats=bootstrap_repeats),
+        models=_model_rankings(
+            labeled,
+            random_state=random_state,
+            bootstrap_repeats=bootstrap_repeats,
+            model_score_columns=model_score_columns,
+        ),
         label_policies=_label_policies(ranked, monitoring, n_bins=n_bins),
     )

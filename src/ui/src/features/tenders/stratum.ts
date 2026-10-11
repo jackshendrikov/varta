@@ -11,7 +11,11 @@ export function describeStratum(stratum: string | null | undefined): string | nu
   return segment && band ? `${segment}, ${band}` : null
 }
 
-/** Позиція 0..1 у ціле місце 0-100; вниз, щоб 0,999 не став 100-м, з допуском проти похибки float (0,29 → 29). */
-export function percentileRank(percentile: number): number {
-  return Math.min(100, Math.max(0, Math.floor(percentile * 100 + 1e-9)))
+/**
+ * Частка процедур близької суми, вище за які стоїть процедура: ціла частина процентиля, вниз і з допуском
+ * проти похибки float (0,29 → 29%). «Вище, ніж у 100%» неможливе, тож самий верх читається як «99% і більше».
+ */
+export function sharePlacedBelow(percentile: number): string {
+  const share = Math.min(100, Math.max(0, Math.floor(percentile * 100 + 1e-9)))
+  return share >= 100 ? '99% і більше' : `${share}%`
 }

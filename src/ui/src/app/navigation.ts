@@ -5,6 +5,7 @@ import {
   ChartNoAxesCombined,
   ClipboardCheck,
   LayoutDashboard,
+  ListChecks,
   ListFilter,
 } from 'lucide-react'
 
@@ -20,6 +21,12 @@ export const navigation = [
     label: 'Процедури',
     icon: ListFilter,
     description: 'Знаходьте закупівлі та досліджуйте підстави для перевірки.',
+  },
+  {
+    to: '/watchlist',
+    label: 'Черга за індикаторами',
+    icon: ListChecks,
+    description: 'Процедури поза областю моделі, де спрацювали предметні індикатори.',
   },
   {
     to: '/buyers',
@@ -49,6 +56,6 @@ export const navigation = [
     to: '/methodology',
     label: 'Як працює Varta',
     icon: BookOpen,
-    description: 'Звідки дані, що означають сигнали та як ними користуватися.',
+    description: 'Звідки дані, що означають бал і предметні індикатори та як ними користуватися.',
   },
 ] as const

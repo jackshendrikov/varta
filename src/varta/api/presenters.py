@@ -19,6 +19,7 @@ from varta.models.api.data import (
     TenderDetail,
     TenderSummary,
 )
+from varta.models.api.indicators import CardIndicators
 from varta.repository.models import DatasetSnapshot, Record
 
 _CATEGORY_SOURCES: Final = {
@@ -152,8 +153,11 @@ def tender_summary(row: Record, meta: Meta) -> TenderSummary:
     )
 
 
-def tender_detail(row: Record, features: Record, meta: Meta, snapshot: DatasetSnapshot) -> TenderDetail:
+def tender_detail(
+    row: Record, features: Record, meta: Meta, snapshot: DatasetSnapshot, indicators: CardIndicators | None = None
+) -> TenderDetail:
     """Розкриває тільки підготовлені сигнали та зберігає невідомі значення явними."""
+    card = indicators or CardIndicators()
     summary = tender_summary(row, meta)
     values = mapping(features.get("indicator_values", {}))
     signals = [
@@ -201,6 +205,10 @@ def tender_detail(row: Record, features: Record, meta: Meta, snapshot: DatasetSn
             "prozorro_url": f"https://prozorro.gov.ua/uk/tender/{summary.code}"
             if summary.code.startswith("UA-")
             else None,
+            "indicator_level": card.indicator_level,
+            "watchlist_rules": card.watchlist_rules,
+            "legal_context": card.legal_context,
+            "legal_context_unavailable_reason": card.legal_context_unavailable_reason,
         }
     )
 

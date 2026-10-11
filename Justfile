@@ -206,6 +206,12 @@ dimensions:
 load-product directory:
     uv run varta etl load-product "{{directory}}"
 
+indicator-watchlist base refresh_manifest memory_mb="4096":
+    uv run varta etl indicator-watchlist "{{base}}" --score-refresh-manifest "{{refresh_manifest}}" --memory-limit-mb {{memory_mb}}
+
+load-watchlist directory:
+    uv run varta etl load-watchlist "{{directory}}"
+
 all: bronze silver indicators score gold load metrics figures tables
 
 # ── Аналіз і артефакти дисертації ───────────────────────────────────────────

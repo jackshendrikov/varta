@@ -12,6 +12,7 @@ import psycopg
 import typer
 from pydantic import SecretStr
 
+from varta.cli import support_validation, watchlist_validation
 from varta.cli._common import catch_varta_error, not_implemented, require_files
 from varta.cli.formatters import (
     bunching_exclusion_summary,
@@ -136,6 +137,8 @@ if TYPE_CHECKING:
     from varta.core.config import Settings
 
 app = typer.Typer(no_args_is_help=True, help="Аналіз і артефакти дисертації")
+app.add_typer(watchlist_validation.app, name="watchlist")
+app.add_typer(support_validation.app)
 
 
 @pipeline_step("profile")

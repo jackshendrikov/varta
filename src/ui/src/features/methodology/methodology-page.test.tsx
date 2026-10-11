@@ -113,8 +113,8 @@ describe('методика', () => {
     renderPage(false)
 
     expect(screen.getByText('Не доводить порушення.')).toBeVisible()
-    expect(screen.getByText('Не оцінює закупівлі до 99,5 тис. грн.')).toBeVisible()
-    expect(screen.getByText(/окремого списку зараз немає/)).toBeVisible()
+    expect(screen.getByText('Модель не оцінює суми до 99 550 грн.')).toBeVisible()
+    expect(screen.getAllByText(/черга за предметними індикаторами/).length).toBeGreaterThan(0)
     expect(screen.getByText('Залежить від суми.')).toBeVisible()
     expect(screen.getByText(/До 50 тис\. грн оприлюднення добровільне/)).toBeVisible()
   })

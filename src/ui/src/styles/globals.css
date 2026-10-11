@@ -424,7 +424,7 @@
     color: #526579;
   }
   .app-shell {
-    --sidebar-width: 224px;
+    --sidebar-width: 256px;
   }
   .app-shell-collapsed {
     --sidebar-width: 76px;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeStratum, percentileRank } from './stratum'
+import { describeStratum, sharePlacedBelow } from './stratum'
 
 describe('підпис групи схожих закупівель', () => {
   it('перекладає код способу закупівлі й смуги суми людською мовою', () => {
@@ -21,17 +21,25 @@ describe('підпис групи схожих закупівель', () => {
   })
 })
 
-describe('місце в групі схожих закупівель', () => {
-  it('округлює вниз і не виходить за 0-100', () => {
-    expect(percentileRank(0.999)).toBe(99)
-    expect(percentileRank(1)).toBe(100)
-    expect(percentileRank(0)).toBe(0)
-    expect(percentileRank(1.2)).toBe(100)
-    expect(percentileRank(-0.1)).toBe(0)
+describe('частка процедур близької суми, вище за які стоїть процедура', () => {
+  it.each([
+    [0, '0%'],
+    [0.01, '1%'],
+    [0.5, '50%'],
+    [0.99, '99%'],
+    [0.999, '99%'],
+  ])('процентиль %s дає «%s» без округлення вгору', (percentile, expected) => {
+    expect(sharePlacedBelow(percentile)).toBe(expected)
   })
 
-  it('не втрачає ціле через похибку float', () => {
-    expect(percentileRank(0.29)).toBe(29)
-    expect(percentileRank(0.57)).toBe(57)
+  it('на самому верху не обіцяє «вище, ніж у 100%», а каже «99% і більше»', () => {
+    expect(sharePlacedBelow(1)).toBe('99% і більше')
+  })
+
+  it('не виходить за межі 0-100 і не втрачає ціле через похибку float', () => {
+    expect(sharePlacedBelow(1.2)).toBe('99% і більше')
+    expect(sharePlacedBelow(-0.1)).toBe('0%')
+    expect(sharePlacedBelow(0.29)).toBe('29%')
+    expect(sharePlacedBelow(0.57)).toBe('57%')
   })
 })

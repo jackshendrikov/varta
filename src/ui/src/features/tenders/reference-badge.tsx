@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { formatPercent, formatScore } from './format'
 import { UNAVAILABLE_REASONS } from './labels'
 import { riskToneClass, type RiskTone } from './risk-tone'
-import { describeStratum, percentileRank } from './stratum'
+import { describeStratum, sharePlacedBelow } from './stratum'
 
 type Tender = Pick<
   components['schemas']['TenderSummary'],
@@ -84,9 +84,8 @@ export function ReferenceBadge({
         )}
       </div>
       {percentile !== null ? (
-        <p className="text-sm" title={stratumLabel ?? undefined}>
-          Місце серед схожих за сумою процедур:{' '}
-          <span className="font-semibold whitespace-nowrap tabular-nums">{percentileRank(percentile)}-й із 100</span>
+        <p className="text-sm font-semibold tabular-nums" title={stratumLabel ?? undefined}>
+          {`Вище, ніж у ${sharePlacedBelow(percentile)} процедур близької суми`}
         </p>
       ) : (
         <LegacyRank tender={tender} />
@@ -135,7 +134,8 @@ function OutsideModelSupport() {
       <Badge className={riskToneClass('neutral')}>Поза областю застосування моделі</Badge>
       <p className="text-xs leading-5 text-muted-foreground">
         Модель оцінює лише процедури з обов’язковим розкриттям у гривні із сумою приблизно від 99,5 тис. до 105 млн грн.
-        Ця процедура під ці умови не підпадає, тож бала немає, а в картці показано лише предметні сигнали.
+        Ця процедура під ці умови не підпадає, тож бала немає. Процедури поза моделлю впорядковує черга за предметними
+        індикаторами.
       </p>
     </div>
   )

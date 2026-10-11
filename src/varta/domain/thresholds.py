@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Final
@@ -31,6 +31,8 @@ class ThresholdRow:
     obligation: str
     disclosure: str
     legal_source: str
+    # Стаття лише описує джерело норми, тому не входить у порівняння й хеш рядка
+    legal_article: str = field(default="", compare=False)
 
 
 @dataclass(slots=True, frozen=True)

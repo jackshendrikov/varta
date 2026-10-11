@@ -65,7 +65,7 @@ describe('рядок стрічки', () => {
     renderRow(tender())
 
     expect(screen.getByText('Пріоритет A')).toBeVisible()
-    expect(screen.getByText('93-й із 100')).toBeVisible()
+    expect(screen.getByText('Вище, ніж у 93% процедур близької суми')).toBeVisible()
     expect(screen.queryByText(/0,612/)).toBeNull()
     expect(screen.queryByText(/\/ 1/)).toBeNull()
   })

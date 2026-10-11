@@ -4,6 +4,7 @@ from typing import Annotated, Literal, Self
 from pydantic import ConfigDict, Field, model_validator
 
 from varta.models.api.common import ApiModel, Count, Coverage, Identifier, Instant, Meta, Money, Page, SourceTime
+from varta.models.api.indicators import IndicatorLevel, LegalContext, WatchlistRule
 
 type Ratio = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 type Finite = Annotated[float, Field(allow_inf_nan=False)]
@@ -149,6 +150,18 @@ class TenderDetail(TenderSummary):
     signals: list[Signal]
     coverage: Coverage
     prozorro_url: str | None
+    indicator_level: IndicatorLevel | None = Field(
+        default=None, description="Рівень черги предметних індикаторів; null, якщо процедури немає у вітрині"
+    )
+    watchlist_rules: list[WatchlistRule] = Field(
+        default_factory=list, description="Спрацьовані предметні правила з даними пояснення"
+    )
+    legal_context: LegalContext | None = Field(
+        default=None, description="Норма для діапазону суми процедури; null, якщо її не визначено"
+    )
+    legal_context_unavailable_reason: str | None = Field(
+        default=None, description="Причина відсутності правового контексту"
+    )
 
 
 class Contribution(ApiModel):

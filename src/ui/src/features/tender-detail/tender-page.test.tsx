@@ -264,6 +264,34 @@ describe('картка процедури', () => {
     sessionStorage.clear()
   })
 
+  it('показує рівень і правила для процедури без бала та правовий контекст', async () => {
+    stubApi(
+      detail({
+        score: null,
+        score_unavailable_reason: 'outside_model_support',
+        indicator_level: 2,
+        watchlist_rules: [
+          {
+            code: 'I2',
+            title: 'Сума під порогом',
+            state: 'fired',
+            threshold: null,
+            series: null,
+            buyer: null,
+            pair: null,
+          },
+        ],
+        legal_context: null,
+        legal_context_unavailable_reason: 'Валюту не підтримано',
+      }),
+    )
+    renderPage()
+    expect(await screen.findByText('Рівень I-2')).toBeVisible()
+    expect(screen.getByRole('list', { name: 'Спрацьовані правила' })).toHaveTextContent('Сума в межах 1% під порогом')
+    expect(screen.getByRole('heading', { name: 'Правовий контекст' })).toBeVisible()
+    expect(screen.getByText(/Норму не визначено: валюту не підтримано/)).toBeVisible()
+  })
+
   it('заголовком є код закупівлі, а під ним предмет за CPV', async () => {
     stubApi(detail({ title: null, code: 'UA-2025-06-23-005819-a', cpv: '09130' }))
     renderPage()
@@ -277,7 +305,7 @@ describe('картка процедури', () => {
     const user = userEvent.setup()
     const { unmount } = renderPage()
 
-    const toggle = await screen.findByRole('button', { name: 'Поріг' })
+    const toggle = await screen.findByRole('button', { name: 'Правовий контекст' })
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     const body = document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement
     expect(body).toBeVisible()
@@ -290,11 +318,11 @@ describe('картка процедури', () => {
 
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     expect(body).not.toBeVisible()
-    expect(screen.getByRole('heading', { name: 'Поріг' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Правовий контекст' })).toBeVisible()
     unmount()
 
     renderPage()
-    expect(await screen.findByRole('button', { name: 'Поріг' })).toHaveAttribute('aria-expanded', 'false')
+    expect(await screen.findByRole('button', { name: 'Правовий контекст' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.getByRole('button', { name: 'Реквізити' })).toHaveAttribute('aria-expanded', 'true')
   })
 
@@ -356,12 +384,12 @@ describe('картка процедури', () => {
     renderPage()
 
     expect(await screen.findByText('Пріоритет A')).toBeInTheDocument()
-    expect(screen.getByText('87-й із 100')).toBeInTheDocument()
+    expect(screen.getByText('Вище, ніж у 87% процедур близької суми')).toBeInTheDocument()
     const raw = screen.getByText(/Бал моделі:/)
     expect(raw).toHaveTextContent('0,378')
     expect(raw).toHaveTextContent('не ймовірність порушення')
     expect(screen.queryByText(/\/ 1$/)).toBeNull()
-    const signals = screen.getByRole('heading', { name: 'Предметні сигнали' }).parentElement as HTMLElement
+    const signals = screen.getByRole('heading', { name: 'Предметні індикатори' }).parentElement as HTMLElement
     expect(within(signals).getByText('Виявлено')).toBeInTheDocument()
     expect(within(signals).getByText('Не зафіксовано')).toBeInTheDocument()
     expect(within(signals).getByText('0,25')).toBeInTheDocument()
@@ -409,7 +437,7 @@ describe('картка процедури', () => {
     renderPage()
 
     expect(await screen.findByText('Група пріоритету не визначена')).toBeInTheDocument()
-    expect(screen.getByText(/сигналів для цієї процедури в даних немає/)).toBeInTheDocument()
+    expect(screen.getByText(/індикаторів для цієї процедури в даних немає/)).toBeInTheDocument()
     expect(screen.queryByText(/Процентиль/)).toBeNull()
   })
 
