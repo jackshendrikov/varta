@@ -13,7 +13,7 @@ import { TenderWorkspace, TenderWorkspaceEntry } from '@/features/cases/case-wor
 import { ReferenceBadge } from '@/features/tenders/reference-badge'
 import { SubjectSignals } from '@/features/tenders/subject-signals'
 import { LegalContext } from '@/features/tenders/legal-context'
-import { QueuePlacement, RuleList } from '@/features/watchlist/indicator-badges'
+import { QueuePlacement, RuleList, ThresholdScoreNote } from '@/features/watchlist/indicator-badges'
 import { LoadMore } from '@/components/cursor-load-more'
 import {
   CATEGORY_LABELS,
@@ -87,6 +87,7 @@ export function TenderPage() {
 
         <CollapsibleCard storageKey="tender.subject" title="Предметні індикатори">
           {tender.score !== null && <RuleList rules={tender.watchlist_rules ?? []} />}
+          {tender.score !== null && <ThresholdScoreNote rules={tender.watchlist_rules ?? []} />}
           <SubjectSignals signals={tender.subject_signals} primary={tender.score === null} />
         </CollapsibleCard>
 

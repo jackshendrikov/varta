@@ -24,6 +24,20 @@ export function RuleCodeBadge({ code }: { code: RuleCode }) {
   return <Badge className={cn('min-w-9 justify-center font-mono', riskToneClass('info'))}>{code}</Badge>
 }
 
+const THRESHOLD_RULES: readonly RuleCode[] = ['I1', 'I2']
+
+/** Бал навчено на висновках аудиторів, тож правила порога й бал можуть розходитися; читач має це бачити поруч. */
+export function ThresholdScoreNote({ rules }: { rules: Rule[] }) {
+  if (!rules.some((rule) => THRESHOLD_RULES.includes(rule.code))) return null
+  return (
+    <p role="note" className="rounded-lg bg-muted p-3 text-xs leading-6 text-muted-foreground">
+      <span className="font-semibold text-foreground">Бал і правила порога незалежні.</span> Модель навчена на висновках
+      аудиторів і не підвищує бал за близькість суми до порога: у поясненні бала ця ознака може навіть його знижувати.
+      Причини пріоритету дивіться в поясненні бала.
+    </p>
+  )
+}
+
 /** Спрацьовані правила з поясненням із даних кожного правила. */
 export function RuleList({ rules, label = 'Спрацьовані правила' }: { rules: Rule[]; label?: string }) {
   if (rules.length === 0) return null
