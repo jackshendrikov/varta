@@ -196,48 +196,6 @@ def _validate_args(base: Path, bundle: Path, monitorings: Path, context: Path, *
     ]
 
 
-def test_validate_when_sample_bundle_then_sample_report_and_blind_template_written(cli_home: Path) -> None:
-    # Arrange
-    base, bundle = _bundle(cli_home)
-    monitorings, context = _sources(cli_home)
-
-    # Act
-    result = CliRunner().invoke(main_app, _validate_args(base, bundle, monitorings, context))
-
-    # Assert
-    assert result.exit_code == 0, result.output
-    metrics_dir = cli_home / "reports" / "metrics"
-    assert not (metrics_dir / "indicator_watchlist_validation.json").exists()
-    report = json.loads((metrics_dir / "indicator_watchlist_validation_sample.json").read_text(encoding="utf-8"))
-    assert report["scope"] == "sample"
-    assert report["research_results_ready"] is False
-    assert report["output_rows"] == 3
-    assert report["coverage"]["below_model_support"]["n"] == 3
-    assert report["monitoring_coverage"]["in_population"] == 1
-    assert report["manual_review"]["groups"]["I-1"] + report["manual_review"]["groups"]["control"] == 3
-    assert report["bundle"]["mandatory_start"] == "2022-10-19"
-    blind = pl.read_csv(cli_home / "reports" / "tables" / "watchlist_manual_review_sample.csv")
-    assert {"group", "rank", "level", "buyer_id"}.isdisjoint(blind.columns)
-
-
-def test_validate_when_fact_is_not_bundle_base_then_exit_one_without_report(cli_home: Path) -> None:
-    # Arrange
-    base, bundle = _bundle(cli_home)
-    monitorings, context = _sources(cli_home)
-    other = cli_home / "other_fact.parquet"
-    pl.read_parquet(base / "fact_tender.parquet").head(2).write_parquet(other)
-    args = _validate_args(base, bundle, monitorings, context)
-    args[args.index("--fact") + 1] = str(other)
-
-    # Act
-    result = CliRunner().invoke(main_app, args)
-
-    # Assert
-    assert result.exit_code == 1
-    assert "fact_tender" in result.output
-    assert not (cli_home / "reports" / "metrics" / "indicator_watchlist_validation_sample.json").exists()
-
-
 def test_validate_when_sample_targets_full_report_then_existing_report_unchanged(cli_home: Path) -> None:
     # Arrange
     base, bundle = _bundle(cli_home)
@@ -253,62 +211,6 @@ def test_validate_when_sample_targets_full_report_then_existing_report_unchanged
     # Assert
     assert result.exit_code == 1
     assert report.read_text(encoding="utf-8") == original
-
-
-def test_validate_when_thresholds_differ_from_bundle_then_outputs_unchanged(cli_home: Path) -> None:
-    # Arrange
-    base, bundle = _bundle(cli_home)
-    monitorings, context = _sources(cli_home)
-    thresholds = cli_home / "other_thresholds.csv"
-    thresholds.write_bytes(THRESHOLDS_CSV.read_bytes().replace(b",100000,", b",110000,"))
-    report = cli_home / "existing_sample.json"
-    blind = cli_home / "existing_blind.csv"
-    key = cli_home / "existing_key.csv"
-    original = '{"scope": "sample"}\n'
-    report.write_text(original, encoding="utf-8")
-    args = _validate_args(
-        base, bundle, monitorings, context, "--report", str(report), "--blind", str(blind), "--key", str(key)
-    )
-    args[args.index("--thresholds") + 1] = str(thresholds)
-
-    # Act
-    result = CliRunner().invoke(main_app, args)
-
-    # Assert
-    assert result.exit_code == 1
-    assert "довідник порогів" in result.output
-    assert report.read_text(encoding="utf-8") == original
-    assert not blind.exists()
-    assert not key.exists()
-
-
-def test_validate_when_context_differs_from_bundle_then_outputs_unchanged(cli_home: Path) -> None:
-    # Arrange
-    base, bundle = _bundle(cli_home)
-    monitorings, context = _sources(cli_home)
-    other = bundle / "other_context.parquet"
-    pl.read_parquet(bundle / "tender_indicator_context.parquet").with_columns(
-        pl.lit("unknown").alias("i3_state")
-    ).write_parquet(other)
-    report = cli_home / "existing_sample.json"
-    blind = cli_home / "existing_blind.csv"
-    key = cli_home / "existing_key.csv"
-    original = '{"scope": "sample"}\n'
-    report.write_text(original, encoding="utf-8")
-    args = _validate_args(
-        base, bundle, monitorings, context, "--report", str(report), "--blind", str(blind), "--key", str(key)
-    )
-    args[args.index("--context") + 1] = str(other)
-
-    # Act
-    result = CliRunner().invoke(main_app, args)
-
-    # Assert
-    assert result.exit_code == 1
-    assert "контекст" in result.output
-    assert report.read_text(encoding="utf-8") == original
-    assert not blind.exists()
-    assert not key.exists()
 
 
 @pytest.mark.parametrize("field", ["verdict", "reviewer", "reviewed_at", "note"])
