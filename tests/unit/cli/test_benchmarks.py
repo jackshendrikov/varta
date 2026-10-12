@@ -45,7 +45,7 @@ def test_benchmark_cli_when_pilot_completes_then_writes_artifacts_and_journal(
 
     assert result.exit_code == 0, result.output
     assert (tmp_path / "reports" / "tables" / "benchmark_engines_pilot.md").is_file()
-    assert (tmp_path / "reports" / "figures" / "рисунок_3_х_benchmark_pilot.png").is_file()
+    assert not (tmp_path / "reports" / "figures").exists()
     assert not (tmp_path / "reports" / "metrics" / "benchmark_engines.json").exists()
     payload = json.loads(
         (tmp_path / "reports" / "metrics" / "benchmark_engines_pilot.json").read_text(encoding="utf-8")

@@ -279,7 +279,7 @@ metrics:
     uv run varta analysis metrics
 
 figures:
-    uv run varta viz figures --dpi 300
+    uv run varta viz figures
 
 tables:
     uv run varta viz tables

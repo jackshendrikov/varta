@@ -116,7 +116,6 @@ from varta.services.etl.external import (
 )
 from varta.services.etl.indicators import versioned_artifact_path
 from varta.services.prozorro.sampling import read_regimes
-from varta.viz.figures.benchmarks import plot_engine_benchmark
 
 _REPO_ROOT: Final = Path(__file__).resolve().parents[3]
 _SPLITTING_SQL: Final = _REPO_ROOT / "sql" / "indicators_splitting.sql"
@@ -1466,7 +1465,6 @@ def benchmark(
     suffix = "" if rows == 1_000_000 and repeats == 3 else "_pilot"
     metrics_path = settings.paths.reports_dir / "metrics" / f"benchmark_engines{suffix}.json"
     table_path = settings.paths.reports_dir / "tables" / f"benchmark_engines{suffix}.md"
-    figure_path = settings.paths.reports_dir / "figures" / f"рисунок_3_х_benchmark{suffix}.png"
     report["input_sha256"] = {"bronze": _file_sha256(source)}
     _write_metrics(
         metrics_path,
@@ -1481,7 +1479,6 @@ def benchmark(
     from varta.services.analysis.benchmarks import render_engine_markdown  # noqa: PLC0415
 
     table_path.write_text(render_engine_markdown(report), encoding="utf-8")
-    plot_engine_benchmark(report, figure_path)
     typer.echo(f"Benchmark: {rows} рядків, {repeats} повтори; {table_path}")
 
 
