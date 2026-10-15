@@ -36,6 +36,7 @@ import {
 } from './use-tender-detail'
 import { tenderSubline, tenderTitle } from '@/features/tenders/format'
 import { useDictionary } from '@/features/tenders/dictionary'
+import { ExpandableWorkspace } from './expandable-workspace'
 
 type TenderDetail = components['schemas']['TenderDetail']
 
@@ -123,13 +124,13 @@ export function TenderPage() {
       </div>
 
       <aside aria-labelledby="expert-title" className="review-sidebar">
-        <CollapsibleCard storageKey="tender.workspace" title="Моя перевірка" headingId="expert-title">
+        <ExpandableWorkspace enabled={wide}>
           {wide ? (
             <TenderWorkspace tenderId={id} datasetId={meta.dataset_id} />
           ) : (
             <TenderWorkspaceEntry tenderId={id} datasetId={meta.dataset_id} />
           )}
-        </CollapsibleCard>
+        </ExpandableWorkspace>
       </aside>
     </div>
   )

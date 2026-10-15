@@ -79,7 +79,7 @@ def save_png(fig: Figure, out_dir: Path, stem: str) -> Path:
     """Зберігає рисунок у PNG 300 dpi з рівними полями навколо вмісту."""
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{stem}.png"
-    fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=0.3)
+    fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=0.04)
     return path
 
 

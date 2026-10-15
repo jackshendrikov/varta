@@ -2,6 +2,55 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { TENDER, installServer, signIn } from './support/workspace-server'
 
+test('розгортання перевірки зберігає чернетку та повертає бічну панель', async ({ page, context }) => {
+  await installServer(context)
+  await page.goto(`/tenders/${TENDER}`)
+  const aside = page.getByRole('complementary', { name: 'Моя перевірка' })
+  await aside.getByRole('button', { name: 'Почати перевірку' }).click()
+  const note = aside.getByLabel('Приватна нотатка')
+  await note.fill('Незбережена нотатка')
+  const width = (await note.boundingBox())!.width
+
+  const expand = aside.getByRole('button', { name: 'Розгорнути перевірку' })
+  const expandBounds = (await expand.boundingBox())!
+  const chevronBounds = (await aside
+    .getByRole('button', { name: 'Моя перевірка', exact: true })
+    .locator('svg')
+    .boundingBox())!
+  expect(expandBounds.x + expandBounds.width).toBeLessThanOrEqual(chevronBounds.x)
+  await expand.click()
+  const modal = page.getByRole('dialog', { name: 'Моя перевірка' })
+  await expect(modal).toBeVisible()
+  await expect(modal).toHaveAttribute('aria-modal', 'true')
+  expect((await note.boundingBox())!.width).toBeGreaterThan(width * 2)
+  await expect(note).toHaveValue('Незбережена нотатка')
+  await note.fill('Нотатка з розгорнутої перевірки')
+  await aside.getByLabel('Обґрунтування').fill('Незбережене обґрунтування')
+
+  await modal.getByRole('button', { name: 'Видалити перевірку', exact: true }).click()
+  const confirmation = page.getByRole('dialog', { name: 'Видалити перевірку?' })
+  await expect(confirmation).toBeVisible()
+  await confirmation.getByRole('button', { name: 'Скасувати' }).click()
+  await expect(modal).toBeVisible()
+
+  await modal.getByRole('button', { name: 'Згорнути перевірку' }).click()
+  await expect(expand).toBeFocused()
+  await expect(note).toHaveValue('Нотатка з розгорнутої перевірки')
+  await expect(aside.getByLabel('Обґрунтування')).toHaveValue('Незбережене обґрунтування')
+  expect((await note.boundingBox())!.width).toBeCloseTo(width, 0)
+
+  await expand.click()
+  await page.keyboard.press('Escape')
+  await expect(expand).toBeFocused()
+  await expect(note).toHaveValue('Нотатка з розгорнутої перевірки')
+  await aside.getByRole('button', { name: 'Моя перевірка', exact: true }).click()
+  await expect(note).toBeHidden()
+  await expect(expand).toBeVisible()
+  await expand.click()
+  await modal.getByRole('button', { name: 'Згорнути перевірку' }).click()
+  await expect(note).toBeHidden()
+})
+
 test('два користувачі: власні перевірки, чернетка після простроченої сесії та ізоляція даних', async ({
   page,
   context,

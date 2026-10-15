@@ -102,7 +102,7 @@ def build_agreement(inp: FigureInputs) -> Figure:
         ),
         key=lambda item: -item[1],
     )
-    fig = Figure(figsize=(11.5, 7.6))
+    fig = Figure(figsize=(9.0, 5))
     ax = fig.subplots()
     n = len(points)
     for i, (_, value, lo, hi) in enumerate(points):
@@ -129,14 +129,14 @@ def build_agreement(inp: FigureInputs) -> Figure:
     ax.set_xticks([85, 90, 95, 100])
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{fmt(v)} %"))
     ax.grid(axis="x")
-    ax.set_xlabel("Частка збігів з відповіддю API, % (95 % довірчий інтервал Вілсона)")
+    ax.set_xlabel("Частка збігів з відповіддю API, % (95 % інтервал Вілсона)")
     return fig
 
 
 def build_histograms(inp: FigureInputs) -> Figure:
     """Розподіл сум навколо порога 100 тис. грн і навколо контрольної круглої суми."""
     rows = inp.metrics("thesis_database_evidence")["histogram"]
-    fig = Figure(figsize=(12.5, 6.0))
+    fig = Figure(figsize=(9.2, 3.75))
     axes = fig.subplots(1, 2, sharey=True, gridspec_kw={"wspace": 0.12})
     panels = (("threshold_100k", 100, "Поріг 100 тис. грн"), ("control_75k", 75, "Контрольна сума 75 тис. грн"))
     for ax, (panel, threshold, title) in zip(axes, panels, strict=True):
@@ -181,7 +181,7 @@ def build_histograms(inp: FigureInputs) -> Figure:
         Patch(fc=TEAL, ec="white", hatch="////", label="Смуга одразу під порогом (1 %)"),
         Patch(fc=TEAL_LIGHT, label="Решта смуг (крок 0,5 % суми)"),
     ]
-    _legend_below(fig, handles, 0.0, 2)
+    _legend_below(fig, handles, -0.075, 2)
     return fig
 
 
@@ -202,7 +202,7 @@ def build_bunching(inp: FigureInputs) -> Figure:
     markers = {2022: "o", 2023: "s", 2024: "D", 2025: "^"}
     salient = sorted({r["threshold_kop"] for r in data["salient"]})
     controls = sorted({r["threshold_kop"] for r in data["controls"]})
-    fig = Figure(figsize=(14.5, 7.4))
+    fig = Figure(figsize=(10.2, 4.3))
     ax = fig.subplots()
     ticks: list[tuple[float, str]] = []
     position = 0.0
@@ -253,7 +253,7 @@ def build_bunching(inp: FigureInputs) -> Figure:
     ax.grid(axis="y")
     ax.set_xlim(-0.5, total)
     ax.set_xticks([x for x, _ in ticks], [t for _, t in ticks])
-    ax.tick_params(axis="x", labelsize=13.5, labelcolor=INK)
+    ax.tick_params(axis="x", labelsize=12, labelcolor=INK)
     ax.set_ylabel("Коефіцієнт скупчення B (лог. шкала)")
     for center, title in ((salient_end / 2, "Правові пороги"), ((salient_end + 0.7 + total) / 2, "Контрольні суми")):
         ax.text(
@@ -300,7 +300,7 @@ def _regime_segments(rows: list[dict[str, Any]]) -> list[list[tuple[date, dict[s
 def build_regime(inp: FigureInputs) -> Figure:
     """Місячне відношення кількості процедур під порогом і над ним без періоду відкладеного розкриття."""
     rows = inp.metrics("thesis_database_evidence")["regime_monthly"]
-    fig = Figure(figsize=(13, 6.4))
+    fig = Figure(figsize=(9.7, 4.1))
     ax = fig.subplots()
     deferred_start, deferred_end = _num(date(2022, 2, 28)), _num(date(2022, 10, 18))
     reform = _num(_REFORM)
@@ -331,18 +331,58 @@ def build_regime(inp: FigureInputs) -> Figure:
                 mew=2.2 if partial else 1.6,
                 zorder=4,
             )
+    before = next(
+        (
+            row
+            for row in inp.metrics("regime_break")["density"]
+            if row["period"] == "before_primary"
+            and row["anchor_kop"] == 10_000_000
+            and row["disclosure"] == "mandatory"
+        ),
+        None,
+    )
+    if before is None or before["density_ratio"] is None:
+        raise SchemaError("Відсутня оцінка до зміни правил")
+    start, end = _num(date.fromisoformat(before["start"])), _num(date.fromisoformat(before["end"]))
+    midpoint = (start + end) / 2
+    ratio = float(before["density_ratio"])
+    ax.errorbar(
+        midpoint,
+        ratio,
+        yerr=[[ratio - before["ci_low"]], [before["ci_high"] - ratio]],
+        fmt="s",
+        color=INK,
+        ms=10,
+        capsize=6,
+        elinewidth=2.5,
+        mec="white",
+        mew=1.5,
+        zorder=5,
+        label="До зміни правил",
+    )
+    halo(
+        ax.annotate(
+            f"До зміни правил: B={fmt(ratio, 2)}\n01.01-27.02.2022",
+            xy=(midpoint, ratio),
+            xytext=(midpoint + 35, ratio + 1.9),
+            fontsize=13.5,
+            color=INK,
+            va="bottom",
+            arrowprops={"arrowstyle": "-", "color": SLATE, "lw": 1},
+        )
+    )
     ax.set_ylim(0, None)
     top = ax.get_ylim()[1]
     ax.text(
         deferred_start + (deferred_end - deferred_start) / 2,
         top * 0.95,
-        "28.02–18.10.2022\nрозкриття відкладено",
+        "28.02–18.10.2022\nоприлюднення відкладено",
         ha="center",
         va="top",
         fontsize=13.5,
         color=SLATE,
     )
-    ax.text(reform, top * 0.5, "19.10.2022  ", ha="right", va="center", fontsize=13.5, fontweight="semibold")
+    ax.text(reform, top * 0.68, "19.10.2022  ", ha="right", va="center", fontsize=13.5, fontweight="semibold")
     ax.set_xticks([_num(date(y, m, 1)) for y in (2022, 2023) for m in (1, 4, 7, 10)] + [_num(date(2024, 1, 1))])
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: date.fromordinal(round(v)).strftime("%m.%Y")))
     ax.set_xlim(_num(date(2021, 12, 15)), _num(date(2024, 1, 1)))
@@ -351,11 +391,12 @@ def build_regime(inp: FigureInputs) -> Figure:
     ax.set_ylabel("Процедур під порогом / над порогом")
     ax.set_xlabel("Місяць")
     handles = [
+        Line2D([], [], marker="s", color=INK, ls="none", ms=10, label="До зміни правил (агрегат)"),
         Line2D([], [], marker="o", color=TEAL, lw=2.6, ms=9, mec="white", label="Повний місяць"),
         Line2D([], [], marker="D", color=TEAL, lw=0, ms=9, mfc="white", mew=2, label="Неповний місяць"),
         Patch(fc=TEAL, alpha=0.16, label="95 % довірчий інтервал"),
     ]
-    _legend_below(ax, handles, -0.17, 3, columnspacing=2.4)
+    _legend_below(ax, handles, -0.17, 2, columnspacing=2.4)
     return fig
 
 
@@ -365,7 +406,7 @@ _MODELS = (
     ("weighted_index", "Зважений індекс"),
     ("isolation_forest", "Ізоляційний ліс"),
     ("random_baseline", "Випадкове ранжування"),
-    ("amount_threshold_rank", "Відстань до порога"),
+    ("amount_threshold_rank", "Відношення суми до порогу"),
 )
 
 
@@ -414,7 +455,7 @@ def build_models(inp: FigureInputs) -> Figure:
 
 _FEATURES = {
     "log_amount": "Логарифм суми",
-    "distance_to_salient_threshold": "Відстань до значущого порога",
+    "distance_to_salient_threshold": "Відстань до найближчого порогу зверху",
     "audit_laplace_rate_365d": "Частка порушень ДАСУ (згладжена)",
     "audit_known_outcomes_365d": "Відомі висновки ДАСУ за рік",
     "audit_published_conclusions_365d": "Опубліковані висновки ДАСУ за рік",
@@ -459,7 +500,7 @@ def coefficient_points(model: dict[str, Any], vocabulary: dict[str, Any], limit:
 
 
 def build_coefficients(inp: FigureInputs) -> Figure:
-    """Коефіцієнти остаточної адитивної моделі; знак передано кольором і штрихуванням."""
+    """Коефіцієнти остаточної логістичної регресії; знак передано кольором і штрихуванням."""
     model_path = inp.models_dir / "scorer_additive_context_support_v2.json"
     vocabulary_path = inp.models_dir / "category_vocabulary_v6_v4.json"
     model, vocabulary = _read_json(model_path), _read_json(vocabulary_path)
@@ -469,7 +510,7 @@ def build_coefficients(inp: FigureInputs) -> Figure:
     if hashlib.sha256(vocabulary_path.read_bytes()).hexdigest() != model["category_vocabulary_sha256"]:
         raise SchemaError("Словник категорій не відповідає моделі")
     points = coefficient_points(model, vocabulary)
-    fig = Figure(figsize=(12.5, 7.6))
+    fig = Figure(figsize=(9.2, 4.6))
     ax = fig.subplots()
     n = len(points)
     vmax = max(abs(v) for _, v in points)
@@ -501,12 +542,12 @@ def build_coefficients(inp: FigureInputs) -> Figure:
     ax.set_xlim(-vmax * 1.28, vmax * 1.28)
     ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: fmt(v, 1)))
     ax.grid(axis="x")
-    ax.set_xlabel("Коефіцієнт адитивної моделі (стандартизовані ознаки)")
+    ax.set_xlabel("Коефіцієнт логістичної регресії (масштабовані ознаки)")
     handles = [
         Patch(fc=TEAL, ec=TEAL, label="Додатний: підвищує бал"),
         Patch(fc=SLATE_LIGHT, ec=SLATE, hatch="////", label="Від'ємний: знижує бал"),
     ]
-    _legend_below(ax, handles, -0.12, 2, columnspacing=3)
+    _legend_below(ax, handles, -0.21, 2, columnspacing=3)
     return fig
 
 
@@ -520,7 +561,7 @@ def build_levels(inp: FigureInputs) -> Figure:
         (3, TEAL_LIGHT, "////", "Рівень I-3"),
         (None, "#eef2f4", None, "Без рівня"),
     )
-    fig = Figure(figsize=(14, 7.2))
+    fig = Figure(figsize=(10.0, 4.2))
     ax = fig.subplots()
     bottoms = [0.0] * len(bins)
     for level, color, hatch, label in spec:
@@ -646,15 +687,44 @@ def build_performance(inp: FigureInputs) -> Figure:
     return fig
 
 
+def build_deciles(inp: FigureInputs) -> Figure:
+    """Частка порушень серед мічених процедур за десятими частинами бала остаточної моделі, 2025 рік."""
+    validity = inp.metrics("support_validation")["external_validity"]
+    bins = sorted(validity["bins"], key=lambda r: r["bin"])
+    if len(bins) != 10:
+        raise SchemaError("Очікується десять частин бала")
+    base = validity["base_rate"] * 100
+    fig = Figure(figsize=(9.2, 3.8))
+    ax = fig.subplots()
+    xs = [r["bin"] for r in bins]
+    values = [r["addressed_share"] * 100 for r in bins]
+    ax.bar(xs, values, width=0.68, color=TEAL, edgecolor="white", zorder=3)
+    for x, value, row in zip(xs, values, bins, strict=True):
+        ax.text(x, value + 1.5, fmt(value), ha="center", va="bottom", fontsize=13.5, fontweight="semibold")
+        ax.text(
+            x, 4, f"n={row['n_labeled']}", ha="center", va="bottom", fontsize=10, color="white", fontweight="semibold"
+        )
+    ax.hlines(base, 0.4, 10.38, color=INK, lw=1.8, ls=_DASH, zorder=4)
+    ax.text(10.45, base, f"усі мічені:\n{fmt(base, 1)} %", ha="left", va="center", fontsize=12.5, color=SLATE)
+    ax.set_xticks(xs, [str(x) for x in xs])
+    ax.set_xlim(0.4, 10.6)
+    ax.set_ylim(0, 108)
+    ax.set_yticks([0, 20, 40, 60, 80, 100])
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{fmt(v)} %"))
+    ax.grid(axis="y")
+    ax.set_xlabel("Десята частина оцінених процедур за зростанням бала")
+    ax.set_ylabel("Процедур з порушенням")
+    return fig
+
+
 FIGURES: dict[str, Callable[[FigureInputs], Figure]] = {
     "рис_3_01_api_agreement": build_agreement,
     "рис_3_02_contract_amount_histogram": build_histograms,
     "рис_3_03_bunching_by_year": build_bunching,
     "рис_3_04_regime_break": build_regime,
-    "рис_3_05_development_auc": build_models,
+    "рис_3_05_score_deciles": build_deciles,
     "рис_3_06_model_coefficients": build_coefficients,
     "рис_3_07_levels_by_amount": build_levels,
-    "рис_3_08_performance": build_performance,
 }
 
 

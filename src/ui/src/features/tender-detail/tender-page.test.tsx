@@ -439,7 +439,7 @@ describe('картка процедури', () => {
     expect(raw).toHaveTextContent('0,378')
     expect(raw).toHaveTextContent('не ймовірність порушення')
     expect(screen.queryByText(/\/ 1$/)).toBeNull()
-    const signals = screen.getByRole('heading', { name: 'Предметні індикатори' }).parentElement as HTMLElement
+    const signals = screen.getByRole('heading', { name: 'Предметні індикатори' }).closest('section') as HTMLElement
     expect(within(signals).getByText('Виявлено')).toBeInTheDocument()
     expect(within(signals).getByText('Не зафіксовано')).toBeInTheDocument()
     expect(within(signals).getByText('0,25')).toBeInTheDocument()
@@ -734,7 +734,7 @@ describe('людський висновок і пояснення факторі
     renderPage()
 
     const heading = await screen.findByRole('heading', { name: 'Додаткові сигнали' })
-    const card = heading.parentElement as HTMLElement
+    const card = heading.closest('section') as HTMLElement
     expect(within(card).getByText('Не зафіксовано', { selector: 'span' })).toBeInTheDocument()
     expect(within(card).getByText('Виявлено', { selector: 'span' })).toBeInTheDocument()
     expect(within(card).getByText('Немає даних', { selector: 'span' })).toBeInTheDocument()
