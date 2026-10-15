@@ -22,12 +22,14 @@ export function CollapsibleCard({
   title,
   headingId,
   className,
+  headerAction,
   children,
 }: {
   storageKey: string
   title: string
   headingId?: string
   className?: string
+  headerAction?: ReactNode
   children: ReactNode
 }) {
   const [open, setOpen] = useState(() => readOpen(storageKey))
@@ -46,21 +48,27 @@ export function CollapsibleCard({
 
   return (
     <Card className={className}>
-      <h2 id={headingId} className="font-semibold">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={toggle}
-          className="-my-2.5 flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left"
-        >
-          <span>{title}</span>
-          <ChevronDown
-            aria-hidden="true"
-            className={cn('size-5 text-muted-foreground motion-safe:transition-transform', open && 'rotate-180')}
-          />
-        </button>
-      </h2>
+      <div className="relative flex items-center">
+        <h2 id={headingId} className="min-w-0 flex-1 font-semibold">
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={toggle}
+            className="-my-2.5 flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left"
+          >
+            <span className={headerAction ? 'pr-11' : undefined}>{title}</span>
+            <ChevronDown
+              aria-hidden="true"
+              className={cn(
+                'size-5 shrink-0 text-muted-foreground motion-safe:transition-transform',
+                open && 'rotate-180',
+              )}
+            />
+          </button>
+        </h2>
+        {headerAction && <div className="absolute right-6 top-1/2 -translate-y-1/2">{headerAction}</div>}
+      </div>
       <div id={bodyId} hidden={!open} className="space-y-4 pt-4">
         {children}
       </div>

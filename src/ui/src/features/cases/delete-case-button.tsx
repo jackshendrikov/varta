@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import * as Dialog from '@radix-ui/react-dialog'
 import { LoaderCircle, Trash2, X } from 'lucide-react'
@@ -9,6 +9,8 @@ import { useDeleteCase, type Case } from './use-cases'
 
 export function DeleteCaseButton({ item, disabled = false }: { item: Case; disabled?: boolean }) {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [portalContainer, setPortalContainer] = useState<HTMLDialogElement | null>(null)
   const remove = useDeleteCase(item)
   const navigate = useNavigate()
   const location = useLocation()
@@ -28,18 +30,19 @@ export function DeleteCaseButton({ item, disabled = false }: { item: Case; disab
       open={open}
       onOpenChange={(next) => {
         if (!remove.isPending) {
+          if (next) setPortalContainer(triggerRef.current?.closest('dialog') ?? null)
           setOpen(next)
           remove.reset()
         }
       }}
     >
       <Dialog.Trigger asChild>
-        <Button variant="destructive" disabled={disabled}>
+        <Button ref={triggerRef} variant="destructive" disabled={disabled}>
           <Trash2 aria-hidden="true" />
           Видалити перевірку
         </Button>
       </Dialog.Trigger>
-      <Dialog.Portal>
+      <Dialog.Portal container={portalContainer ?? undefined}>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-sidebar/50" />
         <Dialog.Content
           className={cn(

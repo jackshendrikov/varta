@@ -9,7 +9,10 @@ from varta.viz.figures import (
     FIGURES,
     FigureInputs,
     _regime_segments,
+    build_deciles,
     build_levels,
+    build_models,
+    build_regime,
     coefficient_points,
     generate_figures,
 )
@@ -76,9 +79,9 @@ def test_generate_figures_when_levels_snapshot_valid_then_png_is_written(tmp_pat
     ]
     _write(tmp_path / "reports" / "metrics" / "thesis_database_evidence.json", {"amount_levels": rows})
 
-    written = generate_figures(_inputs(tmp_path), tmp_path / "out", frozenset({"рис_3_07_levels_by_amount"}))
+    written = generate_figures(_inputs(tmp_path), tmp_path / "out", frozenset({"рис_3_08_levels_by_amount"}))
 
-    assert [path.name for path in written] == ["рис_3_07_levels_by_amount.png"]
+    assert [path.name for path in written] == ["рис_3_08_levels_by_amount.png"]
     assert written[0].stat().st_size > 0
 
 
@@ -90,10 +93,11 @@ def test_build_levels_when_band_has_no_procedures_then_raises(tmp_path: Path) ->
         build_levels(_inputs(tmp_path))
 
 
-def test_figures_registry_when_listed_then_numbers_are_consecutive() -> None:
+def test_figures_registry_when_listed_then_numbers_follow_thesis_order() -> None:
     numbers = [int(stem.split("_")[2]) for stem in FIGURES]
 
-    assert numbers == list(range(1, len(FIGURES) + 1))
+    assert numbers == sorted(set(numbers))
+    assert numbers[0] == 1
 
 
 def test_generate_figures_when_bunching_has_both_groups_then_single_png_is_written(tmp_path: Path) -> None:
@@ -106,3 +110,91 @@ def test_generate_figures_when_bunching_has_both_groups_then_single_png_is_writt
     written = generate_figures(_inputs(tmp_path), tmp_path / "out", frozenset({"рис_3_03_bunching_by_year"}))
 
     assert [path.name for path in written] == ["рис_3_03_bunching_by_year.png"]
+
+
+def test_build_regime_when_monthly_before_missing_then_adds_frozen_period_with_interval(tmp_path: Path) -> None:
+    _write(
+        tmp_path / "reports/metrics/thesis_database_evidence.json",
+        {
+            "regime_monthly": [
+                {"month": "2022-10-01", "ratio": 2.2, "ci_low": 1.9, "ci_high": 2.5, "partial_month": True}
+            ]
+        },
+    )
+    _write(
+        tmp_path / "reports/metrics/regime_break.json",
+        {
+            "density": [
+                {"period": "before_primary", "anchor_kop": 7_500_000, "disclosure": "mandatory", "density_ratio": 0.95},
+                {
+                    "period": "before_primary",
+                    "anchor_kop": 10_000_000,
+                    "disclosure": "mandatory",
+                    "start": "2022-01-01",
+                    "end": "2022-02-27",
+                    "density_ratio": 1.0825752274317704,
+                    "ci_low": 1.007456697724422,
+                    "ci_high": 1.1632947854693085,
+                },
+            ]
+        },
+    )
+
+    with figure_style():
+        figure = build_regime(_inputs(tmp_path))
+
+    axis = figure.axes[0]
+    before = next(container for container in axis.containers if container.get_label() == "До зміни правил")
+    assert list(before.lines[0].get_ydata()) == [pytest.approx(1.0825752274317704)]
+    assert len(before.lines[0].get_xdata()) == 1
+    assert any("01.01" in text.get_text() and "27.02" in text.get_text() for text in axis.texts)
+    assert any("1,08" in text.get_text() for text in axis.texts)
+
+
+def test_build_models_when_control_method_then_uses_chapter_terminology(tmp_path: Path) -> None:
+    models = {
+        key: {"auc_roc": 0.65, "buyer_cluster_auc_ci": {"low": 0.60, "high": 0.70}}
+        for key in (
+            "additive_context",
+            "gbm",
+            "weighted_index",
+            "isolation_forest",
+            "random_baseline",
+            "amount_threshold_rank",
+        )
+    }
+    _write(
+        tmp_path / "reports/tables/model_evaluation_protocol_v3_final.json",
+        {"blocks": [{"block_id": key, "models": models} for key in ("dev_2024h1", "dev_2024h2")]},
+    )
+
+    with figure_style():
+        figure = build_models(_inputs(tmp_path))
+
+    labels = [text.get_text() for text in figure.axes[0].get_yticklabels()]
+    assert "Відношення суми до порогу" in labels
+    assert "Відстань до порога" not in labels
+
+
+def test_build_deciles_when_ten_bins_then_draws_base_rate_and_bars(tmp_path: Path) -> None:
+    bins = [{"bin": i, "addressed_share": 0.5 + i / 25, "n_labeled": 10 * i} for i in range(1, 11)]
+    _write(
+        tmp_path / "reports/metrics/support_validation.json", {"external_validity": {"bins": bins, "base_rate": 0.7}}
+    )
+
+    with figure_style():
+        figure = build_deciles(_inputs(tmp_path))
+
+    texts = [text.get_text() for text in figure.axes[0].texts]
+    assert len(figure.axes[0].patches) == 10
+    assert "усі мічені:\n70,0 %" in texts
+
+
+def test_build_deciles_when_bins_incomplete_then_raises(tmp_path: Path) -> None:
+    _write(
+        tmp_path / "reports/metrics/support_validation.json",
+        {"external_validity": {"bins": [{"bin": 1, "addressed_share": 0.5, "n_labeled": 3}], "base_rate": 0.7}},
+    )
+
+    with figure_style(), pytest.raises(SchemaError, match="десять"):
+        build_deciles(_inputs(tmp_path))
