@@ -79,9 +79,9 @@ def test_generate_figures_when_levels_snapshot_valid_then_png_is_written(tmp_pat
     ]
     _write(tmp_path / "reports" / "metrics" / "thesis_database_evidence.json", {"amount_levels": rows})
 
-    written = generate_figures(_inputs(tmp_path), tmp_path / "out", frozenset({"рис_3_08_levels_by_amount"}))
+    written = generate_figures(_inputs(tmp_path), tmp_path / "out", frozenset({"рис_3_07_levels_by_amount"}))
 
-    assert [path.name for path in written] == ["рис_3_08_levels_by_amount.png"]
+    assert [path.name for path in written] == ["рис_3_07_levels_by_amount.png"]
     assert written[0].stat().st_size > 0
 
 
